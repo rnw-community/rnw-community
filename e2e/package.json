@@ -5,8 +5,11 @@
     "devDependencies": {
         "@e2e-dev/mobile": "0.12.5",
         "e2e": "0.22.0",
-        "agent-device": "0.21.35",
+        "agent-device": "0.21.43",
         "@types/node": "^22.10.0",
         "typescript": "~5.9.3"
+    },
+    "overrides": {
+        "agent-device": "$agent-device"
     }
 }
