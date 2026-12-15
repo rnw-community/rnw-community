@@ -224,7 +224,11 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
     marginPx = ceil(3f * sigmaPx).toInt().coerceAtMost(max(height, 1) * 2)
 
     if (useAgsl()) {
-      captureScale = if (sigmaPx <= 24f) 0.5f else 1f / 3f
+      captureScale = when {
+        sigmaPx <= 24f -> 0.5f
+        sigmaPx <= 72f -> 1f / 3f
+        else -> (24f / sigmaPx).coerceIn(0.125f, 1f / 3f)
+      }
       captureWidthPx = max(1, (width * captureScale).toInt())
       captureHeightPx = max(1, ((height + marginPx) * captureScale).toInt())
       captureScaleX = captureWidthPx.toFloat() / width.toFloat()
@@ -473,7 +477,7 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
       drawable.draw(canvas)
     }
 
-    val clipsChildren = shouldClipGroupChildren(group)
+    val clipsChildren = group.clipChildren
     if (shouldClipGroupBounds(group)) {
       canvas.clipRect(0, 0, group.width, group.height)
     }
@@ -538,14 +542,6 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
     }
     val overflow = readOverflow(view)
     return overflow == "hidden" || overflow == "scroll"
-  }
-
-  private fun shouldClipGroupChildren(group: ViewGroup): Boolean {
-    val overflow = readOverflow(group)
-    if (overflow != null) {
-      return overflow == "hidden" || overflow == "scroll"
-    }
-    return group.clipChildren
   }
 
   private fun readOverflow(view: View): String? {

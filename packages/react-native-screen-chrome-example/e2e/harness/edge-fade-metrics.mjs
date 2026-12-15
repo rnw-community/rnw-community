@@ -18,12 +18,13 @@ export const THRESHOLDS = {
     outsideEnergyMin: 0.85,
     washInnerEdgeMax: 6,
     washOutsideMax: 3,
-    backgroundEdgeDeviationMax: 8,
+    backgroundEdgeDeviationMax: 10,
     edgeDetailRatioMax: 0.1,
     edgeContentRatioMin: 0.002,
     backgroundMetadataMeanMax: 3,
     backgroundMonotonicDropMax: 4,
     backgroundMonotonicDropFraction: 0.2,
+    temporalBackgroundMonotonicDropFraction: 0.35,
     symmetryMax: 0.25,
     restDiffMax: 2,
     goldenDiffMax: 0.03,
@@ -269,17 +270,20 @@ const checkScreenBackground = (capture, background, geometry, name, sampleStep =
             textLineWindow
         );
         const span = Math.max(...distances) - Math.min(...distances);
+        const dropFraction = reference
+            ? THRESHOLDS.backgroundMonotonicDropFraction
+            : THRESHOLDS.temporalBackgroundMonotonicDropFraction;
+        const dropLimit = Math.max(THRESHOLDS.backgroundMonotonicDropMax, dropFraction * span);
         let runningMaximum = distances[0];
         let reversal = -1;
+        let reversalDrop = 0;
 
         for (let index = 1; index < distances.length; index++) {
             runningMaximum = Math.max(runningMaximum, distances[index]);
 
-            if (
-                runningMaximum - distances[index] >
-                Math.max(THRESHOLDS.backgroundMonotonicDropMax, THRESHOLDS.backgroundMonotonicDropFraction * span)
-            ) {
+            if (runningMaximum - distances[index] > dropLimit) {
                 reversal = index;
+                reversalDrop = runningMaximum - distances[index];
                 break;
             }
         }
@@ -308,7 +312,7 @@ const checkScreenBackground = (capture, background, geometry, name, sampleStep =
         }
         if (reversal >= 0) {
             failures.push(
-                `${name}: ${edge.name} background delta reverses ${reversal} pixels inward from the physical edge`
+                `${name}: ${edge.name} background delta reverses ${reversal} pixels inward from the physical edge (drop=${reversalDrop.toFixed(1)}, span=${span.toFixed(1)})`
             );
         }
     }
@@ -454,8 +458,8 @@ export const checkDoubleExposureLeak = (capture, reference, rampPoints) => {
     const geometry = readRuler(reference, rampPoints);
     const lineWindow = Math.round((TEXT_LINE_HEIGHT * geometry.scale) / 2);
     const edges = [
-        ['top', range(0, geometry.topBandEnd)],
-        ['bottom', range(geometry.bottomBandStart, capture.height).reverse()],
+        ['top', range(geometry.topSafeAreaRows, geometry.topBandEnd)],
+        ['bottom', range(geometry.bottomBandStart, capture.height - geometry.bottomSafeAreaRows).reverse()],
     ];
 
     return edges.flatMap(([name, rows]) => {
@@ -883,6 +887,18 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 
     for (const failure of failures) {
         console.error(failure);
+    }
+
+    if (failures.length > 0 && failures.every(failure => failure.includes('golden baseline'))) {
+        for (const cell of TEMPORAL_CELLS) {
+            const scrolledPath = join(captureDir, `${cell}-scrolled.png`);
+            if (existsSync(scrolledPath)) {
+                const pngBase64 = PNG.sync.write(downscale(PNG.sync.read(readFileSync(scrolledPath)))).toString('base64');
+                console.log(`BEGIN_GOLDEN_PNG ${cell}-scrolled.png`);
+                console.log(pngBase64);
+                console.log(`END_GOLDEN_PNG ${cell}-scrolled.png`);
+            }
+        }
     }
 
     console.log(

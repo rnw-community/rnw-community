@@ -531,6 +531,20 @@ describe('edge-fade harness metrics', () => {
         assert.deepEqual(checkDoubleExposureLeak(new PNG({ width: WIDTH + 1, height: HEIGHT }), reference()), []);
     });
 
+    it('ignores a system home indicator inside the bottom safe area on the M1 leak check', () => {
+        const { capture, reference: original } = band({ wash: () => 0 });
+        const pillFrom = Math.round(PATTERN_WIDTH * 0.35);
+        const pillTo = Math.round(PATTERN_WIDTH * 0.65);
+
+        for (let row = HEIGHT - BOTTOM_INSET + 4 * SCALE; row < HEIGHT - 4 * SCALE; row++) {
+            for (let x = pillFrom; x < pillTo; x++) {
+                capture.data.set([255, 255, 255, 255], (row * WIDTH + x) * 4);
+            }
+        }
+
+        assert.deepEqual(checkDoubleExposureLeak(capture, original), []);
+    });
+
     it('rejects sharp 6pt detail in a single chrome row that the zone averages hide', () => {
         const { capture, reference: original } = band();
         restoreSharpChromeRow(capture, original);
