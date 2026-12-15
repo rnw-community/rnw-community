@@ -34,8 +34,10 @@
     "browser": {
         "./dist/commonjs/constant/screen-chrome-default-config.constant.js": "./dist/commonjs/constant/screen-chrome-default-config.constant.web.js",
         "./dist/commonjs/edge-fade/edge-fade.js": "./dist/commonjs/edge-fade/edge-fade.web.js",
+        "./dist/commonjs/edge-fade/hooks/use-edge-fade-reduced-transparency.hook.js": "./dist/commonjs/edge-fade/hooks/use-edge-fade-reduced-transparency.hook.web.js",
         "./dist/module/constant/screen-chrome-default-config.constant.js": "./dist/module/constant/screen-chrome-default-config.constant.web.js",
-        "./dist/module/edge-fade/edge-fade.js": "./dist/module/edge-fade/edge-fade.web.js"
+        "./dist/module/edge-fade/edge-fade.js": "./dist/module/edge-fade/edge-fade.web.js",
+        "./dist/module/edge-fade/hooks/use-edge-fade-reduced-transparency.hook.js": "./dist/module/edge-fade/hooks/use-edge-fade-reduced-transparency.hook.web.js"
     },
     "types": "dist/typescript/module/index.d.ts",
     "files": [

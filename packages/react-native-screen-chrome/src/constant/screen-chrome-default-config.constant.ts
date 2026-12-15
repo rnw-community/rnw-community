@@ -8,7 +8,7 @@ import type { ScreenChromeConfigInterface } from '../interface/screen-chrome-con
  */
 export const SCREEN_CHROME_DEFAULT_CONFIG: ScreenChromeConfigInterface = {
     ...SCREEN_CHROME_SHARED_DEFAULT_CONFIG,
-    topFadeHeight: 150,
-    bottomFadeHeight: 150,
+    topFadeHeight: 128,
+    bottomFadeHeight: 140,
     headerBackdropHeight: 128,
 };

@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { Platform } from 'react-native';
 
-import { EDGE_FADE_FULL_BLUR_FRACTION } from '../../../constant/edge-fade-full-blur-fraction.constant';
 import { SCREEN_CHROME_DEFAULT_CONFIG } from '../../../constant/screen-chrome-default-config.constant';
 import { getEdgeFadeVisuals } from '../get-edge-fade-visuals/get-edge-fade-visuals.util';
 
@@ -24,23 +23,25 @@ const RGB_WASH_CONFIG = {
     },
 };
 const SCHEME_RGB = { light: '255,255,255', dark: '0,0,0' } as const;
+const QUARTER = 0.25;
 const MEDIUM_ALPHA = 0.7;
 const ALPHA_TOLERANCE = 0.002;
 const EASE_TOLERANCE = 0.005;
+const SMOOTHERSTEP_CUBIC = 6;
+const SMOOTHERSTEP_QUADRATIC = 15;
+const SMOOTHERSTEP_LINEAR = 10;
+
+const evaluateSmootherstep = (progress: number): number =>
+    progress ** 3 * (progress * (progress * SMOOTHERSTEP_CUBIC - SMOOTHERSTEP_QUADRATIC) + SMOOTHERSTEP_LINEAR);
 const ALPHAS = [0, 0.35, MEDIUM_ALPHA, 1];
-const GEOMETRIES = [
-    { name: 'compact header backdrop', height: 56, inset: 62 },
-    { name: 'tab bar fade', height: 92, inset: 34 },
-    { name: 'tall band', height: 128, inset: 62 },
-    { name: 'budgie top band', height: 91, inset: 59 },
-    { name: 'budgie bottom band', height: 106, inset: 34 },
-    { name: 'chrome-free band', height: 150, inset: 0 },
-];
+const MID_PLATEAU = 0.46;
+const HIGH_PLATEAU = 0.7;
+const PLATEAUS = [0, 0.1, MID_PLATEAU, HIGH_PLATEAU];
 const POSITIONS: readonly EdgeFadePosition[] = ['top', 'bottom'];
 const MATRIX = (['light', 'dark'] as const).flatMap(scheme =>
     ALPHAS.flatMap(solidAlpha =>
         POSITIONS.flatMap(position =>
-            GEOMETRIES.map(geometry => ({ scheme, solidAlpha, washAlpha: solidAlpha / 3, position, ...geometry }))
+            PLATEAUS.map(plateau => ({ scheme, solidAlpha, washAlpha: solidAlpha / 3, position, plateau }))
         )
     )
 );
@@ -65,11 +66,11 @@ describe('buildNativeWashImage', () => {
             jest.replaceProperty(Platform, 'OS', platform);
 
             expect(
-                buildNativeWashImage(
-                    ['#ff0000', 'rgba(0,0,255,0.5)'],
-                    ['#000000', 'rgba(0,0,0,0.5)', 'transparent'],
-                    [0, 0.5, 1]
-                )
+                buildNativeWashImage({
+                    washColors: ['#ff0000', 'rgba(0,0,255,0.5)'],
+                    maskColors: ['#000000', 'rgba(0,0,0,0.5)', 'transparent'],
+                    maskLocations: [0, 0.5, 1],
+                })
             ).toBe(WASH_IMAGE);
         }
     );
@@ -78,21 +79,20 @@ describe('buildNativeWashImage', () => {
         expect.hasAssertions();
 
         expect(
-            buildNativeWashImage(['rgba(255,255,255,0.42)', 'rgba(255,255,255,0.08)'], ['#000000', 'transparent'], [0, 1])
+            buildNativeWashImage({
+                washColors: ['rgba(255,255,255,0.42)', 'rgba(255,255,255,0.08)'],
+                maskColors: ['#000000', 'transparent'],
+                maskLocations: [0, 1],
+            })
         ).toBe('linear-gradient(to bottom, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0) 100%)');
     });
 
     it('keeps the custom top edge color when the mask ramp moves inward', () => {
         expect.hasAssertions();
 
-        const { washColors, maskColors, maskLocations } = getEdgeFadeVisuals(
-            'top',
-            'light',
-            RGB_WASH_CONFIG,
-            CHROME_PLATEAU
-        );
+        const visuals = getEdgeFadeVisuals('top', 'light', RGB_WASH_CONFIG, CHROME_PLATEAU);
 
-        expect(buildNativeWashImage(washColors, maskColors, maskLocations)).toBe(
+        expect(buildNativeWashImage(visuals)).toBe(
             'linear-gradient(to bottom, rgba(255,0,0,1) 0%, rgba(51,0,204,1) 80%, rgba(0,0,255,0) 100%)'
         );
     });
@@ -100,21 +100,46 @@ describe('buildNativeWashImage', () => {
     it('keeps the custom bottom edge color when the mask ramp moves inward', () => {
         expect.hasAssertions();
 
-        const { washColors, maskColors, maskLocations } = getEdgeFadeVisuals(
-            'bottom',
-            'light',
-            RGB_WASH_CONFIG,
-            CHROME_PLATEAU
-        );
+        const visuals = getEdgeFadeVisuals('bottom', 'light', RGB_WASH_CONFIG, CHROME_PLATEAU);
 
-        expect(buildNativeWashImage(washColors, maskColors, maskLocations)).toBe(
+        expect(buildNativeWashImage(visuals)).toBe(
             'linear-gradient(to bottom, rgba(0,0,255,0) 0%, rgba(51,0,204,1) 20%, rgba(255,0,0,1) 100%)'
         );
     });
 
+    it('keeps the wash color progress on the raw location when the plateau fills the band', () => {
+        expect.hasAssertions();
+
+        expect(
+            buildNativeWashImage(
+                { washColors: ['#ff0000', '#0000ff'], maskColors: ['#000000', '#000000'], maskLocations: [0, 1] },
+                'top',
+                1
+            )
+        ).toBe('linear-gradient(to bottom, rgba(255,0,0,1) 0%, rgba(0,0,255,1) 100%)');
+    });
+
+    it('adds missing edge stops so the gradient always spans the whole band', () => {
+        expect.hasAssertions();
+
+        expect(
+            buildNativeWashImage(
+                {
+                    washColors: ['#ff0000', '#0000ff'],
+                    maskColors: ['#000000', 'transparent'],
+                    maskLocations: [QUARTER, QUARTER * 3],
+                },
+                'top',
+                0
+            )
+        ).toBe(
+            'linear-gradient(to bottom, rgba(255,0,0,1) 0%, rgba(191,0,64,1) 25%, rgba(64,0,191,0) 75%, rgba(0,0,255,0) 100%)'
+        );
+    });
+
     it.each(MATRIX)(
-        '$scheme $position $name with solid alpha $solidAlpha eases the wash in and never paints more than the configured colors',
-        ({ scheme, solidAlpha, washAlpha, position }) => {
+        '$scheme $position plateau $plateau with solid alpha $solidAlpha eases the wash by the smootherstep mask and never paints more than the configured colors',
+        ({ scheme, solidAlpha, washAlpha, position, plateau }) => {
             expect.hasAssertions();
 
             const config = {
@@ -127,29 +152,24 @@ describe('buildNativeWashImage', () => {
                     },
                 },
             };
-            const { washColors, maskColors, maskLocations } = getEdgeFadeVisuals(
-                position,
-                scheme,
-                config,
-                EDGE_FADE_FULL_BLUR_FRACTION
-            );
-            const stops = parseStops(buildNativeWashImage(washColors, maskColors, maskLocations));
+            const visuals = getEdgeFadeVisuals(position, scheme, config, plateau);
+            const stops = parseStops(buildNativeWashImage(visuals, position, plateau));
             const fromEdge = position === 'top' ? stops : [...stops].reverse();
             const edgeDistance = (location: number) => (position === 'top' ? location : 1 - location);
-            const [edgeStop, plateauStop] = fromEdge;
+            const [edgeStop] = fromEdge;
 
             expect(stops.every(({ rgb }) => rgb === SCHEME_RGB[scheme])).toBe(true);
             expect(edgeStop.alpha).toBeCloseTo(solidAlpha, 2);
             expect(fromEdge[fromEdge.length - 1].alpha).toBe(0);
-            expect(edgeDistance(plateauStop.location)).toBeCloseTo(EDGE_FADE_FULL_BLUR_FRACTION);
             expect(stops.every(({ alpha }) => alpha <= solidAlpha + ALPHA_TOLERANCE)).toBe(true);
-            expect(fromEdge.every(({ alpha }, index) => index === 0 || alpha <= fromEdge[index - 1].alpha)).toBe(true);
+            expect(
+                fromEdge.every(({ alpha }, index) => index === 0 || alpha <= fromEdge[index - 1].alpha + ALPHA_TOLERANCE)
+            ).toBe(true);
             fromEdge.forEach(({ alpha, location }) => {
-                const distance = edgeDistance(location);
-                const ramp = Math.min(1, (1 - distance) / (1 - EDGE_FADE_FULL_BLUR_FRACTION));
-                const colorAlpha = solidAlpha + (washAlpha - solidAlpha) * distance;
+                const ramp = Math.max(0, (edgeDistance(location) - plateau) / (1 - plateau));
+                const colorAlpha = solidAlpha + (washAlpha - solidAlpha) * ramp;
 
-                expect(Math.abs(alpha - colorAlpha * ramp ** 2)).toBeLessThanOrEqual(EASE_TOLERANCE);
+                expect(Math.abs(alpha - colorAlpha * (1 - evaluateSmootherstep(ramp)))).toBeLessThanOrEqual(EASE_TOLERANCE);
             });
         }
     );

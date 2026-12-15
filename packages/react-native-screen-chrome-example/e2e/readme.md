@@ -69,13 +69,16 @@ the captures in the run's `e2e-<platform>-edge-fade--screen-chrome-harness` arti
 `<cell>.png` and `temporal/temporal-<cell>.mp4` layout as before; `harness/edge-fade-metrics.mjs` measures them against
 the baselines in `harness/baselines/`.
 
-The static gate also measures the width of the 20–80% stripe-contrast transition (square root of normalized
-Laplacian energy), measured from the physical edge across the whole band because the blur now eases in over the
-whole band and holds full strength only over its outer 8%. It must span at least 35% of the band, which is wider in
-points than the old 35%-of-the-ruler's-ramp gate. The adjacent-row energy check alone allowed a visibly compressed
-transition, because squared contrast and its one-point smoothing kept each rise below 0.165. The width check runs on
-both the washed capture and the blur-only control. The compact wash-versus-blur comparison likewise runs over the band
-beyond that outer 8% and measures the wash against its value at the physical edge.
+The demo's stripe pattern is dual-frequency: the left half is a 24-point-period grating (`P_lo`), the right half a
+6-point-period grating (`P_hi`, the body-text stroke scale). The static gate measures the 20–80% contrast transition of
+the 24-point half, which a true Gaussian dissolves smoothly across the band (a single 6-point stripe collapses within about
+10 points of blur and so cannot tell a progressive ramp from a compressed one). The transition must span at least 20% of
+the ramp below the safe area. The plateau is derived from the capture's geometry (safe-area rows over band rows), never a
+constant, and a compact band's per-point step allowance scales with its shorter ramp. On full bands the 6-point half must
+stay dissolved in the chrome zone (M5, worst row at most 0.2 of the reference contrast). The wash-free blur-only control also
+runs the M1 double-exposure check: where the 24-point contrast is between 0.25 and 0.85, the 6-point contrast may exceed
+its square by at most 0.10, whereas alpha-masked `m·blur + (1 − m)·sharp` content keeps both contrasts equal. The compact
+wash-versus-blur comparison tracks the 24-point contrast against the wash from the safe-area edge.
 
 ## Readme clips and the playground matrix
 

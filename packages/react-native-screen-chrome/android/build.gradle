@@ -9,11 +9,3 @@ version = '0.0.0'
 android {
   namespace 'com.rnwcommunity.screenchrome'
 }
-
-repositories {
-  maven { url 'https://jitpack.io' }
-}
-
-dependencies {
-  implementation 'com.github.qmdeve:qmblurview:v1.3.0'
-}

@@ -13,12 +13,13 @@ export const getWebEdgeFadeVisualStyle = (
     config: ScreenChromeConfigInterface,
     plateau = 0
 ): WebEdgeFadeStyleInterface => {
+    const colorSet = config.colors[colorScheme];
     const { maskColors, maskLocations } = getEdgeFadeVisuals(position, colorScheme, config, plateau);
     const maskImage = buildMaskImage(maskColors, maskLocations);
 
     return {
         maskImage,
         WebkitMaskImage: maskImage,
-        backgroundImage: buildBackgroundImage(config.colors[colorScheme], position),
+        backgroundImage: buildBackgroundImage(colorSet, position, plateau),
     };
 };

@@ -9,6 +9,13 @@ import type { ReactNode } from 'react';
 import type { AnimatedStyle } from 'react-native-reanimated';
 
 const AnimatedView = createAnimatedComponent(View);
+const styles = StyleSheet.create({
+    layer: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+    },
+});
 
 interface Props {
     readonly blurLayers: readonly WebEdgeFadeStyleInterface[];
@@ -18,8 +25,11 @@ interface Props {
 
 export const EdgeFadeWebBand = ({ blurLayers, washStyle, opacityStyle }: Props): ReactNode => (
     <>
-        {blurLayers.map(layerStyle => (
-            <AnimatedView key={layerStyle.backdropFilter} style={[StyleSheet.absoluteFill, layerStyle, opacityStyle]} />
+        {blurLayers.map((layerStyle, index) => (
+            <AnimatedView
+                key={`${index}-${layerStyle.backdropFilter ?? ''}`}
+                style={[styles.layer, layerStyle, opacityStyle]}
+            />
         ))}
         {isDefined(washStyle) && <AnimatedView style={[StyleSheet.absoluteFill, washStyle, opacityStyle]} />}
     </>

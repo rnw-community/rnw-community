@@ -10,6 +10,7 @@ import {
     checkBackgroundMetadata,
     checkBlurOnlyCapture,
     checkCompactCaptureDir,
+    checkDoubleExposureLeak,
     checkRestCapture,
     checkScrolledCapture,
     checkTemporalCaptureDir,
@@ -27,21 +28,29 @@ const COMPACT_BAND = 56 * SCALE;
 const COMPACT_RAMP_POINTS = 24;
 const RADIUS = 20 * SCALE;
 const PATTERN_WIDTH = WIDTH - 12 * SCALE;
-const STRIPE = 3 * SCALE;
+const HIGH_STRIPE = 3 * SCALE;
+const LOW_STRIPE = 12 * SCALE;
+const SPLIT_COLUMN = PATTERN_WIDTH / 2;
 const RULER_WIDTH = 6;
 const WASH = 0.42;
-const FULL_BLUR_FRACTION = 0.08;
 const SCREEN_BACKGROUND = [16, 16, 16];
 const TEMPORAL_SCALE_DOWN = 6;
 const TEMPORAL_WITNESS_CONTENT_OFFSET = 430;
+const patternLevel = x => {
+    const isHigh = x >= SPLIT_COLUMN;
+    const stripe = isHigh ? HIGH_STRIPE : LOW_STRIPE;
+    const local = isHigh ? x - SPLIT_COLUMN : x;
+
+    return Math.floor(local / stripe) % 2 === 0 ? 224 : 16;
+};
+
 const reference = (topInset = TOP_INSET, bottomInset = BOTTOM_INSET, bandHeight = BAND) => {
     const image = new PNG({ width: WIDTH, height: HEIGHT });
 
     for (let y = 0; y < HEIGHT; y++) {
         for (let x = 0; x < WIDTH; x++) {
             const index = (y * WIDTH + x) * 4;
-            const isStripe = x < PATTERN_WIDTH && Math.floor(x / STRIPE) % 2 === 0;
-            const level = isStripe ? 224 : 16;
+            const level = x < PATTERN_WIDTH ? patternLevel(x) : 16;
 
             image.data.set([level, level, level, 255], index);
         }
@@ -63,58 +72,115 @@ const reference = (topInset = TOP_INSET, bottomInset = BOTTOM_INSET, bandHeight 
     return image;
 };
 
-const blurRow = (source, target, y, radius) => {
-    const whole = Math.floor(radius);
-    const fraction = radius - whole;
+const SIGMA_QUANTUM = 0.05;
+const GAUSSIAN_REACH = 4;
+const ERF_P = 0.3275911;
+const ERF_COEFFICIENTS = [0.254829592, -0.284496736, 1.421413741, -1.453152027, 1.061405429];
+const PATTERN_RUNS = (() => {
+    const runs = [];
+    const level = index =>
+        patternLevel(index < 0 ? -index - 1 : index >= PATTERN_WIDTH ? 2 * PATTERN_WIDTH - index - 1 : index);
 
-    for (let channel = 0; channel < 3; channel++) {
-        const prefix = new Float64Array(PATTERN_WIDTH + 1);
+    for (let x = -PATTERN_WIDTH; x < 2 * PATTERN_WIDTH; x++) {
+        const last = runs.at(-1);
 
-        for (let x = 0; x < PATTERN_WIDTH; x++) {
-            prefix[x + 1] = prefix[x] + source.data[(y * WIDTH + x) * 4 + channel];
-        }
-
-        const average = (x, reach) => {
-            const from = Math.max(0, x - reach);
-            const to = Math.min(PATTERN_WIDTH, x + reach + 1);
-
-            return (prefix[to] - prefix[from]) / (to - from);
-        };
-
-        for (let x = 0; x < PATTERN_WIDTH; x++) {
-            const inner = average(x, whole);
-
-            target.data[(y * WIDTH + x) * 4 + channel] = inner + (average(x, whole + 1) - inner) * fraction;
+        if (last !== undefined && last.level === level(x)) {
+            last.end = x + 1;
+        } else {
+            runs.push({ start: x, end: x + 1, level: level(x) });
         }
     }
+
+    return runs;
+})();
+const BLURRED_ROWS = new Map();
+
+const erf = value => {
+    const t = 1 / (1 + ERF_P * Math.abs(value));
+    const polynomial = ERF_COEFFICIENTS.reduce((sum, coefficient, index) => sum + coefficient * t ** (index + 1), 0);
+    const magnitude = 1 - polynomial * Math.exp(-value * value);
+
+    return value < 0 ? -magnitude : magnitude;
 };
 
-const goodWash = progress => WASH * (1 - progress) ** 2;
+const gaussianCdf = (value, sigma) => 0.5 * (1 + erf(value / (sigma * Math.SQRT2)));
+
+const blurredPatternRow = sigma => {
+    const key = Math.round(sigma / SIGMA_QUANTUM);
+
+    if (!BLURRED_ROWS.has(key)) {
+        const effective = key * SIGMA_QUANTUM;
+        const row = new Float64Array(PATTERN_WIDTH);
+
+        if (effective < SIGMA_QUANTUM) {
+            for (let x = 0; x < PATTERN_WIDTH; x++) {
+                row[x] = patternLevel(x);
+            }
+        } else {
+            let first = 0;
+
+            for (let x = 0; x < PATTERN_WIDTH; x++) {
+                const center = x + 0.5;
+                let sum = 0;
+
+                while (PATTERN_RUNS[first].end < center - GAUSSIAN_REACH * effective) {
+                    first++;
+                }
+
+                for (
+                    let run = first;
+                    run < PATTERN_RUNS.length && PATTERN_RUNS[run].start < center + GAUSSIAN_REACH * effective;
+                    run++
+                ) {
+                    const { start, end, level } = PATTERN_RUNS[run];
+
+                    sum += level * (gaussianCdf(end - center, effective) - gaussianCdf(start - center, effective));
+                }
+
+                row[x] = sum;
+            }
+        }
+
+        BLURRED_ROWS.set(key, row);
+    }
+
+    return BLURRED_ROWS.get(key);
+};
+
+const smootherstep = progress => progress ** 3 * (progress * (progress * 6 - 15) + 10);
+const smoothstep = progress => progress ** 2 * (3 - 2 * progress);
+const perceptualBlurWeight = progress => (Math.exp(-3.2 * smoothstep(progress)) - Math.exp(-3.2)) / (1 - Math.exp(-3.2));
+
+const goodWash = progress => WASH * (1 - smootherstep(progress));
+const gaussianRadius = progress => RADIUS * perceptualBlurWeight(progress);
 
 const band = ({
-    radius,
-    chromeRadius = RADIUS,
+    radius = gaussianRadius,
+    chromeRadius,
     wash = goodWash,
-    plateau = FULL_BLUR_FRACTION,
+    plateau,
     bandHeight = BAND,
     paintHeight = bandHeight,
+    blurMask,
 } = {}) => {
     const source = reference(TOP_INSET, BOTTOM_INSET, bandHeight);
     const capture = reference(TOP_INSET, BOTTOM_INSET, bandHeight);
     const paint = (y, depth, inset) => {
-        const progress = Math.max(0, (depth + inset) / (inset + paintHeight) - plateau) / (1 - plateau);
+        const bandRows = inset + paintHeight;
+        const resolvedPlateau = plateau ?? inset / bandRows;
+        const progress = Math.max(0, (depth + inset) / bandRows - resolvedPlateau) / (1 - resolvedPlateau);
         const rampProgress = Math.min(1, progress);
         const alpha = wash(rampProgress);
-        const blurOpacity = radius ? 1 : (1 - rampProgress) ** 2;
-
-        blurRow(source, capture, y, depth < CHROME ? chromeRadius : radius ? radius(rampProgress) : RADIUS);
+        const blurOpacity = blurMask ? blurMask(rampProgress) : 1;
+        const sigma = depth < CHROME && chromeRadius !== undefined ? chromeRadius : radius(rampProgress);
+        const blurred = blurredPatternRow(sigma);
 
         for (let x = 0; x < PATTERN_WIDTH; x++) {
             for (let channel = 0; channel < 3; channel++) {
                 const index = (y * source.width + x) * 4 + channel;
 
                 capture.data[index] =
-                    (source.data[index] * (1 - blurOpacity) + capture.data[index] * blurOpacity) * (1 - alpha) +
+                    (source.data[index] * (1 - blurOpacity) + blurred[x] * blurOpacity) * (1 - alpha) +
                     SCREEN_BACKGROUND[channel] * alpha;
             }
         }
@@ -127,6 +193,9 @@ const band = ({
 
     return { capture, reference: source };
 };
+
+const doubleExposureBand = options =>
+    band({ ...options, radius: () => RADIUS, blurMask: progress => 1 - smoothstep(progress) });
 
 const opaqueWashOnly = (topInset, bottomInset) => {
     const source = reference(topInset * SCALE, bottomInset * SCALE);
@@ -236,7 +305,7 @@ const temporalScaled = capture => {
     return image;
 };
 
-const temporalBase = () => temporalScaled(band({ wash: progress => (1 - progress) ** 2 }).capture);
+const temporalBase = () => temporalScaled(band().capture);
 
 const temporalFlatBackground = background => {
     const source = reference();
@@ -422,11 +491,56 @@ const slowBackgroundReversal = (rate = 0.2, peak = 60) => {
 };
 
 describe('edge-fade harness metrics', () => {
-    it('passes an eased progressive blur that holds behind the chrome', () => {
+    it('passes a true progressive Gaussian blur on every check', () => {
         const { capture, reference: original } = band();
+        const { capture: blurOnly } = band({ wash: () => 0 });
 
         assert.deepEqual(checkScrolledCapture(capture, original), []);
+        assert.deepEqual(checkScrolledCapture(capture, original, SCREEN_BACKGROUND), []);
+        assert.deepEqual(checkBlurOnlyCapture(blurOnly, original), []);
+        assert.deepEqual(checkDoubleExposureLeak(blurOnly, original), []);
         assert.deepEqual(checkRestCapture(original, original), []);
+    });
+
+    it('rejects alpha-masked double exposure of sharp content over a blur on the M1 leak check', () => {
+        const { capture: blurOnly, reference: original } = doubleExposureBand({ wash: () => 0 });
+        const { capture: washed } = doubleExposureBand();
+        const failures = checkBlurOnlyCapture(blurOnly, original).join('\n');
+
+        assert.deepEqual(checkScrolledCapture(blurOnly, original), []);
+        assert.deepEqual(checkScrolledCapture(washed, original, SCREEN_BACKGROUND), []);
+        assert.match(failures, /top: the 6pt detail exceeds the Gaussian bound by 0\.\d+ mid-ramp/u);
+        assert.match(failures, /bottom: the 6pt detail exceeds the Gaussian bound by 0\.\d+ mid-ramp/u);
+        assert.match(checkDoubleExposureLeak(blurOnly, original).join('\n'), /double-exposed over the blur/u);
+    });
+
+    it('keeps the leak check silent when the capture and reference sizes differ', () => {
+        assert.deepEqual(checkDoubleExposureLeak(new PNG({ width: WIDTH + 1, height: HEIGHT }), reference()), []);
+    });
+
+    it('rejects sharp 6pt detail in a single chrome row that the zone averages hide', () => {
+        const { capture, reference: original } = band();
+        const sharpRow = TOP_INSET + 8 * SCALE;
+
+        for (let row = sharpRow; row < sharpRow + SCALE; row++) {
+            for (let x = 0; x < PATTERN_WIDTH; x++) {
+                capture.data.set(
+                    original.data.subarray((row * WIDTH + x) * 4, (row * WIDTH + x) * 4 + 4),
+                    (row * WIDTH + x) * 4
+                );
+            }
+        }
+
+        assert.match(
+            checkScrolledCapture(capture, original, SCREEN_BACKGROUND).join('\n'),
+            /top: chrome zone keeps \d\.\d+ of the 6pt detail in its worst row/u
+        );
+    });
+
+    it('rejects a hard blur edge that holds the full radius and then drops to sharp', () => {
+        const { capture, reference: original } = band({ radius: progress => (progress < 0.3 ? RADIUS : 0) });
+
+        assert.match(checkScrolledCapture(capture, original).join('\n'), /visible blur edge|compressed blur transition/u);
     });
 
     it('measures compact blur independently when the wash attenuates stripe contrast', () => {
@@ -585,7 +699,7 @@ describe('edge-fade harness metrics', () => {
         fitBackgroundEdges(capture);
 
         for (let x = 0; x < PATTERN_WIDTH; x++) {
-            const value = Math.floor(x / STRIPE) % 2 === 0 ? 0 : 255;
+            const value = patternLevel(x) === 224 ? 0 : 255;
 
             capture.data.set([value, value, value, 255], ((HEIGHT - 1) * WIDTH + x) * 4);
         }

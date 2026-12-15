@@ -133,42 +133,64 @@ pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext && 
 - Native `EdgeFade` is the native blur view under a wash `View` whose `experimental_backgroundImage`
   (`buildNativeWashImage`) blends the RGB of the two wash colors and takes each stop's alpha as the configured color alpha times the `maskStops` alpha, so a
   translucent color leaves blurred content visible at the edge (web `buildBackgroundImage` passes the configured colors through and
-  the CSS mask supplies the `maskStops` alpha); nothing is masked,
-  because a mask on a superview of a `UIVisualEffectView` stops the blur rendering. The blur's own eased image mask
-  is applied directly to the effect view, which UIKit supports. The view holds the full radius
-  (`plateau`, `EDGE_FADE_FULL_BLUR_FRACTION`) only over the outermost 8% of the band, then eases in with `m = d²`
-  (`d` is 0 at the inner edge and 1 at the plateau) so content stays nearly sharp for most of the band, and fades to zero at the inner edge (Core Animation `variableBlur` with an eased radius and output mask on iOS; a QmBlurView eased out
-  through a `DST_IN` gradient on Android; both ported from `@sbaiahmed1/react-native-blur`, see
-  `THIRD_PARTY_NOTICES.md`). Never tie the plateau to the chrome height or use an
-  S-curve (smoothstep is steepest mid-ramp): both compress the transition and read as a line where the blur starts.
-  `chromeHeight` is accepted for compatibility and ignored. `intensityInputRange` fades the view through opacity,
-  never by changing its radius, which would rebuild the native filter every frame. The edge-fade harness (below) is
+  the CSS mask supplies the `maskStops` alpha); nothing is masked, and no view ever sets `effectView.mask`,
+  because a mask on a superview of a `UIVisualEffectView` stops the blur rendering. The blur radius is a per-pixel
+  function of the distance from the physical edge: the full radius over the safe-area plateau (`getEdgeFadePlateau`,
+  `safeAreaInset / bandHeight`, kept at least `max(24, 2 × radius)` points short of the band), then
+  `evaluateEdgeFadeBlurWeight(t) = (exp(-3.2·s) − exp(-3.2)) / (1 − exp(-3.2))` with `s = t²(3 − 2t)`: a perceptual
+  log-octave decay that is C¹-flat at both ends. `get-edge-fade-blur-profile.util.ts` is the single source of the curve and the iOS
+  Swift (mask image), Android Kotlin/AGSL and web (`getWebEdgeFadeBlurLayers`) implementations reproduce it exactly, pinned by the nine-point
+  reference vector in its spec. iOS feeds Core Animation's `variableBlur` filter that per-pixel radius map as
+  `inputMaskImage`. Android API 33+ draws an AGSL `RuntimeShader` separable Gaussian (horizontal and vertical passes)
+  through `RenderEffect`; API 31–32 composite a four-level `RenderEffect` blur cascade through `DST_IN` gradient masks whose weights are
+  linear in σ² so cascaded variances add; below API 31 the view draws nothing and JS renders the scrim. There is no `QmBlurView` and no
+  third-party blur dependency on Android (`THIRD_PARTY_NOTICES.md` credits only the iOS `CAFilter` lookup concept). Never tie the
+  plateau to the chrome height or replace the curve with a plain smoothstep or smootherstep: a linear-in-σ
+  ramp reads as sharp for most of the band and then snaps blurry. `chromeHeight` is accepted for compatibility and ignored.
+  `intensityInputRange` fades the view through opacity,
+  never by changing its radius, which would rebuild the native filter every frame. Reduce Transparency (iOS setting,
+  `prefers-reduced-transparency` on web) and Android below API 31 render no blur and swap the wash to
+  `config.fallbackColors` (`getEdgeFadeVisualConfig`; `useEdgeFadeReducedTransparency` is native/web split via the
+  `browser` field). The edge-fade harness (below) is
   the regression gate for the look on every platform. Additional visuals belong in a consumer
   `renderBand`/`renderEdgeFadeBand`, never in the package default.
 - The edge-fade harness is the regression gate for the blur look on every platform. The example's
-  `EdgeFadeDemoScreen` renders both bands (`height` 128, `chromeHeight` 32), fixed 3-point stripes and text, and a ruler
+  `EdgeFadeDemoScreen` renders both bands (`height` 128, `chromeHeight` 32), a dual-frequency stripe pattern (left half a 24-point-period grating, right half a 6-point-period grating) and text, and a ruler
   column marking chrome and ramp rows. Every scheme/background cell explicitly configures the provider's solid and wash
   RGB to match its dark, light or vivid screen background. the root e2e test `e2e/tests/screen-chrome-harness/edge_fade_harness.e2e.ts` drives the unchanged
   reference/rest/scrolled state matrix on iOS and Android; `web-e2e/edge-fade-matrix.e2e.ts` drives the same static
   matrix in Chromium (headless Linux WebKit renders no `backdrop-filter`).
 - `e2e/harness/edge-fade-metrics.mjs` measures Laplacian energy, row color, known-background edge mean/variance, and the
   background-distance profile smoothed over one 24-point text line before running a maximum reversal check from the
-  physical screen edge inward. Direct edge variance still catches texture on the physical last row when its mean is
-  within threshold. Rest checks use absolute pixel differences and cannot miss mean-preserving blur. Thresholds live in
+  physical screen edge inward. The plateau is derived from the capture geometry (safe-area rows over band rows), never a
+  constant. The demo pattern is dual-frequency so one capture separates true blur from a cross-fade: the left half
+  (24-point period, `P_lo`) dissolves smoothly across the band and drives the 20–80% contrast-transition width (at least 20% of the
+  ramp below the safe area; a compact band's step allowance scales by `128 / ramp`), while the right half (6-point period, `P_hi`, the
+  body-text stroke scale) must be dissolved inside the chrome zone (M5: its worst chrome row keeps at most 0.2 of the
+  reference contrast on full bands). **M1 double-exposure leak** (`checkDoubleExposureLeak`, run on the wash-free blur-only capture and
+  smoothed over one text line): where the 24-point contrast `M_lo` is between 0.25 and 0.85, a true Gaussian keeps the 6-point contrast
+  `M_hi` at about `M_lo¹⁶` for a pure sine (below `M_lo²` for square waves), while alpha-masked double exposure
+  (`m·blur + (1 − m)·sharp`) keeps `M_hi ≈ M_lo`; `M_hi` may exceed `M_lo²` by at most 0.10 (a synthetic cross-fade leaks 0.24, the measured Chromium cascade 0.03). Direct edge variance still catches texture on the physical last row when its mean is
+  within threshold; the opaque-slab guard compares the physical edge mean against the known background. Rest checks use absolute pixel differences and cannot miss mean-preserving blur. Thresholds live in
   `THRESHOLDS`: chrome zone keeps at most 0.2 of reference detail; the ramp returns to at least 0.8, loses at most 0.12,
-  and rises at most 0.165 per point; its 20–80% contrast transition, measured from the physical edge across the whole band, spans at least 35% of the band; outside content keeps at least 0.85; wash shifts at most 6 levels at the inner edge
+  and rises at most 0.165 per point on a 128-point band; outside content keeps at least 0.85; wash shifts at most 6 levels at the inner edge
   and 3 outside; physical-edge mean is within 10 levels of the known background and deviation within 8; top/bottom
   ramps differ at most 0.25; rest differs at most 2 levels. A separate `edge_fade_temporal_harness.e2e.ts` scrolls a real
   native `ScrollView` from 200 to 400 over 300 rendered frames (about five seconds at 60 Hz) with invariant vertical stripes, records six scheme/background
   cells, and CI extracts every decoded frame (`-fps_mode passthrough`) before the native metric CLI checks band spikes and background edges. The web
-  matrix imports only `checkCaptureDir` and does not require temporal artifacts. Synthetic mutations cover missing
-  blur, stepped slices, compressed ramp, wrong/missing background, physical-last-row texture, slow profile reversal,
-  temporal spike, hard wash edge, and visible-at-rest bands. Keep baseline PNGs unchanged until a parent has inspected
+  matrix imports only `checkCaptureDir`/`checkCompactCaptureDir` and does not require temporal artifacts; it has no known-gap exception (the
+  Chromium bottom-edge gap #735 is resolved). Synthetic mutations (true Gaussian progressive blur renders on every check; alpha-masked double exposure,
+  missing blur, stepped slices, compressed wall, hard edge, opaque slab, wrong/missing background, physical-last-row texture, slow profile reversal,
+  temporal spike, hard wash edge, rest leak and single sharp chrome rows fail) keep the checks honest. Keep baseline PNGs unchanged until a parent has inspected
   the CI capture images; update only reviewed CI captures.
-- Web `EdgeFade` matches the Android blend (`getWebEdgeFadeBlurLayers`): one fixed-radius `backdrop-filter` with an
-  eased output mask across the full ramp, plus a separately masked wash. The full-opacity plateau is the same outer 8% and the mask follows the same `d²` ramp. The filter box extends two radii past the inner edge so its sampling boundary cannot show
-  through the mask. Never put opacity below 1, a mask, or a filter on an ancestor: that creates a backdrop root and
-  prevents sampling the page. Scroll opacity animates the visual layers, with a static radius.
+- Web `EdgeFade` compounds a geometric cascade of `backdrop-filter` layers (`getWebEdgeFadeBlurLayers`, 3–6 layers): layer `k` has
+  cumulative radius `R·2^(k+1−n)` and applies the incremental `sqrt(σₖ² − σₖ₋₁²)` through its own mask, whose opacity is linear in σ² between the
+  radii the shared curve crosses, so compounded variances add up to the exact Gaussian at every row. Radii grow toward the edge, only layer 1 carries
+  `saturate(1.08)`, heights are whole pixels and the wash sits above all blur layers. Never replace the cascade with one fixed-radius blur cross-faded by
+  a mask: that is double exposure and the M1 check fails it. Never put opacity below 1, a mask, or a filter on an ancestor: that creates a backdrop root and
+  prevents sampling the page. Scroll opacity animates the visual layers, with static radii. `web-e2e/edge-fade.e2e.ts` also renders 24 px and 6 px sine gratings
+  under the bands and asserts the compounding bound (`M_hi − M_lo¹⁶` at most 0.15; the measured Chromium cascade peaks at 0.12) with an alpha-masked single-blur negative
+  control that must leak above 0.4, plus the Reduce Transparency fallback through CDP `Emulation.setEmulatedMedia`.
 - Public exports carry repository-standard scoped TSDoc and package readme links.
 - Tests retain at least 99.9% statements, branches, functions, and lines coverage.
 

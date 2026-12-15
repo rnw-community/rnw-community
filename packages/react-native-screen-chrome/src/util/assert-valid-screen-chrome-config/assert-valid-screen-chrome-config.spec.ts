@@ -11,6 +11,10 @@ const NEGATIVE_ONE = -1;
 const INVALID_SMALL_TITLE_START = 90;
 const INVALID_MASK_STOP_POSITION = 1.1;
 const COLLAPSED_HEADER_HEIGHT = 44;
+const VALID_FALLBACK_COLORS = {
+    light: { solid: 'rgba(255,255,255,0.9)', wash: 'rgba(255,255,255,0.2)' },
+    dark: { solid: 'rgba(0,0,0,0.9)', wash: 'rgba(0,0,0,0.2)' },
+};
 
 type NumericConfigProperty = keyof Pick<
     ScreenChromeConfigInterface,
@@ -217,5 +221,42 @@ describe('assertValidScreenChromeConfig', () => {
                 })
             );
         }).toThrow('maskStops.top.0.5.color must be a non-empty string');
+    });
+
+    it('accepts a config without fallback colors', () => {
+        expect.hasAssertions();
+
+        expect(() => {
+            assertValidScreenChromeConfig(buildConfig({ fallbackColors: void 0 }));
+        }).not.toThrow();
+    });
+
+    it.each<['light' | 'dark', 'solid' | 'wash']>([
+        ['light', 'solid'],
+        ['light', 'wash'],
+        ['dark', 'solid'],
+        ['dark', 'wash'],
+    ])('rejects an empty fallback %s %s color', (scheme, property) => {
+        expect.hasAssertions();
+
+        const fallbackColors = structuredClone(VALID_FALLBACK_COLORS);
+
+        Reflect.set(fallbackColors[scheme], property, '');
+
+        expect(() => {
+            assertValidScreenChromeConfig(buildConfig({ fallbackColors }));
+        }).toThrow(`fallbackColors.${scheme}.${property} must be a non-empty string`);
+    });
+
+    it('rejects a missing fallback color scheme record with a property-specific error', () => {
+        expect.hasAssertions();
+
+        const fallbackColors = structuredClone(VALID_FALLBACK_COLORS);
+
+        Reflect.deleteProperty(fallbackColors, 'dark');
+
+        expect(() => {
+            assertValidScreenChromeConfig(buildConfig({ fallbackColors }));
+        }).toThrow('fallbackColors.dark.solid must be a non-empty string');
     });
 });
