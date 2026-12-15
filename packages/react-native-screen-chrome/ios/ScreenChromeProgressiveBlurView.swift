@@ -9,6 +9,7 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
   var plateau = 0.0
 
   private let effectView = UIVisualEffectView(effect: UIBlurEffect(style: .regular))
+  private let handoffMaskView = UIImageView()
   private var variableBlurFilter: NSObject?
   private weak var backdropLayer: CALayer?
   private var appliedKey: AppliedBlurKey?
@@ -19,14 +20,24 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
   private static let maskHeight = 256
   private static let maxCachedMasks = 16
   private static let maxBlurRadius = 200.0
+  private static let iosInputRadiusScale = 0.5
+  private static let handoffSigma = 1.0
+  private static let perceptualDecayK = 3.2
+  private static let perceptualDecayFloor = exp(-perceptualDecayK)
+  private static let perceptualDecaySpan = 1.0 - perceptualDecayFloor
   private static var maskCache: [MaskCacheKey: CGImage] = [:]
   private static var maskCacheOrder: [MaskCacheKey] = []
+  private static var handoffMaskCache: [AppliedBlurKey: CGImage] = [:]
+  private static var handoffMaskCacheOrder: [AppliedBlurKey] = []
 
   required init(appContext: AppContext? = nil) {
     super.init(appContext: appContext)
     isUserInteractionEnabled = false
     effectView.frame = bounds
     effectView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    handoffMaskView.frame = effectView.bounds
+    handoffMaskView.contentMode = .scaleToFill
+    effectView.mask = handoffMaskView
     addSubview(effectView)
 
     foregroundObserver = NotificationCenter.default.addObserver(
@@ -78,6 +89,7 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
   override func layoutSubviews() {
     super.layoutSubviews()
     effectView.frame = bounds
+    handoffMaskView.frame = effectView.bounds
     applyIfNeeded()
   }
 
@@ -130,7 +142,14 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
       return
     }
 
-    guard let maskImage = Self.cachedMaskImage(for: maskKey, plateau: clampedPlateau) else {
+    guard
+      let maskImage = Self.cachedMaskImage(for: maskKey, plateau: clampedPlateau),
+      let handoffImage = Self.cachedHandoffMaskImage(
+        for: targetKey,
+        plateau: clampedPlateau,
+        radius: effectiveRadius
+      )
+    else {
       effectView.isHidden = true
       appliedKey = nil
       needsApply = false
@@ -138,9 +157,12 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
     }
 
     effectView.isHidden = false
+    handoffMaskView.image = UIImage(cgImage: handoffImage)
+    handoffMaskView.frame = effectView.bounds
+    effectView.mask = handoffMaskView
     hideOverlaySubviews(keeping: backdropLayer)
 
-    filter.setValue(effectiveRadius, forKey: "inputRadius")
+    filter.setValue(effectiveRadius * Self.iosInputRadiusScale, forKey: "inputRadius")
     filter.setValue(maskImage, forKey: "inputMaskImage")
     filter.setValue(true, forKey: "inputNormalizeEdges")
     backdropLayer.filters = [filter]
@@ -217,24 +239,66 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
     return created
   }
 
+  private static func cachedHandoffMaskImage(
+    for key: AppliedBlurKey,
+    plateau: Double,
+    radius: Double
+  ) -> CGImage? {
+    if let cached = handoffMaskCache[key] {
+      return cached
+    }
+
+    guard let created = makeHandoffMaskImage(isBottom: key.maskKey.isBottom, plateau: plateau, radius: radius) else {
+      return nil
+    }
+
+    if handoffMaskCacheOrder.count >= maxCachedMasks, let oldest = handoffMaskCacheOrder.first {
+      handoffMaskCacheOrder.removeFirst()
+      handoffMaskCache.removeValue(forKey: oldest)
+    }
+
+    handoffMaskCache[key] = created
+    handoffMaskCacheOrder.append(key)
+    return created
+  }
+
+  private static func evaluateWeight(distanceFromEdge: Double, plateau: Double) -> Double {
+    let ramp = 1.0 - plateau
+    if ramp <= 0.0 {
+      return distanceFromEdge < 1.0 ? 1.0 : 0.0
+    }
+    let t = max(0.0, min(1.0, (distanceFromEdge - plateau) / ramp))
+    let smooth = t * t * (3.0 - 2.0 * t)
+    return (exp(-perceptualDecayK * smooth) - perceptualDecayFloor) / perceptualDecaySpan
+  }
+
   private static func makeMaskImage(isBottom: Bool, plateau: Double) -> CGImage? {
+    makeAlphaColumnImage { row, height in
+      let distanceFromEdge = isBottom ? Double(height - 1 - row) / Double(height - 1) : Double(row) / Double(height - 1)
+      return evaluateWeight(distanceFromEdge: distanceFromEdge, plateau: plateau)
+    }
+  }
+
+  private static func makeHandoffMaskImage(isBottom: Bool, plateau: Double, radius: Double) -> CGImage? {
+    let threshold = min(handoffSigma, radius * 0.5)
+    return makeAlphaColumnImage { row, height in
+      let distanceFromEdge = isBottom ? Double(height - 1 - row) / Double(height - 1) : Double(row) / Double(height - 1)
+      let sigma = radius * evaluateWeight(distanceFromEdge: distanceFromEdge, plateau: plateau)
+      if threshold <= 0.0 || sigma >= threshold {
+        return 1.0
+      }
+      let u = max(0.0, min(1.0, sigma / threshold))
+      return u * u * (3.0 - 2.0 * u)
+    }
+  }
+
+  private static func makeAlphaColumnImage(alphaAt: (Int, Int) -> Double) -> CGImage? {
     let height = maskHeight
     var bytes = [UInt8](repeating: 0, count: height * 4)
-    let denom = Double(height - 1)
-    let ramp = 1.0 - plateau
 
     for row in 0..<height {
-      let distanceFromEdge = isBottom ? Double(height - 1 - row) / denom : Double(row) / denom
-      let weight: Double
-      if ramp <= 0.0 {
-        weight = distanceFromEdge < 1.0 ? 1.0 : 0.0
-      } else {
-        let t = max(0.0, min(1.0, (distanceFromEdge - plateau) / ramp))
-        let smooth = t * t * (3.0 - 2.0 * t)
-        let floor = exp(-3.2)
-        weight = (exp(-3.2 * smooth) - floor) / (1.0 - floor)
-      }
-      bytes[row * 4 + 3] = UInt8(max(0, min(255, Int((weight * 255.0).rounded()))))
+      let alpha = alphaAt(row, height)
+      bytes[row * 4 + 3] = UInt8(max(0, min(255, Int((alpha * 255.0).rounded()))))
     }
 
     let colorSpace = CGColorSpaceCreateDeviceRGB()

@@ -56,6 +56,8 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
   private var verticalShader: RuntimeShader? = null
 
   private var captureScale = 0.5f
+  private var captureScaleX = 0.5f
+  private var captureScaleY = 0.5f
   private var marginPx = 0
   private var captureWidthPx = 0
   private var captureHeightPx = 0
@@ -223,15 +225,19 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
 
     if (useAgsl()) {
       captureScale = if (sigmaPx <= 24f) 0.5f else 1f / 3f
-      captureWidthPx = max(1, ceil(width * captureScale).toInt())
-      captureHeightPx = max(1, ceil((height + marginPx) * captureScale).toInt())
+      captureWidthPx = max(1, (width * captureScale).toInt())
+      captureHeightPx = max(1, ((height + marginPx) * captureScale).toInt())
+      captureScaleX = captureWidthPx.toFloat() / width.toFloat()
+      captureScaleY = captureHeightPx.toFloat() / (height + marginPx).toFloat()
       configureAgslEffect(sigmaPx, clampedPlateau)
     }
 
     if (!useAgsl()) {
       captureScale = 0.5f
-      captureWidthPx = max(1, ceil(width * captureScale).toInt())
-      captureHeightPx = max(1, ceil((height + marginPx) * captureScale).toInt())
+      captureWidthPx = max(1, (width * captureScale).toInt())
+      captureHeightPx = max(1, ((height + marginPx) * captureScale).toInt())
+      captureScaleX = captureWidthPx.toFloat() / width.toFloat()
+      captureScaleY = captureHeightPx.toFloat() / (height + marginPx).toFloat()
       configureCascadeEffects(sigmaPx, clampedPlateau)
     }
   }
@@ -242,26 +248,24 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
       val hShader = horizontalShader ?: RuntimeShader(VARIABLE_GAUSSIAN_AGSL).also { horizontalShader = it }
       val vShader = verticalShader ?: RuntimeShader(VARIABLE_GAUSSIAN_AGSL).also { verticalShader = it }
 
-      val lowSigma = sigmaPx * captureScale
-      val lowBandHeight = height * captureScale
+      val lowSigmaX = sigmaPx * captureScaleX
+      val lowSigmaY = sigmaPx * captureScaleY
+      val lowBandHeight = height * captureScaleY
       val plateauEnd = clampedPlateau * lowBandHeight
       val rampEnd = lowBandHeight
-      val fromTop = if (position == "bottom") 0f else 1f
-      val fadeSigma = max(0.45f, 0.5f * resources.displayMetrics.density * captureScale)
+      val fadeSigma = max(0.45f, 0.5f * resources.displayMetrics.density * captureScaleY)
 
       hShader.setFloatUniform("size", captureWidthPx.toFloat(), captureHeightPx.toFloat())
-      hShader.setFloatUniform("sigmaMax", lowSigma)
+      hShader.setFloatUniform("sigmaMax", lowSigmaX)
       hShader.setFloatUniform("plateauEnd", plateauEnd)
       hShader.setFloatUniform("rampEnd", rampEnd)
-      hShader.setFloatUniform("fromTop", fromTop)
       hShader.setFloatUniform("fadeSigma", 0f)
       hShader.setFloatUniform("axis", 1f, 0f)
 
       vShader.setFloatUniform("size", captureWidthPx.toFloat(), captureHeightPx.toFloat())
-      vShader.setFloatUniform("sigmaMax", lowSigma)
+      vShader.setFloatUniform("sigmaMax", lowSigmaY)
       vShader.setFloatUniform("plateauEnd", plateauEnd)
       vShader.setFloatUniform("rampEnd", rampEnd)
-      vShader.setFloatUniform("fromTop", fromTop)
       vShader.setFloatUniform("fadeSigma", fadeSigma)
       vShader.setFloatUniform("axis", 0f, 1f)
 
@@ -377,9 +381,10 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
   private fun recordIntoNode(node: RenderNode, root: ViewGroup, isBottom: Boolean) {
     val canvas = node.beginRecording(captureWidthPx, captureHeightPx)
     try {
-      canvas.scale(captureScale, captureScale)
+      canvas.scale(captureScaleX, captureScaleY)
       if (isBottom) {
-        canvas.translate(0f, marginPx.toFloat())
+        canvas.scale(1f, -1f)
+        canvas.translate(0f, -height.toFloat())
       }
       canvas.concat(rootToSelfMatrix)
       canvas.clipRect(bandRectInRoot)
@@ -395,9 +400,10 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
     val saveCount = canvas.save()
     canvas.clipRect(0, 0, width, height)
     if (position == "bottom") {
-      canvas.translate(0f, -marginPx.toFloat())
+      canvas.translate(0f, height.toFloat())
+      canvas.scale(1f, -1f)
     }
-    canvas.scale(1f / captureScale, 1f / captureScale)
+    canvas.scale(1f / captureScaleX, 1f / captureScaleY)
     canvas.drawRenderNode(node)
     canvas.restoreToCount(saveCount)
   }
@@ -415,9 +421,10 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
       val drawSave = canvas.save()
       canvas.clipRect(0, 0, width, height)
       if (isBottom) {
-        canvas.translate(0f, -marginPx.toFloat())
+        canvas.translate(0f, fullHeight)
+        canvas.scale(1f, -1f)
       }
-      canvas.scale(1f / captureScale, 1f / captureScale)
+      canvas.scale(1f / captureScaleX, 1f / captureScaleY)
       canvas.drawRenderNode(nodes[index])
       canvas.restoreToCount(drawSave)
       canvas.drawRect(0f, 0f, fullWidth, fullHeight, paints[index])
@@ -600,14 +607,12 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
       uniform float sigmaMax;
       uniform float plateauEnd;
       uniform float rampEnd;
-      uniform float fromTop;
       uniform float fadeSigma;
       uniform float2 axis;
 
       float sigmaAt(float y) {
-        float d = fromTop > 0.5 ? y : (size.y - y);
         float ramp = max(0.001, rampEnd - plateauEnd);
-        float t = clamp((d - plateauEnd) / ramp, 0.0, 1.0);
+        float t = clamp((y - plateauEnd) / ramp, 0.0, 1.0);
         float smooth = t * t * (3.0 - 2.0 * t);
         float floorVal = exp(-3.2);
         return sigmaMax * ((exp(-3.2 * smooth) - floorVal) / (1.0 - floorVal));
