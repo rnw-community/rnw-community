@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
 import { SCREEN_CHROME_DEFAULT_CONFIG } from '../../constant/screen-chrome-default-config.constant';
 
@@ -6,6 +6,10 @@ import { mergeScreenChromeConfig } from './merge-screen-chrome-config.util';
 
 const OVERRIDDEN_HEADER_HEIGHT = 72;
 const COLLAPSED_HEADER_HEIGHT = 44;
+
+afterEach(() => {
+    jest.restoreAllMocks();
+});
 
 describe('mergeScreenChromeConfig', () => {
     it('uses defaults when overrides are omitted', () => {
@@ -111,5 +115,31 @@ describe('mergeScreenChromeConfig', () => {
 
         expect(config.maskStops.top[0]).not.toBe(SCREEN_CHROME_DEFAULT_CONFIG.maskStops.top[0]);
         expect(config.maskStops.bottom[0.75]).not.toBe(overrideStop);
+    });
+
+    it('deep merges fallback colors without deleting sibling schemes or values', () => {
+        expect.hasAssertions();
+
+        const config = mergeScreenChromeConfig({ fallbackColors: { dark: { solid: 'rgba(0,0,0,0.95)' } } });
+
+        expect(config.fallbackColors?.dark).toEqual({
+            ...SCREEN_CHROME_DEFAULT_CONFIG.fallbackColors?.dark,
+            solid: 'rgba(0,0,0,0.95)',
+        });
+        expect(config.fallbackColors?.light).toEqual(SCREEN_CHROME_DEFAULT_CONFIG.fallbackColors?.light);
+    });
+
+    it('resolves the default fallback colors when overrides are omitted', () => {
+        expect.hasAssertions();
+
+        expect(mergeScreenChromeConfig().fallbackColors).toEqual(SCREEN_CHROME_DEFAULT_CONFIG.fallbackColors);
+    });
+
+    it('omits fallback colors when the defaults declare none', () => {
+        expect.hasAssertions();
+
+        jest.replaceProperty(SCREEN_CHROME_DEFAULT_CONFIG, 'fallbackColors', void 0);
+
+        expect(mergeScreenChromeConfig().fallbackColors).toBeUndefined();
     });
 });

@@ -27,6 +27,9 @@ const HALF_OPACITY = 0.5;
 const SNAP_CONFIG = { snapToCollapse: true };
 const FADE_SCROLL_ANIMATION = { opacityInputRange: [0, 80] as const };
 
+jest.mock('../edge-fade/hooks/use-edge-fade-reduced-transparency.hook', () => ({
+    useEdgeFadeReducedTransparency: () => false,
+}));
 jest.mock('react-native-safe-area-context', () => ({
     useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
 }));

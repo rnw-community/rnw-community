@@ -9,9 +9,10 @@ import type { ScreenChromeColorScheme } from '../type/screen-chrome-color-scheme
  * @see https://github.com/rnw-community/rnw-community/tree/master/packages/react-native-screen-chrome#screenchromeconfigoverridesinterface
  */
 export interface ScreenChromeConfigOverridesInterface extends Partial<
-    Omit<ScreenChromeConfigInterface, 'colors' | 'maskStops'>
+    Omit<ScreenChromeConfigInterface, 'colors' | 'fallbackColors' | 'maskStops'>
 > {
     readonly colors?: Partial<Readonly<Record<ScreenChromeColorScheme, Partial<ScreenChromeColorSetInterface>>>>;
+    readonly fallbackColors?: Partial<Readonly<Record<ScreenChromeColorScheme, Partial<ScreenChromeColorSetInterface>>>>;
     readonly maskStops?: Partial<
         Readonly<Record<EdgeFadePosition, Readonly<Record<number, ScreenChromeMaskStopInterface>>>>
     >;

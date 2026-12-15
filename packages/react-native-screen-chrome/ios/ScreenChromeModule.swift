@@ -15,7 +15,7 @@ public class ScreenChromeModule: Module {
         view.plateau = plateau
       }
       OnViewDidUpdateProps { view in
-        view.applyBlur()
+        view.setNeedsApply()
       }
     }
   }

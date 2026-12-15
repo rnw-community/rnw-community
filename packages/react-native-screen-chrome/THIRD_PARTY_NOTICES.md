@@ -1,6 +1,6 @@
 # Third-party notices
 
-`ios/ScreenChromeProgressiveBlurView.swift` and `android/src/main/java/com/rnwcommunity/screenchrome/ScreenChromeProgressiveBlurView.kt` adapt code from [@sbaiahmed1/react-native-blur](https://github.com/sbaiahmed1/react-native-blur), licensed as follows:
+`ios/ScreenChromeProgressiveBlurView.swift` adapts runtime `CAFilter` lookup concepts from [@sbaiahmed1/react-native-blur](https://github.com/sbaiahmed1/react-native-blur), licensed as follows:
 
 ```text
 MIT License

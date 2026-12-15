@@ -1,13 +1,44 @@
+import { getEdgeFadeSigmaAtDistance } from '../get-edge-fade-sigma-at-distance/get-edge-fade-sigma-at-distance.util';
+
 import type { EdgeFadePosition } from '../../edge-fade-position.type';
 import type { WebEdgeFadeStyleInterface } from '../../web-edge-fade-style.interface';
 
-const MASK_STEPS = 24;
+const MINIMUM_LAYER_SIGMA = 0.75;
+const MIN_LAYERS = 3;
+const MAX_LAYERS = 6;
+const TRANSITION_STEPS = 12;
 const SATURATION = 1.08;
-const EDGE_PADDING_RADII = 2;
-const OPPOSITE_EDGE = { top: 'bottom', bottom: 'top' } as const;
+const INNER_PADDING_SIGMAS = 3;
+const BISECTION_STEPS = 24;
 const MASK_DIRECTION = { top: 'to bottom', bottom: 'to top' } as const;
 
 const toPercent = (fraction: number): string => `${Number((fraction * 100).toFixed(4))}%`;
+const toPx = (value: number): string => `${Number(value.toFixed(3))}px`;
+
+const findDistanceForSigma = (targetSigma: number, bandHeight: number, plateau: number, radius: number): number => {
+    if (targetSigma <= 0) {
+        return bandHeight;
+    }
+
+    if (targetSigma >= radius) {
+        return plateau * bandHeight;
+    }
+
+    let low = plateau * bandHeight;
+    let high = bandHeight;
+
+    for (let step = 0; step < BISECTION_STEPS; step += 1) {
+        const mid = (low + high) / 2;
+
+        if (getEdgeFadeSigmaAtDistance(mid, bandHeight, plateau, radius) > targetSigma) {
+            low = mid;
+        } else {
+            high = mid;
+        }
+    }
+
+    return (low + high) / 2;
+};
 
 export const getWebEdgeFadeBlurLayers = (
     position: EdgeFadePosition,
@@ -15,25 +46,43 @@ export const getWebEdgeFadeBlurLayers = (
     height: number,
     plateau: number
 ): readonly WebEdgeFadeStyleInterface[] => {
-    const padding = (EDGE_PADDING_RADII * radius) / height;
-    const stops = Array.from({ length: MASK_STEPS + 1 }, (_, step) => {
-        const progress = step / MASK_STEPS;
-        const opacity = Number(((1 - progress) ** 2).toFixed(4));
-        const offset = (plateau + (1 - plateau) * progress) / (1 + padding);
+    if (radius <= 0 || height <= 0) {
+        return [];
+    }
 
-        return `rgba(0,0,0,${opacity}) ${toPercent(offset)}`;
-    });
-    const maskImage = `linear-gradient(${MASK_DIRECTION[position]}, #000000 0%, ${stops.join(', ')})`;
-    const backdropFilter = `blur(${radius}px) saturate(${SATURATION})`;
+    const layerCount = Math.max(MIN_LAYERS, Math.min(MAX_LAYERS, 1 + Math.ceil(Math.log2(radius / MINIMUM_LAYER_SIGMA))));
 
-    return [
-        {
-            [position]: '0%',
-            [OPPOSITE_EDGE[position]]: toPercent(-padding),
+    return Array.from({ length: layerCount }, (_, index) => {
+        const cumulativeSigma = radius * 2 ** (index + 1 - layerCount);
+        const previousSigma = index === 0 ? 0 : radius * 2 ** (index - layerCount);
+        const incrementalSigma = Math.sqrt(cumulativeSigma ** 2 - previousSigma ** 2);
+        const transitionStart = findDistanceForSigma(cumulativeSigma, height, plateau, radius);
+        const transitionEnd = findDistanceForSigma(previousSigma, height, plateau, radius);
+        const layerHeight = Math.max(1, Math.ceil(transitionEnd + INNER_PADDING_SIGMAS * incrementalSigma));
+        const transitionStops = Array.from({ length: TRANSITION_STEPS + 1 }, (__, step) => {
+            const distance = transitionStart + ((transitionEnd - transitionStart) * step) / TRANSITION_STEPS;
+            const sigma = getEdgeFadeSigmaAtDistance(distance, height, plateau, radius);
+            const weight = Math.max(0, Math.min(1, (sigma ** 2 - previousSigma ** 2) / incrementalSigma ** 2));
+            const opacity = Number(weight.toFixed(4));
+
+            return `rgba(0,0,0,${opacity}) ${toPercent(distance / layerHeight)}`;
+        });
+        const maskImage = `linear-gradient(${MASK_DIRECTION[position]}, ${[
+            ...(transitionStart > 0 ? ['#000000 0%'] : []),
+            ...transitionStops,
+            `rgba(0,0,0,0) ${toPercent(transitionEnd / layerHeight)}`,
+            'rgba(0,0,0,0) 100%',
+        ].join(', ')})`;
+        const backdropFilter =
+            index === 0 ? `blur(${toPx(incrementalSigma)}) saturate(${SATURATION})` : `blur(${toPx(incrementalSigma)})`;
+
+        return {
+            [position]: 0,
+            height: layerHeight,
             backdropFilter,
             WebkitBackdropFilter: backdropFilter,
             maskImage,
             WebkitMaskImage: maskImage,
-        },
-    ];
+        };
+    });
 };

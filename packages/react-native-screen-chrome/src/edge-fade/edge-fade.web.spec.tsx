@@ -3,7 +3,8 @@ import { render } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { EDGE_FADE_FULL_BLUR_FRACTION } from '../constant/edge-fade-full-blur-fraction.constant';
+import { isDefined } from '@rnw-community/shared';
+
 import { SCREEN_CHROME_DEFAULT_CONFIG } from '../constant/screen-chrome-default-config.constant.web';
 
 import { EdgeFade } from './edge-fade.web';
@@ -14,6 +15,7 @@ import type { WebEdgeFadeStyleInterface } from './web-edge-fade-style.interface'
 import type { StyleProp } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 
+let mockReducedTransparency = false;
 const mockScrollY = { get: jest.fn(() => 0) };
 const mockContext: {
     colorScheme: 'light';
@@ -28,26 +30,38 @@ const mockContext: {
 jest.mock('react-native-safe-area-context', () => ({
     useSafeAreaInsets: () => ({ top: 10, right: 20, bottom: 30, left: 40 }),
 }));
+jest.mock('./hooks/use-edge-fade-reduced-transparency.hook', () => ({
+    useEdgeFadeReducedTransparency: () => mockReducedTransparency,
+}));
 jest.mock('../hooks/use-screen-chrome/use-screen-chrome.hook', () => ({ useScreenChrome: () => mockContext }));
 jest.mock('@rnw-community/react-native-collapsible-header', () => ({
     useCollapsibleHeaderScroll: () => ({ scrollY: mockScrollY }),
 }));
 
 beforeEach(() => {
+    mockReducedTransparency = false;
     mockContext.renderEdgeFadeBand = void 0;
     mockScrollY.get.mockReturnValue(0);
 });
 
 const WEB_TOP_BAND = 86;
-const WEB_TOP_RADIUS = 22.5;
+const WEB_TOP_RADIUS = 18;
+const WEB_TOP_PLATEAU = 10 / WEB_TOP_BAND;
 const TALL_CHROME = 60;
-const QUARTER_FRACTION = 0.25;
-const HALF_FRACTION = 0.5;
-const THREE_QUARTER_FRACTION = 0.75;
-const MASK_STOP_FRACTIONS = [0, QUARTER_FRACTION, HALF_FRACTION, THREE_QUARTER_FRACTION, 1] as const;
-const TOP_EDGE_MASK =
-    'linear-gradient(to bottom, #000000 8%, rgba(0,0,0,0.56) 31%, rgba(0,0,0,0.25) 54%, rgba(0,0,0,0.06) 77%, transparent 100%)';
-const TOP_WASH = 'linear-gradient(to bottom, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.08) 100%)';
+const MASK_STOP_COUNT = 9;
+const MASK_STOP_FRACTIONS = Array.from({ length: MASK_STOP_COUNT }, (_, index) => index / (MASK_STOP_COUNT - 1));
+const TOP_MASK_COLORS = [
+    '#000000',
+    'rgba(0,0,0,0.984)',
+    'rgba(0,0,0,0.896)',
+    'rgba(0,0,0,0.727)',
+    'rgba(0,0,0,0.5)',
+    'rgba(0,0,0,0.273)',
+    'rgba(0,0,0,0.104)',
+    'rgba(0,0,0,0.016)',
+    'transparent',
+];
+const WEB_TOP_BLUR_LAYERS = getWebEdgeFadeBlurLayers('top', WEB_TOP_RADIUS, WEB_TOP_BAND, WEB_TOP_PLATEAU);
 
 type HostInstance = ReturnType<ReturnType<typeof render>['getByTestId']>;
 
@@ -57,12 +71,19 @@ const flattenStyle = ({ props: { style } }: HostInstance): WebEdgeFadeStyleInter
 const getLayerStyles = (root: HostInstance): WebEdgeFadeStyleInterface[] =>
     root.findAll(node => typeof node.type === 'string' && node !== root).map(flattenStyle);
 
+const getBlurLayerStyles = (root: HostInstance): WebEdgeFadeStyleInterface[] =>
+    getLayerStyles(root).filter(({ backdropFilter }) => isDefined(backdropFilter));
+
+const getWashStyle = (root: HostInstance): WebEdgeFadeStyleInterface | undefined =>
+    getLayerStyles(root).find(({ backgroundImage }) => isDefined(backgroundImage));
+
 describe('EdgeFade web', () => {
-    it('renders the web defaults as edge-anchored progressive blur layers under a masked wash', () => {
+    it('renders the web defaults as an edge-anchored blur cascade under a plateau-aligned masked wash', () => {
         expect.hasAssertions();
 
         const screen = render(<EdgeFade testID="top-fade" position="top" />);
         const fade = screen.getByTestId('top-fade', { includeHiddenElements: true });
+        const wash = getWashStyle(fade);
 
         expect(fade).toHaveProp('pointerEvents', 'none');
         expect(fade).toHaveProp('aria-hidden', true);
@@ -71,37 +92,33 @@ describe('EdgeFade web', () => {
             left: 0,
             right: 0,
             zIndex: 2,
-            height: 86,
+            height: WEB_TOP_BAND,
             top: 0,
         });
-        expect(getLayerStyles(fade).map(({ backdropFilter }) => backdropFilter)).toEqual([
-            'blur(22.5px) saturate(1.08)',
-            void 0,
-        ]);
-        expect(getLayerStyles(fade)[1]).toEqual({
+        expect(getBlurLayerStyles(fade).map(({ backdropFilter }) => backdropFilter)).toEqual(
+            WEB_TOP_BLUR_LAYERS.map(({ backdropFilter }) => backdropFilter)
+        );
+        expect(getBlurLayerStyles(fade)[0].backdropFilter).toContain('saturate(1.08)');
+        expect(wash).toMatchObject({
             position: 'absolute',
-            left: 0,
-            right: 0,
             top: 0,
             bottom: 0,
-            maskImage: TOP_EDGE_MASK,
-            WebkitMaskImage: TOP_EDGE_MASK,
-            backgroundImage: TOP_WASH,
+            backgroundImage: expect.stringMatching(
+                /^linear-gradient\(to bottom, rgba\(255,255,255,0\.52\) 0%, rgba\(255,255,255,0\.52\) 11\.6279%, rgba\(255,255,255,0\.08\) 100%\)$/u
+            ),
         });
+        expect(wash?.maskImage).toMatch(/^linear-gradient\(to bottom, #000000 11\.6279%, /u);
     });
 
-    it('keeps the full-blur fraction whatever chrome height it is given', () => {
+    it('keeps the safe-area plateau whatever chrome height it is given', () => {
         expect.hasAssertions();
 
         const screen = render(<EdgeFade testID="top-fade" position="top" chromeHeight={TALL_CHROME} />);
         const fade = screen.getByTestId('top-fade', { includeHiddenElements: true });
 
-        expect(getLayerStyles(fade).map(({ maskImage }) => maskImage)).toEqual([
-            ...getWebEdgeFadeBlurLayers('top', WEB_TOP_RADIUS, WEB_TOP_BAND, EDGE_FADE_FULL_BLUR_FRACTION).map(
-                ({ maskImage }) => maskImage
-            ),
-            TOP_EDGE_MASK,
-        ]);
+        expect(getBlurLayerStyles(fade).map(({ maskImage }) => maskImage)).toEqual(
+            WEB_TOP_BLUR_LAYERS.map(({ maskImage }) => maskImage)
+        );
     });
 
     it('fades every band layer by scroll instead of the container, keeping explicit zero blur and consumer styles', () => {
@@ -124,11 +141,26 @@ describe('EdgeFade web', () => {
 
         expect(fade).toHaveStyle({ height: 80, bottom: 0, zIndex: 9 });
         expect(flattenStyle(fade)).not.toHaveProperty('opacity');
-        expect(layers.map(({ opacity }) => opacity)).toEqual([0.5, 0.5]);
-        expect(layers[0]).toHaveProperty('backdropFilter', 'blur(8px) saturate(1.08)');
-        expect(layers[1]).toMatchObject({
-            backgroundImage: 'linear-gradient(to bottom, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.42) 100%)',
+        expect(layers.length).toBeGreaterThan(1);
+        expect(layers.map(({ opacity }) => opacity)).toEqual(layers.map(() => 0.5));
+        expect(getBlurLayerStyles(fade)[0].backdropFilter).toMatch(/^blur\(/u);
+        expect(getWashStyle(fade)).toMatchObject({
+            backgroundImage: expect.stringContaining('rgba(255,255,255,0.08) 0%'),
         });
+    });
+
+    it('renders no blur layers and paints the fallback scrim under reduced transparency', () => {
+        expect.hasAssertions();
+
+        mockReducedTransparency = true;
+
+        const screen = render(<EdgeFade testID="top-fade" position="top" />);
+        const fade = screen.getByTestId('top-fade', { includeHiddenElements: true });
+
+        expect(getBlurLayerStyles(fade)).toEqual([]);
+        expect(getWashStyle(fade)?.backgroundImage).toBe(
+            'linear-gradient(to bottom, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.92) 11.6279%, rgba(255,255,255,0.18) 100%)'
+        );
     });
 });
 
@@ -163,10 +195,8 @@ describe('EdgeFade web band renderer', () => {
                     SCREEN_CHROME_DEFAULT_CONFIG.colors.light.solid,
                     SCREEN_CHROME_DEFAULT_CONFIG.colors.light.wash,
                 ],
-                maskColors: ['#000000', 'rgba(0,0,0,0.56)', 'rgba(0,0,0,0.25)', 'rgba(0,0,0,0.06)', 'transparent'],
-                maskLocations: MASK_STOP_FRACTIONS.map(
-                    fraction => EDGE_FADE_FULL_BLUR_FRACTION + (1 - EDGE_FADE_FULL_BLUR_FRACTION) * fraction
-                ),
+                maskColors: TOP_MASK_COLORS,
+                maskLocations: MASK_STOP_FRACTIONS.map(fraction => WEB_TOP_PLATEAU + (1 - WEB_TOP_PLATEAU) * fraction),
             })
         );
         expect(fade).toHaveProp('aria-hidden', true);
@@ -191,14 +221,37 @@ describe('EdgeFade web band renderer', () => {
             render(<View testID="default-band">{defaultBand}</View>).getByTestId('default-band')
         );
 
-        expect(blurLayers).toHaveLength(2);
+        expect(blurLayers).toHaveLength(WEB_TOP_BLUR_LAYERS.length + 1);
         expect(blurLayers[0]).toEqual({ flex: 1 });
-        expect(blurLayers[1]).toHaveProperty('backdropFilter', 'blur(22.5px) saturate(1.08)');
-        expect(defaultBandLayers).toHaveLength(3);
-        expect(defaultBandLayers[1]).toHaveProperty('backdropFilter', 'blur(22.5px) saturate(1.08)');
-        expect(defaultBandLayers[2]).toMatchObject({ maskImage: TOP_EDGE_MASK, backgroundImage: TOP_WASH });
+        expect(blurLayers[1]).toHaveProperty('backdropFilter', WEB_TOP_BLUR_LAYERS[0].backdropFilter);
+        expect(defaultBandLayers).toHaveLength(WEB_TOP_BLUR_LAYERS.length + 2);
+        expect(defaultBandLayers[1]).toHaveProperty('backdropFilter', WEB_TOP_BLUR_LAYERS[0].backdropFilter);
+        expect(defaultBandLayers[defaultBandLayers.length - 1]).toMatchObject({
+            maskImage: expect.stringMatching(/^linear-gradient\(to bottom, #000000 11\.6279%, /u),
+            backgroundImage: expect.stringContaining('rgba(255,255,255,0.52) 11.6279%'),
+        });
     });
 
+    it('hands an empty blur and the fallback colors to the renderer under reduced transparency', () => {
+        expect.hasAssertions();
+
+        mockReducedTransparency = true;
+
+        const renderBand = jest.fn<EdgeFadeBandRenderer>(() => null);
+
+        render(<EdgeFade position="top" renderBand={renderBand} />);
+
+        const [[{ blur, washColors }]] = renderBand.mock.calls;
+
+        expect(washColors).toEqual([
+            SCREEN_CHROME_DEFAULT_CONFIG.fallbackColors?.light.solid,
+            SCREEN_CHROME_DEFAULT_CONFIG.fallbackColors?.light.wash,
+        ]);
+        expect(getLayerStyles(render(<View testID="blur">{blur}</View>).getByTestId('blur'))).toEqual([{ flex: 1 }]);
+    });
+});
+
+describe('EdgeFade web band renderer provider integration', () => {
     it('inherits the provider renderer and prefers the per-instance renderer over it', () => {
         expect.hasAssertions();
 
@@ -228,6 +281,6 @@ describe('EdgeFade web band renderer', () => {
 
         const layers = getLayerStyles(screen.getByTestId('external-fade', { includeHiddenElements: true }));
 
-        expect(layers.map(({ opacity }) => opacity)).toEqual([0.5, 0.5]);
+        expect(layers.map(({ opacity }) => opacity)).toEqual(layers.map(() => 0.5));
     });
 });

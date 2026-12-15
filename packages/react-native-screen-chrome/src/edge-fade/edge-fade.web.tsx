@@ -5,14 +5,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { isDefined } from '@rnw-community/shared';
 
-import { EDGE_FADE_FULL_BLUR_FRACTION } from '../constant/edge-fade-full-blur-fraction.constant';
 import { useScreenChrome } from '../hooks/use-screen-chrome/use-screen-chrome.hook';
 
 import { EdgeFadeWebBand } from './edge-fade-web-band';
 import { edgeFadeStyles } from './edge-fade.styles';
 import { useEdgeFadeOpacityStyle } from './hooks/use-edge-fade-opacity-style.hook';
+import { useEdgeFadeReducedTransparency } from './hooks/use-edge-fade-reduced-transparency.hook';
 import { getEdgeFadeBandMetrics } from './util/edge-fade-get-band-metrics/edge-fade-get-band-metrics.util';
 import { getEdgeFadeBlurRadius } from './util/get-edge-fade-blur-radius/get-edge-fade-blur-radius.util';
+import { getEdgeFadePlateau } from './util/get-edge-fade-plateau/get-edge-fade-plateau.util';
+import { getEdgeFadeVisualConfig } from './util/get-edge-fade-visual-config/get-edge-fade-visual-config.util';
 import { getEdgeFadeVisuals } from './util/get-edge-fade-visuals/get-edge-fade-visuals.util';
 import { getWebEdgeFadeBlurLayers } from './util/get-web-edge-fade-blur-layers/get-web-edge-fade-blur-layers.util';
 import { getWebEdgeFadeVisualStyle } from './util/get-web-edge-fade-visual-style/get-web-edge-fade-visual-style.util';
@@ -38,11 +40,14 @@ export const EdgeFade = ({
 }: EdgeFadePropsInterface): ReactNode => {
     const { config, colorScheme, renderEdgeFadeBand } = useScreenChrome();
     const insets = useSafeAreaInsets();
+    const isReducedTransparency = useEdgeFadeReducedTransparency();
     const animatedStyle = useEdgeFadeOpacityStyle(scrollAnimation?.opacityInputRange);
     const metrics = getEdgeFadeBandMetrics(position, height, config, insets);
     const radius = getEdgeFadeBlurRadius(intensity, scrollAnimation, config);
-    const washStyle = getWebEdgeFadeVisualStyle(position, colorScheme, config, EDGE_FADE_FULL_BLUR_FRACTION);
-    const blurLayers = getWebEdgeFadeBlurLayers(position, radius, metrics.height, EDGE_FADE_FULL_BLUR_FRACTION);
+    const plateau = getEdgeFadePlateau(metrics.height, insets[position], radius);
+    const visualConfig = getEdgeFadeVisualConfig(config, isReducedTransparency);
+    const washStyle = getWebEdgeFadeVisualStyle(position, colorScheme, visualConfig, plateau);
+    const blurLayers = isReducedTransparency ? [] : getWebEdgeFadeBlurLayers(position, radius, metrics.height, plateau);
     const renderResolvedBand = renderBand ?? renderEdgeFadeBand;
 
     if (!isDefined(renderResolvedBand)) {
@@ -64,7 +69,7 @@ export const EdgeFade = ({
                 position,
                 colorScheme,
                 height: metrics.height,
-                ...getEdgeFadeVisuals(position, colorScheme, config, EDGE_FADE_FULL_BLUR_FRACTION),
+                ...getEdgeFadeVisuals(position, colorScheme, visualConfig, plateau),
                 blur: (
                     <View style={edgeFadeStyles.fill}>
                         <EdgeFadeWebBand blurLayers={blurLayers} />

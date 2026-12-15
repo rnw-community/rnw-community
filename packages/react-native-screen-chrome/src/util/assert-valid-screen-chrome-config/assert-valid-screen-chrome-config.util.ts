@@ -67,9 +67,13 @@ const assertThresholdOrder = (config: ScreenChromeConfigInterface): void => {
     }
 };
 
-const assertColorSet = (scheme: ScreenChromeColorScheme, colors: ScreenChromeColorSetInterface | undefined): void => {
-    assertNonEmptyString(`colors.${scheme}.solid`, colors?.solid);
-    assertNonEmptyString(`colors.${scheme}.wash`, colors?.wash);
+const assertColorSet = (
+    prefix: string,
+    scheme: ScreenChromeColorScheme,
+    colors: ScreenChromeColorSetInterface | undefined
+): void => {
+    assertNonEmptyString(`${prefix}.${scheme}.solid`, colors?.solid);
+    assertNonEmptyString(`${prefix}.${scheme}.wash`, colors?.wash);
 };
 
 const assertMaskStopPosition = (position: EdgeFadePosition, stopPosition: string): void => {
@@ -104,8 +108,12 @@ export const assertValidScreenChromeConfig = (config: ScreenChromeConfigInterfac
     assertNumberConfig(config);
     assertCollapsedHeaderHeight(config);
     assertThresholdOrder(config);
-    assertColorSet('light', config.colors.light);
-    assertColorSet('dark', config.colors.dark);
+    assertColorSet('colors', 'light', config.colors.light);
+    assertColorSet('colors', 'dark', config.colors.dark);
+    if (isDefined(config.fallbackColors)) {
+        assertColorSet('fallbackColors', 'light', config.fallbackColors.light);
+        assertColorSet('fallbackColors', 'dark', config.fallbackColors.dark);
+    }
     assertMaskStops('top', config.maskStops.top);
     assertMaskStops('bottom', config.maskStops.bottom);
 };
