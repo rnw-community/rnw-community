@@ -21,10 +21,10 @@ import android.view.ViewTreeObserver
 import android.widget.HorizontalScrollView
 import android.widget.ScrollView
 import androidx.annotation.RequiresApi
-import com.facebook.react.uimanager.ReactOverflowView
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.views.ExpoView
 import java.lang.ref.WeakReference
+import java.lang.reflect.Method
 import kotlin.math.ceil
 import kotlin.math.exp
 import kotlin.math.max
@@ -529,19 +529,29 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
     if (view.clipToOutline || view is ScrollView || view is HorizontalScrollView) {
       return true
     }
-    if (view is ReactOverflowView) {
-      val overflow = view.overflow
-      return overflow == "hidden" || overflow == "scroll"
-    }
-    return false
+    val overflow = readOverflow(view)
+    return overflow == "hidden" || overflow == "scroll"
   }
 
   private fun shouldClipGroupChildren(group: ViewGroup): Boolean {
-    if (group is ReactOverflowView) {
-      val overflow = group.overflow
+    val overflow = readOverflow(group)
+    if (overflow != null) {
       return overflow == "hidden" || overflow == "scroll"
     }
     return group.clipChildren
+  }
+
+  private fun readOverflow(view: View): String? {
+    val viewClass = view.javaClass
+    val method = if (overflowMethodCache.containsKey(viewClass)) {
+      overflowMethodCache[viewClass]
+    } else {
+      val resolved = runCatching { viewClass.getMethod("getOverflow") }.getOrNull()
+      overflowMethodCache[viewClass] = resolved
+      resolved
+    } ?: return null
+
+    return runCatching { method.invoke(view) as? String }.getOrNull()
   }
 
   private fun hasNonZeroZ(group: ViewGroup, count: Int): Boolean {
@@ -574,6 +584,7 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
 
   private companion object {
     var capturingView: ScreenChromeProgressiveBlurView? = null
+    val overflowMethodCache = HashMap<Class<*>, Method?>(8)
 
     const val CASCADE_LEVELS = 5
     const val CASCADE_MASK_STOPS = 16
