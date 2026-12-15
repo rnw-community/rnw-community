@@ -517,13 +517,21 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
 
       val childSave = canvas.save()
       applyChildTransform(canvas, child)
-      if (clipsChildren || shouldClipGroupBounds(child)) {
+      val clipsBounds = clipsChildren || shouldClipGroupBounds(child)
+      if (clipsBounds) {
         canvas.clipRect(0, 0, child.width, child.height)
       }
       child.clipBounds?.let { canvas.clipRect(it) }
-      if (!canvas.quickReject(0f, 0f, child.width.toFloat(), child.height.toFloat())) {
+      val clipsSelf = clipsBounds || child.clipBounds != null
+      val shouldDraw = !clipsSelf || !canvas.quickReject(0f, 0f, child.width.toFloat(), child.height.toFloat())
+      if (shouldDraw) {
         if (child.alpha < 1f) {
-          canvas.saveLayerAlpha(0f, 0f, child.width.toFloat(), child.height.toFloat(), (child.alpha * 255f).roundToInt())
+          val alphaInt = (child.alpha * 255f).roundToInt()
+          if (clipsSelf) {
+            canvas.saveLayerAlpha(0f, 0f, child.width.toFloat(), child.height.toFloat(), alphaInt)
+          } else {
+            canvas.saveLayerAlpha(null, alphaInt)
+          }
         }
         if (child.scrollX != 0 || child.scrollY != 0) {
           canvas.translate(-child.scrollX.toFloat(), -child.scrollY.toFloat())

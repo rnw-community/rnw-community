@@ -257,19 +257,17 @@ const checkScreenBackground = (capture, background, geometry, name, sampleStep =
     for (const edge of edgeRows) {
         const firstRow = edge.rows[0];
         const outer = rowColorStats(capture, firstRow, 0, patternWidth, sampleStep);
-        const distances = smooth(
-            edge.rows.map(row => {
-                const isSafeAreaRow = edge.name === 'top' ? row < topSafeAreaRows : row >= bottomSafeAreaStart;
-                const colorOf = image =>
-                    isSafeAreaRow
-                        ? rowSideColor(image, row, patternWidth, sampleStep)
-                        : rowColorStats(image, row, 0, patternWidth, sampleStep).color;
-                const distance = colorDistance(colorOf(capture), background);
+        const rawDistances = edge.rows.map(row => {
+            const isSafeAreaRow = edge.name === 'top' ? row < topSafeAreaRows : row >= bottomSafeAreaStart;
+            const colorOf = image =>
+                isSafeAreaRow
+                    ? rowSideColor(image, row, patternWidth, sampleStep)
+                    : rowColorStats(image, row, 0, patternWidth, sampleStep).color;
+            const distance = colorDistance(colorOf(capture), background);
 
-                return reference ? distance - colorDistance(colorOf(reference), background) : distance;
-            }),
-            textLineWindow
-        );
+            return reference ? distance - colorDistance(colorOf(reference), background) : distance;
+        });
+        const distances = smooth(rawDistances, textLineWindow);
         const span = Math.max(...distances) - Math.min(...distances);
         const dropMax = reference
             ? THRESHOLDS.backgroundMonotonicDropMax
@@ -282,7 +280,12 @@ const checkScreenBackground = (capture, background, geometry, name, sampleStep =
         let reversal = -1;
         let reversalDrop = 0;
 
-        for (let index = 1; index < distances.length; index++) {
+        if (!reference && rawDistances.length > 1 && rawDistances[0] - rawDistances[1] > THRESHOLDS.backgroundMonotonicDropMax) {
+            reversal = 1;
+            reversalDrop = rawDistances[0] - rawDistances[1];
+        }
+
+        for (let index = 1; reversal < 0 && index < distances.length; index++) {
             runningMaximum = Math.max(runningMaximum, distances[index]);
 
             if (runningMaximum - distances[index] > dropLimit) {
@@ -891,18 +894,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 
     for (const failure of failures) {
         console.error(failure);
-    }
-
-    if (failures.length > 0 && failures.every(failure => failure.includes('golden baseline'))) {
-        for (const cell of TEMPORAL_CELLS) {
-            const scrolledPath = join(captureDir, `${cell}-scrolled.png`);
-            if (existsSync(scrolledPath)) {
-                const pngBase64 = PNG.sync.write(downscale(PNG.sync.read(readFileSync(scrolledPath)))).toString('base64');
-                console.log(`BEGIN_GOLDEN_PNG ${cell}-scrolled.png`);
-                console.log(pngBase64);
-                console.log(`END_GOLDEN_PNG ${cell}-scrolled.png`);
-            }
-        }
     }
 
     console.log(
