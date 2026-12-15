@@ -3,6 +3,8 @@ import { render } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { isString } from '@rnw-community/shared';
+
 import { EdgeFadeWebBand } from './edge-fade-web-band';
 
 import type { WebEdgeFadeStyleInterface } from './web-edge-fade-style.interface';
@@ -21,7 +23,7 @@ describe('EdgeFadeWebBand', () => {
         );
         const root = screen.getByTestId('root', hidden);
         const styles = root
-            .findAll(node => typeof node.type === 'string' && node !== root)
+            .findAll(node => isString(node.type) && node !== root)
             .map(({ props: { style } }) => StyleSheet.flatten(style as StyleProp<WebEdgeFadeStyleInterface>));
 
         expect(styles).toHaveLength(3);
@@ -40,6 +42,6 @@ describe('EdgeFadeWebBand', () => {
 
         const root = screen.getByTestId('root', hidden);
 
-        expect(root.findAll(node => typeof node.type === 'string' && node !== root)).toHaveLength(0);
+        expect(root.findAll(node => isString(node.type) && node !== root)).toHaveLength(0);
     });
 });

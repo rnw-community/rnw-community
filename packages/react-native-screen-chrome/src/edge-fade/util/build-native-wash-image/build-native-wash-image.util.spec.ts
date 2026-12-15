@@ -92,8 +92,8 @@ describe('buildNativeWashImage', () => {
 
         const visuals = getEdgeFadeVisuals('top', 'light', RGB_WASH_CONFIG, CHROME_PLATEAU);
 
-        expect(buildNativeWashImage(visuals)).toBe(
-            'linear-gradient(to bottom, rgba(255,0,0,1) 0%, rgba(51,0,204,1) 80%, rgba(0,0,255,0) 100%)'
+        expect(buildNativeWashImage(visuals, 'top', CHROME_PLATEAU)).toBe(
+            'linear-gradient(to bottom, rgba(255,0,0,1) 0%, rgba(255,0,0,1) 80%, rgba(0,0,255,0) 100%)'
         );
     });
 
@@ -102,8 +102,8 @@ describe('buildNativeWashImage', () => {
 
         const visuals = getEdgeFadeVisuals('bottom', 'light', RGB_WASH_CONFIG, CHROME_PLATEAU);
 
-        expect(buildNativeWashImage(visuals)).toBe(
-            'linear-gradient(to bottom, rgba(0,0,255,0) 0%, rgba(51,0,204,1) 20%, rgba(255,0,0,1) 100%)'
+        expect(buildNativeWashImage(visuals, 'bottom', CHROME_PLATEAU)).toBe(
+            'linear-gradient(to bottom, rgba(0,0,255,0) 0%, rgba(255,0,0,1) 20%, rgba(255,0,0,1) 100%)'
         );
     });
 

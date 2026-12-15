@@ -490,6 +490,19 @@ const slowBackgroundReversal = (rate = 0.2, peak = 60) => {
     return image;
 };
 
+const restoreSharpChromeRow = (capture, original) => {
+    const sharpRow = TOP_INSET + 8 * SCALE;
+
+    for (let row = sharpRow; row < sharpRow + SCALE; row++) {
+        for (let x = 0; x < PATTERN_WIDTH; x++) {
+            capture.data.set(
+                original.data.subarray((row * WIDTH + x) * 4, (row * WIDTH + x) * 4 + 4),
+                (row * WIDTH + x) * 4
+            );
+        }
+    }
+};
+
 describe('edge-fade harness metrics', () => {
     it('passes a true progressive Gaussian blur on every check', () => {
         const { capture, reference: original } = band();
@@ -520,16 +533,17 @@ describe('edge-fade harness metrics', () => {
 
     it('rejects sharp 6pt detail in a single chrome row that the zone averages hide', () => {
         const { capture, reference: original } = band();
-        const sharpRow = TOP_INSET + 8 * SCALE;
+        restoreSharpChromeRow(capture, original);
 
-        for (let row = sharpRow; row < sharpRow + SCALE; row++) {
-            for (let x = 0; x < PATTERN_WIDTH; x++) {
-                capture.data.set(
-                    original.data.subarray((row * WIDTH + x) * 4, (row * WIDTH + x) * 4 + 4),
-                    (row * WIDTH + x) * 4
-                );
-            }
-        }
+        assert.match(
+            checkScrolledCapture(capture, original, SCREEN_BACKGROUND).join('\n'),
+            /top: chrome zone keeps \d\.\d+ of the 6pt detail in its worst row/u
+        );
+    });
+
+    it('still enforces the chrome fine detail check on a full band whose ramp is slightly taller than nominal', () => {
+        const { capture, reference: original } = band({ bandHeight: BAND + 1 });
+        restoreSharpChromeRow(capture, original);
 
         assert.match(
             checkScrolledCapture(capture, original, SCREEN_BACKGROUND).join('\n'),

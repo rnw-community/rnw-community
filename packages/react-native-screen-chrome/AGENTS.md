@@ -142,7 +142,7 @@ pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext && 
   Swift (mask image), Android Kotlin/AGSL and web (`getWebEdgeFadeBlurLayers`) implementations reproduce it exactly, pinned by the nine-point
   reference vector in its spec. iOS feeds Core Animation's `variableBlur` filter that per-pixel radius map as
   `inputMaskImage`. Android API 33+ draws an AGSL `RuntimeShader` separable Gaussian (horizontal and vertical passes)
-  through `RenderEffect`; API 31–32 composite a four-level `RenderEffect` blur cascade through `DST_IN` gradient masks whose weights are
+  through `RenderEffect`; API 31–32 composite a five-level geometric `RenderEffect` approximation (API 33+ is exact per-pixel AGSL) through `DST_IN` gradient masks whose weights are
   linear in σ² so cascaded variances add; below API 31 the view draws nothing and JS renders the scrim. There is no `QmBlurView` and no
   third-party blur dependency on Android (`THIRD_PARTY_NOTICES.md` credits only the iOS `CAFilter` lookup concept). Never tie the
   plateau to the chrome height or replace the curve with a plain smoothstep or smootherstep: a linear-in-σ
@@ -171,7 +171,7 @@ pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext && 
   smoothed over one text line): where the 24-point contrast `M_lo` is between 0.25 and 0.85, a true Gaussian keeps the 6-point contrast
   `M_hi` at about `M_lo¹⁶` for a pure sine (below `M_lo²` for square waves), while alpha-masked double exposure
   (`m·blur + (1 − m)·sharp`) keeps `M_hi ≈ M_lo`; `M_hi` may exceed `M_lo²` by at most 0.10 (a synthetic cross-fade leaks 0.24, the measured Chromium cascade 0.03). Direct edge variance still catches texture on the physical last row when its mean is
-  within threshold; the opaque-slab guard compares the physical edge mean against the known background. Rest checks use absolute pixel differences and cannot miss mean-preserving blur. Thresholds live in
+  within threshold; the physical-edge checks take two paths: with a reference capture the edge row is judged by the fine-grating contrast ratio and the minimum content ratio against the reference, and without one (blur-only or background-only runs) by the edge-mean deviation against the known background; the opaque-slab guard uses the latter. Rest checks use absolute pixel differences and cannot miss mean-preserving blur. Thresholds live in
   `THRESHOLDS`: chrome zone keeps at most 0.2 of reference detail; the ramp returns to at least 0.8, loses at most 0.12,
   and rises at most 0.165 per point on a 128-point band; outside content keeps at least 0.85; wash shifts at most 6 levels at the inner edge
   and 3 outside; physical-edge mean is within 10 levels of the known background and deviation within 8; top/bottom
@@ -185,7 +185,7 @@ pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext && 
   the CI capture images; update only reviewed CI captures.
 - Web `EdgeFade` compounds a geometric cascade of `backdrop-filter` layers (`getWebEdgeFadeBlurLayers`, 3–6 layers): layer `k` has
   cumulative radius `R·2^(k+1−n)` and applies the incremental `sqrt(σₖ² − σₖ₋₁²)` through its own mask, whose opacity is linear in σ² between the
-  radii the shared curve crosses, so compounded variances add up to the exact Gaussian at every row. Radii grow toward the edge, only layer 1 carries
+  radii the shared curve crosses, so compounded variances approximate the Gaussian at every row (a variance-weighted `backdrop-filter` approximation, not an exact Gaussian: compositing at partially opaque mask stops blends layers rather than convolving them, so the residual double exposure is bounded by the measured leak checks below). Radii grow toward the edge, only layer 1 carries
   `saturate(1.08)`, heights are whole pixels and the wash sits above all blur layers. Never replace the cascade with one fixed-radius blur cross-faded by
   a mask: that is double exposure and the M1 check fails it. Never put opacity below 1, a mask, or a filter on an ancestor: that creates a backdrop root and
   prevents sampling the page. Scroll opacity animates the visual layers, with static radii. `web-e2e/edge-fade.e2e.ts` also renders 24 px and 6 px sine gratings

@@ -322,7 +322,7 @@ const mean = values => values.reduce((sum, value) => sum + value, 0) / values.le
 const smooth = (values, window) =>
     values.map((_, index) => mean(values.slice(Math.max(0, index - window), Math.min(values.length, index + window + 1))));
 
-const checkBand = (name, chrome, ramp, scale, failures, safeAreaRows) => {
+const checkBand = (name, chrome, ramp, scale, failures, safeAreaRows, isCompact) => {
     const step = Math.max(1, Math.round(scale));
     const energy = smooth(
         ramp.map(({ energy: value }) => value),
@@ -336,10 +336,9 @@ const checkBand = (name, chrome, ramp, scale, failures, safeAreaRows) => {
     const stepAllowance = Math.max(1, BAND_HEIGHT / (rampRows / scale));
     const transitionStart = lowContrast.findIndex(value => value >= 0.2);
     const transitionEnd = lowContrast.findIndex(value => value >= 0.8);
-    const worstFineDetail =
-        rampRows / scale >= BAND_HEIGHT
-            ? Math.max(...chrome.slice(safeAreaRows).map(({ highContrast }) => highContrast))
-            : 0;
+    const worstFineDetail = isCompact
+        ? 0
+        : Math.max(...chrome.slice(safeAreaRows).map(({ highContrast }) => highContrast));
     const chromeEnergy = mean(chrome.map(({ energy: value }) => value));
     const chromeVisibility = mean(chrome.map(({ visibility }) => visibility));
     const chromeSharpness = chromeEnergy / Math.max(chromeVisibility ** 2, MINIMUM_VISIBILITY_SQUARED);
@@ -393,7 +392,7 @@ const checkBand = (name, chrome, ramp, scale, failures, safeAreaRows) => {
 const resample = (values, length) =>
     Array.from({ length }, (_, index) => values[Math.floor((index * values.length) / length)]);
 
-export const checkScrolledCapture = (capture, reference, background, rampPoints) => {
+export const checkScrolledCapture = (capture, reference, background, rampPoints, isCompact = false) => {
     if (capture.width !== reference.width || capture.height !== reference.height) {
         return ['capture size differs from the reference'];
     }
@@ -411,7 +410,8 @@ export const checkScrolledCapture = (capture, reference, background, rampPoints)
         profile(capture, reference, range(topChromeEnd, topBandEnd), geometry),
         scale,
         failures,
-        geometry.topSafeAreaRows
+        geometry.topSafeAreaRows,
+        isCompact
     );
     const bottomRamp = checkBand(
         'bottom',
@@ -419,7 +419,8 @@ export const checkScrolledCapture = (capture, reference, background, rampPoints)
         profile(capture, reference, range(bottomBandStart, bottomChromeStart).reverse(), geometry),
         scale,
         failures,
-        geometry.bottomSafeAreaRows
+        geometry.bottomSafeAreaRows,
+        isCompact
     );
     const outside = profile(
         capture,
@@ -483,8 +484,8 @@ export const checkDoubleExposureLeak = (capture, reference, rampPoints) => {
     });
 };
 
-export const checkBlurOnlyCapture = (capture, reference, rampPoints) => [
-    ...checkScrolledCapture(capture, reference, undefined, rampPoints),
+export const checkBlurOnlyCapture = (capture, reference, rampPoints, isCompact = false) => [
+    ...checkScrolledCapture(capture, reference, undefined, rampPoints, isCompact),
     ...checkDoubleExposureLeak(capture, reference, rampPoints),
 ];
 
@@ -827,11 +828,11 @@ export const checkCompactCaptureDir = captureDir => {
         });
 
         return [
-            ...checkScrolledCapture(scrolled, reference, background, COMPACT_RAMP_POINTS).map(
+            ...checkScrolledCapture(scrolled, reference, background, COMPACT_RAMP_POINTS, true).map(
                 failure => `compact ${cell} scrolled: ${failure}`
             ),
             ...pairedRampFailures,
-            ...checkBlurOnlyCapture(blurOnly, reference, COMPACT_RAMP_POINTS).map(
+            ...checkBlurOnlyCapture(blurOnly, reference, COMPACT_RAMP_POINTS, true).map(
                 failure => `compact ${cell} blur-only: ${failure}`
             ),
         ];

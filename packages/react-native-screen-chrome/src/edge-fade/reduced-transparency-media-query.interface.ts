@@ -13,7 +13,3 @@ export interface ReducedTransparencyMediaQueryInterface {
         listener: (event: ReducedTransparencyMediaQueryEventInterface) => void
     ) => void;
 }
-
-export interface ReducedTransparencyHostInterface {
-    readonly matchMedia: (query: string) => ReducedTransparencyMediaQueryInterface;
-}

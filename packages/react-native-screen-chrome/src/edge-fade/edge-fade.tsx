@@ -13,8 +13,8 @@ import { useEdgeFadeOpacityStyle } from './hooks/use-edge-fade-opacity-style.hoo
 import { useEdgeFadeReducedTransparency } from './hooks/use-edge-fade-reduced-transparency.hook';
 import { buildNativeWashImage } from './util/build-native-wash-image/build-native-wash-image.util';
 import { getEdgeFadeBandMetrics } from './util/edge-fade-get-band-metrics/edge-fade-get-band-metrics.util';
-import { getEdgeFadePlateau } from './util/get-edge-fade-blur-profile/get-edge-fade-blur-profile.util';
 import { getEdgeFadeBlurRadius } from './util/get-edge-fade-blur-radius/get-edge-fade-blur-radius.util';
+import { getEdgeFadePlateau } from './util/get-edge-fade-plateau/get-edge-fade-plateau.util';
 import { getEdgeFadeVisualConfig } from './util/get-edge-fade-visual-config/get-edge-fade-visual-config.util';
 import { getEdgeFadeVisuals } from './util/get-edge-fade-visuals/get-edge-fade-visuals.util';
 

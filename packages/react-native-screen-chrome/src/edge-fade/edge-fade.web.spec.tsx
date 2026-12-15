@@ -3,6 +3,8 @@ import { render } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { isDefined } from '@rnw-community/shared';
+
 import { SCREEN_CHROME_DEFAULT_CONFIG } from '../constant/screen-chrome-default-config.constant.web';
 
 import { EdgeFade } from './edge-fade.web';
@@ -70,10 +72,10 @@ const getLayerStyles = (root: HostInstance): WebEdgeFadeStyleInterface[] =>
     root.findAll(node => typeof node.type === 'string' && node !== root).map(flattenStyle);
 
 const getBlurLayerStyles = (root: HostInstance): WebEdgeFadeStyleInterface[] =>
-    getLayerStyles(root).filter(({ backdropFilter }) => backdropFilter !== void 0);
+    getLayerStyles(root).filter(({ backdropFilter }) => isDefined(backdropFilter));
 
 const getWashStyle = (root: HostInstance): WebEdgeFadeStyleInterface | undefined =>
-    getLayerStyles(root).find(({ backgroundImage }) => backgroundImage !== void 0);
+    getLayerStyles(root).find(({ backgroundImage }) => isDefined(backgroundImage));
 
 describe('EdgeFade web', () => {
     it('renders the web defaults as an edge-anchored blur cascade under a plateau-aligned masked wash', () => {

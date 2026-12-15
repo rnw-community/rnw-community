@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Platform } from 'react-native';
 
+import { isNumber } from '@rnw-community/shared';
+
 const ANDROID_RENDER_EFFECT_API = 31;
 
 const isUnsupportedAndroidApi = (): boolean =>
-    Platform.OS === 'android' && typeof Platform.Version === 'number' && Platform.Version < ANDROID_RENDER_EFFECT_API;
+    Platform.OS === 'android' && isNumber(Platform.Version) && Platform.Version < ANDROID_RENDER_EFFECT_API;
 
 export const useEdgeFadeReducedTransparency = (): boolean => {
     const [isReducedTransparency, setIsReducedTransparency] = useState(false);

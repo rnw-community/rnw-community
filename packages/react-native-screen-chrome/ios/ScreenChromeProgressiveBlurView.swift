@@ -18,6 +18,7 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
 
   private static let maskHeight = 256
   private static let maxCachedMasks = 16
+  private static let maxBlurRadius = 200.0
   private static var maskCache: [MaskCacheKey: CGImage] = [:]
   private static var maskCacheOrder: [MaskCacheKey] = []
 
@@ -91,7 +92,7 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
   }
 
   func applyIfNeeded(force: Bool = false) {
-    if UIAccessibility.isReduceTransparencyEnabled || radius <= 0 || bounds.height <= 0 {
+    if UIAccessibility.isReduceTransparencyEnabled || !radius.isFinite || radius <= 0 || bounds.height <= 0 {
       effectView.isHidden = true
       appliedKey = nil
       needsApply = false
@@ -112,14 +113,15 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
       return
     }
 
-    let clampedPlateau = max(0.0, min(1.0, plateau))
+    let effectiveRadius = min(radius, Self.maxBlurRadius)
+    let clampedPlateau = plateau.isFinite ? max(0.0, min(1.0, plateau)) : 0.0
     let maskKey = MaskCacheKey(
       isBottom: position == "bottom",
       plateauPermille: Int((clampedPlateau * 1000.0).rounded())
     )
     let targetKey = AppliedBlurKey(
       maskKey: maskKey,
-      radiusTenths: Int((radius * 10.0).rounded())
+      radiusTenths: Int((effectiveRadius * 10.0).rounded())
     )
     let filtersIntact = (backdropLayer.filters?.first as AnyObject?) === filter
 
@@ -138,7 +140,7 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
     effectView.isHidden = false
     hideOverlaySubviews(keeping: backdropLayer)
 
-    filter.setValue(radius, forKey: "inputRadius")
+    filter.setValue(effectiveRadius, forKey: "inputRadius")
     filter.setValue(maskImage, forKey: "inputMaskImage")
     filter.setValue(true, forKey: "inputNormalizeEdges")
     backdropLayer.filters = [filter]

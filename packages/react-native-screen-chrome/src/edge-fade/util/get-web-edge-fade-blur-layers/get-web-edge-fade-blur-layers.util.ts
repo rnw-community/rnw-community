@@ -1,4 +1,4 @@
-import { getEdgeFadeSigmaAtDistance } from '../get-edge-fade-blur-profile/get-edge-fade-blur-profile.util';
+import { getEdgeFadeSigmaAtDistance } from '../get-edge-fade-sigma-at-distance/get-edge-fade-sigma-at-distance.util';
 
 import type { EdgeFadePosition } from '../../edge-fade-position.type';
 import type { WebEdgeFadeStyleInterface } from '../../web-edge-fade-style.interface';

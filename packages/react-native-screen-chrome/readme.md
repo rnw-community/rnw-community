@@ -30,7 +30,7 @@ or `pod install`) after installing it. Existing bare React Native apps without E
 Expo Go does not include the view. On iOS the view applies Core Animation's
 `variableBlur` filter, which UIKit does not expose publicly; it is reached by runtime lookup. If a future iOS removes
 it, the blur view hides rather than drawing a hard-edged uniform blur. On Android API 33+ the view runs a pure-SDK AGSL `RuntimeShader` separable Gaussian blur whose
-radius follows the same curve per pixel; API 31–32 use a four-level `RenderEffect` blur cascade, and no third-party blur library is involved. The wash is a
+radius follows the same curve per pixel; API 31–32 use a five-level geometric `RenderEffect` approximation, and no third-party blur library is involved. The wash is a
 `experimental_backgroundImage` gradient. Web uses a CSS `backdrop-filter` layer cascade and never loads the native view.
 
 ## Migrating to 3.0
@@ -361,7 +361,7 @@ evaluated identically on iOS, Android and web, so no platform shows a line where
 under a color wash that eases from the configured edge color to transparent inward along the `maskStops` smootherstep
 alpha ramp. When Reduce Transparency is on (iOS accessibility setting, or the `prefers-reduced-transparency` media query
 on web) or Android is below API 31, no blur is drawn and the wash uses `fallbackColors` instead. Bands ignore pointer events and accessibility traversal, and scroll
-animation changes opacity while the radii stay static. Native defaults use 150-point top and bottom bands, while web
+animation changes opacity while the radii stay static. Native defaults use 128-point top and 140-point bottom bands, while web
 defaults use 76-pixel bands.
 
 ## EdgeFade
@@ -375,14 +375,14 @@ Renders a decorative top or bottom blur band, scroll-animatable through `scrollA
 Bands hold the full blur radius over the safe-area plateau and decay it along the perceptual curve described in
 [Edge fades](#edge-fades). iOS drives Core Animation's `variableBlur` filter with a per-pixel radius map; no
 `effectView.mask` is involved, because a mask on the effect view stops the blur rendering. Android API 33+ draws an AGSL
-`RuntimeShader` separable Gaussian blur through `RenderEffect`; API 31–32 composite a four-level `RenderEffect` blur
-cascade; neither depends on a third-party blur library. The edge radius is `max(8, intensity × 0.45)` points, using
+`RuntimeShader` separable Gaussian blur through `RenderEffect`; API 31–32 composite a five-level geometric `RenderEffect`
+approximation (API 33+ is exact per pixel); neither depends on a third-party blur library. The edge radius is `max(8, intensity × 0.45)` points, using
 `scrollAnimation.maxIntensity` while an `intensityInputRange` is set, which fades the native view in through opacity, so
 scrolling never rebuilds the blur.
 
 On web the blur is a cascade of `backdrop-filter` layers whose radii double toward the edge (at least three layers, six
 at most). Each layer applies the incremental radius `sqrt(σₖ² − σₖ₋₁²)` through its own eased mask, so the layers
-compound to the Gaussian radius the curve asks for at every row instead of alpha-blending a sharp copy over a blurred
+approximate the Gaussian radius the curve asks for at every row instead of alpha-blending a sharp copy over a blurred
 one (the double-exposure ghost). Only the innermost layer adds `saturate(1.08)`, the wash sits above every blur layer,
 layer heights are whole pixels, and the radii stay static. Under Reduce Transparency the blur layers are omitted and only
 the `fallbackColors` scrim renders. Only `scrollAnimation.opacityInputRange` animates, fading each visual rather than the
@@ -1238,8 +1238,8 @@ Snapping also requires the provider-owned scroll: combining `snapToCollapse` wit
 
 ## SCREEN_CHROME_DEFAULT_CONFIG
 
-The platform default `ScreenChromeConfigInterface`: native (`screen-chrome-default-config.constant.ts`) uses 150-point top and
-bottom fade bands and a 128-point header backdrop; web (`screen-chrome-default-config.constant.web.ts`) uses 76-pixel bands and a
+The platform default `ScreenChromeConfigInterface`: native (`screen-chrome-default-config.constant.ts`) uses a 128-point top and
+140-point bottom fade band and a 128-point header backdrop; web (`screen-chrome-default-config.constant.web.ts`) uses 76-pixel bands and a
 128-pixel backdrop. The header backdrop is twice the 64-point `headerHeight`, so its blur holds full strength behind the
 safe-area inset and the collapsed header and eases out across the next 64 points. `mergeScreenChromeConfig` starts from this value.
 

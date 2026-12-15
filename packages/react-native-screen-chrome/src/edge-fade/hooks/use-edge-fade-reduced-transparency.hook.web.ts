@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
-import type {
-    ReducedTransparencyHostInterface,
-    ReducedTransparencyMediaQueryInterface,
-} from '../reduced-transparency-media-query.interface';
+import { emptyFn, isDefined } from '@rnw-community/shared';
+
+import type { ReducedTransparencyHostInterface } from '../reduced-transparency-host.interface';
+import type { ReducedTransparencyMediaQueryInterface } from '../reduced-transparency-media-query.interface';
 
 const REDUCED_TRANSPARENCY_QUERY = '(prefers-reduced-transparency: reduce)';
 
@@ -16,26 +16,22 @@ const getMediaQueryList = (): ReducedTransparencyMediaQueryInterface | null => {
     return hasMatchMedia(host) ? host.matchMedia(REDUCED_TRANSPARENCY_QUERY) : null;
 };
 
-export const useEdgeFadeReducedTransparency = (): boolean => {
-    const [isReducedTransparency, setIsReducedTransparency] = useState(() => getMediaQueryList()?.matches ?? false);
+const getSnapshot = (): boolean => getMediaQueryList()?.matches ?? false;
 
-    useEffect(() => {
-        const mediaQuery = getMediaQueryList();
+const getServerSnapshot = (): boolean => false;
 
-        if (mediaQuery === null) {
-            return void 0;
-        }
+const subscribe = (onStoreChange: () => void): (() => void) => {
+    const mediaQuery = getMediaQueryList();
 
-        const handleChange = (event: { readonly matches: boolean }): void => {
-            setIsReducedTransparency(event.matches);
-        };
+    if (!isDefined(mediaQuery)) {
+        return emptyFn;
+    }
 
-        mediaQuery.addEventListener('change', handleChange);
+    mediaQuery.addEventListener('change', onStoreChange);
 
-        return () => {
-            mediaQuery.removeEventListener('change', handleChange);
-        };
-    }, []);
-
-    return isReducedTransparency;
+    return () => {
+        mediaQuery.removeEventListener('change', onStoreChange);
+    };
 };
+
+export const useEdgeFadeReducedTransparency = (): boolean => useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);

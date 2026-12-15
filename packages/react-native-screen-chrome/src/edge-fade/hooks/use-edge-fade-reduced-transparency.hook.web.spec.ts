@@ -1,15 +1,20 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { act, renderHook } from '@testing-library/react-native';
+import { createElement } from 'react';
 
 import { useEdgeFadeReducedTransparency } from './use-edge-fade-reduced-transparency.hook.web';
 
-type ChangeListener = (event: { readonly matches: boolean }) => void;
+import type { ReactElement } from 'react';
+
+type ChangeListener = () => void;
 
 interface MockMediaQuery {
     matches: boolean;
     readonly addEventListener: jest.Mock<(type: string, listener: ChangeListener) => void>;
     readonly removeEventListener: jest.Mock<(type: string, listener: ChangeListener) => void>;
 }
+
+const { renderToString } = jest.requireActual<{ renderToString: (element: ReactElement) => string }>('react-dom/server');
 
 const REDUCED_TRANSPARENCY_QUERY = '(prefers-reduced-transparency: reduce)';
 
@@ -54,17 +59,42 @@ describe('useEdgeFadeReducedTransparency web', () => {
 
         expect(eventName).toBe('change');
 
+        mediaQuery.matches = true;
+
         act(() => {
-            listener({ matches: true });
+            listener();
         });
 
         expect(result.current).toBe(true);
 
+        mediaQuery.matches = false;
+
         act(() => {
-            listener({ matches: false });
+            listener();
         });
 
         expect(result.current).toBe(false);
+    });
+
+    it('refreshes the value when the subscription is re-established after a missed change', () => {
+        expect.hasAssertions();
+
+        const mediaQuery = createMediaQuery(false);
+
+        installWindow(() => mediaQuery);
+
+        const { result, rerender, unmount } = renderHook(() => useEdgeFadeReducedTransparency());
+
+        mediaQuery.matches = true;
+        rerender({});
+
+        expect(result.current).toBe(true);
+
+        unmount();
+
+        const remounted = renderHook(() => useEdgeFadeReducedTransparency());
+
+        expect(remounted.result.current).toBe(true);
     });
 
     it('removes the change listener on unmount', () => {
@@ -92,6 +122,16 @@ describe('useEdgeFadeReducedTransparency web', () => {
         unmount();
 
         expect(result.current).toBe(false);
+    });
+
+    it('renders false on the server regardless of the media query', () => {
+        expect.hasAssertions();
+
+        installWindow(() => createMediaQuery(true));
+
+        const ServerProbe = (): string => String(useEdgeFadeReducedTransparency());
+
+        expect(renderToString(createElement(ServerProbe))).toBe('false');
     });
 
     it('resolves false when matchMedia is not defined', () => {

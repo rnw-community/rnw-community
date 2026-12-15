@@ -18,7 +18,10 @@ import android.os.Build
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
+import android.widget.HorizontalScrollView
+import android.widget.ScrollView
 import androidx.annotation.RequiresApi
+import com.facebook.react.uimanager.ReactOverflowView
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.views.ExpoView
 import java.lang.ref.WeakReference
@@ -120,10 +123,27 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
   }
 
   override fun onDraw(canvas: Canvas) {
-    if (isCapturing || Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !canvas.isHardwareAccelerated) {
+    if (capturingView === this || Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !canvas.isHardwareAccelerated) {
       return
     }
-    if (width <= 0 || height <= 0 || radius <= 0f) {
+    if (width <= 0 || height <= 0 || !radius.isFinite() || radius <= 0f) {
+      return
+    }
+
+    if (capturingView != null) {
+      if (hasRecordedFrame) {
+        if (useAgsl()) {
+          drawAgsl(canvas)
+        } else {
+          drawCascade(canvas)
+        }
+      } else {
+        post {
+          if (isAttachedToWindow && !hasRecordedFrame) {
+            invalidate()
+          }
+        }
+      }
       return
     }
 
@@ -174,8 +194,9 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
 
   @RequiresApi(Build.VERSION_CODES.S)
   private fun updateEffectIfNeeded() {
-    val sigmaPx = radius * resources.displayMetrics.density
-    val clampedPlateau = plateau.coerceIn(0f, 1f)
+    val safeRadius = if (radius.isFinite()) radius.coerceIn(0f, MAX_BLUR_RADIUS) else 0f
+    val sigmaPx = safeRadius * resources.displayMetrics.density
+    val clampedPlateau = if (plateau.isFinite()) plateau.coerceIn(0f, 1f) else 0f
 
     if (!effectDirty &&
       appliedWidth == width &&
@@ -261,6 +282,10 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
 
   @RequiresApi(Build.VERSION_CODES.S)
   private fun configureCascadeEffects(sigmaPx: Float, clampedPlateau: Float) {
+    val baseNode = captureNode ?: RenderNode("ScreenChromeProgressiveBlur").also { captureNode = it }
+    baseNode.setPosition(0, 0, captureWidthPx, captureHeightPx)
+    baseNode.setRenderEffect(null)
+
     val lowSigma = sigmaPx * captureScale
     val levelCount = CASCADE_LEVELS
     val nodes = cascadeNodes?.takeIf { it.size == levelCount } ?: Array(levelCount) { index ->
@@ -306,7 +331,7 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
 
   @RequiresApi(Build.VERSION_CODES.S)
   private fun recordBackdrop() {
-    if (isCapturing || width <= 0 || height <= 0 || radius <= 0f) {
+    if (capturingView != null || width <= 0 || height <= 0 || !radius.isFinite() || radius <= 0f) {
       return
     }
 
@@ -327,20 +352,24 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
     bandRectInRoot.set(0f, topLocal, width.toFloat(), bottomLocal)
     selfToRootMatrix.mapRect(bandRectInRoot)
 
-    isCapturing = true
+    val baseNode = captureNode ?: return
+    capturingView = this
     try {
-      if (useAgsl()) {
-        val node = captureNode ?: return
-        recordIntoNode(node, root, isBottom)
-      } else {
+      recordIntoNode(baseNode, root, isBottom)
+      if (!useAgsl()) {
         val nodes = cascadeNodes ?: return
         for (node in nodes) {
-          recordIntoNode(node, root, isBottom)
+          val cascadeCanvas = node.beginRecording(captureWidthPx, captureHeightPx)
+          try {
+            cascadeCanvas.drawRenderNode(baseNode)
+          } finally {
+            node.endRecording()
+          }
         }
       }
       hasRecordedFrame = true
     } finally {
-      isCapturing = false
+      capturingView = null
     }
   }
 
@@ -428,6 +457,8 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
   }
 
   private fun drawPrefix(canvas: Canvas, group: ViewGroup, depth: Int) {
+    val groupSave = canvas.save()
+    group.clipBounds?.let { canvas.clipRect(it) }
     group.background?.let { drawable ->
       if (drawable.bounds.isEmpty) {
         drawable.setBounds(0, 0, group.width, group.height)
@@ -435,7 +466,10 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
       drawable.draw(canvas)
     }
 
-    val scrollSave = canvas.save()
+    val clipsChildren = shouldClipGroupChildren(group)
+    if (shouldClipGroupBounds(group)) {
+      canvas.clipRect(0, 0, group.width, group.height)
+    }
     canvas.translate(-group.scrollX.toFloat(), -group.scrollY.toFloat())
 
     val onPathChild: View = if (depth + 1 < ancestorPath.size) ancestorPath[depth + 1] else this
@@ -472,16 +506,42 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
 
       val childSave = canvas.save()
       applyChildTransform(canvas, child)
+      if (clipsChildren || shouldClipGroupBounds(child)) {
+        canvas.clipRect(0, 0, child.width, child.height)
+      }
+      child.clipBounds?.let { canvas.clipRect(it) }
       if (!canvas.quickReject(0f, 0f, child.width.toFloat(), child.height.toFloat())) {
         if (child.alpha < 1f) {
           canvas.saveLayerAlpha(0f, 0f, child.width.toFloat(), child.height.toFloat(), (child.alpha * 255f).roundToInt())
+        }
+        if (child.scrollX != 0 || child.scrollY != 0) {
+          canvas.translate(-child.scrollX.toFloat(), -child.scrollY.toFloat())
         }
         child.draw(canvas)
       }
       canvas.restoreToCount(childSave)
     }
 
-    canvas.restoreToCount(scrollSave)
+    canvas.restoreToCount(groupSave)
+  }
+
+  private fun shouldClipGroupBounds(view: View): Boolean {
+    if (view.clipToOutline || view is ScrollView || view is HorizontalScrollView) {
+      return true
+    }
+    if (view is ReactOverflowView) {
+      val overflow = view.overflow
+      return overflow == "hidden" || overflow == "scroll"
+    }
+    return false
+  }
+
+  private fun shouldClipGroupChildren(group: ViewGroup): Boolean {
+    if (group is ReactOverflowView) {
+      val overflow = group.overflow
+      return overflow == "hidden" || overflow == "scroll"
+    }
+    return group.clipChildren
   }
 
   private fun hasNonZeroZ(group: ViewGroup, count: Int): Boolean {
@@ -513,10 +573,11 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
   }
 
   private companion object {
-    var isCapturing = false
+    var capturingView: ScreenChromeProgressiveBlurView? = null
 
-    const val CASCADE_LEVELS = 4
+    const val CASCADE_LEVELS = 5
     const val CASCADE_MASK_STOPS = 16
+    const val MAX_BLUR_RADIUS = 200f
     const val HWUI_SIGMA_PER_RADIUS = 0.57735f
     const val PERCEPTUAL_DECAY_K = 3.2
     val PERCEPTUAL_DECAY_FLOOR = exp(-PERCEPTUAL_DECAY_K)
@@ -550,11 +611,12 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
         half4 c = tap(p);
         if (s >= 0.3) {
           float k = -0.5 / (s * s);
+          float stepSize = max(1.0, (3.0 * s) / 40.0);
           half4 acc = c;
           float wsum = 1.0;
           for (int i = 1; i <= 40; i++) {
-            float o = float(i);
-            if (o > 3.0 * s) {
+            float o = float(i) * stepSize;
+            if (o > 3.0 * s + 0.001) {
               break;
             }
             float w = exp(o * o * k);
