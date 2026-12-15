@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.1.0](https://github.com/rnw-community/rnw-community/compare/v3.0.12...v3.1.0) (2026-12-15)
+
+### Features
+
+- **react-native-screen-chrome:** true progressive edge blur on iOS, Android and web ([#757](https://github.com/rnw-community/rnw-community/issues/757)) ([b8aa249](https://github.com/rnw-community/rnw-community/commit/b8aa24968d386b296149d15071ac98aeee5f7cd9))
+
 ## [3.0.11](https://github.com/rnw-community/rnw-community/compare/v3.0.10...v3.0.11) (2026-11-05)
 
 **Note:** Version bump only for package @rnw-community/react-native-screen-chrome
