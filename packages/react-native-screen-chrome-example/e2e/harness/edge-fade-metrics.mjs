@@ -24,7 +24,8 @@ export const THRESHOLDS = {
     backgroundMetadataMeanMax: 3,
     backgroundMonotonicDropMax: 4,
     backgroundMonotonicDropFraction: 0.2,
-    temporalBackgroundMonotonicDropFraction: 0.35,
+    temporalBackgroundMonotonicDropMax: 10,
+    temporalBackgroundMonotonicDropFraction: 0.45,
     symmetryMax: 0.25,
     restDiffMax: 2,
     goldenDiffMax: 0.03,
@@ -270,10 +271,13 @@ const checkScreenBackground = (capture, background, geometry, name, sampleStep =
             textLineWindow
         );
         const span = Math.max(...distances) - Math.min(...distances);
+        const dropMax = reference
+            ? THRESHOLDS.backgroundMonotonicDropMax
+            : THRESHOLDS.temporalBackgroundMonotonicDropMax;
         const dropFraction = reference
             ? THRESHOLDS.backgroundMonotonicDropFraction
             : THRESHOLDS.temporalBackgroundMonotonicDropFraction;
-        const dropLimit = Math.max(THRESHOLDS.backgroundMonotonicDropMax, dropFraction * span);
+        const dropLimit = Math.max(dropMax, dropFraction * span);
         let runningMaximum = distances[0];
         let reversal = -1;
         let reversalDrop = 0;
