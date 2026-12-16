@@ -31,9 +31,9 @@ No `AppDelegate` changes are needed. The pod links `PassKit` and `Contacts` itse
   `couponcodechange` listener is registered before `show()`, and only on iOS 15+. See
   [guides/change-events.md](../guides/change-events.md).
 - `canMakePayment()` calls PassKit's `canMakePayments` to check device capability independently of the card list.
-- `hasEnrolledInstrument()` calls `canMakePaymentsUsingNetworks:` for the requested networks available on the
-  device. It returns `false` when filtering removes every requested network. Unknown network names reject with
-  `invalid_supported_network`.
+- `hasEnrolledInstrument()` calls `canMakePaymentsUsingNetworks:` for the requested networks supported by both
+  the build SDK and the device's iOS version. It returns `false` when filtering removes every requested network.
+  Unknown network names reject with `invalid_supported_network`.
 - `retry()` reuses the same `PKPaymentErrorDomain` field-error constructors as
   [Sheet errors](../guides/change-events.md#sheet-errors) to fail the pending authorization and let the user
   correct and resubmit. See [guides/retry.md](../guides/retry.md).
