@@ -3,9 +3,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const HARNESS_URL = pathToFileURL(join(__dirname, '..', 'node_modules', '.cache', 'web-e2e', 'index.html')).href;
-const FRAME_BUDGET_MS = 3000;
-const MIN_BLUR_LAYERS = 3;
-const MAX_BLUR_LAYERS = 4;
+const FRAME_BUDGET_MS = 1500;
 
 test('keeps WebKit iPhone 14 2x rAF responsive with top/bottom EdgeFade and an overlapping floating backdrop bar', async ({
     page,
@@ -125,7 +123,6 @@ test('keeps WebKit iPhone 14 2x rAF responsive with top/bottom EdgeFade and an o
             }).length;
         }, testID);
 
-        expect(blurLayerCount).toBeGreaterThanOrEqual(MIN_BLUR_LAYERS);
-        expect(blurLayerCount).toBeLessThanOrEqual(MAX_BLUR_LAYERS);
+        expect(blurLayerCount).toBe(1);
     }
 });

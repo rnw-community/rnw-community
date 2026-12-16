@@ -147,4 +147,38 @@ describe('getWebEdgeFadeBlurLayers', () => {
         expect(compactOutermost.height).toBeLessThan(Math.ceil(COMPACT_BAND_HEIGHT + 2 * compactOutermostSigma));
         expect(normalOutermost.height).toBeGreaterThanOrEqual(Math.ceil(2 * normalOutermostSigma));
     });
+
+    it('collapses to a single plateau-aware layer with the full radius on WebKit engines', () => {
+        expect.hasAssertions();
+
+        const originalDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+
+        Object.defineProperty(globalThis, 'navigator', {
+            configurable: true,
+            value: {
+                userAgent:
+                    'Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1',
+            },
+        });
+
+        try {
+            const layers = getWebEdgeFadeBlurLayers('top', RADIUS, BAND_HEIGHT, PLATEAU);
+            const [layer] = layers;
+            const opacities = parseOpacities(layer.maskImage);
+
+            expect(layers).toHaveLength(MIN_LAYERS);
+            expect(layer.backdropFilter).toBe(`blur(${RADIUS}px) saturate(1.08)`);
+            expect(layer.WebkitBackdropFilter).toBe(layer.backdropFilter);
+            expect(layer.maskImage).toMatch(/^linear-gradient\(to bottom, #000000 0%, /u);
+            expect(layer.maskImage).toMatch(/rgba\(0,0,0,0\) 100%\)$/u);
+            expect(opacities[0]).toBe(1);
+            expect(opacities.every((opacity, index) => index === 0 || opacity <= opacities[index - 1])).toBe(true);
+        } finally {
+            if (originalDescriptor === void 0) {
+                Reflect.deleteProperty(globalThis, 'navigator');
+            } else {
+                Object.defineProperty(globalThis, 'navigator', originalDescriptor);
+            }
+        }
+    });
 });

@@ -1,3 +1,5 @@
+import { isDefined, isString } from '@rnw-community/shared';
+
 import { getEdgeFadeSigmaAtDistance } from '../get-edge-fade-sigma-at-distance/get-edge-fade-sigma-at-distance.util';
 
 import type { EdgeFadePosition } from '../../edge-fade-position.type';
@@ -5,12 +7,25 @@ import type { WebEdgeFadeStyleInterface } from '../../web-edge-fade-style.interf
 
 const MINIMUM_LAYER_SIGMA = 1.35;
 const MAX_LAYERS = 4;
+const WEBKIT_MAX_LAYERS = 1;
 const LOG_SPACING_EXPONENT = 1.2;
 const TRANSITION_STEPS = 12;
 const SATURATION = 1.08;
 const INNER_PADDING_SIGMAS = 2;
 const BISECTION_STEPS = 24;
 const MASK_DIRECTION = { top: 'to bottom', bottom: 'to top' } as const;
+const WEBKIT_ENGINE_PATTERN = /AppleWebKit/u;
+const NON_WEBKIT_ENGINE_PATTERN = /Chrome|Chromium|Edg|OPR|Android|Firefox/u;
+
+const isWebKitEngine = (): boolean => {
+    const navigatorObject: unknown = Reflect.get(globalThis, 'navigator');
+    const userAgent: unknown =
+        typeof navigatorObject === 'object' && isDefined(navigatorObject)
+            ? Reflect.get(navigatorObject, 'userAgent')
+            : void 0;
+
+    return isString(userAgent) && WEBKIT_ENGINE_PATTERN.test(userAgent) && !NON_WEBKIT_ENGINE_PATTERN.test(userAgent);
+};
 
 const toPercent = (fraction: number): string => `${Number((fraction * 100).toFixed(4))}%`;
 const toPx = (value: number): string => `${Number(value.toFixed(3))}px`;
@@ -50,8 +65,11 @@ export const getWebEdgeFadeBlurLayers = (
         return [];
     }
 
+    const maxLayers = isWebKitEngine() ? WEBKIT_MAX_LAYERS : MAX_LAYERS;
     const layerCount =
-        radius <= MINIMUM_LAYER_SIGMA ? 1 : Math.min(MAX_LAYERS, 1 + Math.ceil(Math.log2(radius / MINIMUM_LAYER_SIGMA)));
+        radius <= MINIMUM_LAYER_SIGMA || maxLayers === 1
+            ? 1
+            : Math.min(maxLayers, 1 + Math.ceil(Math.log2(radius / MINIMUM_LAYER_SIGMA)));
     const startSigma = Math.min(radius, MINIMUM_LAYER_SIGMA);
     const getCumulativeSigma = (layerIndex: number): number => {
         if (layerIndex < 0) {
