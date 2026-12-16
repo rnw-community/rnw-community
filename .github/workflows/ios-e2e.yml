@@ -66,6 +66,3 @@ jobs:
             simlock-url: https://simlock.vitaliiyehorov.dev
         secrets:
             simlock-token: ${{ secrets.SIMLOCK_TOKEN }}
-
-    # The edge-fade harness is a required gate: one deterministic screen, captured per
-    # scheme, background and state, measured by e2e/harness/edge-fade-metrics.mjs.

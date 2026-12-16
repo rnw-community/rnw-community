@@ -1273,7 +1273,7 @@ it when setting `methodData.data.environment` on the Android entry, or when conf
 
 | Member | Runtime value | Meaning |
 | --- | --- | --- |
-| `TEST` | `'TEST'` | Google Pay's test environment — used internally by `canMakePayment()` regardless of the configured value. |
+| `TEST` | `'TEST'` | Google Pay's test environment. Both `canMakePayment()` and `hasEnrolledInstrument()` use the environment selected in the method data. |
 | `PRODUCTION` | `'PRODUCTION'` | Google Pay's production environment — the default for the Expo plugin's `googlePayEnvironment` option. |
 
 ## Example
@@ -1968,7 +1968,7 @@ import { PaymentRequest } from '@rnw-community/react-native-payments';
 | Member                                                              | Signature                                                                                          | Notes                                                                                                                                                                                                                                                           |
 | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | constructor                                                         | `new PaymentRequest(methodData, details)`                                                          | Validates per W3C spec, then serializes platform-specific JSON for native. Throws `ConstructorError` on invalid input, `DOMException NotSupportedError` when no platform-matching method is found — see [architecture.md](docs/architecture.md).                  |
-| `canMakePayment()`                                                  | `(): Promise<boolean>`                                                                             | iOS: PassKit `canMakePayments` checks device capability only. Android: Google Pay `isReadyToPay` against `EnvironmentEnum.TEST` always — see [platforms/android.md](docs/platforms/android.md). Rejects `InvalidStateError` when not `created`. |
+| `canMakePayment()`                                                  | `(): Promise<boolean>`                                                                             | iOS: PassKit `canMakePayments` checks device capability only. Android: Google Pay `isReadyToPay` uses `methodData.data.environment` — see [platforms/android.md](docs/platforms/android.md). Rejects `InvalidStateError` when not `created`. |
 | `hasEnrolledInstrument()`                                           | `(): Promise<boolean>`                                                                             | iOS: checks for an eligible card on the requested networks. Android: `isReadyToPay` with `existingPaymentMethodRequired: true`, optimistic — see [platforms/android.md](docs/platforms/android.md). Rejects `InvalidStateError` when not `created`.                                                                           |
 | `show()`                                                            | `(): Promise<PaymentResponse>`                                                                     | Presents the sheet; single-use — see [architecture.md](docs/architecture.md). Rejects `AbortError` on user cancellation, `InvalidStateError` when not `created`.                                                                                                  |
 | `abort()`                                                           | `(): Promise<void>`                                                                                | Dismisses an interactive sheet. No effect on Android (Google Pay activity has no in-sheet dismiss). Rejects `InvalidStateError` when not `interactive`.                                                                                                         |
@@ -2355,6 +2355,9 @@ or environment is unknown. `ResolvedPaymentsConfig` carries `merchantIdentifiers
 The Expo plugin uses its inline options when given and falls back to the config file otherwise.
 
 ## Apple Pay upgrades
+
+Add the new `Himyan` and `Jaywan` members to any exhaustive `Record<SupportedNetworkEnum, …>` maps or
+`switch` statements in your TypeScript code.
 
 Deploy the rebuilt iOS app before any JavaScript or OTA update that uses `himyan` or `jaywan`. This includes apps
 that omit `supportedNetworks` and pass the resolved defaults to Apple Pay. Older binaries reject both `show()` and
