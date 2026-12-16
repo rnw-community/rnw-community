@@ -36,7 +36,6 @@ static NSString *const PaymentsCouponCodeChangeEvent = @"couponcodechange";
 RCT_EXPORT_MODULE()
 
 static const PKMerchantCapability PKMerchantCapabilityUnknown = 9999;
-static const PKPaymentNetwork PKPaymentNetworkUnknown = 0;
 
 - (instancetype)init
 {
@@ -146,15 +145,12 @@ RCT_EXPORT_METHOD(show:(NSString *)requestId
     // https://developer.apple.com/documentation/passkit/pkpaymentrequest/1833288-availablenetworks?language=objc
     // https://developer.apple.com/documentation/passkit/pkpaymentrequest/1619329-supportednetworks?language=objc
     // https://developer.apple.com/documentation/passkit/pkpaymentnetwork?language=objc
-    NSMutableArray *supportedNetworks =  [NSMutableArray array];
-    for (NSString *supportedNetwork in methodData[@"supportedNetworks"]) {
-        PKPaymentNetwork paymentNetwork = [self paymentNetworkFromString:supportedNetwork];
-        if (paymentNetwork != PKPaymentNetworkUnknown) {
-            [supportedNetworks addObject:paymentNetwork];
-        } else {
-            [self rejectPromise:@"invalid_supported_network" message:[NSString stringWithFormat:@"Invalid supportedNetwork passed '%@'", supportedNetwork] error:nil];
-            return;
-        }
+    NSArray *requestedNetworks = methodData[@"supportedNetworks"];
+    NSString *networkError = nil;
+    NSArray<PKPaymentNetwork> *supportedNetworks = [self paymentNetworksFromStrings:requestedNetworks errorMessage:&networkError];
+    if (!supportedNetworks || (requestedNetworks.count && !supportedNetworks.count)) {
+        [self rejectPromise:@"invalid_supported_network" message:networkError ?: @"No requested network is available on this iOS version" error:nil];
+        return;
     }
 
     NSMutableArray *requiredBillingContactFields = [NSMutableArray array];
@@ -451,15 +447,16 @@ RCT_EXPORT_METHOD(hasEnrolledInstrument: (NSString *)methodDataString
         return;
     }
 
-    NSMutableArray *supportedNetworks = [NSMutableArray array];
-    for (NSString *supportedNetwork in methodData[@"supportedNetworks"]) {
-        PKPaymentNetwork paymentNetwork = [self paymentNetworkFromString:supportedNetwork];
-        if (paymentNetwork != PKPaymentNetworkUnknown) {
-            [supportedNetworks addObject:paymentNetwork];
-        } else {
-            reject(@"invalid_supported_network", [NSString stringWithFormat:@"Invalid supportedNetwork passed '%@'", supportedNetwork], nil);
-            return;
-        }
+    NSArray *requestedNetworks = methodData[@"supportedNetworks"];
+    NSString *networkError = nil;
+    NSArray<PKPaymentNetwork> *supportedNetworks = [self paymentNetworksFromStrings:requestedNetworks errorMessage:&networkError];
+    if (!supportedNetworks) {
+        reject(@"invalid_supported_network", networkError, nil);
+        return;
+    }
+    if (requestedNetworks.count && !supportedNetworks.count) {
+        resolve(@NO);
+        return;
     }
 
     // https://developer.apple.com/documentation/passkit/pkpaymentauthorizationviewcontroller/1616181-canmakepaymentsusingnetworks?language=objc
@@ -1072,7 +1069,9 @@ RCT_EXPORT_METHOD(hasEnrolledInstrument: (NSString *)methodDataString
     return paymentSummaryItems;
 }
 
-- (PKPaymentNetwork)paymentNetworkFromString:(NSString *)paymentNetworkString {
+- (NSArray<PKPaymentNetwork> *)paymentNetworksFromStrings:(NSArray *)names errorMessage:(NSString **)errorMessage {
+    static NSString *const himyan = @"PKPaymentNetworkHimyan";
+    static NSString *const jaywan = @"PKPaymentNetworkJaywan";
     static NSDictionary<NSString *, PKPaymentNetwork> *paymentNetworks;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
@@ -1114,10 +1113,42 @@ RCT_EXPORT_METHOD(hasEnrolledInstrument: (NSString *)methodDataString
             networks[@"PKPaymentNetworkBancontact"] = PKPaymentNetworkBancontact;
         }
 
+#if __IPHONE_OS_VERSION_MAX_ALLOWED >= 180400
+        if (@available(iOS 18.4, *)) {
+            networks[himyan] = PKPaymentNetworkHimyan;
+            networks[jaywan] = PKPaymentNetworkJaywan;
+        }
+#endif
+
         paymentNetworks = [networks copy];
     });
 
-    return paymentNetworks[paymentNetworkString] ?: PKPaymentNetworkUnknown;
+    if (names && ![names isKindOfClass:[NSArray class]]) {
+        *errorMessage = @"Expected an array of supported networks";
+        return nil;
+    }
+
+    NSMutableArray<PKPaymentNetwork> *result = [NSMutableArray arrayWithCapacity:names.count];
+    for (id name in names) {
+        PKPaymentNetwork network = [name isKindOfClass:[NSString class]] ? paymentNetworks[name] : nil;
+        if (network) {
+            [result addObject:network];
+            continue;
+        }
+        if (![himyan isEqual:name] && ![jaywan isEqual:name]) {
+            *errorMessage = [NSString stringWithFormat:@"Invalid supportedNetwork passed '%@'", name];
+            return nil;
+        }
+#if __IPHONE_OS_VERSION_MAX_ALLOWED < 180400
+        if (@available(iOS 18.4, *)) {
+            static dispatch_once_t warning;
+            dispatch_once(&warning, ^{
+                RCTLogWarn(@"Build with the iOS 18.4 SDK or newer to enable Himyan and Jaywan.");
+            });
+        }
+#endif
+    }
+    return result;
 }
 
 // https://www.w3.org/TR/payment-request/#dom-paymentoptions-shippingtype

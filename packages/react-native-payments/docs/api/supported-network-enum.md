@@ -8,7 +8,7 @@ on either platform.
 ## How
 
 Accepts the standard networks (`Visa`, `Mastercard`, `Amex`, …) plus several Apple Pay introduced after the
-oldest supported iOS version, rejected below their minimum:
+oldest supported iOS version.
 
 | Member | Minimum iOS version |
 | --- | --- |
@@ -16,6 +16,12 @@ oldest supported iOS version, rejected below their minimum:
 | `Mir` | iOS 14.5 — **deprecated**, see Pitfalls |
 | `Dankort` | iOS 15.1 |
 | `Bancontact` | iOS 16 |
+| `Himyan` | iOS 18.4 |
+| `Jaywan` | iOS 18.4 |
+
+Apple Pay skips `Himyan` and `Jaywan` when the runtime or build SDK predates iOS 18.4. If that removes every
+requested network, `hasEnrolledInstrument()` returns `false` and `show()` rejects with `invalid_supported_network`.
+No replacement cards are added. The other versioned networks above still reject below their minimum iOS version.
 
 On Android only the networks Google Pay accepts are sent: `Amex`, `Discover`, `Interac`, `Jcb`, `Mastercard` and
 `Visa`, plus `Electron`, `Maestro` and `Elo` for Brazilian combo cards. Other members are left out of the Google Pay

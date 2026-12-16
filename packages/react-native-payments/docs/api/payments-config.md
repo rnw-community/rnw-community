@@ -30,6 +30,11 @@ or environment is unknown. `ResolvedPaymentsConfig` carries `merchantIdentifiers
 
 The Expo plugin uses its inline options when given and falls back to the config file otherwise.
 
+Deploy the rebuilt iOS app before updating JavaScript to use `himyan` or `jaywan`, including when you omit
+`supportedNetworks` and pass the resolved defaults to Apple Pay. Older native binaries reject both `show()` and
+`hasEnrolledInstrument()` with `invalid_supported_network` for either name. During a staged rollout, set an explicit
+list of networks the installed binary supports.
+
 ## Example
 
 ```ts

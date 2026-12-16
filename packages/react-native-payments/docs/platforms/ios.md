@@ -21,15 +21,19 @@ No `AppDelegate` changes are needed. The pod links `PassKit` and `Contacts` itse
   defaults to 3-D Secure, debit and credit when omitted.
 - `supportedNetworks` accepts every `SupportedNetworkEnum` member, but Apple Pay introduced some of them after the
   oldest supported iOS version: `girocard` needs iOS 14, `mir` needs iOS 14.5, `dankort` needs iOS 15.1 and
-  `bancontact` needs iOS 16 — each is rejected as an invalid supported network below its minimum iOS version. See
-  [api/supported-network-enum.md](../api/supported-network-enum.md).
+  `bancontact` needs iOS 16 — each is rejected as an invalid supported network below its minimum iOS version.
+  `himyan` and `jaywan` require both the iOS 18.4 SDK and iOS 18.4 or newer. Earlier SDKs or devices skip those
+  two networks. If none remain after filtering, `show()` rejects with `invalid_supported_network` instead of
+  offering other cards. See [api/supported-network-enum.md](../api/supported-network-enum.md).
 - `shippingType` (`Shipping` / `Delivery` / `Pickup`) forwards to `PKShippingType` — `Pickup` maps to
   `PKShippingTypeStorePickup`. See [Known deviations](#known-deviations).
 - `couponCode` prefills the coupon code field of the sheet, but the field itself is only rendered when a
   `couponcodechange` listener is registered before `show()`, and only on iOS 15+. See
   [guides/change-events.md](../guides/change-events.md).
-- `canMakePayment()` maps to PassKit's `canMakePaymentsUsingNetworks:`, restricting the check to the request's
-  `supportedNetworks`.
+- `canMakePayment()` calls PassKit’s `canMakePayments` to check device capability independently of the card list.
+- `hasEnrolledInstrument()` calls `canMakePaymentsUsingNetworks:` for the requested networks available on the
+  device. It returns `false` when filtering removes every requested network. Unknown network names reject with
+  `invalid_supported_network`.
 - `retry()` reuses the same `PKPaymentErrorDomain` field-error constructors as
   [Sheet errors](../guides/change-events.md#sheet-errors) to fail the pending authorization and let the user
   correct and resubmit. See [guides/retry.md](../guides/retry.md).
@@ -46,5 +50,3 @@ No `AppDelegate` changes are needed. The pod links `PassKit` and `Contacts` itse
   authorization, so there is no channel left to deliver a second submission to JavaScript. If the user corrects
   the fields and resubmits, this package fails and dismisses the sheet automatically instead of silently hanging
   — see [guides/retry.md](../guides/retry.md).
-- **`hasEnrolledInstrument()`** maps to PassKit's `canMakePaymentsUsingNetworks:`, the same capability check as
-  `canMakePayment()` restricted to `supportedNetworks`.
