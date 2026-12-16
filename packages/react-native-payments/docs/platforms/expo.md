@@ -30,6 +30,9 @@ prebuild fails with the same message the app would throw at runtime.
 | `supportedNetworks`    | `SupportedNetworkEnum[]` | every `SupportedNetworkEnum` value | Android `AndroidManifest.xml`: writes the comma-joined list as the `com.rnw-community.react-native-payments.supported-networks` meta-data value on the main application. Throws if given an empty array or a value outside `SupportedNetworkEnum`. |
 | `googlePayEnvironment` | `EnvironmentEnum`        | `EnvironmentEnum.PRODUCTION`       | Android `AndroidManifest.xml`: writes the `com.google.android.gms.wallet.api.environment` meta-data value on the main application. Throws if given a value outside `EnvironmentEnum`.                                                              |
 
+The default metadata now includes `himyan` and `jaywan`. The setup doctor can report drift in an existing manifest.
+Google Pay requests still send only [networks Google Pay accepts](../api/supported-network-enum.md).
+
 `withGooglePay` also always writes `com.google.android.gms.wallet.api.enabled=true` (no option needed) so the
 Google Pay API is enabled for the app. `SupportedNetworkEnum` and `EnvironmentEnum` are both exported from the
 package root — see [api/supported-network-enum.md](../api/supported-network-enum.md) and

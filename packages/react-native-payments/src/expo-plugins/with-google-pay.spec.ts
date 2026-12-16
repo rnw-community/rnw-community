@@ -80,13 +80,13 @@ describe('withGooglePay', () => {
     });
 
     it('should default supportedNetworks meta-data to every supported network', () => {
-        expect.assertions(1);
+        expect.hasAssertions();
 
         const metaData = runPlugin({ merchantIdentifier: 'merchant.com.example' });
+        const networks = findMetaDataValue(metaData, SUPPORTED_NETWORKS_META_DATA_NAME);
 
-        expect(findMetaDataValue(metaData, SUPPORTED_NETWORKS_META_DATA_NAME)).toBe(
-            Object.values(SupportedNetworkEnum).join(',')
-        );
+        expect(networks).toBe(Object.values(SupportedNetworkEnum).join(','));
+        expect(networks?.split(',')).toEqual(expect.arrayContaining(['himyan', 'jaywan']));
     });
 
     it('should use the provided supportedNetworks', () => {

@@ -12,8 +12,7 @@ targets (`apps/bare` React Native CLI with committed native projects, `apps/expo
   top edge fade (above).
 - **Static header** — fixed header row plus the `useScreenChromeHeaderMetrics` API driving `contentInsetTop`.
 - **Header and footer** — static header with a sticky footer band recipe (absolute container + bottom `EdgeFade` +
-  safe-area padding), `contentInsetBottom` reserving space for the bar. GIF pending #601 (this screen carries two
-  blur bands and trips the native crash most reliably).
+  safe-area padding), `contentInsetBottom` reserving space for the bar.
 - **Snap off** — the collapsible header with `snapToCollapse: false`; with the system reduce-motion setting on, the
   snap-enabled collapsible demo snaps instantly instead.
 - **Scroll-driven bottom fade** — a bottom `EdgeFade` whose opacity and blur ramp in with `scrollAnimation`.

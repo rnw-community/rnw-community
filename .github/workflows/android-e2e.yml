@@ -14,6 +14,8 @@ on:
             - packages/react-native-payments-example/**
             - packages/react-native-collapsible-header/**
             - packages/react-native-collapsible-header-example/**
+            - packages/react-native-screen-chrome/**
+            - packages/react-native-screen-chrome-example/**
             - e2e/**
             - .github/workflows/android-e2e.yml
     schedule:

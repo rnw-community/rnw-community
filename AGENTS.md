@@ -438,8 +438,7 @@ consumer app's worklets plugin. The enforcement gates stay identical: `assert-es
 publint + attw, and `smoke:esm` — plus `assert-react-compiler-output.mjs` on both trees for packages that ship
 compiler output.
 `react-native-collapsible-header` is the reference implementation. **Exception — `react-native-screen-chrome` ships
-without compiler output**: its compiler-transformed code corrupts the Hermes heap at runtime on the current
-RN 0.86 / iOS 26 stack (bisect and evidence in #601); re-add the plugin there only after #601 resolves.
+without compiler output**. Keep the plain bob build until the compiled variant passes the separate validation in #759.
 Node/NestJS packages (no JSX, no compiler) keep the tsrs pipeline below.
 
 ## ESM Modernization Status
@@ -514,8 +513,8 @@ https://simlock.vitaliiyehorov.dev`, secret `SIMLOCK_TOKEN`); no CI host boots a
   Nexus, API 34 `aosp_atd` image, window/transition/animator animations off; the functional suites) and `android-gms`
   (Galaxy Nexus, API 35 `google_apis` image with Google Play services, animations off too; the pixel lanes, because ATD returns blank
   screenshots and recordings that never finalize).
-- **When they run:** on every pull request; on pushes to `master` that touch the payments or collapsible-header
-  packages, `e2e/` or the workflow itself; nightly (iOS at 03:17 UTC, Android at 03:47 UTC); and on manual dispatch.
+- **When they run:** on every pull request; on pushes to `master` that touch the payments, collapsible-header or
+  screen-chrome packages, `e2e/` or the workflow itself; nightly (iOS at 03:17 UTC, Android at 03:47 UTC); and on manual dispatch.
 - **Which suites run:** mobile-ci runs the e2e project once per CI target, and the target name minus a `-bare`/`-expo`
   suffix picks `e2e/tests/<suite>` (`payments-bare` runs `tests/payments`). On a pull request, mobile-ci runs `turbo ls
 --affected` against every target's app package and runs every suite when any of them is affected. A
@@ -526,16 +525,15 @@ https://simlock.vitaliiyehorov.dev`, secret `SIMLOCK_TOKEN`); no CI host boots a
   native fingerprint, and compile otherwise. A cold native build gets `build-timeout-minutes: 120`.
 - **iOS:** builds run on the self-hosted macOS ARM64 runners (label `macos-maestro`) with the pinned Xcode.
 - **Android:** builds compile `android-abis: arm64-v8a`, because the farm emulator is arm64.
-- **Pinning and results:** every mobile-ci workflow and action is pinned to the commit SHA of a release tag (`# v4.11.1`),
+- **Pinning and results:** every mobile-ci workflow and action is pinned to the commit SHA of a release tag (`# v4.16.0`),
   and each workflow ends with a status job
-  that reports a single pass or fail. The screen-chrome targets set `tolerateTestFailures` on iOS, so their failures
-  are reported as warnings and do not fail the workflow, until the Hermes heap corruption tracked in #601 is fixed.
+  that reports a single pass or fail. Both screen-chrome targets gate the result on iOS and Android.
 - **Edge-fade harness and docs media:** `pr.yml`'s `edge-fade-ios` and `edge-fade-android` jobs run
   `e2e/tests/screen-chrome-harness` (Android on `android-gms`) and upload the captures in the run's
   `e2e-<platform>-edge-fade--screen-chrome-harness` artifact (the job downloads it through the workflow's
   `e2e-artifact-prefix` output plus the target) under `edge-fade/`. The dispatch-only `docs-media.yml`
   records `e2e/tests/payments-media` on `android-gms` and publishes the `docs-media-payments` artifact.
-- **Running locally:** `cd e2e && npm ci`, then mobile-ci's `scripts/fetch-e2e-simlock.sh v4.11.1 .` (again after every
+- **Running locally:** `cd e2e && npm ci`, then mobile-ci's `scripts/fetch-e2e-simlock.sh v4.16.0 .` (again after every
   `npm ci`, which wipes it), then set `SIMLOCK_URL`, `SIMLOCK_TOKEN`, `E2E_APP_ID`, `E2E_APP_PATH` (a
   built `.app` or `.apk`) and optionally `E2E_TARGET` (a CI target name, to pick one suite), and run `npx e2e run
 --target ios` (or `android`, `android-gms`). A local run needs a simlock token for the farm.

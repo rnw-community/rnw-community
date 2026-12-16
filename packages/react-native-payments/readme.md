@@ -28,6 +28,10 @@ one-time platform setup before writing any code:
 [iOS](docs/getting-started/quickstart-ios.md) · [Android](docs/getting-started/quickstart-android.md) ·
 [Expo](docs/getting-started/quickstart-expo.md).
 
+**Upgrading Apple Pay apps.** Deploy the rebuilt native app before sending a JavaScript update that uses
+[`SupportedNetworkEnum.Jaywan` or `Himyan`](docs/api/supported-network-enum.md). This also applies when you
+pass the default network list from [`resolvePaymentsConfig`](docs/api/payments-config.md) to Apple Pay.
+
 ## Quickstart
 
 ```ts
