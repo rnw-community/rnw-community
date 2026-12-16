@@ -30,7 +30,7 @@ No `AppDelegate` changes are needed. The pod links `PassKit` and `Contacts` itse
 - `couponCode` prefills the coupon code field of the sheet, but the field itself is only rendered when a
   `couponcodechange` listener is registered before `show()`, and only on iOS 15+. See
   [guides/change-events.md](../guides/change-events.md).
-- `canMakePayment()` calls PassKit’s `canMakePayments` to check device capability independently of the card list.
+- `canMakePayment()` calls PassKit's `canMakePayments` to check device capability independently of the card list.
 - `hasEnrolledInstrument()` calls `canMakePaymentsUsingNetworks:` for the requested networks available on the
   device. It returns `false` when filtering removes every requested network. Unknown network names reject with
   `invalid_supported_network`.

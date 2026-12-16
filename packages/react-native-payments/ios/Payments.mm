@@ -149,7 +149,7 @@ RCT_EXPORT_METHOD(show:(NSString *)requestId
     NSString *networkError = nil;
     NSArray<PKPaymentNetwork> *supportedNetworks = [self paymentNetworksFromStrings:requestedNetworks errorMessage:&networkError];
     if (!supportedNetworks || (requestedNetworks.count && !supportedNetworks.count)) {
-        [self rejectPromise:@"invalid_supported_network" message:networkError ?: @"No requested network is available on this iOS version" error:nil];
+        [self rejectPromise:@"invalid_supported_network" message:networkError ?: @"No requested network is available with this build and iOS version" error:nil];
         return;
     }
 

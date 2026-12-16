@@ -113,9 +113,9 @@ src/
   optional detail for a shipping method, `PKPaymentSummaryItemTypePending` for a `pending` item
 - `PaymentDetailsUpdate.error` is either a string or a discriminated field error mapped onto the matching
   `PKPaymentErrorDomain` constructor (shipping address key, contact field, invalid/expired coupon code)
-- Every iOS 15+ PassKit symbol is reached only from `applyCouponCodeSupportToRequest:methodData:`,
-  `resolveCouponCodeChangeEventWithErrors:…`, `getCouponCodeErrorsWithMessage:expired:` and
-  `getPaymentMethodUpdateWithSummaryItems:errors:`, so the file builds with `-Wunguarded-availability-new` as an error
+- Guard versioned PassKit symbols with `@available` so `-Wunguarded-availability-new` can stay an error.
+  In `paymentNetworksFromStrings:errorMessage:`, also guard Himyan and Jaywan registration with the iOS 18.4 SDK
+  check. Keep their wire names outside both guards so older builds recognize and skip them.
 - The change-event methods (`setActiveEvents`, `updatePaymentDetails`, `addListener`, `removeListeners`) are members of
   the codegen `Spec`, so they have to exist in `Payments.mm`, `PaymentsModule.kt` and both `android/src/*arch`
   `PaymentsSpec.kt` variants — the TS spec and the three native surfaces only ever change together, in one commit

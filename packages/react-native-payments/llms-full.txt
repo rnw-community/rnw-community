@@ -152,9 +152,8 @@ npm install @rnw-community/react-native-payments
 
 Autolinking picks up the TurboModule on both architectures — no manual `react-native link` step.
 
-For Jaywan and Himyan, build with Xcode 16.3 or later (iOS 18.4 SDK or newer) and deploy the native app
-before sending a JavaScript update that uses these networks. This includes apps that take the default network
-list from [`resolvePaymentsConfig`](docs/api/payments-config.md).
+For Jaywan and Himyan, build with Xcode 16.3 or later (iOS 18.4 SDK or newer).
+Follow the [native-first rollout instructions](docs/api/payments-config.md#apple-pay-upgrades) before updating JavaScript.
 
 Before writing any code, complete the one-time platform setup for every platform you target:
 
@@ -350,7 +349,7 @@ No `AppDelegate` changes are needed. The pod links `PassKit` and `Contacts` itse
 - `couponCode` prefills the coupon code field of the sheet, but the field itself is only rendered when a
   `couponcodechange` listener is registered before `show()`, and only on iOS 15+. See
   [guides/change-events.md](docs/guides/change-events.md).
-- `canMakePayment()` calls PassKit’s `canMakePayments` to check device capability independently of the card list.
+- `canMakePayment()` calls PassKit's `canMakePayments` to check device capability independently of the card list.
 - `hasEnrolledInstrument()` calls `canMakePaymentsUsingNetworks:` for the requested networks available on the
   device. It returns `false` when filtering removes every requested network. Unknown network names reject with
   `invalid_supported_network`.
@@ -2355,8 +2354,10 @@ or environment is unknown. `ResolvedPaymentsConfig` carries `merchantIdentifiers
 
 The Expo plugin uses its inline options when given and falls back to the config file otherwise.
 
-Deploy the rebuilt iOS app before updating JavaScript to use `himyan` or `jaywan`, including when you omit
-`supportedNetworks` and pass the resolved defaults to Apple Pay. Older native binaries reject both `show()` and
+## Apple Pay upgrades
+
+Deploy the rebuilt iOS app before any JavaScript or OTA update that uses `himyan` or `jaywan`. This includes apps
+that omit `supportedNetworks` and pass the resolved defaults to Apple Pay. Older binaries reject both `show()` and
 `hasEnrolledInstrument()` with `invalid_supported_network` for either name. During a staged rollout, set an explicit
 list of networks the installed binary supports.
 
@@ -2530,7 +2531,7 @@ oldest supported iOS version.
 | `Himyan` | iOS 18.4 |
 | `Jaywan` | iOS 18.4 |
 
-Apple Pay skips `Himyan` and `Jaywan` when the runtime or build SDK predates iOS 18.4. If that removes every
+This package skips `Himyan` and `Jaywan` when the runtime or build SDK predates iOS 18.4. If that removes every
 requested network, `hasEnrolledInstrument()` returns `false` and `show()` rejects with `invalid_supported_network`.
 No replacement cards are added. The other versioned networks above still reject below their minimum iOS version.
 
@@ -2548,6 +2549,8 @@ const supportedNetworks = [SupportedNetworkEnum.Visa, SupportedNetworkEnum.Maste
 ```
 
 ## Pitfalls
+
+[Deploy native before JavaScript](docs/api/payments-config.md#apple-pay-upgrades) when adopting Himyan or Jaywan.
 
 `SupportedNetworkEnum.Mir` is **deprecated**. Apple delisted the network over the sanctions against the issuing
 banks, so it resolves on iOS 14.5+ and keeps an existing integration building, but no Mir card can be
@@ -3138,8 +3141,7 @@ folder is skipped). Exit code `0` means every file matches, so it can gate a CI 
 | Android  | `android/app/src/main/AndroidManifest.xml`                            | the `com.google.android.gms.wallet.api.enabled`, `…wallet.api.environment` and `com.rnw-community.react-native-payments.supported-networks` meta-data |
 
 If you omit `supportedNetworks`, the default manifest list now includes `himyan` and `jaywan`. Review the
-reported change before running `--fix`. When using these defaults for Apple Pay, deploy the rebuilt iOS app
-before updating JavaScript. Older native binaries reject both names.
+reported change before running `--fix`. For iOS, see [Apple Pay upgrades](docs/api/payments-config.md#apple-pay-upgrades).
 
 Every mismatch prints the file and the lines to remove (`-`) and add (`+`):
 

@@ -19,7 +19,7 @@ oldest supported iOS version.
 | `Himyan` | iOS 18.4 |
 | `Jaywan` | iOS 18.4 |
 
-Apple Pay skips `Himyan` and `Jaywan` when the runtime or build SDK predates iOS 18.4. If that removes every
+This package skips `Himyan` and `Jaywan` when the runtime or build SDK predates iOS 18.4. If that removes every
 requested network, `hasEnrolledInstrument()` returns `false` and `show()` rejects with `invalid_supported_network`.
 No replacement cards are added. The other versioned networks above still reject below their minimum iOS version.
 
@@ -37,6 +37,8 @@ const supportedNetworks = [SupportedNetworkEnum.Visa, SupportedNetworkEnum.Maste
 ```
 
 ## Pitfalls
+
+[Deploy native before JavaScript](payments-config.md#apple-pay-upgrades) when adopting Himyan or Jaywan.
 
 `SupportedNetworkEnum.Mir` is **deprecated**. Apple delisted the network over the sanctions against the issuing
 banks, so it resolves on iOS 14.5+ and keeps an existing integration building, but no Mir card can be

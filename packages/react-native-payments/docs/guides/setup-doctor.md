@@ -18,8 +18,7 @@ folder is skipped). Exit code `0` means every file matches, so it can gate a CI 
 | Android  | `android/app/src/main/AndroidManifest.xml`                            | the `com.google.android.gms.wallet.api.enabled`, `…wallet.api.environment` and `com.rnw-community.react-native-payments.supported-networks` meta-data |
 
 If you omit `supportedNetworks`, the default manifest list now includes `himyan` and `jaywan`. Review the
-reported change before running `--fix`. When using these defaults for Apple Pay, deploy the rebuilt iOS app
-before updating JavaScript. Older native binaries reject both names.
+reported change before running `--fix`. For iOS, see [Apple Pay upgrades](../api/payments-config.md#apple-pay-upgrades).
 
 Every mismatch prints the file and the lines to remove (`-`) and add (`+`):
 

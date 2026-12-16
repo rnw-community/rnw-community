@@ -218,7 +218,7 @@ The package builds with `react-native-builder-bob`, configured in `package.json`
   `typescript` → `dist/typescript/module` + `dist/typescript/commonjs` declaration trees (from `tsconfig.build.json`,
   which excludes specs).
 - The published build omits React Compiler output. Validate the compiled variant separately under #759 before
-  enabling it in bob or Jest. The historical crash also reproduced with plain bob output.
+  enabling it in bob or Jest.
 - `'worklet'` directives pass through untouched; the consumer app's worklets plugin compiles them.
 - Platform splits (`edge-fade.web.tsx`, `screen-chrome-default-config.constant.web.ts`) compile into every dist tree,
   and the four `browser` field keys map the native emitted file to its `.web.js` sibling in `dist/commonjs` and
