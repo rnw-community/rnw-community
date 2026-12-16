@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.1.1](https://github.com/rnw-community/rnw-community/compare/v3.1.0...v3.1.1) (2026-12-16)
+
+### Bug Fixes
+
+- **react-native-screen-chrome:** reduce web blur cascade layers for WebKit responsiveness ([#758](https://github.com/rnw-community/rnw-community/issues/758)) ([58745a4](https://github.com/rnw-community/rnw-community/commit/58745a4345c31b88525c7862fdd5fb3c2f8a3b6e))
+
 # [3.1.0](https://github.com/rnw-community/rnw-community/compare/v3.0.12...v3.1.0) (2026-12-15)
 
 ### Bug Fixes
