@@ -3,8 +3,7 @@ name: iOS E2E
 # Thin caller of rnw-community/mobile-ci's ios e2e workflow: one call builds every
 # example package's app and runs its e2e/tests/<package> suite on simulators leased
 # from the simlock farm. Bare apps cannot be repacked, so they always build
-# natively. The screen-chrome suites are quarantined (tolerateTestFailures) until
-# the Hermes heap corruption tracked in #601 is fixed.
+# natively.
 on:
     workflow_dispatch:
     pull_request:
@@ -15,6 +14,8 @@ on:
             - packages/react-native-payments-example/**
             - packages/react-native-collapsible-header/**
             - packages/react-native-collapsible-header-example/**
+            - packages/react-native-screen-chrome/**
+            - packages/react-native-screen-chrome-example/**
             - e2e/**
             - .github/workflows/ios-e2e.yml
     schedule:
@@ -37,8 +38,8 @@ jobs:
                   {"name":"payments-expo","appDir":"packages/react-native-payments-example/apps/expo","workspace":"reactnativepaymentsexpoexample.xcworkspace","scheme":"reactnativepaymentsexpoexample","appId":"com.reactnativepaymentsexpoexample","prebuildCommand":"pnpm prebuild"},
                   {"name":"collapsible-header-bare","appDir":"packages/react-native-collapsible-header-example/apps/bare","workspace":"ReactNativeCollapsibleHeaderExample.xcworkspace","scheme":"ReactNativeCollapsibleHeaderExample","appId":"org.reactjs.native.example.ReactNativeCollapsibleHeaderExample","prebuildCommand":"","buildStrategy":"native"},
                   {"name":"collapsible-header-expo","appDir":"packages/react-native-collapsible-header-example/apps/expo","workspace":"reactnativecollapsibleheaderexpoexample.xcworkspace","scheme":"reactnativecollapsibleheaderexpoexample","appId":"com.reactnativecollapsibleheaderexpoexample","prebuildCommand":"pnpm prebuild"},
-                  {"name":"screen-chrome-bare","appDir":"packages/react-native-screen-chrome-example/apps/bare","workspace":"ReactNativeScreenChromeExample.xcworkspace","scheme":"ReactNativeScreenChromeExample","appId":"org.reactjs.native.example.ReactNativeScreenChromeExample","prebuildCommand":"","buildStrategy":"native","tolerateTestFailures":true},
-                  {"name":"screen-chrome-expo","appDir":"packages/react-native-screen-chrome-example/apps/expo","workspace":"reactnativescreenchromeexpoexample.xcworkspace","scheme":"reactnativescreenchromeexpoexample","appId":"com.reactnativescreenchromeexpoexample","prebuildCommand":"pnpm prebuild","tolerateTestFailures":true}
+                  {"name":"screen-chrome-bare","appDir":"packages/react-native-screen-chrome-example/apps/bare","workspace":"ReactNativeScreenChromeExample.xcworkspace","scheme":"ReactNativeScreenChromeExample","appId":"org.reactjs.native.example.ReactNativeScreenChromeExample","prebuildCommand":"","buildStrategy":"native"},
+                  {"name":"screen-chrome-expo","appDir":"packages/react-native-screen-chrome-example/apps/expo","workspace":"reactnativescreenchromeexpoexample.xcworkspace","scheme":"reactnativescreenchromeexpoexample","appId":"com.reactnativescreenchromeexpoexample","prebuildCommand":"pnpm prebuild"}
                 ]
             install-command: pnpm install --frozen-lockfile
             build-command: pnpm build --filter=...@rnw-community/react-native-payments-example-bare --filter=...@rnw-community/react-native-payments-example-expo --filter=...@rnw-community/react-native-collapsible-header-example-bare --filter=...@rnw-community/react-native-collapsible-header-example-expo --filter=...@rnw-community/react-native-screen-chrome-example-bare --filter=...@rnw-community/react-native-screen-chrome-example-expo

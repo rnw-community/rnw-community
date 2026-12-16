@@ -76,7 +76,7 @@ pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext && 
   scroll-frame-driven.
 - `ScreenChromeScrollView` is intentionally untouched by the bottom inset contract; consumers pass
   `useBottomChromeInset().chromeHeight` into `contentInsetBottom`.
-- No new native views for bottom chrome: the footer reuses `EdgeFade` (see the #601 invariant below).
+- No new native views for bottom chrome: the footer reuses `EdgeFade`.
 
 ## Invariants
 
@@ -126,8 +126,7 @@ pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext && 
 - Configuration is validated during provider render, before any chrome component reads it.
 - React 19-only syntax (`use()`) stays absent while the `react` peer floor is `>=18`.
 - Relative source imports stay extensionless; the build's post-compile rewrite/assert pair enforces extensioned specifiers in `dist/module` and `dist/typescript/module`, and NodeNext validation must pass.
-- No manual `useMemo`, `useCallback`, or `React.memo` in `src` for plain derivations — that is React Compiler's
-  job once #601 resolves and compiler output returns. While the compiler is absent (see below), values whose
+- No manual `useMemo`, `useCallback`, or `React.memo` in `src` for plain derivations. Values whose
   _identity_ is behavior — a merged ref callback that React 19 would otherwise detach, clean up, and reattach
   on every render — must be manually memoized; nothing else memoizes them today.
 - Native `EdgeFade` is the native blur view under a wash `View` whose `experimental_backgroundImage`
@@ -218,10 +217,8 @@ The package builds with `react-native-builder-bob`, configured in `package.json`
 - targets: `["module", { esm: true }]` → `dist/module`, `["commonjs", { esm: true }]` → `dist/commonjs`, and
   `typescript` → `dist/typescript/module` + `dist/typescript/commonjs` declaration trees (from `tsconfig.build.json`,
   which excludes specs).
-- **React Compiler precompiled output is deliberately absent**: the compiler-transformed code corrupts the Hermes heap
-  at runtime on the current RN 0.86 / iOS 26 stack (crash bisect in #601 — the identical demo flow passes with the
-  plain bob build and crashes with compiler output). Do not re-add `babel-plugin-react-compiler` to the bob or jest
-  babel configs until #601 is resolved upstream.
+- The published build omits React Compiler output. Validate the compiled variant separately under #759 before
+  enabling it in bob or Jest. The historical crash also reproduced with plain bob output.
 - `'worklet'` directives pass through untouched; the consumer app's worklets plugin compiles them.
 - Platform splits (`edge-fade.web.tsx`, `screen-chrome-default-config.constant.web.ts`) compile into every dist tree,
   and the four `browser` field keys map the native emitted file to its `.web.js` sibling in `dist/commonjs` and

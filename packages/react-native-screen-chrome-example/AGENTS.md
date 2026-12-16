@@ -62,8 +62,8 @@ shared steps in `e2e/support/screen-chrome.ts`, `edge-fade.ts` and `edge-fade-pl
 ## CI coverage
 
 Both e2e workflows (`.github/workflows/ios-e2e.yml`, `android-e2e.yml`) run this package's `screen-chrome-bare` and `screen-chrome-expo` targets, and run every
-example package's suite when any target's app package is affected. On iOS both targets set `tolerateTestFailures`
-until #601 is fixed.
+example package's suite when any target's app package is affected. Failures in either target block
+the workflow on both platforms.
 
 The PR workflow separately runs the required edge-fade harness (`e2e/tests/screen-chrome-harness`, Android on the
 `android-gms` target) through mobile-ci on iOS and Android, then downloads the `edge-fade/` captures from the
