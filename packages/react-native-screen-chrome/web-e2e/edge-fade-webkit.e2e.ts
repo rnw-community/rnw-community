@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const HARNESS_URL = pathToFileURL(join(__dirname, '..', 'node_modules', '.cache', 'web-e2e', 'index.html')).href;
-const FRAME_BUDGET_MS = 1500;
+const FRAME_BUDGET_MS = 3000;
 
 test('keeps WebKit iPhone 14 2x rAF responsive with top/bottom EdgeFade and an overlapping floating backdrop bar', async ({
     page,

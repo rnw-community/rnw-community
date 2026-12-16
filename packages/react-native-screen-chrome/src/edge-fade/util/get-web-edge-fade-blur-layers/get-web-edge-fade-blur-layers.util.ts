@@ -89,10 +89,10 @@ export const getWebEdgeFadeBlurLayers = (
         const incrementalSigma = Math.sqrt(cumulativeSigma ** 2 - previousSigma ** 2);
         const transitionStart = findDistanceForSigma(cumulativeSigma, height, plateau, radius);
         const transitionEnd = findDistanceForSigma(previousSigma, height, plateau, radius);
-        const layerHeight = Math.max(
-            1,
-            Math.ceil(transitionEnd + INNER_PADDING_SIGMAS * Math.min(incrementalSigma, height / 2))
-        );
+        const layerHeight =
+            maxLayers === WEBKIT_MAX_LAYERS
+                ? Math.max(1, Math.ceil(height))
+                : Math.max(1, Math.ceil(transitionEnd + INNER_PADDING_SIGMAS * Math.min(incrementalSigma, height / 2)));
         const transitionStops = Array.from({ length: TRANSITION_STEPS + 1 }, (__, step) => {
             const distance = transitionStart + ((transitionEnd - transitionStart) * step) / TRANSITION_STEPS;
             const sigma = getEdgeFadeSigmaAtDistance(distance, height, plateau, radius);
