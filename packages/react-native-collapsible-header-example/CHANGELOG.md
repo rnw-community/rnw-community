@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.2.0](https://github.com/rnw-community/rnw-community/compare/v3.1.1...v3.2.0) (2026-12-16)
+
+### Features
+
+- **react-native-payments:** add Jaywan and Himyan (deploy native before JS) ([#760](https://github.com/rnw-community/rnw-community/issues/760)) ([b3b8bac](https://github.com/rnw-community/rnw-community/commit/b3b8bac7b3715c40d12fe78ddf86388c07b05bf9))
+
 ## [3.0.12](https://github.com/rnw-community/rnw-community/compare/v3.0.11...v3.0.12) (2026-11-05)
 
 **Note:** Version bump only for package @rnw-community/react-native-collapsible-header-example

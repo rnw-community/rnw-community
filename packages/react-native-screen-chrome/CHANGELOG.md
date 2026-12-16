@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.2.0](https://github.com/rnw-community/rnw-community/compare/v3.1.1...v3.2.0) (2026-12-16)
+
+### Features
+
+- **react-native-payments:** add Jaywan and Himyan (deploy native before JS) ([#760](https://github.com/rnw-community/rnw-community/issues/760)) ([b3b8bac](https://github.com/rnw-community/rnw-community/commit/b3b8bac7b3715c40d12fe78ddf86388c07b05bf9))
+
 ## [3.1.1](https://github.com/rnw-community/rnw-community/compare/v3.1.0...v3.1.1) (2026-12-16)
 
 ### Bug Fixes
