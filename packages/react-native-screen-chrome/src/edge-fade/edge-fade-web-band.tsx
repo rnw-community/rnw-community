@@ -23,14 +23,27 @@ interface Props {
     readonly opacityStyle?: AnimatedStyle<{ opacity?: number }>;
 }
 
-export const EdgeFadeWebBand = ({ blurLayers, washStyle, opacityStyle }: Props): ReactNode => (
-    <>
-        {blurLayers.map((layerStyle, index) => (
-            <AnimatedView
-                key={`${index}-${layerStyle.backdropFilter ?? ''}`}
-                style={[styles.layer, layerStyle, opacityStyle]}
-            />
-        ))}
-        {isDefined(washStyle) && <AnimatedView style={[StyleSheet.absoluteFill, washStyle, opacityStyle]} />}
-    </>
-);
+export const EdgeFadeWebBand = ({ blurLayers, washStyle, opacityStyle }: Props): ReactNode => {
+    if (isDefined(opacityStyle)) {
+        return (
+            <>
+                {blurLayers.map((layerStyle, index) => (
+                    <AnimatedView
+                        key={`${index}-${layerStyle.backdropFilter ?? ''}`}
+                        style={[styles.layer, layerStyle, opacityStyle]}
+                    />
+                ))}
+                {isDefined(washStyle) && <AnimatedView style={[StyleSheet.absoluteFill, washStyle, opacityStyle]} />}
+            </>
+        );
+    }
+
+    return (
+        <>
+            {blurLayers.map((layerStyle, index) => (
+                <View key={`${index}-${layerStyle.backdropFilter ?? ''}`} style={[styles.layer, layerStyle]} />
+            ))}
+            {isDefined(washStyle) && <View style={[StyleSheet.absoluteFill, washStyle]} />}
+        </>
+    );
+};

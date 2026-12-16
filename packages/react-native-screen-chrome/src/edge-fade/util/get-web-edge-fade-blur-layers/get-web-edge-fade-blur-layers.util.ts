@@ -1,16 +1,31 @@
+import { isDefined, isString } from '@rnw-community/shared';
+
 import { getEdgeFadeSigmaAtDistance } from '../get-edge-fade-sigma-at-distance/get-edge-fade-sigma-at-distance.util';
 
 import type { EdgeFadePosition } from '../../edge-fade-position.type';
 import type { WebEdgeFadeStyleInterface } from '../../web-edge-fade-style.interface';
 
-const MINIMUM_LAYER_SIGMA = 0.75;
-const MIN_LAYERS = 3;
-const MAX_LAYERS = 6;
+const MINIMUM_LAYER_SIGMA = 1.35;
+const MAX_LAYERS = 4;
+const WEBKIT_MAX_LAYERS = 1;
+const LOG_SPACING_EXPONENT = 1.2;
 const TRANSITION_STEPS = 12;
 const SATURATION = 1.08;
-const INNER_PADDING_SIGMAS = 3;
+const INNER_PADDING_SIGMAS = 2;
 const BISECTION_STEPS = 24;
 const MASK_DIRECTION = { top: 'to bottom', bottom: 'to top' } as const;
+const WEBKIT_ENGINE_PATTERN = /AppleWebKit/u;
+const NON_WEBKIT_ENGINE_PATTERN = /Chrome|Chromium|Edg|OPR|Android|Firefox/u;
+
+const isWebKitEngine = (): boolean => {
+    const navigatorObject: unknown = Reflect.get(globalThis, 'navigator');
+    const userAgent: unknown =
+        typeof navigatorObject === 'object' && isDefined(navigatorObject)
+            ? Reflect.get(navigatorObject, 'userAgent')
+            : void 0;
+
+    return isString(userAgent) && WEBKIT_ENGINE_PATTERN.test(userAgent) && !NON_WEBKIT_ENGINE_PATTERN.test(userAgent);
+};
 
 const toPercent = (fraction: number): string => `${Number((fraction * 100).toFixed(4))}%`;
 const toPx = (value: number): string => `${Number(value.toFixed(3))}px`;
@@ -50,15 +65,34 @@ export const getWebEdgeFadeBlurLayers = (
         return [];
     }
 
-    const layerCount = Math.max(MIN_LAYERS, Math.min(MAX_LAYERS, 1 + Math.ceil(Math.log2(radius / MINIMUM_LAYER_SIGMA))));
+    const maxLayers = isWebKitEngine() ? WEBKIT_MAX_LAYERS : MAX_LAYERS;
+    const layerCount =
+        radius <= MINIMUM_LAYER_SIGMA || maxLayers === 1
+            ? 1
+            : Math.min(maxLayers, 1 + Math.ceil(Math.log2(radius / MINIMUM_LAYER_SIGMA)));
+    const startSigma = Math.min(radius, MINIMUM_LAYER_SIGMA);
+    const getCumulativeSigma = (layerIndex: number): number => {
+        if (layerIndex < 0) {
+            return 0;
+        }
+
+        if (layerIndex === layerCount - 1) {
+            return radius;
+        }
+
+        return startSigma * (radius / startSigma) ** ((layerIndex / (layerCount - 1)) ** LOG_SPACING_EXPONENT);
+    };
 
     return Array.from({ length: layerCount }, (_, index) => {
-        const cumulativeSigma = radius * 2 ** (index + 1 - layerCount);
-        const previousSigma = index === 0 ? 0 : radius * 2 ** (index - layerCount);
+        const cumulativeSigma = getCumulativeSigma(index);
+        const previousSigma = getCumulativeSigma(index - 1);
         const incrementalSigma = Math.sqrt(cumulativeSigma ** 2 - previousSigma ** 2);
         const transitionStart = findDistanceForSigma(cumulativeSigma, height, plateau, radius);
         const transitionEnd = findDistanceForSigma(previousSigma, height, plateau, radius);
-        const layerHeight = Math.max(1, Math.ceil(transitionEnd + INNER_PADDING_SIGMAS * incrementalSigma));
+        const layerHeight =
+            maxLayers === WEBKIT_MAX_LAYERS
+                ? Math.max(1, Math.ceil(height))
+                : Math.max(1, Math.ceil(transitionEnd + INNER_PADDING_SIGMAS * Math.min(incrementalSigma, height / 2)));
         const transitionStops = Array.from({ length: TRANSITION_STEPS + 1 }, (__, step) => {
             const distance = transitionStart + ((transitionEnd - transitionStart) * step) / TRANSITION_STEPS;
             const sigma = getEdgeFadeSigmaAtDistance(distance, height, plateau, radius);

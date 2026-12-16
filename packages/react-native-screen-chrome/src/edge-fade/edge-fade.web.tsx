@@ -50,15 +50,7 @@ export const EdgeFade = ({
     const blurLayers = isReducedTransparency ? [] : getWebEdgeFadeBlurLayers(position, radius, metrics.height, plateau);
     const renderResolvedBand = renderBand ?? renderEdgeFadeBand;
 
-    if (!isDefined(renderResolvedBand)) {
-        return (
-            <View {...viewProps} pointerEvents="none" aria-hidden style={[edgeFadeStyles.band, metrics, style]}>
-                <EdgeFadeWebBand blurLayers={blurLayers} washStyle={washStyle} opacityStyle={animatedStyle} />
-            </View>
-        );
-    }
-
-    return (
+    return isDefined(renderResolvedBand) ? (
         <AnimatedView
             {...viewProps}
             pointerEvents="none"
@@ -82,5 +74,13 @@ export const EdgeFade = ({
                 ),
             })}
         </AnimatedView>
+    ) : (
+        <View {...viewProps} pointerEvents="none" aria-hidden style={[edgeFadeStyles.band, metrics, style]}>
+            <EdgeFadeWebBand
+                blurLayers={blurLayers}
+                washStyle={washStyle}
+                opacityStyle={isDefined(scrollAnimation?.opacityInputRange) ? animatedStyle : void 0}
+            />
+        </View>
     );
 };
