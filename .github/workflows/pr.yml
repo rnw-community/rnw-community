@@ -698,8 +698,8 @@ jobs:
             -   name: Build the screen chrome workspace dependencies
                 run: pnpm exec turbo run build --filter=@rnw-community/react-native-screen-chrome^...
 
-            -   name: Install Chromium
-                run: pnpm --filter @rnw-community/react-native-screen-chrome exec playwright install --with-deps chromium
+            -   name: Install Chromium and WebKit
+                run: pnpm --filter @rnw-community/react-native-screen-chrome exec playwright install --with-deps chromium webkit
 
             -   name: Edge-fade harness metrics catch every known blur regression
                 run: pnpm --filter @rnw-community/react-native-screen-chrome-example e2e:harness:check

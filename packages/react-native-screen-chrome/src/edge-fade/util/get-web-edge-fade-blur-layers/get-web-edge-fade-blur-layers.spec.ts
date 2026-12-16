@@ -1,13 +1,19 @@
 import { describe, expect, it } from '@jest/globals';
 
+import { isNumber } from '@rnw-community/shared';
+
 import { getWebEdgeFadeBlurLayers } from './get-web-edge-fade-blur-layers.util';
 
 const BAND_HEIGHT = 128;
 const RADIUS = 22.5;
 const NEGATIVE_RADIUS = -4;
 const PLATEAU = 0.25;
-const MAX_LAYERS = 6;
-const MIN_LAYERS = 3;
+const MAX_LAYERS = 4;
+const MIN_LAYERS = 1;
+const MINIMUM_LAYER_SIGMA = 1.35;
+const COMPACT_BAND_HEIGHT = 26;
+const COMPACT_RADIUS = 18;
+const NORMAL_BAND_HEIGHT = 34;
 
 const parseBlur = (backdropFilter: string | undefined): number =>
     Number(/blur\(([\d.]+)px\)/u.exec(backdropFilter ?? '')?.[1]);
@@ -29,9 +35,10 @@ describe('getWebEdgeFadeBlurLayers', () => {
     it.each([
         [0.75, MIN_LAYERS],
         [1, MIN_LAYERS],
-        [3, MIN_LAYERS],
-        [4, 4],
-        [8, 5],
+        [MINIMUM_LAYER_SIGMA, MIN_LAYERS],
+        [2, 2],
+        [3, 3],
+        [6, MAX_LAYERS],
         [RADIUS, MAX_LAYERS],
         [100, MAX_LAYERS],
     ])('uses a clamped layer cascade for radius %s', (radius, count) => {
@@ -124,5 +131,20 @@ describe('getWebEdgeFadeBlurLayers', () => {
         layers.forEach(({ maskImage }) => {
             expect(maskImage).toMatch(/^linear-gradient\(to bottom, #000000 0%, /u);
         });
+    });
+
+    it('caps vertical kernel padding on compact bands while leaving normal bands uncapped', () => {
+        expect.hasAssertions();
+
+        const compactLayers = getWebEdgeFadeBlurLayers('top', COMPACT_RADIUS, COMPACT_BAND_HEIGHT, 0);
+        const compactOutermost = compactLayers[compactLayers.length - 1];
+        const compactOutermostSigma = parseBlur(compactOutermost.backdropFilter);
+        const normalLayers = getWebEdgeFadeBlurLayers('top', COMPACT_RADIUS, NORMAL_BAND_HEIGHT, 0);
+        const normalOutermost = normalLayers[normalLayers.length - 1];
+        const normalOutermostSigma = parseBlur(normalOutermost.backdropFilter);
+
+        expect(compactLayers.every(({ height }) => isNumber(height) && height <= COMPACT_BAND_HEIGHT * 2)).toBe(true);
+        expect(compactOutermost.height).toBeLessThan(Math.ceil(COMPACT_BAND_HEIGHT + 2 * compactOutermostSigma));
+        expect(normalOutermost.height).toBeGreaterThanOrEqual(Math.ceil(2 * normalOutermostSigma));
     });
 });

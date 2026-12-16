@@ -68,8 +68,10 @@ type HostInstance = ReturnType<ReturnType<typeof render>['getByTestId']>;
 const flattenStyle = ({ props: { style } }: HostInstance): WebEdgeFadeStyleInterface =>
     StyleSheet.flatten(style as StyleProp<WebEdgeFadeStyleInterface>) ?? {};
 
-const getLayerStyles = (root: HostInstance): WebEdgeFadeStyleInterface[] =>
-    root.findAll(node => typeof node.type === 'string' && node !== root).map(flattenStyle);
+const getLayerNodes = (root: HostInstance): HostInstance[] =>
+    root.findAll(node => typeof node.type === 'string' && node !== root);
+
+const getLayerStyles = (root: HostInstance): WebEdgeFadeStyleInterface[] => getLayerNodes(root).map(flattenStyle);
 
 const getBlurLayerStyles = (root: HostInstance): WebEdgeFadeStyleInterface[] =>
     getLayerStyles(root).filter(({ backdropFilter }) => isDefined(backdropFilter));
@@ -95,6 +97,7 @@ describe('EdgeFade web', () => {
             height: WEB_TOP_BAND,
             top: 0,
         });
+        expect(getLayerNodes(fade).every(({ props: { jestAnimatedStyle } }) => !isDefined(jestAnimatedStyle))).toBe(true);
         expect(getBlurLayerStyles(fade).map(({ backdropFilter }) => backdropFilter)).toEqual(
             WEB_TOP_BLUR_LAYERS.map(({ backdropFilter }) => backdropFilter)
         );
@@ -141,6 +144,7 @@ describe('EdgeFade web', () => {
 
         expect(fade).toHaveStyle({ height: 80, bottom: 0, zIndex: 9 });
         expect(flattenStyle(fade)).not.toHaveProperty('opacity');
+        expect(getLayerNodes(fade).every(({ props: { jestAnimatedStyle } }) => isDefined(jestAnimatedStyle))).toBe(true);
         expect(layers.length).toBeGreaterThan(1);
         expect(layers.map(({ opacity }) => opacity)).toEqual(layers.map(() => 0.5));
         expect(getBlurLayerStyles(fade)[0].backdropFilter).toMatch(/^blur\(/u);

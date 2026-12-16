@@ -49,11 +49,12 @@ export const EdgeFade = ({
     const washStyle = getWebEdgeFadeVisualStyle(position, colorScheme, visualConfig, plateau);
     const blurLayers = isReducedTransparency ? [] : getWebEdgeFadeBlurLayers(position, radius, metrics.height, plateau);
     const renderResolvedBand = renderBand ?? renderEdgeFadeBand;
+    const opacityStyle = isDefined(scrollAnimation?.opacityInputRange) ? animatedStyle : void 0;
 
     if (!isDefined(renderResolvedBand)) {
         return (
             <View {...viewProps} pointerEvents="none" aria-hidden style={[edgeFadeStyles.band, metrics, style]}>
-                <EdgeFadeWebBand blurLayers={blurLayers} washStyle={washStyle} opacityStyle={animatedStyle} />
+                <EdgeFadeWebBand blurLayers={blurLayers} washStyle={washStyle} opacityStyle={opacityStyle} />
             </View>
         );
     }
