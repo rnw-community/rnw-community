@@ -17,7 +17,7 @@ const githubPackage =
     /^https:\/\/github\.com\/rnw-community\/rnw-community\/(?:blob|tree)\/master\/packages\/([^/#]+)(?:\/readme\.md)?\/?(#.*)?$/u;
 const packageReadme = /^([^/]+)\/readme\.md$/u;
 const linkOrCode =
-    /^[ \t]*(```|~~~)[\s\S]*?^[ \t]*\1[^\n]*$|`[^`]*`|\]\([ \t]*(<[^>\n]*>|[^)\s]+)|^ {0,3}\[[^\]\n]+\]:[ \t]*(<[^>\n]*>|\S+)/gmu;
+    /^[ \t]*(```|~~~)[\s\S]*?^[ \t]*\1[^\n]*$|(`+)(?!`)(?:(?!\n[ \t]*\n)[\s\S])*?(?<!`)\2(?!`)|\]\([ \t]*(<[^>\n]*>|[^)\s]+)|^ {0,3}\[[^\]\n]+\]:[ \t]*(<[^>\n]*>|\S+)/gmu;
 const anchorCache = new Map<string, Set<string>>();
 
 const toPosix = (path: string): string => path.split(sep).join('/');
@@ -32,7 +32,7 @@ const splitHash = (target: string): [string, string] => {
 const pagePath = (path: string): string => path.replace(packageReadme, '$1/').replace(/(^|\/)index\.md$|\.md$/u, '$1');
 
 function mapLinks(text: string, replace: (target: string) => string): string {
-    return text.replace(linkOrCode, (match, _fence?: string, inline?: string, definition?: string) => {
+    return text.replace(linkOrCode, (match, _fence?: string, _ticks?: string, inline?: string, definition?: string) => {
         const destination = inline ?? definition;
         if (destination === undefined) {
             return match;
