@@ -15,7 +15,7 @@ Pod::Spec.new do |s|
   s.source       = { :git => "https://github.com/vitalyiegorov/react-native-payments.git", :tag => "#{s.version}" }
 
   s.source_files = "ios/**/*.{h,m,mm,cpp}"
-  s.private_header_files = "ios/generated/**/*.h"
+  s.private_header_files = ["ios/generated/**/*.h", "ios/RNPaymentsNetworkOutcome.h"]
 
   s.frameworks = "PassKit", "Contacts"
 

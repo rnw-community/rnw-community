@@ -528,6 +528,10 @@ https://simlock.vitaliiyehorov.dev`, secret `SIMLOCK_TOKEN`); no CI host boots a
 - **Pinning and results:** every mobile-ci workflow and action is pinned to the commit SHA of a release tag (`# v4.16.0`),
   and each workflow ends with a status job
   that reports a single pass or fail. Both screen-chrome targets gate the result on iOS and Android.
+- **iOS native unit check:** `.github/workflows/ios-native.yml` ("iOS Native") is a separate, path-filtered workflow
+  (`packages/react-native-payments/ios/**`, `packages/react-native-payments/native-tests/**` and itself), so it is not a
+  required check. On a `macos-maestro` runner it runs `sh native-tests/ios/run.sh` and then `--mutations` in that package,
+  which build the PassKit network filtering unit for macOS and Mac Catalyst without a simulator or Wallet.
 - **Edge-fade harness and docs media:** `pr.yml`'s `edge-fade-ios` and `edge-fade-android` jobs run
   `e2e/tests/screen-chrome-harness` (Android on `android-gms`) and upload the captures in the run's
   `e2e-<platform>-edge-fade--screen-chrome-harness` artifact (the job downloads it through the workflow's

@@ -72,3 +72,34 @@ Unit tests cover the JS layer at 100%. On-device, the e2e suite documented in
 and Android devices leased from the simlock farm: sheet presentation, listener wiring and the `show`/`abort`/`reset`
 state transitions. The round trips only a user-driven native sheet dispatches (a picked shipping address or option,
 async `updateWith` completion) stay the documented gap that readme describes.
+
+## Native network filtering (iOS)
+
+The PassKit network filtering behind `show()` and `hasEnrolledInstrument()` lives in
+`ios/RNPaymentsNetworkOutcome.{h,m}`, a unit that imports only Foundation and PassKit. `Payments.mm` maps its outcome
+onto the promise. `native-tests/ios` builds that same source into a plain executable, so no simulator, example app or
+provisioned Wallet is involved and no payment is authorized. It needs macOS with Xcode:
+
+```sh
+pnpm --filter @rnw-community/react-native-payments test:ios-native
+```
+
+The script compiles the unit twice with `-Werror -Wunguarded-availability-new`:
+
+- **macOS SDK:** `__IPHONE_OS_VERSION_MAX_ALLOWED` is undefined, so this is the build without the iOS 18.4 SDK. Himyan
+  and Jaywan are skipped.
+- **Mac Catalyst** (`arm64-apple-ios15.0-macabi`): the iOS 18.4 SDK branch is compiled in and `@available(iOS 18.4, *)`
+  is checked at run time, so Himyan and Jaywan are kept. The host has to run macOS 15.4 or newer.
+
+A new SDK on an older iOS skips the names the same way the first build does, and a current host cannot reach it.
+
+The checks cover available and unavailable Himyan and Jaywan, a mixed list that keeps its order, a non-array request,
+non-string entries, unknown names, and a request that starts empty versus one emptied by filtering. For both callers
+they assert the outcome: `show()` rejects with `invalid_supported_network` and `hasEnrolledInstrument()` resolves
+`false`, never with a fallback card list.
+
+`sh native-tests/ios/run.sh --mutations` proves the checks bite. It turns the skip of Himyan and Jaywan into a rejection
+and removes the exhausted-request check in two copies of the unit, and fails unless each copy compiles and fails a check.
+
+The `iOS Native` workflow (`.github/workflows/ios-native.yml`) runs both modes on a macOS runner when `ios/` or
+`native-tests/` of this package change.

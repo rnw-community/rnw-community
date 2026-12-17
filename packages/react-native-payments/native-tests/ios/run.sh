@@ -1,0 +1,71 @@
+#!/bin/sh
+set -eu
+
+HERE=$(cd "$(dirname "$0")" && pwd)
+SOURCES=${RNP_IOS_SOURCES:-$HERE/../../ios}
+TESTS=$HERE/RNPaymentsNetworkOutcomeTests.m
+SDK=$(xcrun --sdk macosx --show-sdk-path)
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT INT TERM
+
+FLAGS="-fobjc-arc -fmodules -Wall -Wextra -Werror -Wunguarded-availability-new -Wno-unused-parameter"
+
+build_macos() {
+    xcrun clang $FLAGS -isysroot "$SDK" -mmacosx-version-min=15.0 -DRNP_EXPECTS_RECENT_NETWORKS=0 \
+        -I "$1" "$1/RNPaymentsNetworkOutcome.m" "$TESTS" -framework Foundation -framework PassKit -o "$2"
+}
+
+build_catalyst() {
+    xcrun clang $FLAGS -isysroot "$SDK" -target "$(uname -m)-apple-ios15.0-macabi" -DRNP_EXPECTS_RECENT_NETWORKS=1 \
+        -iframework "$SDK/System/iOSSupport/System/Library/Frameworks" \
+        -I "$1" "$1/RNPaymentsNetworkOutcome.m" "$TESTS" -framework Foundation -framework PassKit -o "$2"
+}
+
+run_suite() {
+    label=$1
+    sources=$2
+    echo "== $label: macOS SDK (Himyan and Jaywan excluded) =="
+    build_macos "$sources" "$WORK/macos" || return 2
+    "$WORK/macos" || return 1
+    echo "== $label: Mac Catalyst (iOS 18.4 SDK branch compiled in) =="
+    build_catalyst "$sources" "$WORK/catalyst" || return 2
+    "$WORK/catalyst" || return 1
+}
+
+expect_failure() {
+    name=$1
+    pattern=$2
+    replacement=$3
+    file=$4
+    mutant="$WORK/mutant-$name"
+    mkdir -p "$mutant"
+    cp "$SOURCES"/RNPaymentsNetworkOutcome.[hm] "$mutant/"
+    if ! grep -q "$pattern" "$mutant/$file"; then
+        echo "mutation '$name' no longer matches $file" >&2
+        exit 2
+    fi
+    sed "s#$pattern#$replacement#" "$mutant/$file" > "$mutant/$file.tmp"
+    mv "$mutant/$file.tmp" "$mutant/$file"
+    status=0
+    run_suite "mutant $name" "$mutant" >"$WORK/mutant-$name.log" 2>&1 || status=$?
+    if [ "$status" -ne 1 ]; then
+        cat "$WORK/mutant-$name.log" >&2
+        echo "mutation '$name' did not fail a test (status $status)" >&2
+        exit 1
+    fi
+    echo "mutation '$name' killed: $(grep -c '^FAIL' "$WORK/mutant-$name.log") failing check(s)"
+}
+
+case "${1:-}" in
+    --mutations)
+        expect_failure skip-becomes-reject 'if (!\[himyan isEqual:name\] && !\[jaywan isEqual:name\])' 'if ((![himyan isEqual:name] \&\& ![jaywan isEqual:name]) || YES)' RNPaymentsNetworkOutcome.m
+        expect_failure exhausted-check-removed 'return !networks || (((NSArray \*)names).count && !networks.count);' 'return NO;' RNPaymentsNetworkOutcome.m
+        ;;
+    "")
+        run_suite production "$SOURCES"
+        ;;
+    *)
+        echo "usage: run.sh [--mutations]" >&2
+        exit 64
+        ;;
+esac
