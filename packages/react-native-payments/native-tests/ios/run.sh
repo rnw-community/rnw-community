@@ -59,6 +59,11 @@ expect_failure() {
 
 case "${1:-}" in
     --mutations)
+        if ! run_suite baseline "$SOURCES" >"$WORK/baseline.log" 2>&1; then
+            cat "$WORK/baseline.log" >&2
+            echo "the unmutated suite fails, so mutants cannot be judged" >&2
+            exit 1
+        fi
         expect_failure skip-becomes-reject 'if (!\[himyan isEqual:name\] && !\[jaywan isEqual:name\])' 'if ((![himyan isEqual:name] \&\& ![jaywan isEqual:name]) || YES)' RNPaymentsNetworkOutcome.m
         expect_failure exhausted-check-removed 'return !networks || (((NSArray \*)names).count && !networks.count);' 'return !networks;' RNPaymentsNetworkOutcome.m
         ;;
