@@ -6,7 +6,7 @@ import { defineConfig } from 'vitepress';
 import { githubSlug } from '../../../scripts/markdown-links.mjs';
 import { writeArtifacts } from './artifacts.mts';
 import { catalog } from './catalog.mts';
-import { repoUrl, resolveSiteHref } from './links.mts';
+import { links } from './links.mts';
 import { navigation } from './sidebar.mts';
 
 const siteUrl = process.env['DOCS_SITE_URL'] || 'https://rnw-community.github.io/rnw-community/';
@@ -70,7 +70,7 @@ export default defineConfig({
                 for (const token of state.tokens.flatMap(blockToken => blockToken.children ?? [])) {
                     const href = token.type === 'link_open' ? token.attrGet('href') : null;
                     if (href !== null) {
-                        token.attrSet('href', resolveSiteHref(href, sourceFile));
+                        token.attrSet('href', links.resolveSiteHref(href, sourceFile));
                     }
                     if (token.type === 'code_inline') {
                         token.attrSet('v-pre', '');
@@ -97,9 +97,9 @@ export default defineConfig({
             },
         },
         outline: 'deep',
-        socialLinks: [{ icon: 'github', link: repoUrl }],
+        socialLinks: [{ icon: 'github', link: links.repoUrl }],
         editLink: {
-            pattern: `${repoUrl}/edit/master/packages/:path`,
+            pattern: `${links.repoUrl}/edit/master/packages/:path`,
             text: 'Edit this page on GitHub',
         },
         notFound: {

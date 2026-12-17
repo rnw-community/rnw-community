@@ -1,19 +1,37 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 import { EXTERNAL_LINK, collectAnchors } from '../../../scripts/markdown-links.mjs';
 import { catalog } from './catalog.mts';
 
-export const repoUrl = 'https://github.com/rnw-community/rnw-community';
-export const repoPath = (file: string): string => toPosix(relative(join(catalog.packagesDir, '..'), file));
+interface Located {
+    file: string;
+    doc: string;
+    isDirectory: boolean;
+    hash: string;
+}
 
+const repoUrl = 'https://github.com/rnw-community/rnw-community';
+const repoRoot = join(catalog.packagesDir, '..');
 const githubPackage =
     /^https:\/\/github\.com\/rnw-community\/rnw-community\/(?:blob|tree)\/master\/packages\/([^/#]+)(?:\/readme\.md)?\/?(#.*)?$/u;
 const packageReadme = /^([^/]+)\/readme\.md$/u;
+const linkOrCode = /^[ \t]*(```|~~~)[\s\S]*?^[ \t]*\1[^\n]*$|`[^`]*`|\[[^\]]*\]\(([^)\s]+)\)/gmu;
 const anchorCache = new Map<string, Set<string>>();
 
-function toPosix(path: string): string {
-    return path.split(sep).join('/');
+const toPosix = (path: string): string => path.split(sep).join('/');
+const packagesPath = (file: string): string => toPosix(relative(catalog.packagesDir, file));
+const isRelative = (target: string): boolean => !EXTERNAL_LINK.test(target) && !target.startsWith('/');
+const splitHash = (target: string): [string, string] => {
+    const hashAt = target.indexOf('#');
+
+    return hashAt === -1 ? [target, ''] : [target.slice(0, hashAt), target.slice(hashAt)];
+};
+
+function mapLinks(text: string, replace: (target: string) => string): string {
+    return text.replace(linkOrCode, (match, _fence?: string, target?: string) =>
+        target === undefined ? match : `${match.slice(0, -target.length - 2)}(${replace(target)})`
+    );
 }
 
 function anchorsOf(file: string): Set<string> {
@@ -23,32 +41,60 @@ function anchorsOf(file: string): Set<string> {
     return cached;
 }
 
-export function resolveSiteHref(href: string, sourceFile: string): string {
+function assertFragment(doc: string, hash: string, href: string, sourceFile: string): void {
+    if (hash.length > 1 && doc.endsWith('.md') && !anchorsOf(doc).has(decodeURIComponent(hash.slice(1)))) {
+        throw new Error(`Missing heading for "${href}" in ${packagesPath(sourceFile)}`);
+    }
+}
+
+function locate(href: string, sourceFile: string): Located {
+    const [path, hash] = splitHash(href);
+    const file = path === '' ? sourceFile : resolve(dirname(sourceFile), decodeURI(path));
+    const fromRoot = relative(repoRoot, file);
+    if (fromRoot.startsWith('..') || isAbsolute(fromRoot)) {
+        throw new Error(`Link "${href}" in ${packagesPath(sourceFile)} leaves the repository`);
+    }
+    if (!existsSync(file)) {
+        throw new Error(`Dead link "${href}" in ${packagesPath(sourceFile)}`);
+    }
+    const isDirectory = statSync(file).isDirectory();
+    const doc = isDirectory ? (['readme.md', 'index.md'].map(name => join(file, name)).find(existsSync) ?? file) : file;
+    assertFragment(doc, hash, href, sourceFile);
+
+    return { file, doc, isDirectory, hash };
+}
+
+function isPage(doc: string): boolean {
+    const path = packagesPath(doc);
+
+    return catalog.published.has(path.split('/')[0]) && (packageReadme.test(path) || /^[^/]+\/docs\/.+\.md$/u.test(path));
+}
+
+function githubUrl({ file, isDirectory, hash }: Located): string {
+    return `${repoUrl}/${isDirectory ? 'tree' : 'blob'}/master/${toPosix(relative(repoRoot, file))}${hash}`;
+}
+
+function resolveSiteHref(href: string, sourceFile: string): string {
     const pkg = githubPackage.exec(href);
     if (pkg && catalog.published.has(pkg[1])) {
-        return `/${pkg[1]}/${pkg[2] ?? ''}`;
+        const hash = pkg[2] ?? '';
+        assertFragment(join(catalog.packagesDir, pkg[1], 'readme.md'), hash, href, sourceFile);
+
+        return `/${pkg[1]}/${hash}`;
     }
-    if (EXTERNAL_LINK.test(href) || href.startsWith('/')) {
+    if (!isRelative(href)) {
         return href;
     }
-    const hashAt = href.indexOf('#');
-    const target = hashAt === -1 ? href : href.slice(0, hashAt);
-    const hash = hashAt === -1 ? '' : href.slice(hashAt);
-    const targetFile = target === '' ? sourceFile : resolve(dirname(sourceFile), decodeURI(target));
-    const source = toPosix(relative(catalog.packagesDir, sourceFile));
-    if (!existsSync(targetFile)) {
-        throw new Error(`Dead link "${href}" in ${source}`);
-    }
-    if (hash.length > 1 && targetFile.endsWith('.md') && !anchorsOf(targetFile).has(decodeURIComponent(hash.slice(1)))) {
-        throw new Error(`Missing heading for "${href}" in ${source}`);
-    }
-    if (target === '') {
+    const located = locate(href, sourceFile);
+    if (splitHash(href)[0] === '') {
         return href;
-    }
-    const path = toPosix(relative(catalog.packagesDir, targetFile));
-    if (catalog.published.has(path.split('/')[0]) && (packageReadme.test(path) || /^[^/]+\/docs\/.+\.md$/u.test(path))) {
-        return `/${path.replace(packageReadme, '$1/')}${hash}`;
     }
 
-    return `${repoUrl}/blob/master/${repoPath(targetFile)}${hash}`;
+    return isPage(located.doc)
+        ? `/${packagesPath(located.doc)
+              .replace(packageReadme, '$1/')
+              .replace(/(^|\/)index\.md$|\.md$/u, '$1')}${located.hash}`
+        : githubUrl(located);
 }
+
+export const links = { repoUrl, isRelative, splitHash, packagesPath, mapLinks, locate, githubUrl, resolveSiteHref };

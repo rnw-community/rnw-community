@@ -1,102 +1,75 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 
-import { EXTERNAL_LINK, MARKDOWN_LINK } from '../../../scripts/markdown-links.mjs';
 import { catalog } from './catalog.mts';
-import { repoPath, repoUrl } from './links.mts';
+import { links } from './links.mts';
 import { navigation } from './sidebar.mts';
 
-const mapLinks = (text: string, replace: (target: string) => string): string => {
-    let inFence = false;
-
-    return text
-        .split('\n')
-        .map(line => {
-            if (/^\s*(```|~~~)/u.test(line)) {
-                inFence = !inFence;
-
-                return line;
-            }
-
-            return inFence
-                ? line
-                : line.replace(MARKDOWN_LINK, (link, target: string) => link.replace(`(${target})`, `(${replace(target)})`));
-        })
-        .join('\n');
-};
-
-const splitTarget = (target: string): [string, string] => {
-    const hashAt = target.indexOf('#');
-
-    return hashAt === -1 ? [target, ''] : [target.slice(0, hashAt), target.slice(hashAt)];
-};
-
-const isRelative = (target: string): boolean =>
-    !EXTERNAL_LINK.test(target) && !target.startsWith('#') && !target.startsWith('/');
-
-function rawFiles(): string[] {
-    const files = navigation.files.map(file => join(catalog.packagesDir, file));
+function rawSources(): string[] {
+    const sources = navigation.files.map(file => join(catalog.packagesDir, file));
     for (const dir of catalog.dirs) {
         for (const name of ['llms.txt', 'llms-full.txt']) {
             if (existsSync(join(catalog.packagesDir, dir, name))) {
-                files.push(join(catalog.packagesDir, dir, name));
+                sources.push(join(catalog.packagesDir, dir, name));
             }
         }
     }
 
-    return files;
+    return sources;
 }
 
-function assertRawLinks(files: string[]): void {
-    for (const file of files) {
-        mapLinks(readFileSync(file, 'utf8'), target => {
-            if (isRelative(target) && !existsSync(resolve(dirname(file), decodeURI(splitTarget(target)[0])))) {
-                throw new Error(`Raw file ${file} links to missing ${target}`);
-            }
-
+function rewriteRawLinks(content: string, sourceFile: string, mode: 'relative' | URL, copied: Set<string>): string {
+    return links.mapLinks(content, target => {
+        if (!links.isRelative(target) || (target.startsWith('#') && mode === 'relative')) {
             return target;
-        });
+        }
+        const located = links.locate(target, sourceFile);
+        if (!copied.has(located.doc)) {
+            return links.githubUrl(located);
+        }
+
+        return mode === 'relative'
+            ? `${relative(dirname(sourceFile), located.doc).split(sep).join('/')}${located.hash}`
+            : `${new URL(links.packagesPath(located.doc), mode).href}${located.hash}`;
+    });
+}
+
+function assertEmittedLinks(outDir: string): void {
+    for (const name of readdirSync(outDir, { recursive: true, encoding: 'utf8' })) {
+        if (/\.(md|txt)$/u.test(name)) {
+            const file = join(outDir, name);
+            links.mapLinks(readFileSync(file, 'utf8'), target => {
+                if (links.isRelative(target) && !existsSync(resolve(dirname(file), decodeURI(links.splitHash(target)[0])))) {
+                    throw new Error(`Emitted ${name} links to missing ${target}`);
+                }
+
+                return target;
+            });
+        }
     }
 }
 
 export function writeArtifacts(outDir: string, site: URL): void {
-    const sources = rawFiles();
+    const sources = rawSources();
     const copied = new Set(sources);
-    const emitted = sources.map(source => join(outDir, relative(catalog.packagesDir, source)));
 
-    sources.forEach((source, index) => {
-        const raw = mapLinks(readFileSync(source, 'utf8'), target => {
-            if (!isRelative(target)) {
-                return target;
-            }
-            const [path, hash] = splitTarget(target);
-            const targetFile = resolve(dirname(source), decodeURI(path));
-            if (!existsSync(targetFile)) {
-                throw new Error(`Dead link "${target}" in ${relative(catalog.packagesDir, source)}`);
-            }
+    for (const source of sources) {
+        const target = join(outDir, relative(catalog.packagesDir, source));
+        mkdirSync(dirname(target), { recursive: true });
+        writeFileSync(target, rewriteRawLinks(readFileSync(source, 'utf8'), source, 'relative', copied));
+    }
 
-            return copied.has(targetFile) ? target : `${repoUrl}/blob/master/${repoPath(targetFile)}${hash}`;
-        });
-        mkdirSync(dirname(emitted[index]), { recursive: true });
-        writeFileSync(emitted[index], raw);
-    });
-
-    const rootLlms = mapLinks(catalog.rootIndex, target => {
-        if (!isRelative(target)) {
-            return target;
-        }
-        const match = /^packages\/([^/]+)\/(readme\.md|llms(?:-full)?\.txt)(#.*)?$/u.exec(target);
-
-        return match && catalog.published.has(match[1])
-            ? new URL(target.slice('packages/'.length), site).href
-            : `${repoUrl}/blob/master/${target}`;
-    });
+    const rootIndex = join(catalog.packagesDir, '../llms.txt');
     const fullText = navigation.files
-        .map(file => `# FILE: packages/${file}\n\n${readFileSync(join(catalog.packagesDir, file), 'utf8')}`)
+        .map(file => {
+            const source = join(catalog.packagesDir, file);
+
+            return `# FILE: packages/${file}\n\n${rewriteRawLinks(readFileSync(source, 'utf8'), source, site, copied)}`;
+        })
         .join('\n\n');
-    writeFileSync(join(outDir, 'llms.txt'), rootLlms);
+    writeFileSync(join(outDir, 'llms.txt'), rewriteRawLinks(catalog.rootIndex, rootIndex, site, copied));
     writeFileSync(join(outDir, 'llms-full.txt'), fullText);
     writeFileSync(join(outDir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site}sitemap.xml\n`);
     copyFileSync(join(catalog.packagesDir, '../.github/icon.png'), join(outDir, 'icon.png'));
-    assertRawLinks(emitted);
+    assertEmittedLinks(outDir);
 }
