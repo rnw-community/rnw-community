@@ -33,6 +33,15 @@ it, the blur view hides rather than drawing a hard-edged uniform blur. On Androi
 radius follows the same curve per pixel; API 31–32 use a five-level geometric `RenderEffect` approximation, and no third-party blur library is involved. The wash is a
 `experimental_backgroundImage` gradient. Web uses a CSS `backdrop-filter` layer cascade and never loads the native view.
 
+## React Compiler
+
+The published output is precompiled with the [React Compiler](https://react.dev/learn/react-compiler) targeting
+React 18+, so every consumer gets memoized chrome components, including applications that do not run the compiler
+themselves (the compiler never processes `node_modules`). The `react-compiler-runtime` dependency ships with the
+package and supports React 18 and 19. The test suites run compiled with `panicThreshold: 'all_errors'`, so a
+Rules-of-React violation fails the build instead of shipping. Shared values are read only through the compiler-safe
+`.get()`/`.set()` API.
+
 ## Migrating to 3.0
 
 3.0 replaces the optional blur stack with this package's required Expo native view. Remove `blurMethod` and

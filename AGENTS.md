@@ -437,8 +437,8 @@ React Compiler output (`react-compiler-runtime` as a runtime dependency). `'work
 consumer app's worklets plugin. The enforcement gates stay identical: `assert-esm-extensions.mjs` on `dist/module`,
 publint + attw, and `smoke:esm` — plus `assert-react-compiler-output.mjs` on both trees for packages that ship
 compiler output.
-`react-native-collapsible-header` is the reference implementation. **Exception — `react-native-screen-chrome` ships
-without compiler output**. Keep the plain bob build until the compiled variant passes the separate validation in #759.
+`react-native-collapsible-header` is the reference implementation; `react-native-screen-chrome` ships compiler output
+the same way (validated in #759).
 Node/NestJS packages (no JSX, no compiler) keep the tsrs pipeline below.
 
 ## ESM Modernization Status

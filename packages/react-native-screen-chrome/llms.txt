@@ -12,6 +12,7 @@ one copy of the collapsible header. Render content first, decorative fades and b
 ## Guides
 
 - [Installation](readme.md#installation): Required peers, the Expo native rebuild requirement (no Expo Go or missing-module fallback), and why the collapsible header must resolve to a single copy.
+- [React Compiler](readme.md#react-compiler): Precompiled output and the bundled `react-compiler-runtime`.
 - [Migrating to 3.0](readme.md#migrating-to-30): Removed `blurMethod`, `blurTarget`, renderer `tint`, and external blur peers; required Expo native view, rebuild, geometry and intensity changes.
 - [Complete example](readme.md#complete-example): Provider, frame, scroll view, fades, and compound header composed into one screen.
 - [Structure and paint order](readme.md#structure-and-paint-order): Provider ownership, one provider per scrollable, and layer ordering.

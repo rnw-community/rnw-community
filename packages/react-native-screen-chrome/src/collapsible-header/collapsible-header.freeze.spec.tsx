@@ -125,7 +125,24 @@ describe.each([
         expect(scrollValues.every(value => value === scrollY)).toBe(true);
         expect(scrollY.get()).toBe(COLLAPSED_SCROLL_OFFSET);
         expect(getAnimatedOpacity('header-collapsed')).toBe(1);
+    });
+
+    it('keeps both title layers driven by the provider scroll offset after a hide and show cycle', () => {
+        expect.hasAssertions();
+
+        const { scrollY, hideAndShow } = renderSubject(Boundary);
+
+        scrollTo(scrollY, COLLAPSED_SCROLL_OFFSET);
+        hideAndShow();
+        scrollTo(scrollY, 0);
+
+        expect(getAnimatedOpacity('header-expanded')).toBe(1);
+        expect(getAnimatedOpacity('header-collapsed')).toBe(0);
+
+        scrollTo(scrollY, COLLAPSED_SCROLL_OFFSET);
+
         expect(getAnimatedOpacity('header-expanded')).toBe(0);
+        expect(getAnimatedOpacity('header-collapsed')).toBe(1);
     });
 
     it('keeps the edge fade subscribed to the provider scroll offset after a hide and show cycle', () => {

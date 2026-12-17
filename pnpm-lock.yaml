@@ -783,6 +783,9 @@ importers:
             '@rnw-community/shared':
                 specifier: ^3.0.5
                 version: link:../shared
+            react-compiler-runtime:
+                specifier: ^1.0.0
+                version: 1.0.0(react@19.3.0)
         devDependencies:
             '@babel/core':
                 specifier: ^7.29.7
@@ -811,6 +814,9 @@ importers:
             '@types/react-test-renderer':
                 specifier: 19.1.0
                 version: 19.1.0
+            babel-plugin-react-compiler:
+                specifier: ^1.0.0
+                version: 1.0.0
             esbuild:
                 specifier: 0.21.5
                 version: 0.21.5
