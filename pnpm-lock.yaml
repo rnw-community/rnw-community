@@ -685,7 +685,7 @@ importers:
                 specifier: 0.88.0
                 version: 0.88.0(@babel/core@7.29.7(supports-color@8.1.1))(@react-native-community/cli@20.2.0(supports-color@8.1.1)(typescript@6.0.3))(@react-native/metro-config@0.88.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
 
-    packages/react-native-payments-docs:
+    packages/docs-site:
         devDependencies:
             vitepress:
                 specifier: ^1.6.4

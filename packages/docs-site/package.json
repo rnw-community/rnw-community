@@ -1,11 +1,11 @@
 {
-    "name": "@rnw-community/react-native-payments-docs",
+    "name": "@rnw-community/docs-site",
     "version": "3.0.0",
     "private": true,
     "repository": {
         "type": "git",
         "url": "https://github.com/rnw-community/rnw-community.git",
-        "directory": "packages/react-native-payments-docs"
+        "directory": "packages/docs-site"
     },
     "license": "MIT",
     "type": "module",

@@ -162,4 +162,4 @@ class StreamService {
 
 ## License
 
-[MIT](./LICENSE.md)
+[MIT](https://github.com/rnw-community/rnw-community/blob/master/LICENSE.md)

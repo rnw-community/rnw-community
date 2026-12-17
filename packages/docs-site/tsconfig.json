@@ -1,0 +1,10 @@
+{
+    "extends": "../../tsconfig.json",
+    "compilerOptions": {
+        "allowJs": true,
+        "allowImportingTsExtensions": true,
+        "lib": ["ES2022", "DOM"],
+        "types": ["node", "vitepress/client"]
+    },
+    "include": [".vitepress/*.mts", ".vitepress/theme/*"]
+}

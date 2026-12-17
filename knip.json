@@ -11,6 +11,9 @@
         "packages/decorators-core": {
             "entry": ["src/index.ts"]
         },
+        "packages/docs-site": {
+            "entry": [".vitepress/theme/*.data.mts"]
+        },
         "packages/histogram-metric-decorator": {
             "entry": ["src/index.ts"]
         },
