@@ -1,0 +1,47 @@
+name: iOS Native
+
+on:
+    workflow_dispatch:
+    pull_request:
+        paths:
+            - packages/react-native-payments/ios/**
+            - packages/react-native-payments/native-tests/**
+            - .github/workflows/ios-native.yml
+    push:
+        branches: [master]
+        paths:
+            - packages/react-native-payments/ios/**
+            - packages/react-native-payments/native-tests/**
+            - .github/workflows/ios-native.yml
+
+permissions: {}
+
+concurrency:
+    group: ios-native-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    network-filtering:
+        runs-on: ['self-hosted', 'macOS', 'ARM64', 'macos-maestro']
+        timeout-minutes: 10
+        permissions:
+            contents: read
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: setup-xcode-pinned
+              uses: rnw-community/mobile-ci/actions/setup-xcode-pinned@d5fdd5f7dc5e4cb6b352f310a2fa494638a9795f # v4.16.0
+              with:
+                  version: '26.4.1'
+                  build: '17E202'
+
+            - name: Network filtering checks
+              working-directory: packages/react-native-payments
+              run: sh native-tests/ios/run.sh
+
+            - name: Mutation proof
+              working-directory: packages/react-native-payments
+              run: sh native-tests/ios/run.sh --mutations
