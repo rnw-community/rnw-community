@@ -99,7 +99,9 @@ pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext && 
   read unconditionally (rules of hooks) and ignored for fixed schemes.
 - `collapsible-header.freeze.spec.tsx` pins `react-freeze` and React `<Activity>` survival. Reanimated's jest
   `AnimatedComponent` re-copies `style.initial.value` into `jestAnimatedStyle` when a hidden view re-attaches, so the
-  spec asserts the fade's subscription by scrolling after the cycle instead of reading a stale post-cycle snapshot.
+  spec asserts the title layers only after a scroll that follows the cycle, never the snapshot read right after it.
+  On device the forced reveal update is the last write; the plain build hid the re-copy only because a fresh `motion`
+  object restarted the mappers every render, which the compiled build keeps stable.
 - `CollapsibleHeader` passes `expandedHeight = safeAreaInsets.top + config.headerHeight` and
   `collapsedHeight = safeAreaInsets.top + (config.collapsedHeaderHeight ?? config.headerHeight)`, and offsets every
   content layer by `top: safeAreaInsets.top`. `collapsedHeaderHeight` is optional and absent from the defaults so an overridden `headerHeight`
@@ -126,9 +128,12 @@ pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext && 
 - Configuration is validated during provider render, before any chrome component reads it.
 - React 19-only syntax (`use()`) stays absent while the `react` peer floor is `>=18`.
 - Relative source imports stay extensionless; the build's post-compile rewrite/assert pair enforces extensioned specifiers in `dist/module` and `dist/typescript/module`, and NodeNext validation must pass.
-- No manual `useMemo`, `useCallback`, or `React.memo` in `src` for plain derivations. Values whose
-  _identity_ is behavior — a merged ref callback that React 19 would otherwise detach, clean up, and reattach
-  on every render — must be manually memoized; nothing else memoizes them today.
+- No manual `useMemo`, `useCallback`, or `React.memo` in `src` for plain derivations: the React Compiler owns
+  memoization. Values whose _identity_ is behavior — a merged ref callback that React 19 would otherwise detach,
+  clean up, and reattach on every render — stay manually memoized so their identity never depends on the compiler's
+  scope choices; the compiler preserves that memoization.
+- Shared values are read only inside worklets through `.get()`/`.set()`, never during render, and no ref `.current`
+  is read during render. Both keep the compiled output free of stale `SharedValue` reads.
 - Native `EdgeFade` is the native blur view under a wash `View` whose `experimental_backgroundImage`
   (`buildNativeWashImage`) blends the RGB of the two wash colors and takes each stop's alpha as the configured color alpha times the `maskStops` alpha, so a
   translucent color leaves blurred content visible at the edge (web `buildBackgroundImage` passes the configured colors through and
@@ -217,8 +222,13 @@ The package builds with `react-native-builder-bob`, configured in `package.json`
 - targets: `["module", { esm: true }]` → `dist/module`, `["commonjs", { esm: true }]` → `dist/commonjs`, and
   `typescript` → `dist/typescript/module` + `dist/typescript/commonjs` declaration trees (from `tsconfig.build.json`,
   which excludes specs).
-- The published build omits React Compiler output. Validate the compiled variant separately under #759 before
-  enabling it in bob or Jest.
+- React Compiler ships in both dist trees via `babel.config.bob.js` (bob's babel preset plus
+  `babel-plugin-react-compiler` with `panicThreshold: 'all_errors'` and `target: '18'`); `react-compiler-runtime`
+  is a runtime dependency, and `scripts/assert-react-compiler-output.mjs` fails the build if either tree lacks
+  compiler output. Jest (`babel.config.js`) and the web e2e harness (`web-e2e/build-harness.mjs`, `src` files only)
+  run the same plugin, so every suite tests compiled code.
+- The compiler leaves the Reanimated hook callbacks (`useAnimatedStyle`, `useDerivedValue`) inline and unmemoized,
+  so the consumer's worklets plugin still workletizes them.
 - `'worklet'` directives pass through untouched; the consumer app's worklets plugin compiles them.
 - Platform splits (`edge-fade.web.tsx`, `screen-chrome-default-config.constant.web.ts`) compile into every dist tree,
   and the four `browser` field keys map the native emitted file to its `.web.js` sibling in `dist/commonjs` and

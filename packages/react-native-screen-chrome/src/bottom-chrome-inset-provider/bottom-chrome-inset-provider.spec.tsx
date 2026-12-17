@@ -18,10 +18,8 @@ const TALL_HEIGHT = 88;
 
 const renderProvider = () => {
     const registries: BottomChromeHeightRegistryInterface[] = [];
-    let renderCount = 0;
     const Probe = (): ReactNode => {
         registries.push(useContext(BottomChromeHeightSetterContext));
-        renderCount += 1;
 
         return <Text testID="height">{useContext(BottomChromeHeightContext)}</Text>;
     };
@@ -32,7 +30,7 @@ const renderProvider = () => {
     );
     const [registry] = registries;
 
-    return { registries, registry, screen, getRenderCount: () => renderCount };
+    return { registries, registry, screen, getRenderCount: () => registries.length };
 };
 
 describe('BottomChromeInsetProvider', () => {

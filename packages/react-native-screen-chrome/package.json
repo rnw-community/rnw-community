@@ -7,6 +7,7 @@
         "react-native",
         "react-native-web",
         "reanimated",
+        "react-compiler",
         "screen chrome",
         "collapsible header"
     ],
@@ -52,7 +53,7 @@
         "!ios/build"
     ],
     "scripts": {
-        "build": "rm -rf ./dist && bob build && pnpm run build:esm-extensions && node ../../scripts/write-browser-field-markers.mjs .",
+        "build": "rm -rf ./dist && bob build && pnpm run build:esm-extensions && node ../../scripts/write-browser-field-markers.mjs . && node ../../scripts/assert-react-compiler-output.mjs ./dist/module ./dist/commonjs",
         "build:esm-extensions": "node ../../scripts/rewrite-esm-extensions.mjs ./dist/module && node ../../scripts/rewrite-esm-extensions.mjs ./dist/typescript/module && node ../../scripts/assert-esm-extensions.mjs ./dist/module && node ../../scripts/assert-esm-extensions.mjs ./dist/typescript/module",
         "clear": "rm -rf coverage && rm -rf dist && rm -f *.tsbuildinfo",
         "clear:deps": "rm -rf ./node_modules && rm -rf ./dist",
@@ -66,7 +67,8 @@
         "ts:nodenext": "node ../../scripts/typecheck.mjs --pretty -p tsconfig.nodenext-check.json"
     },
     "dependencies": {
-        "@rnw-community/shared": "^3.0.5"
+        "@rnw-community/shared": "^3.0.5",
+        "react-compiler-runtime": "^1.0.0"
     },
     "devDependencies": {
         "@babel/core": "^7.29.7",
@@ -78,6 +80,7 @@
         "@testing-library/react-native": "^13.3.3",
         "@types/react": "19.3.0",
         "@types/react-test-renderer": "19.1.0",
+        "babel-plugin-react-compiler": "^1.0.0",
         "esbuild": "0.21.5",
         "expo": "~58.0.14",
         "react": "19.3.0",

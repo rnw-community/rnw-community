@@ -24,7 +24,12 @@ const workletsPlugin = {
                 babelrc: false,
                 configFile: false,
                 parserOpts: { plugins: ['jsx', 'typescript'] },
-                plugins: ['react-native-worklets/plugin'],
+                plugins: [
+                    ...(path.startsWith(sourceDir)
+                        ? [['babel-plugin-react-compiler', { panicThreshold: 'all_errors', target: '18' }]]
+                        : []),
+                    'react-native-worklets/plugin',
+                ],
             });
 
             return { contents: result?.code ?? source, loader: path.endsWith('.tsx') ? 'tsx' : 'ts' };

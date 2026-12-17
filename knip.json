@@ -92,7 +92,7 @@
                 "web-e2e/edge-fade-matrix.tsx"
             ],
             "ignore": ["babel.config.bob.js"],
-            "ignoreDependencies": ["react-native-web"]
+            "ignoreDependencies": ["react-compiler-runtime", "react-native-web"]
         }
     },
     "ignore": [
