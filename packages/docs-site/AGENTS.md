@@ -13,12 +13,12 @@ pnpm docs:build
 pnpm docs:preview
 ```
 
-For the desktop Lighthouse check, build with the same canonical URLs as the preview. Set `CHROME_PATH` to the local
-Chrome or Chromium executable if automatic discovery fails.
+For the desktop Lighthouse check, build with the same canonical URLs as the preview and run the pinned Lighthouse CI
+from this package. Set `CHROME_PATH` to the local Chrome or Chromium executable if automatic discovery fails.
 
 ```bash
 DOCS_SITE_URL=http://localhost:4173/rnw-community/ pnpm docs:build
-pnpm docs:lighthouse
+pnpm dlx @lhci/cli@0.17.0 autorun
 ```
 
 ## Site structure
@@ -31,11 +31,15 @@ pnpm docs:lighthouse
   `src/`, go to GitHub. Missing relative targets fail the build. Heading IDs use the repository's GitHub slugger.
 - Inline code uses `v-pre` to preserve template expressions. Vue resolves from VitePress because the package Markdown
   lives outside the site workspace.
-- The build writes raw package indexes, readmes and docs alongside the HTML in `.vitepress/dist`. The site index
-  links to these raw files. The combined `llms-full.txt` follows sidebar order.
+- Heading fragments on relative Markdown links must exist in the target file. A missing one fails the build.
+- The build writes the published Markdown pages and each package's `llms.txt` and `llms-full.txt` alongside the HTML
+  in `.vitepress/dist`. Relative links in those raw files that point at anything not published are rewritten to GitHub,
+  and the build fails if any remaining relative link does not resolve to an emitted file. The site index links to these
+  raw files. The combined `llms-full.txt` follows sidebar order.
 
 ## Deployment
 
-The docs workflow builds on the fleet and checks the home and payments pages on pull requests. Each Lighthouse
-category must score at least 0.95 across three runs by median. On master, a GitHub-hosted job rebuilds with the
-production URL, uploads the artifact and deploys to Pages in the same job.
+The docs workflow builds on a GitHub-hosted runner for every pull request, master push and manual run, with no path
+filter, because link targets live all over the repository. Pull requests build with the preview URL and check the home
+and payments pages with Lighthouse: each category must score at least 0.95 across three runs by median. Master and
+manual runs upload the Pages artifact, and a separate job deploys it on master.

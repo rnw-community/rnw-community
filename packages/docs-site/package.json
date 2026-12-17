@@ -14,13 +14,10 @@
         "clear:deps": "rm -rf ./node_modules .vitepress/cache .vitepress/dist",
         "docs:build": "vitepress build",
         "docs:dev": "vitepress dev",
-        "docs:lighthouse": "lhci autorun",
         "docs:preview": "vitepress preview"
     },
     "devDependencies": {
-        "@lhci/cli": "^0.17.0",
-        "vitepress": "^1.6.4",
-        "vue": "^3.5.44"
+        "vitepress": "^1.6.4"
     },
     "engines": {
         "node": ">=22.13.0"

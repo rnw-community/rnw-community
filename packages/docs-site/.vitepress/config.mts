@@ -1,5 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { defineConfig } from 'vitepress';
@@ -7,37 +6,14 @@ import { defineConfig } from 'vitepress';
 import { githubSlug } from '../../../scripts/markdown-links.mjs';
 import { writeArtifacts } from './artifacts.mts';
 import { catalog } from './catalog.mts';
+import { repoUrl, resolveSiteHref } from './links.mts';
 import { navigation } from './sidebar.mts';
 
-const repoUrl = 'https://github.com/rnw-community/rnw-community';
-const site = new URL(process.env['DOCS_SITE_URL'] || 'https://rnw-community.github.io/rnw-community/');
+const siteUrl = process.env['DOCS_SITE_URL'] || 'https://rnw-community.github.io/rnw-community/';
+const site = new URL(siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`);
 const vitepressEntry = fileURLToPath(import.meta.resolve('vitepress'));
-const githubPackage =
-    /^https:\/\/github\.com\/rnw-community\/rnw-community\/(?:blob|tree)\/master\/packages\/([^/#]+)(?:\/readme\.md)?\/?(#.*)?$/u;
 const packageReadme = /^([^/]+)\/readme\.md$/u;
-const toPosix = (path: string): string => path.split(sep).join('/');
 const pagePath = (path: string): string => path.replace(/(^|\/)index\.md$|\.md$/u, '$1');
-
-const resolveSiteHref = (href: string, sourceFile: string): string => {
-    const pkg = githubPackage.exec(href);
-    if (pkg && catalog.published.has(pkg[1])) {
-        return `/${pkg[1]}/${pkg[2] ?? ''}`;
-    }
-    if (/^([a-z][a-z\d+.-]*:|#|\/)/iu.test(href)) {
-        return href;
-    }
-    const [target, hash = ''] = href.split(/(?=#)/u);
-    const targetFile = resolve(dirname(sourceFile), decodeURI(target));
-    const path = toPosix(relative(catalog.packagesDir, targetFile));
-    if (!existsSync(targetFile)) {
-        throw new Error(`Dead link "${href}" in ${relative(catalog.packagesDir, sourceFile)}`);
-    }
-    if (catalog.published.has(path.split('/')[0]) && (packageReadme.test(path) || /^[^/]+\/docs\/.+\.md$/u.test(path))) {
-        return `/${path.replace(packageReadme, '$1/')}${hash}`;
-    }
-
-    return `${repoUrl}/blob/master/${toPosix(relative(join(catalog.packagesDir, '..'), targetFile))}${hash}`;
-};
 
 export default defineConfig({
     title: 'rnw-community',
@@ -52,12 +28,13 @@ export default defineConfig({
     head: [['link', { rel: 'icon', href: `${site.pathname}icon.png` }]],
     transformPageData(page) {
         if (packageReadme.test(page.filePath)) {
-            const index = readFileSync(join(catalog.packagesDir, dirname(page.filePath), 'llms.txt'), 'utf8');
-            page.description =
-                /^> .+(?:\n> .+)*/mu.exec(index)?.[0].replace(/^> /u, '').replaceAll('\n> ', ' ') ?? page.description;
+            page.description = catalog.descriptions.get(dirname(page.filePath)) ?? page.description;
         }
     },
     transformHead({ pageData, siteData }) {
+        if (pageData.isNotFound) {
+            return [];
+        }
         const url = new URL(pagePath(pageData.relativePath), site).href;
 
         return [
@@ -72,7 +49,7 @@ export default defineConfig({
         ];
     },
     buildEnd({ outDir }) {
-        writeArtifacts(outDir, site, repoUrl);
+        writeArtifacts(outDir, site);
     },
     vite: {
         plugins: [

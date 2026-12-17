@@ -6,6 +6,7 @@ const packagesDir = fileURLToPath(new URL('../../', import.meta.url));
 const rootIndex = readFileSync(join(packagesDir, '../llms.txt'), 'utf8');
 const published = new Set<string>();
 const excluded = ['*/!(docs)/**/*', '!(docs-site)/!(readme).md', 'docs-site/!(index).md'];
+const packageBullet = /^- \[(@rnw-community\/[^\]]+)\]\(packages\/([^/]+)\/llms\.txt\): (.+?)(?: Docs:.*)?$/u;
 
 for (const dir of readdirSync(packagesDir)) {
     const manifest = join(packagesDir, dir, 'package.json');
@@ -21,16 +22,13 @@ const categories = rootIndex
     .slice(1)
     .map(section => {
         const [title, ...lines] = section.split('\n');
-        const entries = lines
-            .join(' ')
-            .replace(/\s+/gu, ' ')
-            .matchAll(/- \[(@rnw-community\/[^\]]+)\]\(packages\/([^/]+)\/llms\.txt\): (.+?) Docs:/gu);
-        const items = Array.from(entries, ([, name, dir, text]) => ({
-            name,
-            dir,
-            text: text.replaceAll('`', ''),
-            link: `/${dir}/`,
-        })).filter(item => published.has(item.dir));
+        const items = lines
+            .join('\n')
+            .split(/\n(?=- )/u)
+            .map(bullet => packageBullet.exec(bullet.replace(/\s+/gu, ' ').trim()))
+            .filter(match => match !== null)
+            .map(([, name, dir, text]) => ({ name, dir, text: text.replaceAll('`', ''), link: `/${dir}/` }))
+            .filter(item => published.has(item.dir));
 
         return { title, items };
     })
@@ -43,4 +41,6 @@ for (const dir of published) {
     }
 }
 
-export const catalog = { packagesDir, rootIndex, published, excluded, categories, dirs };
+const descriptions = new Map(categories.flatMap(category => category.items.map(item => [item.dir, item.text])));
+
+export const catalog = { packagesDir, rootIndex, published, excluded, categories, dirs, descriptions };

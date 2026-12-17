@@ -2,22 +2,8 @@ name: Docs site
 
 on:
     pull_request:
-        paths: &docs-paths
-            - .github/icon.png
-            - .github/workflows/docs.yml
-            - packages/*/readme.md
-            - packages/*/docs/**
-            - packages/*/llms*.txt
-            - packages/*/package.json
-            - packages/*/src/**/*.md
-            - packages/docs-site/**
-            - llms.txt
-            - scripts/markdown-links.mjs
-            - pnpm-lock.yaml
-            - pnpm-workspace.yaml
     push:
         branches: [master]
-        paths: *docs-paths
     workflow_dispatch:
 
 concurrency:
@@ -30,32 +16,27 @@ jobs:
     build:
         name: Build docs site
         timeout-minutes: 10
-        runs-on: [self-hosted, linux-portable-2x4]
+        runs-on: ubuntu-latest
         permissions:
             contents: read
 
         steps:
-            - &checkout
-              name: Checkout repository
+            - name: Checkout repository
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   fetch-depth: 0
-                  filter: blob:none
                   persist-credentials: false
 
-            - &pnpm
-              name: Setup pnpm
+            - name: Setup pnpm
               uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
 
-            - &node
-              name: Setup Node
+            - name: Setup Node
               uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
               with:
                   node-version: 24.x
                   cache: pnpm
 
-            - &install
-              name: Install docs site dependencies
+            - name: Install docs site dependencies
               run: pnpm install --frozen-lockfile --filter @rnw-community/docs-site
 
             - name: Build docs site (fails on dead links)
@@ -63,18 +44,16 @@ jobs:
                   DOCS_SITE_URL: ${{ github.event_name == 'pull_request' && 'http://localhost:4173/rnw-community/' || '' }}
               run: pnpm --filter @rnw-community/docs-site docs:build
 
-            - name: Setup Chrome
-              if: github.event_name == 'pull_request'
-              id: chrome
-              uses: browser-actions/setup-chrome@48ad923757ca74d66703209fe939badbdf80f2f4 # v2.2.0
-              with:
-                  install-dependencies: true
-
             - name: Check desktop Lighthouse scores
               if: github.event_name == 'pull_request'
-              env:
-                  CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
-              run: pnpm --filter @rnw-community/docs-site docs:lighthouse
+              working-directory: packages/docs-site
+              run: pnpm dlx @lhci/cli@0.17.0 autorun
+
+            - name: Upload Pages artifact
+              if: github.event_name != 'pull_request'
+              uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+              with:
+                  path: packages/docs-site/.vitepress/dist
 
     deploy:
         name: Deploy docs site to GitHub Pages
@@ -83,7 +62,6 @@ jobs:
         timeout-minutes: 10
         runs-on: ubuntu-latest
         permissions:
-            contents: read
             pages: write
             id-token: write
         environment:
@@ -91,19 +69,6 @@ jobs:
             url: ${{ steps.deployment.outputs.page_url }}
 
         steps:
-            - *checkout
-            - *pnpm
-            - *node
-            - *install
-
-            - name: Build docs site
-              run: pnpm --filter @rnw-community/docs-site docs:build
-
-            - name: Upload Pages artifact
-              uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-              with:
-                  path: packages/docs-site/.vitepress/dist
-
             - name: Deploy to GitHub Pages
               id: deployment
               uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

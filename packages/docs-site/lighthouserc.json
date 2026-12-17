@@ -5,7 +5,11 @@
             "startServerReadyPattern": "localhost:4173",
             "url": ["http://localhost:4173/rnw-community/", "http://localhost:4173/rnw-community/react-native-payments/"],
             "numberOfRuns": 3,
-            "settings": { "preset": "desktop" }
+            "settings": {
+                "preset": "desktop",
+                "chromeFlags": "--no-sandbox",
+                "blockedUrlPatterns": ["*://img.shields.io/*", "*://badge.fury.io/*"]
+            }
         },
         "assert": {
             "assertions": {

@@ -1,3 +1,2 @@
 .vitepress/cache
 .lighthouseci
-!.vitepress/theme/vue.d.ts
