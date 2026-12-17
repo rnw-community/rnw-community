@@ -1,0 +1,10 @@
+.vp-doc {
+    --vp-code-lang-color: var(--vp-c-text-2);
+}
+
+.vp-doc p > a:has(> img:only-child) {
+    display: inline-flex;
+    min-height: 28px;
+    align-items: center;
+    vertical-align: middle;
+}

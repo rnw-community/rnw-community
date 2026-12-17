@@ -29,6 +29,9 @@ pnpm deadcode           # Find unused code (knip)
 pnpm assert:pack        # Pack-content gate: llms.txt shipped, no specs/build junk, entry targets present (needs build)
 pnpm assert:docs        # Root llms.txt/README/AGENTS/CONTRIBUTING/RELEASE/SECURITY: relative links and #anchors resolve
 
+pnpm --filter @rnw-community/docs-site docs:dev   # Serve package documentation locally
+pnpm --filter @rnw-community/docs-site docs:build # Build the site and check links
+
 # Single package (cd into package first)
 cd packages/shared
 pnpm test               # Run tests for this package only
@@ -50,7 +53,7 @@ pnpm lint:fix           # Fix lint issues in this package (type-aware oxlint, th
 - **rxjs-errors** — RxJS error utilities
 - **react-native-payments** — Payment Request API for Apple Pay/Google Pay
 - **react-native-payments-example** — private example package: shared `src/` screens plus `apps/bare` (React Native CLI) and `apps/expo` (Expo) app targets
-- **react-native-payments-docs** — private VitePress site rendering `react-native-payments`' `readme.md` and `docs/` tree verbatim, deployed to GitHub Pages by `.github/workflows/docs.yml`
+- **docs-site** — private VitePress site rendering each published package's `readme.md` and `docs/` tree, deployed to GitHub Pages by `.github/workflows/docs.yml`
 - **react-native-collapsible-header** — Generic slot-based Reanimated header transition with provider-based scroll wiring, snap, overlay mode, and React Compiler precompiled output
 - **react-native-collapsible-header-example** — private example package: shared `src/` demo screen plus `apps/bare` and `apps/expo` app targets, its e2e suite lives in the root `e2e/tests/collapsible-header`, and it carries the readme demo-GIF recording flow
 - **react-native-screen-chrome** — Safe-area screen structure, progressive edge fades, and compound collapsible chrome
@@ -103,6 +106,9 @@ packages:
 - the package dropdown in `.github/ISSUE_TEMPLATE/bug_report.yml`
 - `knip.json`, if the package needs entry overrides
 - the root `llms.txt`, the `README.md` package tables and [Package Categories](#package-categories)
+
+The docs site picks up published packages automatically from the root `llms.txt`. Add one entry under the appropriate
+category, following the existing description and `Docs:` link format.
 
 Commitlint reads the allowed scopes from the workspace, so it needs no change.
 

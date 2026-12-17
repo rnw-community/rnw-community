@@ -1,11 +1,11 @@
 {
-    "name": "@rnw-community/react-native-payments-docs",
+    "name": "@rnw-community/docs-site",
     "version": "3.0.0",
     "private": true,
     "repository": {
         "type": "git",
         "url": "https://github.com/rnw-community/rnw-community.git",
-        "directory": "packages/react-native-payments-docs"
+        "directory": "packages/docs-site"
     },
     "license": "MIT",
     "type": "module",
@@ -14,10 +14,13 @@
         "clear:deps": "rm -rf ./node_modules .vitepress/cache .vitepress/dist",
         "docs:build": "vitepress build",
         "docs:dev": "vitepress dev",
+        "docs:lighthouse": "lhci autorun",
         "docs:preview": "vitepress preview"
     },
     "devDependencies": {
-        "vitepress": "^1.6.4"
+        "@lhci/cli": "^0.17.0",
+        "vitepress": "^1.6.4",
+        "vue": "^3.5.44"
     },
     "engines": {
         "node": ">=22.13.0"

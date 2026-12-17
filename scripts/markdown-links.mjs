@@ -1,7 +1,7 @@
 export const MARKDOWN_LINK = /\[[^\]]*\]\(([^)\s]+)\)/gu;
 export const EXTERNAL_LINK = /^[a-z][a-z0-9+.-]*:/iu;
 
-function githubSlug(heading) {
+export function githubSlug(heading) {
     return heading
         .replace(/\[([^\]]*)\]\([^)]*\)/gu, '$1')
         .trim()

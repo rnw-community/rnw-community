@@ -4,6 +4,7 @@
 
 TypeScript packages for NestJS, React, React Native and React Native Web.
 
+[![Documentation](https://img.shields.io/badge/docs-rnw--community-3451b2)](https://rnw-community.github.io/rnw-community/)
 [![Pull Request](https://github.com/rnw-community/rnw-community/actions/workflows/pr.yml/badge.svg)](https://github.com/rnw-community/rnw-community/actions/workflows/pr.yml)
 [![Release](https://github.com/rnw-community/rnw-community/actions/workflows/release.yml/badge.svg?branch=master)](https://github.com/rnw-community/rnw-community/actions/workflows/release.yml)
 [![iOS E2E](https://github.com/rnw-community/rnw-community/actions/workflows/ios-e2e.yml/badge.svg?branch=master)](https://github.com/rnw-community/rnw-community/actions/workflows/ios-e2e.yml)
@@ -23,6 +24,8 @@ payments libraries. Each package:
 - must keep unit-test coverage at 99.9%
 
 ## Packages
+
+[Browse the documentation](https://rnw-community.github.io/rnw-community/) to search all packages and explore API examples.
 
 Each package directory has a `readme.md` (the public API, with an example for every export), an `AGENTS.md` (layout and
 patterns) and an `llms.txt` (an entry point for agents). [`llms.txt`](./llms.txt) at the repository root indexes all
