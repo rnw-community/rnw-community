@@ -19,6 +19,12 @@
         "dist/**"
       ]
     },
+    "doctor": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": []
+    },
     "ts": {
       "dependsOn": [
         "^build"
