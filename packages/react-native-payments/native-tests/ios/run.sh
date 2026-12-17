@@ -2,7 +2,7 @@
 set -eu
 
 HERE=$(cd "$(dirname "$0")" && pwd)
-SOURCES=${RNP_IOS_SOURCES:-$HERE/../../ios}
+SOURCES=$HERE/../../ios
 TESTS=$HERE/RNPaymentsNetworkOutcomeTests.m
 SDK=$(xcrun --sdk macosx --show-sdk-path)
 WORK=$(mktemp -d)
@@ -26,10 +26,10 @@ run_suite() {
     sources=$2
     echo "== $label: macOS SDK (Himyan and Jaywan excluded) =="
     build_macos "$sources" "$WORK/macos" || return 2
-    "$WORK/macos" || return 1
+    "$WORK/macos" || return $?
     echo "== $label: Mac Catalyst (iOS 18.4 SDK branch compiled in) =="
     build_catalyst "$sources" "$WORK/catalyst" || return 2
-    "$WORK/catalyst" || return 1
+    "$WORK/catalyst" || return $?
 }
 
 expect_failure() {
@@ -48,18 +48,19 @@ expect_failure() {
     mv "$mutant/$file.tmp" "$mutant/$file"
     status=0
     run_suite "mutant $name" "$mutant" >"$WORK/mutant-$name.log" 2>&1 || status=$?
-    if [ "$status" -ne 1 ]; then
+    fails=$(grep -c '^FAIL' "$WORK/mutant-$name.log" || true)
+    if [ "$status" -ne 1 ] || [ "$fails" -eq 0 ]; then
         cat "$WORK/mutant-$name.log" >&2
-        echo "mutation '$name' did not fail a test (status $status)" >&2
+        echo "mutation '$name' was not killed by a failing check (status $status, $fails failing check(s))" >&2
         exit 1
     fi
-    echo "mutation '$name' killed: $(grep -c '^FAIL' "$WORK/mutant-$name.log") failing check(s)"
+    echo "mutation '$name' killed: $fails failing check(s)"
 }
 
 case "${1:-}" in
     --mutations)
         expect_failure skip-becomes-reject 'if (!\[himyan isEqual:name\] && !\[jaywan isEqual:name\])' 'if ((![himyan isEqual:name] \&\& ![jaywan isEqual:name]) || YES)' RNPaymentsNetworkOutcome.m
-        expect_failure exhausted-check-removed 'return !networks || (((NSArray \*)names).count && !networks.count);' 'return NO;' RNPaymentsNetworkOutcome.m
+        expect_failure exhausted-check-removed 'return !networks || (((NSArray \*)names).count && !networks.count);' 'return !networks;' RNPaymentsNetworkOutcome.m
         ;;
     "")
         run_suite production "$SOURCES"

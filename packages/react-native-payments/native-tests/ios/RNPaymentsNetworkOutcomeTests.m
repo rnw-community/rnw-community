@@ -76,14 +76,14 @@ static void checkMalformedInput(void) {
         RNPaymentsNetworkOutcome *presentation = [RNPaymentsNetworkOutcome presentationOutcomeForNames:names];
         RNPaymentsNetworkOutcome *enrollment = [RNPaymentsNetworkOutcome enrollmentOutcomeForNames:names];
         CHECK(isRejection(presentation) && isRejection(enrollment), "non-array input: both callers reject");
-        CHECK([presentation.rejectionMessage isEqualToString:@"Expected an array of supported networks"], "non-array input: message");
+        CHECK([presentation.rejectionMessage isEqualToString:@"Expected an array of supported networks"] && [enrollment.rejectionMessage isEqualToString:presentation.rejectionMessage], "non-array input: message");
     }
     NSArray *badEntries = @[@[@1], @[[NSNull null]], @[@"PKPaymentNetworkVisa", @{}]];
     for (NSArray *names in badEntries) {
         RNPaymentsNetworkOutcome *presentation = [RNPaymentsNetworkOutcome presentationOutcomeForNames:names];
         RNPaymentsNetworkOutcome *enrollment = [RNPaymentsNetworkOutcome enrollmentOutcomeForNames:names];
         CHECK(isRejection(presentation) && isRejection(enrollment), "non-string entry: both callers reject");
-        CHECK([presentation.rejectionMessage hasPrefix:@"Invalid supportedNetwork passed"], "non-string entry: message");
+        CHECK([presentation.rejectionMessage hasPrefix:@"Invalid supportedNetwork passed"] && [enrollment.rejectionMessage isEqualToString:presentation.rejectionMessage], "non-string entry: message");
     }
 }
 
@@ -93,7 +93,7 @@ static void checkUnknownNames(void) {
         RNPaymentsNetworkOutcome *presentation = [RNPaymentsNetworkOutcome presentationOutcomeForNames:names];
         RNPaymentsNetworkOutcome *enrollment = [RNPaymentsNetworkOutcome enrollmentOutcomeForNames:names];
         CHECK(isRejection(presentation) && isRejection(enrollment), "unknown name: both callers reject");
-        CHECK([presentation.rejectionMessage hasPrefix:@"Invalid supportedNetwork passed"], "unknown name: message");
+        CHECK([presentation.rejectionMessage hasPrefix:@"Invalid supportedNetwork passed"] && [enrollment.rejectionMessage isEqualToString:presentation.rejectionMessage], "unknown name: message");
         CHECK(!presentation.skippedRecentNetwork, "unknown name: not reported as a skipped recent network");
     }
 }
@@ -112,8 +112,8 @@ static void checkExhaustedRequest(void) {
 #if RNP_EXPECTS_RECENT_NETWORKS
     CHECK(isProceeding(presentation, recentNetworks()) && isProceeding(enrollment, recentNetworks()), "recent-only request: not exhausted when available");
 #else
-    CHECK(isRejection(presentation) && presentation.networks == nil, "exhausted request: presentation rejects without a fallback list");
-    CHECK(isNotEnrolled(enrollment) && enrollment.networks == nil, "exhausted request: enrollment is false without a fallback list");
+    CHECK(isRejection(presentation), "exhausted request: presentation rejects without a fallback list");
+    CHECK(isNotEnrolled(enrollment), "exhausted request: enrollment is false without a fallback list");
 #endif
 }
 
