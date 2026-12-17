@@ -99,7 +99,9 @@ pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext && 
   read unconditionally (rules of hooks) and ignored for fixed schemes.
 - `collapsible-header.freeze.spec.tsx` pins `react-freeze` and React `<Activity>` survival. Reanimated's jest
   `AnimatedComponent` re-copies `style.initial.value` into `jestAnimatedStyle` when a hidden view re-attaches, so the
-  spec asserts the fade's subscription by scrolling after the cycle instead of reading a stale post-cycle snapshot.
+  spec asserts the title layers only after a scroll that follows the cycle, never the snapshot read right after it.
+  On device the forced reveal update is the last write; the plain build hid the re-copy only because a fresh `motion`
+  object restarted the mappers every render, which the compiled build keeps stable.
 - `CollapsibleHeader` passes `expandedHeight = safeAreaInsets.top + config.headerHeight` and
   `collapsedHeight = safeAreaInsets.top + (config.collapsedHeaderHeight ?? config.headerHeight)`, and offsets every
   content layer by `top: safeAreaInsets.top`. `collapsedHeaderHeight` is optional and absent from the defaults so an overridden `headerHeight`
@@ -227,11 +229,6 @@ The package builds with `react-native-builder-bob`, configured in `package.json`
   run the same plugin, so every suite tests compiled code.
 - The compiler leaves the Reanimated hook callbacks (`useAnimatedStyle`, `useDerivedValue`) inline and unmemoized,
   so the consumer's worklets plugin still workletizes them.
-- Reanimated's Jest renderer re-seeds an animated style with its first-render value when a hidden subtree
-  (`react-freeze`, `Activity`) is revealed, after the forced style update has written the current value. On device
-  the forced update is the last write. The plain build masked this only because the generic header re-rendered with
-  a fresh `motion` object; compiled output keeps that object stable. Freeze specs therefore assert the title layers
-  after a scroll that follows the reveal, not the value read right after it.
 - `'worklet'` directives pass through untouched; the consumer app's worklets plugin compiles them.
 - Platform splits (`edge-fade.web.tsx`, `screen-chrome-default-config.constant.web.ts`) compile into every dist tree,
   and the four `browser` field keys map the native emitted file to its `.web.js` sibling in `dist/commonjs` and
