@@ -46,8 +46,9 @@ await paymentResponse.complete(PaymentComplete.SUCCESS);
 - `PaymentResponse.complete()` **after** `retry()` throws `InvalidStateError` instead of reaching native —
   `complete()` unconditionally dismisses the sheet, which would silently cancel the correction opportunity
   `retry()` just opened. See [guides/retry.md](../guides/retry.md).
-- `shippingAddress`, `payerName`, `payerEmail` and `payerPhone` on `toJSON()`'s output default to `null` when not
-  requested; `shippingOption` mirrors `PaymentRequest.shippingOption` at the moment `show()` resolved and is
+- `shippingAddress`, `payerName`, `payerEmail` and `payerPhone` on `toJSON()`'s output mirror `details` and are `null`
+  only when `details` omits them; iOS fills them with `''` when not requested, and `payerName` carries the billing
+  contact name whenever a billing address was requested; `shippingOption` mirrors `PaymentRequest.shippingOption` at the moment `show()` resolved and is
   `null` when shipping options were never offered.
 - Reading `paymentResponse.billingAddress` (or any of the other `details` members) directly on the response
   instead of through `.details` is `undefined` at the type level — `PaymentResponse` only declares `requestId`,

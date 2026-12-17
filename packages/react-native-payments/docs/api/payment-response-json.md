@@ -10,7 +10,7 @@ when you need the spec-shaped serialization of a response, e.g. to log or transm
 | Member | Notes |
 | --- | --- |
 | `requestId`, `methodName`, `details` | Always present. |
-| `shippingAddress`, `payerName`, `payerEmail`, `payerPhone` | Read from `details`; default to `null` when not requested. |
+| `shippingAddress`, `payerName`, `payerEmail`, `payerPhone` | Read from `details`; `null` only when `details` omits them. `payerName` can carry the billing contact name when only a billing address was requested. |
 | `shippingOption` | Mirrors `PaymentRequest.shippingOption` at the moment `show()` resolved; `null` when shipping options were never offered. |
 
 ## Example
