@@ -23,7 +23,7 @@ transaction.
 | `details` member | Type | Notes |
 | --- | --- | --- |
 | `billingAddress?`, `shippingAddress?` | `PaymentResponseAddressInterface` | Optional at the type level, but both concrete response classes (`IosPaymentResponse`, `AndroidPaymentResponse`) always assign a full object — never absent — with every field an empty string unless the matching `request*` flag was set (also true for `requestPayerName`/`requestPayerPhone` on Android's `billingAddress`). See [api/payment-response-address.md](./payment-response-address.md). |
-| `payerEmail?`, `payerName?`, `payerPhone?` | `string` | Always present with an empty-string default on iOS, where `payerName` comes from the shipping contact name and falls back to the billing contact name when that is empty. On Android, `payerEmail` reflects the native payload directly (can be `undefined` if `requestPayerEmail` was never set) and `payerName`/`payerPhone` are only present at all when a shipping or billing address was returned. |
+| `payerEmail?`, `payerName?`, `payerPhone?` | `string` | Always present with an empty-string default on iOS, where `payerName` comes from the shipping contact name and falls back to the billing contact name when that is empty. On Android, `payerEmail` reflects the native payload directly (can be `undefined` if `requestPayerEmail` was never set) and `payerName`/`payerPhone` are only present at all when a shipping or billing address was returned, with the billing address name and phone winning over the shipping address ones. |
 | `androidPayToken` | `AndroidPaymentMethodToken` | Populated on `AndroidPaymentResponse`, an empty placeholder token otherwise — see [api/android-payment-response.md](./android-payment-response.md). |
 | `applePayToken` | `IosPKToken` | Populated on `IosPaymentResponse`, an empty placeholder token otherwise — see [api/ios-payment-response.md](./ios-payment-response.md). |
 
@@ -46,11 +46,10 @@ await paymentResponse.complete(PaymentComplete.SUCCESS);
 - `PaymentResponse.complete()` **after** `retry()` throws `InvalidStateError` instead of reaching native —
   `complete()` unconditionally dismisses the sheet, which would silently cancel the correction opportunity
   `retry()` just opened. See [guides/retry.md](../guides/retry.md).
-- `shippingAddress`, `payerName`, `payerEmail` and `payerPhone` on `toJSON()`'s output mirror `details` and are `null`
-  only when `details` omits them; iOS fills the payer fields with `''` and `shippingAddress` with an address of empty
-  strings when not requested, and `payerName` falls back to the billing contact name when the shipping contact name is
-  empty; `shippingOption` mirrors `PaymentRequest.shippingOption` at the moment `show()` resolved and is
-  `null` when shipping options were never offered.
+- `shippingAddress`, `payerName`, `payerEmail` and `payerPhone` on `toJSON()`'s output mirror `details` (the table
+  above lists each platform's defaults) and are `null` when that `details` value is `null` or `undefined`;
+  `shippingOption` mirrors `PaymentRequest.shippingOption` at the moment `show()` resolved and is `null` when
+  shipping options were never offered.
 - Reading `paymentResponse.billingAddress` (or any of the other `details` members) directly on the response
   instead of through `.details` is `undefined` at the type level — `PaymentResponse` only declares `requestId`,
   `methodName`, `details` and `shippingOption`.
