@@ -57,7 +57,8 @@ jobs:
                   name: lighthouse-reports
                   path: packages/docs-site/.lighthouseci
                   retention-days: 7
-                  if-no-files-found: ignore
+                  if-no-files-found: warn
+                  include-hidden-files: true
 
             - name: Upload Pages artifact
               if: github.event_name != 'pull_request'
