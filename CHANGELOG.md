@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.3.0](https://github.com/rnw-community/rnw-community/compare/v3.2.4...v3.3.0) (2026-12-17)
+
+### Features
+
+- **react-native-screen-chrome:** ship React Compiler output ([#768](https://github.com/rnw-community/rnw-community/issues/768)) ([d1798fe](https://github.com/rnw-community/rnw-community/commit/d1798fed6061fbfd91f862e1d50d7b40ab606091)), closes [#759](https://github.com/rnw-community/rnw-community/issues/759)
+
 ## [3.2.4](https://github.com/rnw-community/rnw-community/compare/v3.2.3...v3.2.4) (2026-12-17)
 
 **Note:** Version bump only for package rnw-community
