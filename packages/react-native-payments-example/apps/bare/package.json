@@ -4,6 +4,7 @@
     "private": true,
     "scripts": {
         "android": "react-native run-android",
+        "doctor": "rnw-payments doctor",
         "ios": "react-native run-ios",
         "start": "react-native start"
     },

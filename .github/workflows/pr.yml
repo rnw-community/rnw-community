@@ -79,6 +79,9 @@ jobs:
             -   name: Build packages
                 run: pnpm exec turbo run build --affected
 
+            -   name: Native payments setup matches payments.config (rnw-payments doctor)
+                run: pnpm exec turbo run doctor --affected
+
             -   name: Typescript checks
                 run: pnpm exec turbo run ts --affected
 
