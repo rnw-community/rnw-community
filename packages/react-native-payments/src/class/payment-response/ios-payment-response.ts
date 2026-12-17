@@ -37,7 +37,7 @@ export class IosPaymentResponse extends PaymentResponse {
                 applePayToken: IosPaymentResponse.parsePkToken(data.token),
                 androidPayToken: emptyAndroidPaymentMethodToken,
                 payerEmail: data.shippingContact?.emailAddress ?? '',
-                payerName: IosPaymentResponse.parseNSPersonNameComponents(data.shippingContact?.name),
+                payerName: IosPaymentResponse.parsePayerName(data),
                 payerPhone: IosPaymentResponse.parseCNPhoneNumber(data.shippingContact?.phoneNumber),
                 shippingAddress: IosPaymentResponse.parsePKContact(data.shippingContact?.postalAddress),
             };
@@ -66,6 +66,14 @@ export class IosPaymentResponse extends PaymentResponse {
             locality: input?.subLocality ?? '',
             sortingCode: '',
         };
+    }
+
+    private static parsePayerName({ shippingContact, billingContact }: IosPKPayment): string {
+        const shippingName = IosPaymentResponse.parseNSPersonNameComponents(shippingContact?.name);
+
+        return isNotEmptyString(shippingName)
+            ? shippingName
+            : IosPaymentResponse.parseNSPersonNameComponents(billingContact?.name);
     }
 
     private static parseNSPersonNameComponents(input?: IosNSPersonNameComponents): string {
