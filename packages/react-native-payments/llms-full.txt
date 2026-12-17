@@ -3139,7 +3139,7 @@ The script compiles the unit twice with `-Werror -Wunguarded-availability-new`:
 - **Mac Catalyst** (`arm64-apple-ios15.0-macabi`): the iOS 18.4 SDK branch is compiled in and `@available(iOS 18.4, *)`
   is checked at run time, so Himyan and Jaywan are kept. The host has to run macOS 15.4 or newer.
 
-A new SDK on an older iOS skips the names the same way the first build does, and a current host cannot reach it.
+A new SDK on an older iOS skips the names the same way the first build does, and a current host cannot reach it. No lane can check the `@available(iOS 18.4, *)` guard around the skipped-recent-network warning flag, because that needs an iOS runtime older than 18.4.
 
 The checks cover available and unavailable Himyan and Jaywan, a mixed list that keeps its order, a non-array request,
 non-string entries, unknown names, and a request that starts empty versus one emptied by filtering. For both callers

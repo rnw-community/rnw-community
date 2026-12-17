@@ -50,7 +50,8 @@ static void checkRecentNetwork(NSString *name, NSArray *expected) {
     CHECK(!presentation.skippedRecentNetwork && !enrollment.skippedRecentNetwork, [[label stringByAppendingString:@" available: nothing skipped"] UTF8String]);
 #else
     CHECK(isRejection(presentation), [[label stringByAppendingString:@" unavailable: presentation rejects"] UTF8String]);
-    CHECK([presentation.rejectionMessage hasPrefix:@"No requested network is available"], [[label stringByAppendingString:@" unavailable: presentation message"] UTF8String]);
+    NSString *exhaustedMessage = @"No requested network is available with this build and iOS version";
+    CHECK([presentation.rejectionMessage isEqualToString:exhaustedMessage], [[label stringByAppendingString:@" unavailable: presentation message"] UTF8String]);
     CHECK(isNotEnrolled(enrollment), [[label stringByAppendingString:@" unavailable: enrollment resolves false"] UTF8String]);
     CHECK(presentation.skippedRecentNetwork && enrollment.skippedRecentNetwork, [[label stringByAppendingString:@" unavailable: skip is reported"] UTF8String]);
 #endif
@@ -76,24 +77,36 @@ static void checkMalformedInput(void) {
         RNPaymentsNetworkOutcome *presentation = [RNPaymentsNetworkOutcome presentationOutcomeForNames:names];
         RNPaymentsNetworkOutcome *enrollment = [RNPaymentsNetworkOutcome enrollmentOutcomeForNames:names];
         CHECK(isRejection(presentation) && isRejection(enrollment), "non-array input: both callers reject");
-        CHECK([presentation.rejectionMessage isEqualToString:@"Expected an array of supported networks"] && [enrollment.rejectionMessage isEqualToString:presentation.rejectionMessage], "non-array input: message");
+        CHECK([presentation.rejectionMessage isEqualToString:@"Expected an array of supported networks"] && [enrollment.rejectionMessage isEqualToString:@"Expected an array of supported networks"], "non-array input: message");
     }
-    NSArray *badEntries = @[@[@1], @[[NSNull null]], @[@"PKPaymentNetworkVisa", @{}]];
-    for (NSArray *names in badEntries) {
+    NSArray *badEntries = @[
+        @[@[@1], @"Invalid supportedNetwork passed '1'"],
+        @[@[[NSNull null]], @"Invalid supportedNetwork passed '<null>'"],
+        @[@[@"PKPaymentNetworkVisa", @{}], @"Invalid supportedNetwork passed '{\n}'"]
+    ];
+    for (NSArray *entry in badEntries) {
+        NSArray *names = entry[0];
+        NSString *message = entry[1];
         RNPaymentsNetworkOutcome *presentation = [RNPaymentsNetworkOutcome presentationOutcomeForNames:names];
         RNPaymentsNetworkOutcome *enrollment = [RNPaymentsNetworkOutcome enrollmentOutcomeForNames:names];
         CHECK(isRejection(presentation) && isRejection(enrollment), "non-string entry: both callers reject");
-        CHECK([presentation.rejectionMessage hasPrefix:@"Invalid supportedNetwork passed"] && [enrollment.rejectionMessage isEqualToString:presentation.rejectionMessage], "non-string entry: message");
+        CHECK([presentation.rejectionMessage isEqualToString:message] && [enrollment.rejectionMessage isEqualToString:message], "non-string entry: message");
     }
 }
 
 static void checkUnknownNames(void) {
-    NSArray *unknown = @[@[@"PKPaymentNetworkNope"], @[@"PKPaymentNetworkVisa", @"PKPaymentNetworkNope"], @[@"himyan"]];
-    for (NSArray *names in unknown) {
+    NSArray *unknown = @[
+        @[@[@"PKPaymentNetworkNope"], @"Invalid supportedNetwork passed 'PKPaymentNetworkNope'"],
+        @[@[@"PKPaymentNetworkVisa", @"PKPaymentNetworkNope"], @"Invalid supportedNetwork passed 'PKPaymentNetworkNope'"],
+        @[@[@"himyan"], @"Invalid supportedNetwork passed 'himyan'"]
+    ];
+    for (NSArray *entry in unknown) {
+        NSArray *names = entry[0];
+        NSString *message = entry[1];
         RNPaymentsNetworkOutcome *presentation = [RNPaymentsNetworkOutcome presentationOutcomeForNames:names];
         RNPaymentsNetworkOutcome *enrollment = [RNPaymentsNetworkOutcome enrollmentOutcomeForNames:names];
         CHECK(isRejection(presentation) && isRejection(enrollment), "unknown name: both callers reject");
-        CHECK([presentation.rejectionMessage hasPrefix:@"Invalid supportedNetwork passed"] && [enrollment.rejectionMessage isEqualToString:presentation.rejectionMessage], "unknown name: message");
+        CHECK([presentation.rejectionMessage isEqualToString:message] && [enrollment.rejectionMessage isEqualToString:message], "unknown name: message");
         CHECK(!presentation.skippedRecentNetwork, "unknown name: not reported as a skipped recent network");
     }
 }

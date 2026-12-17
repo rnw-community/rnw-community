@@ -36,16 +36,15 @@ expect_failure() {
     name=$1
     pattern=$2
     replacement=$3
-    file=$4
     mutant="$WORK/mutant-$name"
     mkdir -p "$mutant"
     cp "$SOURCES"/RNPaymentsNetworkOutcome.[hm] "$mutant/"
-    if ! grep -q "$pattern" "$mutant/$file"; then
-        echo "mutation '$name' no longer matches $file" >&2
+    if ! grep -q "$pattern" "$mutant/RNPaymentsNetworkOutcome.m"; then
+        echo "mutation '$name' no longer matches RNPaymentsNetworkOutcome.m" >&2
         exit 2
     fi
-    sed "s#$pattern#$replacement#" "$mutant/$file" > "$mutant/$file.tmp"
-    mv "$mutant/$file.tmp" "$mutant/$file"
+    sed "s#$pattern#$replacement#" "$mutant/RNPaymentsNetworkOutcome.m" > "$mutant/RNPaymentsNetworkOutcome.m.tmp"
+    mv "$mutant/RNPaymentsNetworkOutcome.m.tmp" "$mutant/RNPaymentsNetworkOutcome.m"
     status=0
     run_suite "mutant $name" "$mutant" >"$WORK/mutant-$name.log" 2>&1 || status=$?
     fails=$(grep -c '^FAIL' "$WORK/mutant-$name.log" || true)
@@ -64,8 +63,8 @@ case "${1:-}" in
             echo "the unmutated suite fails, so mutants cannot be judged" >&2
             exit 1
         fi
-        expect_failure skip-becomes-reject 'if (!\[himyan isEqual:name\] && !\[jaywan isEqual:name\])' 'if ((![himyan isEqual:name] \&\& ![jaywan isEqual:name]) || YES)' RNPaymentsNetworkOutcome.m
-        expect_failure exhausted-check-removed 'return !networks || (((NSArray \*)names).count && !networks.count);' 'return !networks;' RNPaymentsNetworkOutcome.m
+        expect_failure skip-becomes-reject 'if (!\[himyan isEqual:name\] && !\[jaywan isEqual:name\])' 'if ((![himyan isEqual:name] \&\& ![jaywan isEqual:name]) || YES)'
+        expect_failure exhausted-check-removed 'return !networks || (((NSArray \*)names).count && !networks.count);' 'return !networks;'
         ;;
     "")
         run_suite production "$SOURCES"
