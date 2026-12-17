@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.2.1](https://github.com/rnw-community/rnw-community/compare/v3.2.0...v3.2.1) (2026-12-17)
+
+### Bug Fixes
+
+- **react-native-payments:** fall back to the billing contact name for iOS payerName ([#763](https://github.com/rnw-community/rnw-community/issues/763)) ([1e6e4ac](https://github.com/rnw-community/rnw-community/commit/1e6e4ac5ef00c4efb0b5c344a24d1dc35e9ef139)), closes [#762](https://github.com/rnw-community/rnw-community/issues/762)
+
 # [3.2.0](https://github.com/rnw-community/rnw-community/compare/v3.1.1...v3.2.0) (2026-12-16)
 
 ### Features
