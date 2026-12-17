@@ -123,6 +123,43 @@ describe('IosPaymentResponse', () => {
         expect(details.payerPhone).toBe('+1-555-555-5555');
     });
 
+    it('should fall back to the billing contact name when the shipping contact name is empty', () => {
+        expect.hasAssertions();
+
+        const { details } = createResponse({
+            ...authorizedPayment,
+            shippingContact: {
+                emailAddress: 'someone@example.com',
+                name: { familyName: '', givenName: '', middleName: '', namePrefix: '', nameSuffix: '', nickname: '' },
+                phoneNumber: { stringValue: '' },
+                postalAddress: {
+                    ISOCountryCode: '',
+                    city: '',
+                    country: '',
+                    postalCode: '',
+                    state: '',
+                    street: '',
+                    subAdministrativeArea: '',
+                    subLocality: '',
+                },
+            },
+        });
+
+        expect(details.payerName).toBe('Appleseed,Q,John');
+        expect(details.payerEmail).toBe('someone@example.com');
+    });
+
+    it('should fall back to the billing contact name when no shipping contact was returned', () => {
+        expect.hasAssertions();
+
+        const { details } = createResponse({
+            billingContact: authorizedPayment.billingContact,
+            token: authorizedPayment.token,
+        });
+
+        expect(details.payerName).toBe('Appleseed,Q,John');
+    });
+
     it('should parse the apple pay token of the authorized payment', () => {
         expect.hasAssertions();
 
@@ -156,7 +193,8 @@ describe('IosPaymentResponse', () => {
     it('should throw a domain-specific error when constructed with syntactically valid but incomplete JSON', () => {
         expect.hasAssertions();
 
-        const construct = (): IosPaymentResponse => new IosPaymentResponse('requestId', PaymentMethodNameEnum.ApplePay, '{}');
+        const construct = (): IosPaymentResponse =>
+            new IosPaymentResponse('requestId', PaymentMethodNameEnum.ApplePay, '{}');
 
         expect(construct).toThrow(PaymentsError);
         expect(construct).not.toThrow(TypeError);

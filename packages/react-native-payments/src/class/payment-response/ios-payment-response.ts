@@ -37,7 +37,9 @@ export class IosPaymentResponse extends PaymentResponse {
                 applePayToken: IosPaymentResponse.parsePkToken(data.token),
                 androidPayToken: emptyAndroidPaymentMethodToken,
                 payerEmail: data.shippingContact?.emailAddress ?? '',
-                payerName: IosPaymentResponse.parseNSPersonNameComponents(data.shippingContact?.name),
+                payerName:
+                    IosPaymentResponse.parseNSPersonNameComponents(data.shippingContact?.name) ||
+                    IosPaymentResponse.parseNSPersonNameComponents(data.billingContact?.name),
                 payerPhone: IosPaymentResponse.parseCNPhoneNumber(data.shippingContact?.phoneNumber),
                 shippingAddress: IosPaymentResponse.parsePKContact(data.shippingContact?.postalAddress),
             };
