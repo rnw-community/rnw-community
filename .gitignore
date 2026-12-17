@@ -42,3 +42,4 @@ coverage
 
 # VitePress
 **/.vitepress/cache
+**/.lighthouseci

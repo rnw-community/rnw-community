@@ -56,8 +56,7 @@ function section(path: string, fallbackText: string): Group | null {
         item: {
             text: index?.item.text ?? fallbackText,
             ...(index ? { link: index.item.link } : {}),
-            collapsed: true,
-            items: nested.map(group => group.item),
+            ...(nested.length ? { collapsed: true, items: nested.map(group => group.item) } : {}),
         },
         files: [...(index?.files ?? []), ...nested.flatMap(group => group.files)],
     };

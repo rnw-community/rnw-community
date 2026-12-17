@@ -13,7 +13,6 @@ const siteUrl = process.env['DOCS_SITE_URL'] || 'https://rnw-community.github.io
 const site = new URL(siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`);
 const vitepressEntry = fileURLToPath(import.meta.resolve('vitepress'));
 const packageReadme = /^([^/]+)\/readme\.md$/u;
-const pagePath = (path: string): string => path.replace(/(^|\/)index\.md$|\.md$/u, '$1');
 
 export default defineConfig({
     title: 'rnw-community',
@@ -35,7 +34,7 @@ export default defineConfig({
         if (pageData.isNotFound) {
             return [];
         }
-        const url = new URL(pagePath(pageData.relativePath), site).href;
+        const url = new URL(links.pagePath(pageData.relativePath), site).href;
 
         return [
             ['link', { rel: 'canonical', href: url }],
@@ -48,8 +47,8 @@ export default defineConfig({
             ['meta', { name: 'twitter:card', content: 'summary' }],
         ];
     },
-    buildEnd({ outDir }) {
-        writeArtifacts(outDir, site);
+    async buildEnd({ outDir }) {
+        await writeArtifacts(outDir, site);
     },
     vite: {
         plugins: [

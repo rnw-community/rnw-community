@@ -16,7 +16,8 @@ const repoRoot = join(catalog.packagesDir, '..');
 const githubPackage =
     /^https:\/\/github\.com\/rnw-community\/rnw-community\/(?:blob|tree)\/master\/packages\/([^/#]+)(?:\/readme\.md)?\/?(#.*)?$/u;
 const packageReadme = /^([^/]+)\/readme\.md$/u;
-const linkOrCode = /^[ \t]*(```|~~~)[\s\S]*?^[ \t]*\1[^\n]*$|`[^`]*`|\[[^\]]*\]\(([^)\s]+)\)/gmu;
+const linkOrCode =
+    /^[ \t]*(```|~~~)[\s\S]*?^[ \t]*\1[^\n]*$|`[^`]*`|\]\([ \t]*(<[^>\n]*>|[^)\s]+)|^ {0,3}\[[^\]\n]+\]:[ \t]*(<[^>\n]*>|\S+)/gmu;
 const anchorCache = new Map<string, Set<string>>();
 
 const toPosix = (path: string): string => path.split(sep).join('/');
@@ -28,10 +29,19 @@ const splitHash = (target: string): [string, string] => {
     return hashAt === -1 ? [target, ''] : [target.slice(0, hashAt), target.slice(hashAt)];
 };
 
+const pagePath = (path: string): string => path.replace(packageReadme, '$1/').replace(/(^|\/)index\.md$|\.md$/u, '$1');
+
 function mapLinks(text: string, replace: (target: string) => string): string {
-    return text.replace(linkOrCode, (match, _fence?: string, target?: string) =>
-        target === undefined ? match : `${match.slice(0, -target.length - 2)}(${replace(target)})`
-    );
+    return text.replace(linkOrCode, (match, _fence?: string, inline?: string, definition?: string) => {
+        const destination = inline ?? definition;
+        if (destination === undefined) {
+            return match;
+        }
+        const wrapped = destination.startsWith('<');
+        const mapped = replace(wrapped ? destination.slice(1, -1) : destination);
+
+        return `${match.slice(0, -destination.length)}${wrapped ? `<${mapped}>` : mapped}`;
+    });
 }
 
 function anchorsOf(file: string): Set<string> {
@@ -86,15 +96,22 @@ function resolveSiteHref(href: string, sourceFile: string): string {
         return href;
     }
     const located = locate(href, sourceFile);
-    if (splitHash(href)[0] === '') {
+    if (href === '' || href.startsWith('#')) {
         return href;
     }
 
-    return isPage(located.doc)
-        ? `/${packagesPath(located.doc)
-              .replace(packageReadme, '$1/')
-              .replace(/(^|\/)index\.md$|\.md$/u, '$1')}${located.hash}`
-        : githubUrl(located);
+    return isPage(located.doc) ? `/${pagePath(packagesPath(located.doc))}${located.hash}` : githubUrl(located);
 }
 
-export const links = { repoUrl, isRelative, splitHash, packagesPath, mapLinks, locate, githubUrl, resolveSiteHref };
+export const links = {
+    repoUrl,
+    isRelative,
+    splitHash,
+    toPosix,
+    pagePath,
+    packagesPath,
+    mapLinks,
+    locate,
+    githubUrl,
+    resolveSiteHref,
+};

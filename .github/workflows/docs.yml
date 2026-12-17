@@ -50,6 +50,15 @@ jobs:
               working-directory: packages/docs-site
               run: pnpm dlx @lhci/cli@0.17.0 autorun
 
+            - name: Upload Lighthouse reports
+              if: failure() && github.event_name == 'pull_request'
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: lighthouse-reports
+                  path: packages/docs-site/.lighthouseci
+                  retention-days: 7
+                  if-no-files-found: ignore
+
             - name: Upload Pages artifact
               if: github.event_name != 'pull_request'
               uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
