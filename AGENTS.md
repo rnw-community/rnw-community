@@ -381,9 +381,13 @@ groups. oxfmt applies the order on format, so no lint rule checks it
       which the typed ESLint pass owns
     - One override for `**/*.ts` and `**/*.tsx` holds the common rules, a `**/*.ts` override adds the Node globals and
       the `n`, `node` and `rxjs` rules, and a `**/*.spec.ts`/`**/*.spec.tsx` override adds the native `vitest` rules (suuudokuuu's selection plus
-      `consistent-test-it` and `hoisted-apis-on-top`) and the test exceptions. The Jest-only `no-deprecated-functions`,
+      `consistent-test-it` and `hoisted-apis-on-top`) and the test exceptions, among them `react/no-multi-comp`: a
+      spec declares the fixture components that own hooks, props or refs next to the tests that render them. The Jest-only `no-deprecated-functions`,
       `no-jasmine-globals` and `no-export` have no Vitest counterpart
     - Every type-aware rule oxlint supports is listed, as `off` when it is not enforced
+    - An override must list the native plugin of every rule it sets (`"plugins": ["promise", "react", "typescript",
+      "vitest"]` in the spec override): oxlint silently ignores a setting whose plugin the override does not list, and
+      `pnpm test:tooling` fails on one
 - **`pnpm lint:eslint`** — `eslint.config.mjs` runs only the typed rules that cannot run as an oxlint JS plugin,
   because oxlint passes JS plugins no TypeScript program: `@rnw-community/public-api-tsdoc`,
   `@typescript-eslint/strict-boolean-expressions` (native checks miss heterogeneous-enum conditions),

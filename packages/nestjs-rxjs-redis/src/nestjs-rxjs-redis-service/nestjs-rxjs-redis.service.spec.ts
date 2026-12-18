@@ -262,7 +262,7 @@ describe('NestJSRxJSRedisService', () => {
         const redis = new NestJSRxJSRedisService(redisService);
 
         const keyFn = (key: string): string => `${key}-modified`;
-        const toValueFn = vi.fn().mockReturnValue(stringRedisValue);
+        const toValueFn = vi.fn<(value: string) => string>().mockReturnValue(stringRedisValue);
 
         const data = await firstValueFrom(of(redisKey).pipe(redis.cache(1, () => of(redisValue), keyFn, toValueFn)));
 

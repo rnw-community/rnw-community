@@ -51,14 +51,12 @@ const HandleList = forwardRef<ScrollableListHandle, { readonly onScroll: ScrollH
 });
 HandleList.displayName = 'HandleList';
 
-// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to call the hook under render
 const HandleListProbe = () => {
     const { onScroll, scrollRef } = useCollapsibleHeaderScroll();
 
     return <HandleList ref={scrollRef} onScroll={onScroll} />;
 };
 
-// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to call the hook under render
 const Consumer = ({ onValue }: ConsumerProps) => {
     const value = useScreenChrome();
 
@@ -69,7 +67,6 @@ const Consumer = ({ onValue }: ConsumerProps) => {
     return null;
 };
 
-// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to call the hook under render
 const ScrollConsumer = ({ onScrollValue }: ScrollConsumerProps) => {
     const value = useCollapsibleHeaderScroll();
 

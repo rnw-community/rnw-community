@@ -85,7 +85,6 @@ const Subject = ({
     );
 };
 
-// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to own hooks, props or refs under render
 const ProviderlessSubject = () => (
     <CollapsibleHeader
         expandedHeight={EXPANDED_HEIGHT}

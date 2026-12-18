@@ -23,14 +23,12 @@ const HandleList = forwardRef<ScrollableListHandle, { readonly onScroll: ScrollH
 });
 HandleList.displayName = 'HandleList';
 
-// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to own hooks, props or refs under render
 const HostScrollableProbe = () => {
     const { onScroll, scrollRef } = useCollapsibleHeaderScroll();
 
     return <Animated.ScrollView testID="scrollable" ref={scrollRef} onScroll={onScroll} scrollEventThrottle={16} />;
 };
 
-// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to own hooks, props or refs under render
 const HandleListProbe = () => {
     const { onScroll, scrollRef } = useCollapsibleHeaderScroll();
 

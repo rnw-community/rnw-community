@@ -27,10 +27,8 @@ const SCREEN_WIDTH = 390;
 
 const InsetProbe = (): ReactNode => <Text testID="inset-probe">{useBottomChromeInset().chromeHeight}</Text>;
 
-// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to call the hook under render
 const MeasuredChrome = (): ReactNode => <View testID="measured" collapsable={false} {...useBottomChromeHeightPublisher()} />;
 
-// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to call the hook under render
 const DeclaredChrome = ({ height, visible }: { readonly height?: number; readonly visible: boolean }): ReactNode => {
     const { ref, onLayout } = useBottomChromeHeightPublisher({ height });
 
@@ -91,7 +89,6 @@ describe('useBottomChromeHeightPublisher', () => {
     it('adds the offset of chrome stacked above other bottom chrome to the declared height', () => {
         expect.hasAssertions();
 
-        // oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to call the hook under render
         const OffsetChrome = (): ReactNode => {
             useBottomChromeHeightPublisher({ height: MEASURED_HEIGHT, offset: TAB_BAR_HEIGHT });
 

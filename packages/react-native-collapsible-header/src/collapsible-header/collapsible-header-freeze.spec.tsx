@@ -38,7 +38,6 @@ const Subject = ({ frozen, scrollY }: { readonly frozen: boolean; readonly scrol
     </Freeze>
 );
 
-// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to own hooks, props or refs under render
 const ContextProbe = ({ onCapture }: { readonly onCapture: OnEventFn<Maybe<CollapsibleHeaderScrollContextValue>> }) => {
     const scrollContext = useContext(CollapsibleHeaderScrollContext);
 
@@ -47,7 +46,6 @@ const ContextProbe = ({ onCapture }: { readonly onCapture: OnEventFn<Maybe<Colla
     return <Text>Probe</Text>;
 };
 
-// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to own hooks, props or refs under render
 const SnapSubject = ({ frozen }: { readonly frozen: boolean }) => (
     <Freeze freeze={frozen}>
         <CollapsibleHeader

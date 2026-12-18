@@ -371,7 +371,7 @@
         "react/no-direct-mutation-state": ["error", "error", "error", "error"],
         "react/no-find-dom-node": ["error", "error", "error", "error"],
         "react/no-is-mounted": ["error", "error", "error", "error"],
-        "react/no-multi-comp": ["error", "error", "error", "error"],
+        "react/no-multi-comp": ["error", "error", "off", "off"],
         "react/no-namespace": ["error", "error", "error", "error"],
         "react/no-object-type-as-default-prop": ["error", "error", "error", "error"],
         "react/no-render-return-value": ["error", "error", "error", "error"],

@@ -56,7 +56,6 @@ const HandleList = forwardRef<ScrollableListHandle, { readonly onScroll: ScrollH
 });
 HandleList.displayName = 'HandleList';
 
-// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to own hooks, props or refs under render
 const ScrollViewRefList = ({
     onScroll,
     refScrollView,
@@ -65,14 +64,12 @@ const ScrollViewRefList = ({
     readonly refScrollView: Ref<ComponentRef<typeof Animated.ScrollView>>;
 }) => <Animated.ScrollView testID={SCROLLABLE_TEST_ID} ref={refScrollView} onScroll={onScroll} scrollEventThrottle={16} />;
 
-// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to own hooks, props or refs under render
 const ScrollViewProbe = () => {
     const { onScroll, scrollRef } = useCollapsibleHeaderScroll();
 
     return <Animated.ScrollView testID={SCROLLABLE_TEST_ID} ref={scrollRef} onScroll={onScroll} scrollEventThrottle={16} />;
 };
 
-// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to own hooks, props or refs under render
 const FlatListProbe = () => {
     const { onScroll, scrollRef } = useCollapsibleHeaderScroll();
 
@@ -88,7 +85,6 @@ const FlatListProbe = () => {
     );
 };
 
-// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to own hooks, props or refs under render
 const SectionListProbe = () => {
     const { onScroll, scrollRef } = useCollapsibleHeaderScroll();
 
@@ -104,14 +100,12 @@ const SectionListProbe = () => {
     );
 };
 
-// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to own hooks, props or refs under render
 const HandleListProbe = () => {
     const { onScroll, scrollRef } = useCollapsibleHeaderScroll();
 
     return <HandleList ref={scrollRef} onScroll={onScroll} />;
 };
 
-// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to own hooks, props or refs under render
 const ScrollViewRefListProbe = () => {
     const { onScroll, scrollRef } = useCollapsibleHeaderScroll();
 

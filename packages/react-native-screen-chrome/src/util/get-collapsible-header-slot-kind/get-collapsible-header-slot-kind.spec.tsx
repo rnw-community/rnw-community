@@ -12,11 +12,9 @@ import type { ReactNode } from 'react';
 const DuplicateModuleControlSlot = ({ children }: { readonly children?: ReactNode }): ReactNode => <View>{children}</View>;
 DuplicateModuleControlSlot.screenChromeSlotKind = 'control' as const;
 
-// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to carry a slot-kind marker
 const DuplicateModuleTitleSlot = ({ children }: { readonly children?: ReactNode }): ReactNode => <View>{children}</View>;
 DuplicateModuleTitleSlot.screenChromeSlotKind = 'title' as const;
 
-// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to carry a slot-kind marker
 const ForeignMarkedComponent = (): ReactNode => null;
 ForeignMarkedComponent.screenChromeSlotKind = 'leading';
 

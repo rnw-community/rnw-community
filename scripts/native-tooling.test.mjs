@@ -183,6 +183,18 @@ test('every type-aware rule oxlint supports has an explicit policy', () => {
     assert.deepEqual(missing, []);
 });
 
+test('every override lists the native plugin of each rule it configures, or oxlint ignores the setting', () => {
+    const jsPluginNames = new Set(oxlintConfig.jsPlugins.map(plugin => (typeof plugin === 'string' ? plugin : plugin.name)));
+    const unlisted = oxlintConfig.overrides.flatMap(override =>
+        Object.keys(override.rules)
+            .filter(name => name.includes('/'))
+            .map(name => name.split('/')[0])
+            .filter(plugin => !jsPluginNames.has(plugin) && !(override.plugins ?? []).includes(plugin))
+            .map(plugin => `${override.files.join(',')}: ${plugin}`)
+    );
+    assert.deepEqual([...new Set(unlisted)], []);
+});
+
 test('each linter honours only its own disable directives, so suppressing either side passes both', async () => {
     await withProject(
         {

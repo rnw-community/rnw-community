@@ -1194,7 +1194,7 @@
         },
         {
             "files": ["**/*.spec.ts", "**/*.spec.tsx"],
-            "plugins": ["vitest"],
+            "plugins": ["promise", "react", "typescript", "vitest"],
             "rules": {
                 "eslint-js/dot-notation": "off",
                 "eslint-js/max-statements": "off",
@@ -1205,6 +1205,7 @@
                 "no-await-in-loop": "off",
                 "no-undefined": "off",
                 "promise/no-nesting": "off",
+                "react/no-multi-comp": "off",
                 "require-unicode-regexp": "off",
                 "typescript/no-invalid-void-type": "off",
                 "typescript/no-unsafe-argument": "off",

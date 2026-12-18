@@ -37,14 +37,12 @@ vi.mock('react-native-safe-area-context', () => ({
 type LifecycleBoundary = (props: { readonly hidden: boolean; readonly children: ReactNode }) => ReactNode;
 
 const FreezeBoundary: LifecycleBoundary = ({ hidden, children }) => <Freeze freeze={hidden}>{children}</Freeze>;
-// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to own hooks or props under render
 const ActivityBoundary: LifecycleBoundary = ({ hidden, children }) => {
     const mode = hidden ? 'hidden' : 'visible';
 
     return <Activity mode={mode}>{children}</Activity>;
 };
 
-// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to own hooks or props under render
 const ScrollProbe = ({ onScrollY }: { readonly onScrollY: OnEventFn<SharedValue<number>> }) => {
     const { scrollY } = useCollapsibleHeaderScroll();
 
