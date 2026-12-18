@@ -21,7 +21,6 @@
         "android:expo": "pnpm --filter @rnw-community/react-native-collapsible-header-example-expo android",
         "clear": "rm -rf coverage && rm -rf dist && rm -f *.tsbuildinfo",
         "clear:deps": "rm -rf ./node_modules && rm -rf ./dist",
-        "format": "prettier --write \"./src/**/*.{ts,tsx}\"",
         "ios:bare": "pnpm --filter @rnw-community/react-native-collapsible-header-example-bare ios",
         "ios:expo": "pnpm --filter @rnw-community/react-native-collapsible-header-example-expo ios",
         "lint": "oxlint src && eslint src",

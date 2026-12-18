@@ -73,6 +73,9 @@ jobs:
             - name: Lint the PR Title
               run: echo "${PR_TITLE}" | node_modules/.bin/commitlint
 
+            - name: Formatting (oxfmt)
+              run: pnpm format:check
+
             - name: Root docs link check (llms.txt, README, AGENTS, CONTRIBUTING, RELEASE, SECURITY)
               run: pnpm assert:docs
 
@@ -600,7 +603,7 @@ jobs:
                   NESTJS_VERSION: ${{ matrix.nestjs }}
                   NESTJS_CONFIG_VERSION: ${{ matrix.nestjs-config }}
               run: |
-                  sed -i "s|^overrides:$|overrides:\n  \"@nestjs/common\": ${NESTJS_VERSION}\n  \"@nestjs/core\": ${NESTJS_VERSION}\n  \"@nestjs/config\": ${NESTJS_CONFIG_VERSION}|" pnpm-workspace.yaml
+                  sed -i -E "/^overrides:\$/{n;s|^( +)|\1\"@nestjs/common\": ${NESTJS_VERSION}\n\1\"@nestjs/core\": ${NESTJS_VERSION}\n\1\"@nestjs/config\": ${NESTJS_CONFIG_VERSION}\n\1|}" pnpm-workspace.yaml
                   pnpm install --no-frozen-lockfile
                   pnpm why -r @nestjs/common @nestjs/core @nestjs/config | grep '^@nestjs/'
 
@@ -653,7 +656,7 @@ jobs:
                   WORKLETS_VERSION: ${{ matrix.worklets }}
               run: |
                   set -euo pipefail
-                  sed -i "s|^overrides:$|overrides:\n  react-native-reanimated: ${REANIMATED_VERSION}\n  react-native-worklets: ${WORKLETS_VERSION}|" pnpm-workspace.yaml
+                  sed -i -E "/^overrides:\$/{n;s|^( +)|\1react-native-reanimated: ${REANIMATED_VERSION}\n\1react-native-worklets: ${WORKLETS_VERSION}\n\1|}" pnpm-workspace.yaml
                   pnpm install --no-frozen-lockfile
                   resolved="$(pnpm why -r react-native-reanimated react-native-worklets | grep '^react-native-' | sort -u)"
                   expected="$(printf 'react-native-reanimated@%s\nreact-native-worklets@%s' "${REANIMATED_VERSION}" "${WORKLETS_VERSION}")"

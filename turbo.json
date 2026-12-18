@@ -31,9 +31,6 @@
             "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/eslint.config.mjs", "$TURBO_ROOT$/.oxlintrc.json"],
             "outputs": []
         },
-        "format": {
-            "outputs": []
-        },
         "clear": {
             "outputs": []
         },

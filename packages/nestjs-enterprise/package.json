@@ -106,7 +106,6 @@
         "build:esm": "tsrs --pretty -p tsconfig.build-esm.json",
         "clear": "rm -rf coverage && rm -rf dist && rm -f *.tsbuildinfo",
         "clear:deps": "rm -rf ./node_modules && rm -rf ./dist",
-        "format": "prettier --write \"./src/**/*.{ts,tsx}\"",
         "lint": "oxlint src && eslint src",
         "lint:fix": "oxlint --fix src && eslint --fix src",
         "test": "jest",

@@ -79,7 +79,6 @@
         "lint-staged": "^17.3.0",
         "oxfmt": "0.76.0",
         "oxlint": "1.94.0",
-        "prettier": "^3.9.6",
         "publint": "^0.3.22",
         "reflect-metadata": "^0.2.2",
         "rimraf": "^6.1.3",
