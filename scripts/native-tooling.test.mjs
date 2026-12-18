@@ -6,11 +6,9 @@ import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { ESLint } from 'eslint';
-import { builtinRules } from 'eslint/use-at-your-own-risk';
 
 import {
     collectEnforcedRules,
-    configuredOptions,
     inventoryPath,
     isOn,
     lintFileKinds,
@@ -146,14 +144,6 @@ test('the inventory check fails when a rule option drifts', async () => {
     for (const name of ['no-unused-vars', 'max-params']) {
         assert.notDeepEqual(options[name], inventory.options[name], name);
     }
-});
-
-test('ESLint default-option expansion is not recorded as configured options', () => {
-    const [defaults] = builtinRules.get('camelcase').meta.defaultOptions;
-    assert.deepEqual(configuredOptions([defaults], [defaults]), []);
-    assert.deepEqual(configuredOptions([{ ...defaults, properties: 'never' }], [defaults]), [{ properties: 'never' }]);
-    assert.deepEqual(configuredOptions(['that'], ['that']), []);
-    assert.deepEqual(configuredOptions(['always', { max: 1 }], ['always', {}]), ['always', { max: 1 }]);
 });
 
 test('every enabled rule has exactly one owner and ESLint keeps only the typed rules oxlint cannot run', async () => {

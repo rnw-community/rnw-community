@@ -1,10 +1,10 @@
+import { execFileSync } from 'node:child_process';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 
 import { ESLint } from 'eslint';
-import { builtinRules } from 'eslint/use-at-your-own-risk';
 
 export const lintFileKinds = ['ts', 'tsx', 'spec.ts', 'spec.tsx'];
 export const inventoryPath = fileURLToPath(new URL('../lint-rules/enforced-rules.json', import.meta.url));
@@ -65,36 +65,7 @@ export const resolveOxlintConfig = (config, relativeFile) => {
     );
 };
 
-const isPlainObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
-
-const withoutDefault = (option, fallback) => {
-    if (isDeepStrictEqual(option, fallback)) {
-        return undefined;
-    }
-    if (!isPlainObject(option) || !isPlainObject(fallback)) {
-        return option;
-    }
-    const configured = Object.entries(option).filter(([key, value]) => !isDeepStrictEqual(value, fallback[key]));
-
-    return configured.length > 0 ? Object.fromEntries(configured) : undefined;
-};
-
-export const configuredOptions = (options, defaults = []) => {
-    const stripped = options.map((option, index) => withoutDefault(option, defaults[index]));
-    const last = stripped.findLastIndex(option => option !== undefined);
-
-    return options.slice(0, last + 1).map((option, index) => stripped[index] ?? option);
-};
-
 const optionsOf = entry => (Array.isArray(entry) ? entry.slice(1) : []);
-
-const eslintRuleMeta = (plugins, name) => {
-    const [prefix] = Object.keys(plugins)
-        .filter(plugin => name.startsWith(`${plugin}/`))
-        .sort((left, right) => right.length - left.length);
-
-    return prefix === undefined ? builtinRules.get(name)?.meta : plugins[prefix].rules[name.slice(prefix.length + 1)]?.meta;
-};
 
 const addOwnedRule = (enforced, name, rule) => {
     if (enforced.has(name)) {
@@ -127,10 +98,9 @@ export const collectEnforcedRules = async (root, oxlintConfig) => {
                 options: optionsOf(entry),
             });
         }
-        const { rules: eslintRules, plugins } = await eslint.calculateConfigForFile(file);
+        const { rules: eslintRules } = await eslint.calculateConfigForFile(file);
         for (const [name, entry] of Object.entries(eslintRules).filter(([, value]) => isOn(value))) {
-            const options = configuredOptions(optionsOf(entry), eslintRuleMeta(plugins, name)?.defaultOptions);
-            addOwnedRule(enforced, name, { owner: 'eslint', severity: severityOf(entry), options });
+            addOwnedRule(enforced, name, { owner: 'eslint', severity: severityOf(entry), options: optionsOf(entry) });
         }
         enforcedByKind.push(enforced);
     }
@@ -151,6 +121,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const inventory = await collectEnforcedRules(root, await readOxlintConfig(root));
     if (process.argv.includes('--write')) {
         await writeFile(inventoryPath, `${JSON.stringify({ kinds: lintFileKinds, ...inventory }, null, 4)}\n`);
+        execFileSync(path.join(root, 'node_modules/.bin/oxfmt'), [inventoryPath], { stdio: 'inherit' });
     } else {
         process.stdout.write(`${JSON.stringify(inventory, null, 4)}\n`);
     }

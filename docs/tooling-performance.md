@@ -97,9 +97,8 @@ Most of the oxlint time is the fixed cost of the JS plugin runtime: removing any
 Against master it differs only by the import-order rules oxfmt replaced, the two dropped React Hooks rules, and the
 renamed rules above.
 
-The inventory also records each rule's options as configured. ESLint's `calculateConfigForFile` expands every option
-to its default, so options of ESLint-owned rules are compared against the rule's `meta.defaultOptions` and only the
-non-default values are kept. A moved rule keeps the master options, but its native implementation can default an
+The inventory also records each rule's options as configured. None of the 13 ESLint-owned rules declares
+`meta.defaultOptions`, so `calculateConfigForFile` returns their options exactly as `eslint.config.mjs` sets them. A moved rule keeps the master options, but its native implementation can default an
 unset option differently. Probe files for each of the 71 rules that moved from ESLint to native oxlint, linted with no
 disable directives by master's ESLint and by this oxlint configuration, found two such rules, now configured
 explicitly:
