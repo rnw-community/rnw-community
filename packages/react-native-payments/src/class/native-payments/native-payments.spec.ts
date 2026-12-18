@@ -1,26 +1,73 @@
+// oxlint-disable-next-line n/no-unsupported-features/node-builtins -- test-only resolver hook; the spec runner needs Node 22.22.3 or later, where registerHooks is available
+import { createRequire, registerHooks } from 'node:module';
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { mockGetTurboPaymentsModule, mockNativeModules, mockTurboModule, mockTurboModuleRegistryGet } = vi.hoisted(() => {
+const { mockNativeModules } = vi.hoisted(() => {
     const nativeModulesFake: { Payments?: unknown } = {};
-    const turboModuleFake: { current: unknown } = { current: null };
 
-    return {
-        mockGetTurboPaymentsModule: vi.fn(() => turboModuleFake.current),
-        mockNativeModules: nativeModulesFake,
-        mockTurboModule: turboModuleFake,
-        mockTurboModuleRegistryGet: vi.fn(() => turboModuleFake.current),
-    };
+    return { mockNativeModules: nativeModulesFake };
 });
 
 vi.mock('react-native', () => ({
     NativeModules: mockNativeModules,
     Platform: { select: (specifics: { default: string }) => specifics.default },
-    TurboModuleRegistry: { get: mockTurboModuleRegistryGet },
 }));
 
-vi.mock('../../util/get-turbo-payments-module/get-turbo-payments-module.util', () => ({
-    getTurboPaymentsModule: mockGetTurboPaymentsModule,
-}));
+const codegenSpecSpecifier = '../../NativePayments';
+const codegenSpecPath = '/src/NativePayments.ts';
+const nativePaymentsPath = '/src/class/native-payments/native-payments.ts';
+const reactNativeStubUrl = 'rnw-test:react-native-turbo-module-registry';
+const turboModuleRegistryGetKey = Symbol.for('rnw-test:turbo-module-registry-get');
+const turboModuleProxyKey = '__turboModuleProxy';
+const reactNativeStubSource = `export const TurboModuleRegistry = { get: name => globalThis[Symbol.for('rnw-test:turbo-module-registry-get')](name) };`;
+
+const showMock = vi.fn();
+const registeredTurboModule = { show: showMock };
+const registryLookups: string[] = [];
+const codegenSpecResolutions: string[] = [];
+
+const turboModuleRegistryGet = (name: string): unknown => {
+    registryLookups.push(name);
+
+    return registeredTurboModule;
+};
+
+const nodeRequireCache = createRequire(import.meta.url).cache;
+
+const evictCodegenSpecFromRequireCache = (): void => {
+    for (const cachedFilename of Object.keys(nodeRequireCache)) {
+        if (cachedFilename.endsWith(codegenSpecPath)) {
+            Reflect.deleteProperty(nodeRequireCache, cachedFilename);
+        }
+    }
+};
+
+const hasPath = (url: string | undefined, path: string): boolean =>
+    url !== undefined && URL.canParse(url) && new URL(url).pathname.endsWith(path);
+
+const registerCodegenSpecHooks = (): ReturnType<typeof registerHooks> =>
+    registerHooks({
+        resolve: (specifier, context, nextResolve) => {
+            if (specifier === 'react-native' && hasPath(context.parentURL, codegenSpecPath)) {
+                return { url: reactNativeStubUrl, shortCircuit: true };
+            }
+
+            if (specifier !== codegenSpecSpecifier || !hasPath(context.parentURL, nativePaymentsPath)) {
+                return nextResolve(specifier, context);
+            }
+
+            const resolved = nextResolve(`${codegenSpecSpecifier}.ts`, context);
+
+            codegenSpecResolutions.push(resolved.url);
+
+            return resolved;
+        },
+        load: (url, context, nextLoad) =>
+            url === reactNativeStubUrl
+                ? { format: 'module', source: reactNativeStubSource, shortCircuit: true }
+                : nextLoad(url, context),
+    });
 
 interface LoadedNativePaymentsInterface {
     addListener?: unknown;
@@ -32,7 +79,6 @@ interface LoadedNativePaymentsInterface {
 }
 
 const nativeModules = mockNativeModules;
-const turboModuleProxyKey = '__turboModuleProxy';
 
 const loadNativePayments = async (): Promise<{ nativePayments: LoadedNativePaymentsInterface }> => {
     vi.resetModules();
@@ -45,30 +91,33 @@ const loadNativePayments = async (): Promise<{ nativePayments: LoadedNativePayme
 };
 
 describe('NativePayments', () => {
-    const showMock = vi.fn();
+    let codegenSpecHooks: ReturnType<typeof registerHooks> | undefined;
 
     beforeEach(() => {
-        mockGetTurboPaymentsModule.mockClear();
-        mockTurboModuleRegistryGet.mockClear();
-        mockTurboModule.current = null;
+        evictCodegenSpecFromRequireCache();
+        codegenSpecHooks = registerCodegenSpecHooks();
+        Reflect.set(globalThis, turboModuleRegistryGetKey, turboModuleRegistryGet);
+        codegenSpecResolutions.length = 0;
         delete nativeModules.Payments;
         Reflect.deleteProperty(globalThis, turboModuleProxyKey);
     });
 
     afterEach(() => {
+        codegenSpecHooks?.deregister();
         Reflect.deleteProperty(globalThis, turboModuleProxyKey);
+        Reflect.deleteProperty(globalThis, turboModuleRegistryGetKey);
     });
 
-    it('should expose the TurboModule when the turbo module proxy is installed', async () => {
+    it('should expose the default export of the codegen spec, looked up once by name in the TurboModule registry, when the turbo module proxy is installed', async () => {
         expect.hasAssertions();
 
         Reflect.set(globalThis, turboModuleProxyKey, () => null);
-        mockTurboModule.current = { show: showMock };
 
         const { nativePayments } = await loadNativePayments();
 
-        expect(nativePayments.show).toBe(showMock);
-        expect(mockGetTurboPaymentsModule).toHaveBeenCalledTimes(1);
+        expect(nativePayments).toBe(registeredTurboModule);
+        expect(registryLookups).toStrictEqual(['Payments']);
+        expect(codegenSpecResolutions).toHaveLength(1);
     });
 
     it('should expose the legacy native module when the turbo module proxy is not installed', async () => {
@@ -84,13 +133,13 @@ describe('NativePayments', () => {
     it('should never load the codegen spec or consult the TurboModule registry on the legacy architecture', async () => {
         expect.hasAssertions();
 
-        mockTurboModule.current = { show: vi.fn() };
+        const registryLookupsBefore = [...registryLookups];
         nativeModules.Payments = { show: showMock };
 
         await loadNativePayments();
 
-        expect(mockGetTurboPaymentsModule).not.toHaveBeenCalled();
-        expect(mockTurboModuleRegistryGet).not.toHaveBeenCalled();
+        expect(codegenSpecResolutions).toHaveLength(0);
+        expect(registryLookups).toStrictEqual(registryLookupsBefore);
     });
 
     it('should leave the change event methods undefined when the native module is not linked', async () => {
