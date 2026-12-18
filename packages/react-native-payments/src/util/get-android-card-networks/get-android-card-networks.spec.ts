@@ -42,6 +42,8 @@ describe('getAndroidCardNetworks', () => {
                 SupportedNetworkEnum.Visa,
                 SupportedNetworkEnum.Bancontact,
                 SupportedNetworkEnum.CartesBancaires,
+                SupportedNetworkEnum.Himyan,
+                SupportedNetworkEnum.Jaywan,
                 SupportedNetworkEnum.Mir,
             ])
         ).toStrictEqual([AndroidAllowedCardNetworksEnum.VISA]);

@@ -8,13 +8,13 @@ assigned to `error.name`, not the human-readable message. Reach for it when cons
 
 ## How
 
-| Member | `error.name` value | Meaning |
-| --- | --- | --- |
-| `AbortError` | `'AbortError'` | User or code aborted the request. |
-| `InvalidStateError` | `'InvalidStateError'` | Method called while the request/response is in the wrong state. |
-| `NotAllowedError` | `'NotAllowedError'` | Not currently reachable from this implementation. |
-| `NotSupportedError` | `'NotSupportedError'` | No platform-matching payment handler. |
-| `SecurityError` | `'SecurityError'` | Defined but not currently reachable — no permission-policy check exists in React Native. |
+| Member              | `error.name` value    | Meaning                                                                                  |
+| ------------------- | --------------------- | ---------------------------------------------------------------------------------------- |
+| `AbortError`        | `'AbortError'`        | User or code aborted the request.                                                        |
+| `InvalidStateError` | `'InvalidStateError'` | Method called while the request/response is in the wrong state.                          |
+| `NotAllowedError`   | `'NotAllowedError'`   | Not currently reachable from this implementation.                                        |
+| `NotSupportedError` | `'NotSupportedError'` | No platform-matching payment handler.                                                    |
+| `SecurityError`     | `'SecurityError'`     | Defined but not currently reachable — no permission-policy check exists in React Native. |
 
 Every `DOMException` sets `this.name` to the `PaymentsErrorEnum` member it was constructed with, so
 `error.name` (not `error.message`) is the stable way to branch on the failure — `error.message` is a separate,

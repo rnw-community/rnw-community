@@ -4,10 +4,12 @@ import Animated from 'react-native-reanimated';
 
 import type { ComponentProps } from 'react';
 
-const STRIPE_WIDTH = 3;
+const LOW_FREQUENCY_STRIPE_WIDTH = 12;
+const HIGH_FREQUENCY_STRIPE_WIDTH = 3;
 const RULER_WIDTH = 6;
 const TEMPORAL_WITNESS_CONTENT_OFFSET = 430;
-const STRIPES = Array.from({ length: 80 }, (_, index) => index);
+const LOW_FREQUENCY_STRIPES = Array.from({ length: 40 }, (_, index) => index);
+const HIGH_FREQUENCY_STRIPES = Array.from({ length: 80 }, (_, index) => index);
 const TEXT_ROWS = Array.from({ length: 40 }, (_, index) => index);
 
 const styles = StyleSheet.create({
@@ -19,9 +21,10 @@ const styles = StyleSheet.create({
         left: 0,
         right: RULER_WIDTH * 2,
         flexDirection: 'row',
-        overflow: 'hidden',
     },
-    stripe: { width: STRIPE_WIDTH, marginRight: STRIPE_WIDTH },
+    half: { flex: 1, flexDirection: 'row', overflow: 'hidden' },
+    lowFrequencyStripe: { width: LOW_FREQUENCY_STRIPE_WIDTH, marginRight: LOW_FREQUENCY_STRIPE_WIDTH },
+    highFrequencyStripe: { width: HIGH_FREQUENCY_STRIPE_WIDTH, marginRight: HIGH_FREQUENCY_STRIPE_WIDTH },
     text: { position: 'absolute', top: 0, bottom: 0, left: 0, right: RULER_WIDTH * 2, overflow: 'hidden' },
     textRow: { fontSize: 13, lineHeight: 24, fontWeight: '700' },
     temporalWitness: { position: 'absolute', left: 18, width: 18, height: 18, backgroundColor: '#00FF00', zIndex: 5 },
@@ -57,9 +60,16 @@ export const EdgeFadeDemoContent = ({
         >
             <View style={[styles.content, { height }]} testID="edge-fade-harness">
                 <View style={styles.pattern}>
-                    {STRIPES.map(stripe => (
-                        <View key={stripe} style={[styles.stripe, { backgroundColor: stripeColor }]} />
-                    ))}
+                    <View style={styles.half}>
+                        {LOW_FREQUENCY_STRIPES.map(stripe => (
+                            <View key={stripe} style={[styles.lowFrequencyStripe, { backgroundColor: stripeColor }]} />
+                        ))}
+                    </View>
+                    <View style={styles.half}>
+                        {HIGH_FREQUENCY_STRIPES.map(stripe => (
+                            <View key={stripe} style={[styles.highFrequencyStripe, { backgroundColor: stripeColor }]} />
+                        ))}
+                    </View>
                 </View>
                 {temporalPrepared ? (
                     <View

@@ -1,36 +1,33 @@
 {
     "name": "@rnw-community/react-native-screen-chrome-example",
-    "version": "3.0.8",
+    "version": "3.3.1",
     "private": true,
+    "license": "MIT",
     "repository": {
         "type": "git",
         "url": "https://github.com/rnw-community/rnw-community.git",
         "directory": "packages/react-native-screen-chrome-example"
     },
-    "license": "MIT",
-    "sideEffects": false,
-    "main": "src/index.ts",
-    "module": "src/index.ts",
-    "react-native": "src/index.ts",
-    "types": "src/index.ts",
     "files": [
         "src/**/*"
     ],
+    "sideEffects": false,
+    "main": "src/index.ts",
+    "module": "src/index.ts",
+    "types": "src/index.ts",
+    "react-native": "src/index.ts",
     "scripts": {
         "android:bare": "pnpm --filter @rnw-community/react-native-screen-chrome-example-bare android",
         "android:expo": "pnpm --filter @rnw-community/react-native-screen-chrome-example-expo android",
         "clear": "rm -rf coverage && rm -rf dist && rm -f *.tsbuildinfo",
         "clear:deps": "rm -rf ./node_modules && rm -rf ./dist",
         "e2e:harness:check": "node --test e2e/harness/edge-fade-metrics.test.mjs",
-        "format": "prettier --write \"./src/**/*.{ts,tsx}\"",
         "ios:bare": "pnpm --filter @rnw-community/react-native-screen-chrome-example-bare ios",
         "ios:expo": "pnpm --filter @rnw-community/react-native-screen-chrome-example-expo ios",
-        "lint": "oxlint src && eslint src",
-        "lint:fix": "oxlint --fix src && eslint --fix src",
         "prebuild:expo": "pnpm --filter @rnw-community/react-native-screen-chrome-example-expo prebuild",
         "start:bare": "pnpm --filter @rnw-community/react-native-screen-chrome-example-bare start",
         "start:expo": "pnpm --filter @rnw-community/react-native-screen-chrome-example-expo start",
-        "ts": "node ../../scripts/typecheck.mjs --pretty -p tsconfig.json"
+        "ts": "tsrs --pretty -p tsconfig.json"
     },
     "dependencies": {
         "@react-navigation/native": "^7.5.1",

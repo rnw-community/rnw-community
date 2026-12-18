@@ -12,6 +12,7 @@ Class property decorators that locks the method execution based on the provided 
 Replace `LockableService` inheritance with a DI-injectable `LockServiceInterface`:
 
 **Before:**
+
 ```ts
 import { Injectable } from '@nestjs/common';
 import { LockPromise, LockableService } from '@rnw-community/nestjs-enterprise';
@@ -30,6 +31,7 @@ class CatsService extends LockableService {
 ```
 
 **After:**
+
 ```ts
 import { Injectable } from '@nestjs/common';
 import { createPromiseLockDecorators, type LockServiceInterface, type LockHandle } from '@rnw-community/nestjs-enterprise';
@@ -56,5 +58,6 @@ class CatsService {
 ```
 
 See:
+
 - [createPromiseLockDecorators](./create-promise-lock-decorators/create-promise-lock-decorators.md)
 - [createObservableLockDecorators](./create-observable-lock-decorators/create-observable-lock-decorators.md)

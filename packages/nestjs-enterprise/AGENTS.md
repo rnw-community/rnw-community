@@ -5,7 +5,8 @@ Thin-adapter layer exposing NestJS-flavored decorators (`Log`, `HistogramMetric`
 ## Package Commands
 
 ```bash
-pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm lint:fix
+pnpm test && pnpm test:coverage && pnpm build && pnpm ts
+# lint and formatting run from the repository root: pnpm lint:fix && pnpm format
 ```
 
 ## Architecture

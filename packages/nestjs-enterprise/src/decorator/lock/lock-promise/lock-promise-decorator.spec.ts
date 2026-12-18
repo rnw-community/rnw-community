@@ -85,19 +85,22 @@ class TestClass extends LockableService {
         return this.field;
     }
 
-    @LockPromise(['test'], 1000, (err: unknown) => {
-        mockErrorFn(err);
+    @LockPromise(
+        ['test'],
+        1000,
+        (err: unknown) => {
+            mockErrorFn(err);
 
-        return Promise.resolve(0);
-    }, 0)
+            return Promise.resolve(0);
+        },
+        0
+    )
     async testExclusiveLockNotAcquiredErrorFn(): Promise<number> {
         return Promise.resolve(this.field);
     }
 }
 
- 
 describe('LockPromiseDecorator', () => {
-     
     beforeEach(() => void jest.clearAllMocks());
 
     it('should lock resource with key as array and duration', async () => {
@@ -127,7 +130,7 @@ describe('LockPromiseDecorator', () => {
         // @ts-expect-error redlock field forced undefined for test
         instance.redlock = undefined;
 
-        // eslint-disable-next-line @typescript-eslint/unbound-method
+        // oxlint-disable-next-line @typescript-eslint/unbound-method
         await expect(instance.testArray).rejects.toThrow(
             'Redlock is not available on this instance. Ensure that the class using the `Lock` decorator extends `LockableService` or provide redlock field manually.'
         );
@@ -229,9 +232,7 @@ describe('LockPromiseDecorator', () => {
         const instance = new TestClass();
         mockRelease.mockRejectedValueOnce(new Error('release-failed-on-sync-path'));
 
-        await expect(instance.testSync()).rejects.toThrow(
-            'Method TestClass::testSync does not return a promise'
-        );
+        await expect(instance.testSync()).rejects.toThrow('Method TestClass::testSync does not return a promise');
         expect(mockRelease).toHaveBeenCalledWith();
     });
 

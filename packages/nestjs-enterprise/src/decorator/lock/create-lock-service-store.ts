@@ -12,11 +12,7 @@ import { RESOURCE_SEPARATOR } from './resource-separator.const';
 import type { LockServiceInterface } from './interface/lock-service.interface';
 
 export const createLockServiceStore = (lockService: LockServiceInterface, duration: number): LockStoreInterface => ({
-    acquire: async (
-        key: string,
-        mode: LockModeType,
-        _options?: AcquireOptionsInterface
-    ): Promise<LockHandleInterface> => {
+    acquire: async (key: string, mode: LockModeType, _options?: AcquireOptionsInterface): Promise<LockHandleInterface> => {
         const resources = key.split(RESOURCE_SEPARATOR);
 
         if (mode === 'exclusive') {

@@ -1,22 +1,45 @@
 {
     "name": "@rnw-community/react-native-screen-chrome",
-    "version": "3.0.7",
+    "version": "3.3.1",
     "description": "Composable scroll-driven screen chrome for React Native and React Native Web",
     "keywords": [
+        "collapsible header",
         "react",
+        "react-compiler",
         "react-native",
         "react-native-web",
         "reanimated",
-        "screen chrome",
-        "collapsible header"
+        "screen chrome"
     ],
+    "license": "MIT",
     "repository": {
         "type": "git",
         "url": "https://github.com/rnw-community/rnw-community.git",
         "directory": "packages/react-native-screen-chrome"
     },
-    "license": "MIT",
+    "files": [
+        "dist/**/*",
+        "android",
+        "ios",
+        "expo-module.config.json",
+        "THIRD_PARTY_NOTICES.md",
+        "llms.txt",
+        "!dist/**/*.tsbuildinfo",
+        "!android/build",
+        "!ios/build"
+    ],
     "sideEffects": false,
+    "main": "dist/commonjs/index.js",
+    "module": "dist/module/index.js",
+    "browser": {
+        "./dist/commonjs/constant/screen-chrome-default-config.constant.js": "./dist/commonjs/constant/screen-chrome-default-config.constant.web.js",
+        "./dist/commonjs/edge-fade/edge-fade.js": "./dist/commonjs/edge-fade/edge-fade.web.js",
+        "./dist/commonjs/edge-fade/hooks/use-edge-fade-reduced-transparency.hook.js": "./dist/commonjs/edge-fade/hooks/use-edge-fade-reduced-transparency.hook.web.js",
+        "./dist/module/constant/screen-chrome-default-config.constant.js": "./dist/module/constant/screen-chrome-default-config.constant.web.js",
+        "./dist/module/edge-fade/edge-fade.js": "./dist/module/edge-fade/edge-fade.web.js",
+        "./dist/module/edge-fade/hooks/use-edge-fade-reduced-transparency.hook.js": "./dist/module/edge-fade/hooks/use-edge-fade-reduced-transparency.hook.web.js"
+    },
+    "types": "dist/typescript/module/index.d.ts",
     "exports": {
         ".": {
             "import": {
@@ -29,42 +52,23 @@
             }
         }
     },
-    "main": "dist/commonjs/index.js",
-    "module": "dist/module/index.js",
-    "browser": {
-        "./dist/commonjs/constant/screen-chrome-default-config.constant.js": "./dist/commonjs/constant/screen-chrome-default-config.constant.web.js",
-        "./dist/commonjs/edge-fade/edge-fade.js": "./dist/commonjs/edge-fade/edge-fade.web.js",
-        "./dist/module/constant/screen-chrome-default-config.constant.js": "./dist/module/constant/screen-chrome-default-config.constant.web.js",
-        "./dist/module/edge-fade/edge-fade.js": "./dist/module/edge-fade/edge-fade.web.js"
+    "publishConfig": {
+        "access": "public"
     },
-    "types": "dist/typescript/module/index.d.ts",
-    "files": [
-        "dist/**/*",
-        "android",
-        "ios",
-        "expo-module.config.json",
-        "THIRD_PARTY_NOTICES.md",
-        "llms.txt",
-        "!dist/**/*.tsbuildinfo",
-        "!android/build",
-        "!ios/build"
-    ],
     "scripts": {
-        "build": "rm -rf ./dist && bob build && pnpm run build:esm-extensions && node ../../scripts/write-browser-field-markers.mjs .",
+        "build": "rm -rf ./dist && bob build && pnpm run build:esm-extensions && node ../../scripts/write-browser-field-markers.mjs . && node ../../scripts/assert-react-compiler-output.mjs ./dist/module ./dist/commonjs",
         "build:esm-extensions": "node ../../scripts/rewrite-esm-extensions.mjs ./dist/module && node ../../scripts/rewrite-esm-extensions.mjs ./dist/typescript/module && node ../../scripts/assert-esm-extensions.mjs ./dist/module && node ../../scripts/assert-esm-extensions.mjs ./dist/typescript/module",
         "clear": "rm -rf coverage && rm -rf dist && rm -f *.tsbuildinfo",
         "clear:deps": "rm -rf ./node_modules && rm -rf ./dist",
-        "format": "prettier --write \"./src/**/*.{ts,tsx}\"",
-        "lint": "oxlint src && eslint src",
-        "lint:fix": "oxlint --fix src && eslint --fix src",
         "test": "jest",
         "test:coverage": "jest --coverage",
         "test:web": "node web-e2e/build-harness.mjs && playwright test",
-        "ts": "node ../../scripts/typecheck.mjs --pretty -p tsconfig.json",
-        "ts:nodenext": "node ../../scripts/typecheck.mjs --pretty -p tsconfig.nodenext-check.json"
+        "ts": "tsrs --pretty -p tsconfig.json",
+        "ts:nodenext": "tsrs --pretty -p tsconfig.nodenext-check.json"
     },
     "dependencies": {
-        "@rnw-community/shared": "^3.0.5"
+        "@rnw-community/shared": "^3.3.1",
+        "react-compiler-runtime": "^1.0.0"
     },
     "devDependencies": {
         "@babel/core": "^7.29.7",
@@ -76,6 +80,7 @@
         "@testing-library/react-native": "^13.3.3",
         "@types/react": "19.3.0",
         "@types/react-test-renderer": "19.1.0",
+        "babel-plugin-react-compiler": "^1.0.0",
         "esbuild": "0.21.5",
         "expo": "~58.0.14",
         "react": "19.3.0",
@@ -100,9 +105,6 @@
     "engines": {
         "node": ">=22.0.0"
     },
-    "publishConfig": {
-        "access": "public"
-    },
     "react-native-builder-bob": {
         "source": "src",
         "output": "dist",
@@ -126,7 +128,7 @@
                 "typescript",
                 {
                     "project": "tsconfig.build.json",
-                    "tsc": "../../scripts/typecheck.mjs"
+                    "tsc": "../../node_modules/.bin/tsrs"
                 }
             ]
         ]

@@ -27,6 +27,9 @@ const HALF_OPACITY = 0.5;
 const SNAP_CONFIG = { snapToCollapse: true };
 const FADE_SCROLL_ANIMATION = { opacityInputRange: [0, 80] as const };
 
+jest.mock('../edge-fade/hooks/use-edge-fade-reduced-transparency.hook', () => ({
+    useEdgeFadeReducedTransparency: () => false,
+}));
 jest.mock('react-native-safe-area-context', () => ({
     useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
 }));
@@ -108,7 +111,7 @@ describe.each([
         jest.useRealTimers();
     });
 
-    it('keeps the provider scroll offset and the collapsed header state across a hide and show cycle', () => {
+    it('keeps the provider scroll offset across a hide and show cycle', () => {
         expect.hasAssertions();
 
         const { scrollY, scrollValues, hideAndShow } = renderSubject(Boundary);
@@ -121,8 +124,24 @@ describe.each([
 
         expect(scrollValues.every(value => value === scrollY)).toBe(true);
         expect(scrollY.get()).toBe(COLLAPSED_SCROLL_OFFSET);
-        expect(getAnimatedOpacity('header-collapsed')).toBe(1);
+    });
+
+    it('keeps both title layers driven by the provider scroll offset after a hide and show cycle', () => {
+        expect.hasAssertions();
+
+        const { scrollY, hideAndShow } = renderSubject(Boundary);
+
+        scrollTo(scrollY, COLLAPSED_SCROLL_OFFSET);
+        hideAndShow();
+        scrollTo(scrollY, 0);
+
+        expect(getAnimatedOpacity('header-expanded')).toBe(1);
+        expect(getAnimatedOpacity('header-collapsed')).toBe(0);
+
+        scrollTo(scrollY, COLLAPSED_SCROLL_OFFSET);
+
         expect(getAnimatedOpacity('header-expanded')).toBe(0);
+        expect(getAnimatedOpacity('header-collapsed')).toBe(1);
     });
 
     it('keeps the edge fade subscribed to the provider scroll offset after a hide and show cycle', () => {

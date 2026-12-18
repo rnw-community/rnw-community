@@ -1,5 +1,5 @@
-import type { EdgeFadePosition } from './edge-fade-position.type';
 import type { ScreenChromeColorScheme } from '../type/screen-chrome-color-scheme.type';
+import type { EdgeFadePosition } from './edge-fade-position.type';
 import type { ReactNode } from 'react';
 
 /**

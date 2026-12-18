@@ -1,72 +1,72 @@
 packages:
-  - packages/*
-  - packages/react-native-collapsible-header-example/apps/*
-  - packages/react-native-payments-example/apps/*
-  - packages/react-native-screen-chrome-example/apps/*
+    - packages/*
+    - packages/react-native-collapsible-header-example/apps/*
+    - packages/react-native-payments-example/apps/*
+    - packages/react-native-screen-chrome-example/apps/*
 
 linkWorkspacePackages: true
 
 overrides:
-  "@expo/cli": 58.1.11
-  "@expo/metro-runtime": 58.0.14
-  "@types/react": 19.3.0
-  axios: ^1.20.0
-  babel-jest: ^29.7.0
-  basic-ftp@<6.2.1: ^6.2.1
-  brace-expansion@<1.1.21: ^1.1.21
-  brace-expansion@>=2.0.0 <2.1.7: ^2.1.7
-  brace-expansion@>=4.0.0 <5.0.12: ^5.0.12
-  compression@<1.8.2: ^1.8.2
-  cross-spawn@<6.0.6: ^6.0.6
-  deepmerge-ts@<8.0.0: ^8.0.2
-  expo: 58.0.14
-  expo-asset: 58.0.16
-  expo-constants: 58.0.12
-  expo-file-system: 58.0.9
-  expo-font: 58.0.8
-  expo-keep-awake: 58.0.3
-  expo-modules-autolinking: 58.0.13
-  expo-modules-core: 58.0.22
-  expo-modules-jsi: 58.0.15
-  fast-uri@>=3.0.0 <3.1.7: ^3.1.7
-  file-type@>=13.0.0 <21.3.1: ^21.3.1
-  handlebars@<4.7.10: ^4.7.10
-  http-cache-semantics@<4.3.0: ^4.3.0
-  ip-address: ^10.7.1
-  joi@>=17.2.0 <17.13.7: ^17.13.7
-  joi@>=18.0.0 <18.2.6: ^18.2.6
-  js-yaml@>=3.0.0 <3.15.2: ^3.15.2
-  js-yaml@>=4.0.0 <4.3.2: ^4.3.2
-  nanoid@^3.3.16: ^3.3.18
-  nx@>=23.0.0 <23.2.1: ^23.2.1
-  postcss-selector-parser@>=7.0.0 <7.1.6: ^7.1.6
-  qs@<6.16.0: ^6.16.0
-  react: 19.3.0
-  react-dom: 19.3.0
-  react-native: 0.88.0
-  shell-quote@<1.11.0: ^1.11.0
-  smol-toml@<1.9.0: ^1.9.0
-  source-map-js@<1.2.2: ^1.2.2
-  tar@7.5.11: ^7.5.21
-  tar@^7.4.3: ^7.5.21
-  tar@^7.5.4: ^7.5.21
-  typescript: npm:@typescript/typescript6@^6.0.2
-  '@arethetypeswrong/core>typescript': 5.6.1-rc
-  undici@>=6.0.0 <6.28.1: ^6.28.1
-  undici@>=7.0.0 <7.29.1: ^7.29.1
-  uuid@<11.1.1: ^11.1.1
+    '@expo/cli': 58.1.11
+    '@expo/metro-runtime': 58.0.14
+    '@types/react': 19.3.0
+    axios: ^1.20.0
+    babel-jest: ^29.7.0
+    basic-ftp@<6.2.1: ^6.2.1
+    brace-expansion@<1.1.21: ^1.1.21
+    brace-expansion@>=2.0.0 <2.1.7: ^2.1.7
+    brace-expansion@>=4.0.0 <5.0.12: ^5.0.12
+    compression@<1.8.2: ^1.8.2
+    cross-spawn@<6.0.6: ^6.0.6
+    deepmerge-ts@<8.0.0: ^8.0.2
+    expo: 58.0.14
+    expo-asset: 58.0.16
+    expo-constants: 58.0.12
+    expo-file-system: 58.0.9
+    expo-font: 58.0.8
+    expo-keep-awake: 58.0.3
+    expo-modules-autolinking: 58.0.13
+    expo-modules-core: 58.0.22
+    expo-modules-jsi: 58.0.15
+    fast-uri@>=3.0.0 <3.1.7: ^3.1.7
+    file-type@>=13.0.0 <21.3.1: ^21.3.1
+    handlebars@<4.7.10: ^4.7.10
+    http-cache-semantics@<4.3.0: ^4.3.0
+    ip-address: ^10.7.1
+    joi@>=17.2.0 <17.13.7: ^17.13.7
+    joi@>=18.0.0 <18.2.6: ^18.2.6
+    js-yaml@>=3.0.0 <3.15.2: ^3.15.2
+    js-yaml@>=4.0.0 <4.3.2: ^4.3.2
+    nanoid@^3.3.16: ^3.3.18
+    nx@>=23.0.0 <23.2.1: ^23.2.1
+    postcss-selector-parser@>=7.0.0 <7.1.6: ^7.1.6
+    qs@<6.16.0: ^6.16.0
+    react: 19.3.0
+    react-dom: 19.3.0
+    react-native: 0.88.0
+    shell-quote@<1.11.0: ^1.11.0
+    smol-toml@<1.9.0: ^1.9.0
+    source-map-js@<1.2.2: ^1.2.2
+    tar@7.5.11: ^7.5.21
+    tar@^7.4.3: ^7.5.21
+    tar@^7.5.4: ^7.5.21
+    typescript: npm:@typescript/typescript6@^6.0.2
+    '@arethetypeswrong/core>typescript': 5.6.1-rc
+    undici@>=6.0.0 <6.28.1: ^6.28.1
+    undici@>=7.0.0 <7.29.1: ^7.29.1
+    uuid@<11.1.1: ^11.1.1
 
 minimumReleaseAge: 1440
 
 # Deny-by-default parity with the former enableScripts: false posture.
 allowBuilds:
-  "@swc/core": false
-  edgedriver: false
-  esbuild: false
-  geckodriver: false
-  nx: false
-  unrs-resolver: false
+    '@swc/core': false
+    edgedriver: false
+    esbuild: false
+    geckodriver: false
+    nx: false
+    unrs-resolver: false
 
 patchedDependencies:
-  react-native-worklets: patches/react-native-worklets.patch
-  redlock@5.0.0-beta2: patches/redlock@5.0.0-beta2.patch
+    react-native-worklets: patches/react-native-worklets.patch
+    redlock@5.0.0-beta2: patches/redlock@5.0.0-beta2.patch

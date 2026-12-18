@@ -5,7 +5,8 @@ Composable screen chrome for React Native and React Native Web.
 ## Package commands
 
 ```bash
-pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext && pnpm lint
+pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext
+# lint and formatting run from the repository root: pnpm lint:fix && pnpm format
 ```
 
 ## Architecture
@@ -76,7 +77,7 @@ pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext && 
   scroll-frame-driven.
 - `ScreenChromeScrollView` is intentionally untouched by the bottom inset contract; consumers pass
   `useBottomChromeInset().chromeHeight` into `contentInsetBottom`.
-- No new native views for bottom chrome: the footer reuses `EdgeFade` (see the #601 invariant below).
+- No new native views for bottom chrome: the footer reuses `EdgeFade`.
 
 ## Invariants
 
@@ -99,7 +100,9 @@ pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext && 
   read unconditionally (rules of hooks) and ignored for fixed schemes.
 - `collapsible-header.freeze.spec.tsx` pins `react-freeze` and React `<Activity>` survival. Reanimated's jest
   `AnimatedComponent` re-copies `style.initial.value` into `jestAnimatedStyle` when a hidden view re-attaches, so the
-  spec asserts the fade's subscription by scrolling after the cycle instead of reading a stale post-cycle snapshot.
+  spec asserts the title layers only after a scroll that follows the cycle, never the snapshot read right after it.
+  On device the forced reveal update is the last write; the plain build hid the re-copy only because a fresh `motion`
+  object restarted the mappers every render, which the compiled build keeps stable.
 - `CollapsibleHeader` passes `expandedHeight = safeAreaInsets.top + config.headerHeight` and
   `collapsedHeight = safeAreaInsets.top + (config.collapsedHeaderHeight ?? config.headerHeight)`, and offsets every
   content layer by `top: safeAreaInsets.top`. `collapsedHeaderHeight` is optional and absent from the defaults so an overridden `headerHeight`
@@ -126,49 +129,75 @@ pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext && 
 - Configuration is validated during provider render, before any chrome component reads it.
 - React 19-only syntax (`use()`) stays absent while the `react` peer floor is `>=18`.
 - Relative source imports stay extensionless; the build's post-compile rewrite/assert pair enforces extensioned specifiers in `dist/module` and `dist/typescript/module`, and NodeNext validation must pass.
-- No manual `useMemo`, `useCallback`, or `React.memo` in `src` for plain derivations — that is React Compiler's
-  job once #601 resolves and compiler output returns. While the compiler is absent (see below), values whose
-  _identity_ is behavior — a merged ref callback that React 19 would otherwise detach, clean up, and reattach
-  on every render — must be manually memoized; nothing else memoizes them today.
+- No manual `useMemo`, `useCallback`, or `React.memo` in `src` for plain derivations: the React Compiler owns
+  memoization. Values whose _identity_ is behavior — a merged ref callback that React 19 would otherwise detach,
+  clean up, and reattach on every render — stay manually memoized so their identity never depends on the compiler's
+  scope choices; the compiler preserves that memoization.
+- Shared values are read only inside worklets through `.get()`/`.set()`, never during render, and no ref `.current`
+  is read during render. Both keep the compiled output free of stale `SharedValue` reads.
 - Native `EdgeFade` is the native blur view under a wash `View` whose `experimental_backgroundImage`
   (`buildNativeWashImage`) blends the RGB of the two wash colors and takes each stop's alpha as the configured color alpha times the `maskStops` alpha, so a
   translucent color leaves blurred content visible at the edge (web `buildBackgroundImage` passes the configured colors through and
-  the CSS mask supplies the `maskStops` alpha); nothing is masked,
-  because a mask on a superview of a `UIVisualEffectView` stops the blur rendering. The blur's own eased image mask
-  is applied directly to the effect view, which UIKit supports. The view holds the full radius
-  (`plateau`, `EDGE_FADE_FULL_BLUR_FRACTION`) only over the outermost 8% of the band, then eases in with `m = d²`
-  (`d` is 0 at the inner edge and 1 at the plateau) so content stays nearly sharp for most of the band, and fades to zero at the inner edge (Core Animation `variableBlur` with an eased radius and output mask on iOS; a QmBlurView eased out
-  through a `DST_IN` gradient on Android; both ported from `@sbaiahmed1/react-native-blur`, see
-  `THIRD_PARTY_NOTICES.md`). Never tie the plateau to the chrome height or use an
-  S-curve (smoothstep is steepest mid-ramp): both compress the transition and read as a line where the blur starts.
-  `chromeHeight` is accepted for compatibility and ignored. `intensityInputRange` fades the view through opacity,
-  never by changing its radius, which would rebuild the native filter every frame. The edge-fade harness (below) is
+  the CSS mask supplies the `maskStops` alpha); no superview of `UIVisualEffectView` is ever masked (which stops blur rendering),
+  and `effectView.mask` is strictly a sub-1pt inner-edge tail handoff mask (`alpha = 1` everywhere `σ >= 1pt`, smoothing `1 → 0`
+  only in the sub-1pt tail so `variableBlur`'s zero-mask hardware boundary is invisible without ever double-exposing sharp content
+  across the plateau, chrome zone, or mid-ramp). The blur radius is a per-pixel
+  function of the distance from the physical edge: the full radius over the safe-area plateau (`getEdgeFadePlateau`,
+  `safeAreaInset / bandHeight`, kept at least `max(24, 2 × radius)` points short of the band), then
+  `evaluateEdgeFadeBlurWeight(t) = (exp(-3.2·s) − exp(-3.2)) / (1 − exp(-3.2))` with `s = t²(3 − 2t)`: a perceptual
+  log-octave decay that is C¹-flat at both ends. `evaluate-edge-fade-blur-weight.util.ts` is the single source of the curve and the iOS
+  Swift (mask image), Android Kotlin/AGSL and web (`getWebEdgeFadeBlurLayers`) implementations reproduce it exactly, pinned by the nine-point
+  reference vector in its spec. iOS feeds Core Animation's `variableBlur` filter that per-pixel radius map as
+  `inputMaskImage` with `inputRadius = radius × 0.5` calibrated to match true Gaussian σ across platforms. Android API 33+ draws an AGSL `RuntimeShader` separable Gaussian (horizontal and vertical passes)
+  through `RenderEffect` (with exact integer capture scaling and vertical reflection for bottom bands so both edges share the same top-origin coordinate space); API 31–32 composite a five-level geometric `RenderEffect` approximation (API 33+ is exact per-pixel AGSL) through `DST_IN` gradient masks whose weights are
+  linear in σ² so cascaded variances add; below API 31 the view draws nothing and JS renders the scrim. There is no `QmBlurView` and no
+  third-party blur dependency on Android (`THIRD_PARTY_NOTICES.md` credits only the iOS `CAFilter` lookup concept). Never tie the
+  plateau to the chrome height or replace the curve with a plain smoothstep or smootherstep: a linear-in-σ
+  ramp reads as sharp for most of the band and then snaps blurry. `chromeHeight` is accepted for compatibility and ignored.
+  `intensityInputRange` fades the view through opacity,
+  never by changing its radius, which would rebuild the native filter every frame. Reduce Transparency (iOS setting,
+  `prefers-reduced-transparency` on web) and Android below API 31 render no blur and swap the wash to
+  `config.fallbackColors` (`getEdgeFadeVisualConfig`; `useEdgeFadeReducedTransparency` is native/web split via the
+  `browser` field). The edge-fade harness (below) is
   the regression gate for the look on every platform. Additional visuals belong in a consumer
   `renderBand`/`renderEdgeFadeBand`, never in the package default.
 - The edge-fade harness is the regression gate for the blur look on every platform. The example's
-  `EdgeFadeDemoScreen` renders both bands (`height` 128, `chromeHeight` 32), fixed 3-point stripes and text, and a ruler
+  `EdgeFadeDemoScreen` renders both bands (`height` 128, `chromeHeight` 32), a dual-frequency stripe pattern (left half a 24-point-period grating, right half a 6-point-period grating) and text, and a ruler
   column marking chrome and ramp rows. Every scheme/background cell explicitly configures the provider's solid and wash
   RGB to match its dark, light or vivid screen background. the root e2e test `e2e/tests/screen-chrome-harness/edge_fade_harness.e2e.ts` drives the unchanged
   reference/rest/scrolled state matrix on iOS and Android; `web-e2e/edge-fade-matrix.e2e.ts` drives the same static
   matrix in Chromium (headless Linux WebKit renders no `backdrop-filter`).
 - `e2e/harness/edge-fade-metrics.mjs` measures Laplacian energy, row color, known-background edge mean/variance, and the
   background-distance profile smoothed over one 24-point text line before running a maximum reversal check from the
-  physical screen edge inward. Direct edge variance still catches texture on the physical last row when its mean is
-  within threshold. Rest checks use absolute pixel differences and cannot miss mean-preserving blur. Thresholds live in
+  physical screen edge inward. The plateau is derived from the capture geometry (safe-area rows over band rows), never a
+  constant. The demo pattern is dual-frequency so one capture separates true blur from a cross-fade: the left half
+  (24-point period, `P_lo`) dissolves smoothly across the band and drives the 20–80% contrast-transition width (at least 20% of the
+  ramp below the safe area; a compact band's step allowance scales by `128 / ramp`), while the right half (6-point period, `P_hi`, the
+  body-text stroke scale) must be dissolved inside the chrome zone (M5: its worst chrome row keeps at most 0.2 of the
+  reference contrast on full bands). **M1 double-exposure leak** (`checkDoubleExposureLeak`, run on the wash-free blur-only capture and
+  smoothed over one text line): where the 24-point contrast `M_lo` is between 0.25 and 0.85, a true Gaussian keeps the 6-point contrast
+  `M_hi` at about `M_lo¹⁶` for a pure sine (below `M_lo²` for square waves), while alpha-masked double exposure
+  (`m·blur + (1 − m)·sharp`) keeps `M_hi ≈ M_lo`; `M_hi` may exceed `M_lo²` by at most 0.10 (a synthetic cross-fade leaks 0.24, the measured Chromium cascade 0.03). Direct edge variance still catches texture on the physical last row when its mean is
+  within threshold; the physical-edge checks take two paths: with a reference capture the edge row is judged by the fine-grating contrast ratio and the minimum content ratio against the reference, and without one (blur-only or background-only runs) by the edge-mean deviation against the known background; the opaque-slab guard uses the latter. Rest checks use absolute pixel differences and cannot miss mean-preserving blur. Thresholds live in
   `THRESHOLDS`: chrome zone keeps at most 0.2 of reference detail; the ramp returns to at least 0.8, loses at most 0.12,
-  and rises at most 0.165 per point; its 20–80% contrast transition, measured from the physical edge across the whole band, spans at least 35% of the band; outside content keeps at least 0.85; wash shifts at most 6 levels at the inner edge
+  and rises at most 0.165 per point on a 128-point band; outside content keeps at least 0.85; wash shifts at most 6 levels at the inner edge
   and 3 outside; physical-edge mean is within 10 levels of the known background and deviation within 8; top/bottom
   ramps differ at most 0.25; rest differs at most 2 levels. A separate `edge_fade_temporal_harness.e2e.ts` scrolls a real
   native `ScrollView` from 200 to 400 over 300 rendered frames (about five seconds at 60 Hz) with invariant vertical stripes, records six scheme/background
   cells, and CI extracts every decoded frame (`-fps_mode passthrough`) before the native metric CLI checks band spikes and background edges. The web
-  matrix imports only `checkCaptureDir` and does not require temporal artifacts. Synthetic mutations cover missing
-  blur, stepped slices, compressed ramp, wrong/missing background, physical-last-row texture, slow profile reversal,
-  temporal spike, hard wash edge, and visible-at-rest bands. Keep baseline PNGs unchanged until a parent has inspected
+  matrix imports only `checkCaptureDir`/`checkCompactCaptureDir` and does not require temporal artifacts; it has no known-gap exception (the
+  Chromium bottom-edge gap #735 is resolved). Synthetic mutations (true Gaussian progressive blur renders on every check; alpha-masked double exposure,
+  missing blur, stepped slices, compressed wall, hard edge, opaque slab, wrong/missing background, physical-last-row texture, slow profile reversal,
+  temporal spike, hard wash edge, rest leak and single sharp chrome rows fail) keep the checks honest. Keep baseline PNGs unchanged until a parent has inspected
   the CI capture images; update only reviewed CI captures.
-- Web `EdgeFade` matches the Android blend (`getWebEdgeFadeBlurLayers`): one fixed-radius `backdrop-filter` with an
-  eased output mask across the full ramp, plus a separately masked wash. The full-opacity plateau is the same outer 8% and the mask follows the same `d²` ramp. The filter box extends two radii past the inner edge so its sampling boundary cannot show
-  through the mask. Never put opacity below 1, a mask, or a filter on an ancestor: that creates a backdrop root and
-  prevents sampling the page. Scroll opacity animates the visual layers, with a static radius.
+- Web `EdgeFade` compounds a geometric cascade of `backdrop-filter` layers (`getWebEdgeFadeBlurLayers`, 3–6 layers): layer `k` has
+  cumulative radius `R·2^(k+1−n)` and applies the incremental `sqrt(σₖ² − σₖ₋₁²)` through its own mask, whose opacity is linear in σ² between the
+  radii the shared curve crosses, so compounded variances approximate the Gaussian at every row (a variance-weighted `backdrop-filter` approximation, not an exact Gaussian: compositing at partially opaque mask stops blends layers rather than convolving them, so the residual double exposure is bounded by the measured leak checks below). Radii grow toward the edge, only layer 1 carries
+  `saturate(1.08)`, heights are whole pixels and the wash sits above all blur layers. Never replace the cascade with one fixed-radius blur cross-faded by
+  a mask: that is double exposure and the M1 check fails it. Never put opacity below 1, a mask, or a filter on an ancestor: that creates a backdrop root and
+  prevents sampling the page. Scroll opacity animates the visual layers, with static radii. `web-e2e/edge-fade.e2e.ts` also renders 24 px and 6 px sine gratings
+  under the bands and asserts the compounding bound (`M_hi − M_lo¹⁶` at most 0.15; the measured Chromium cascade peaks at 0.12) with an alpha-masked single-blur negative
+  control that must leak above 0.4, plus the Reduce Transparency fallback through CDP `Emulation.setEmulatedMedia`.
 - Public exports carry repository-standard scoped TSDoc and package readme links.
 - Tests retain at least 99.9% statements, branches, functions, and lines coverage.
 
@@ -187,17 +216,20 @@ pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext && 
 
 ## Publication pipeline (react-native-builder-bob)
 
-Declaration generation uses `scripts/typecheck.mjs` through bob's explicit `tsc` option: pinned tsrs where its binary is available, otherwise the native reference compiler. Babel owns JavaScript output.
+Declaration generation passes the pinned `tsrs` binary (`../../node_modules/.bin/tsrs`) as bob's explicit `tsc` option. Babel owns JavaScript output.
 
 The package builds with `react-native-builder-bob`, configured in `package.json` under `react-native-builder-bob`:
 
 - targets: `["module", { esm: true }]` → `dist/module`, `["commonjs", { esm: true }]` → `dist/commonjs`, and
   `typescript` → `dist/typescript/module` + `dist/typescript/commonjs` declaration trees (from `tsconfig.build.json`,
   which excludes specs).
-- **React Compiler precompiled output is deliberately absent**: the compiler-transformed code corrupts the Hermes heap
-  at runtime on the current RN 0.86 / iOS 26 stack (crash bisect in #601 — the identical demo flow passes with the
-  plain bob build and crashes with compiler output). Do not re-add `babel-plugin-react-compiler` to the bob or jest
-  babel configs until #601 is resolved upstream.
+- React Compiler ships in both dist trees via `babel.config.bob.js` (bob's babel preset plus
+  `babel-plugin-react-compiler` with `panicThreshold: 'all_errors'` and `target: '18'`); `react-compiler-runtime`
+  is a runtime dependency, and `scripts/assert-react-compiler-output.mjs` fails the build if either tree lacks
+  compiler output. Jest (`babel.config.js`) and the web e2e harness (`web-e2e/build-harness.mjs`, `src` files only)
+  run the same plugin, so every suite tests compiled code.
+- The compiler leaves the Reanimated hook callbacks (`useAnimatedStyle`, `useDerivedValue`) inline and unmemoized,
+  so the consumer's worklets plugin still workletizes them.
 - `'worklet'` directives pass through untouched; the consumer app's worklets plugin compiles them.
 - Platform splits (`edge-fade.web.tsx`, `screen-chrome-default-config.constant.web.ts`) compile into every dist tree,
   and the four `browser` field keys map the native emitted file to its `.web.js` sibling in `dist/commonjs` and

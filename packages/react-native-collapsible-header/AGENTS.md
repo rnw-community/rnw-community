@@ -6,7 +6,8 @@ snap-to-endpoint, overlay mode, overscroll stretch, and React Compiler precompil
 ## Package Commands
 
 ```bash
-pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext && pnpm lint
+pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext
+# lint and formatting run from the repository root: pnpm lint:fix && pnpm format
 ```
 
 ## Architecture
@@ -193,7 +194,7 @@ src/
 
 ## Publication pipeline (react-native-builder-bob)
 
-Declaration generation uses `scripts/typecheck.mjs` through bob's explicit `tsc` option: pinned tsrs where its binary is available, otherwise the native reference compiler. Babel owns JavaScript output.
+Declaration generation passes the pinned `tsrs` binary (`../../node_modules/.bin/tsrs`) as bob's explicit `tsc` option. Babel owns JavaScript output.
 
 The package builds with `react-native-builder-bob` — the React Native library standard — configured in
 `package.json` under `react-native-builder-bob`:
@@ -219,6 +220,6 @@ The package builds with `react-native-builder-bob` — the React Native library 
 
 `packages/react-native-collapsible-header-example` (private, mirrors `react-native-payments-example`) carries the
 runnable demo — provider wiring, snap, overscroll stretch, progress-driven slot animation, persistent actions — on
-Expo and bare React Native targets, plus the manual Maestro recording flow (`e2e/recording/demo_capture.yaml`) that
-produces `docs/collapsible-header-demo.gif` embedded in this package's readme. Its e2e suite is the root
+Expo and bare React Native targets, and the root `e2e/tests/collapsible-header-media` suite records
+`docs/collapsible-header-demo.gif`, embedded in this package's readme, through `docs-media.yml`. Its e2e suite is the root
 `e2e/tests/collapsible-header`.

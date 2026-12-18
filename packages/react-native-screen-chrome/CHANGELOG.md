@@ -3,6 +3,42 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.3.1](https://github.com/rnw-community/rnw-community/compare/v3.3.0...v3.3.1) (2026-12-18)
+
+**Note:** Version bump only for package @rnw-community/react-native-screen-chrome
+
+
+
+
+
+# [3.3.0](https://github.com/rnw-community/rnw-community/compare/v3.2.4...v3.3.0) (2026-12-17)
+
+### Features
+
+- **react-native-screen-chrome:** ship React Compiler output ([#768](https://github.com/rnw-community/rnw-community/issues/768)) ([d1798fe](https://github.com/rnw-community/rnw-community/commit/d1798fed6061fbfd91f862e1d50d7b40ab606091)), closes [#759](https://github.com/rnw-community/rnw-community/issues/759)
+
+# [3.2.0](https://github.com/rnw-community/rnw-community/compare/v3.1.1...v3.2.0) (2026-12-16)
+
+### Features
+
+- **react-native-payments:** add Jaywan and Himyan (deploy native before JS) ([#760](https://github.com/rnw-community/rnw-community/issues/760)) ([b3b8bac](https://github.com/rnw-community/rnw-community/commit/b3b8bac7b3715c40d12fe78ddf86388c07b05bf9))
+
+## [3.1.1](https://github.com/rnw-community/rnw-community/compare/v3.1.0...v3.1.1) (2026-12-16)
+
+### Bug Fixes
+
+- **react-native-screen-chrome:** reduce web blur cascade layers for WebKit responsiveness ([#758](https://github.com/rnw-community/rnw-community/issues/758)) ([58745a4](https://github.com/rnw-community/rnw-community/commit/58745a4345c31b88525c7862fdd5fb3c2f8a3b6e))
+
+# [3.1.0](https://github.com/rnw-community/rnw-community/compare/v3.0.12...v3.1.0) (2026-12-15)
+
+### Features
+
+- **react-native-screen-chrome:** true progressive edge blur on iOS, Android and web ([#757](https://github.com/rnw-community/rnw-community/issues/757)) ([b8aa249](https://github.com/rnw-community/rnw-community/commit/b8aa24968d386b296149d15071ac98aeee5f7cd9))
+
+## [3.0.11](https://github.com/rnw-community/rnw-community/compare/v3.0.10...v3.0.11) (2026-11-05)
+
+**Note:** Version bump only for package @rnw-community/react-native-screen-chrome
+
 ## [3.0.7](https://github.com/rnw-community/rnw-community/compare/v3.0.6...v3.0.7) (2026-11-03)
 
 **Note:** Version bump only for package @rnw-community/react-native-screen-chrome

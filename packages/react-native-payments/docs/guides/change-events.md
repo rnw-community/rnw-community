@@ -27,11 +27,11 @@ or a coupon code. `PaymentRequest` models these as W3C change events: register l
 provided `requestShipping` is set in the Android method data (Google Pay only allows the shipping intents together
 with `shippingAddressRequired`):
 
-| Registered listener | Request additions |
-| --- | --- |
-| `shippingaddresschange` | `SHIPPING_ADDRESS` intent |
-| `shippingoptionchange` with non-empty `details.shippingOptions` | `SHIPPING_OPTION` intent, `shippingOptionRequired`, `shippingOptionParameters` |
-| either of the above | the mandatory `PAYMENT_AUTHORIZATION` intent, `transactionInfo.displayItems` from `details.displayItems` |
+| Registered listener                                             | Request additions                                                                                        |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `shippingaddresschange`                                         | `SHIPPING_ADDRESS` intent                                                                                |
+| `shippingoptionchange` with non-empty `details.shippingOptions` | `SHIPPING_OPTION` intent, `shippingOptionRequired`, `shippingOptionParameters`                           |
+| either of the above                                             | the mandatory `PAYMENT_AUTHORIZATION` intent, `transactionInfo.displayItems` from `details.displayItems` |
 
 Google Pay requires every callback `newTransactionInfo` to repeat the `countryCode` of the original request, so a
 request with regular `transactionInfo` and no `countryCode` in its Android method data declares no callback intents
@@ -46,12 +46,12 @@ callback is delivered as `shippingaddresschange` for the default address when th
 `shippingaddresschange` listener. The module emits the event, and the `updateWith` answer becomes a
 `PaymentDataRequestUpdate`:
 
-| `updateWith` member | `PaymentDataRequestUpdate` |
-| --- | --- |
-| `total` | `newTransactionInfo.totalPrice` / `totalPriceLabel` (currency, country and price status of the request kept) — regular `transactionInfo` requests only |
-| `displayItems` | `newTransactionInfo.displayItems` (`LINE_ITEM`, `PENDING` for a `pending` item) — regular `transactionInfo` requests only |
+| `updateWith` member                     | `PaymentDataRequestUpdate`                                                                                                                                                    |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `total`                                 | `newTransactionInfo.totalPrice` / `totalPriceLabel` (currency, country and price status of the request kept) — regular `transactionInfo` requests only                        |
+| `displayItems`                          | `newTransactionInfo.displayItems` (`LINE_ITEM`, `PENDING` for a `pending` item) — regular `transactionInfo` requests only                                                     |
 | `shippingOptions` (address change only) | `newShippingOptionParameters` — `label`, `detail` as `description`, the last `selected` option (else the option the sheet shows, else the first) as `defaultSelectedOptionId` |
-| `error` | `error` with the event's `intent` — see [Sheet errors](#sheet-errors) |
+| `error`                                 | `error` with the event's `intent` — see [Sheet errors](#sheet-errors)                                                                                                         |
 
 A merchant-initiated request carries no `transactionInfo` and Google Pay does not support dynamic price updates
 for it, so `total` and `displayItems` of an answer are not sent there — only the shipping options and the error
@@ -200,11 +200,11 @@ paymentRequest.addEventListener('couponcodechange', event => {
 });
 ```
 
-| `error.type` | Additional member | iOS `PKPaymentErrorDomain` error |
-| --- | --- | --- |
-| `shippingAddressField` | `key: PaymentAddressFieldEnum` | `paymentShippingAddressInvalidErrorWithKey:` |
-| `contactField` | `field: PaymentContactFieldEnum` | `paymentContactInvalidErrorWithContactField:` |
-| `couponCode` | `expired?: boolean` | `paymentCouponCodeInvalidError` / `paymentCouponCodeExpiredError` (iOS 15+) |
+| `error.type`           | Additional member                | iOS `PKPaymentErrorDomain` error                                            |
+| ---------------------- | -------------------------------- | --------------------------------------------------------------------------- |
+| `shippingAddressField` | `key: PaymentAddressFieldEnum`   | `paymentShippingAddressInvalidErrorWithKey:`                                |
+| `contactField`         | `field: PaymentContactFieldEnum` | `paymentContactInvalidErrorWithContactField:`                               |
+| `couponCode`           | `expired?: boolean`              | `paymentCouponCodeInvalidError` / `paymentCouponCodeExpiredError` (iOS 15+) |
 
 `PaymentAddressFieldEnum` maps onto the `CNPostalAddress` keys PassKit accepts: `addressLine` (street), `city`,
 `country` (ISO country code), `dependentLocality` (sub-locality), `postalCode`, `region` (state) and

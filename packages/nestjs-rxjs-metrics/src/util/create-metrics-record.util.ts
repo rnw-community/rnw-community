@@ -20,6 +20,6 @@ export const createMetricsRecord = <M, T extends MetricConfig>(
                 ...(isDefined(labelNames) && { labelNames: Object.keys(labelNames[metric]) }),
             }),
         }),
-         
+
         {} as Record<keyof T, M>
     );

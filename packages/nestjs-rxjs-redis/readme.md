@@ -45,13 +45,13 @@ export class MyService {
 
 ### Basic operations
 
--   `set$(key, value, ttlInSeconds, error?)` - sets a string value with an expiry, emits `true`
--   `get$(key, error?)` - emits the stored string, errors when the key is missing
--   `del$(key, error?)` - deletes a key, emits the number of removed keys
--   `ttl$(key, error?)` - emits the remaining time to live of a key in seconds
--   `expire$(key, seconds, error?)` - sets a timeout on a key, emits `1` when set and `0` otherwise
--   `incr$(key, error?)` - increments a numeric key, emits the new value
--   `mget$(keys)` - emits a record mapping every requested key to its value (or `null`)
+- `set$(key, value, ttlInSeconds, error?)` - sets a string value with an expiry, emits `true`
+- `get$(key, error?)` - emits the stored string, errors when the key is missing
+- `del$(key, error?)` - deletes a key, emits the number of removed keys
+- `ttl$(key, error?)` - emits the remaining time to live of a key in seconds
+- `expire$(key, seconds, error?)` - sets a timeout on a key, emits `1` when set and `0` otherwise
+- `incr$(key, error?)` - increments a numeric key, emits the new value
+- `mget$(keys)` - emits a record mapping every requested key to its value (or `null`)
 
 ```ts
 import { Injectable } from '@nestjs/common';

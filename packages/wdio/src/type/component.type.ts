@@ -1,7 +1,7 @@
-import type { ComponentWithSelectors } from './component-with-selectors.type';
-import type { RootedComponentWithSelectors } from './rooted-component-with-selectors.type';
 import type { Component } from '../component/component';
 import type { RootedComponent } from '../rooted-component/rooted-component';
+import type { ComponentWithSelectors } from './component-with-selectors.type';
+import type { RootedComponentWithSelectors } from './rooted-component-with-selectors.type';
 
 /**
  * Resolves the instance type of a component class to its rooted or plain selector-aware component type.

@@ -44,7 +44,8 @@ them relative to the file they originally came from.
 ## Package Commands
 
 ```bash
-pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm lint:fix
+pnpm test && pnpm test:coverage && pnpm build && pnpm ts
+# lint and formatting run from the repository root: pnpm lint:fix && pnpm format
 ```
 
 ## Architecture
@@ -113,9 +114,15 @@ src/
   optional detail for a shipping method, `PKPaymentSummaryItemTypePending` for a `pending` item
 - `PaymentDetailsUpdate.error` is either a string or a discriminated field error mapped onto the matching
   `PKPaymentErrorDomain` constructor (shipping address key, contact field, invalid/expired coupon code)
-- Every iOS 15+ PassKit symbol is reached only from `applyCouponCodeSupportToRequest:methodData:`,
-  `resolveCouponCodeChangeEventWithErrors:…`, `getCouponCodeErrorsWithMessage:expired:` and
-  `getPaymentMethodUpdateWithSummaryItems:errors:`, so the file builds with `-Wunguarded-availability-new` as an error
+- Guard versioned PassKit symbols with `@available` so `-Wunguarded-availability-new` can stay an error.
+  In `RNPaymentsNetworkOutcome.m` (`networksFromNames:skippedRecentNetwork:errorMessage:`), also guard Himyan and
+  Jaywan registration with the iOS 18.4 SDK check. Keep their wire names outside both guards so older builds recognize
+  and skip them. `Payments.mm` only maps the outcome of `presentationOutcomeForNames:` / `enrollmentOutcomeForNames:`
+  onto the promise and logs the old-SDK warning; the unit imports no React, so it stays testable alone.
+- `native-tests/ios` (not shipped) builds `ios/RNPaymentsNetworkOutcome.m` into an executable for macOS and Mac
+  Catalyst and checks both callers' outcomes: run `pnpm test:ios-native` on a Mac, and `sh native-tests/ios/run.sh
+  --mutations` to prove the checks fail on a skip turned into a reject or a removed exhausted-request check. CI runs
+  both in `.github/workflows/ios-native.yml`. The header stays private (`private_header_files` in the podspec).
 - The change-event methods (`setActiveEvents`, `updatePaymentDetails`, `addListener`, `removeListeners`) are members of
   the codegen `Spec`, so they have to exist in `Payments.mm`, `PaymentsModule.kt` and both `android/src/*arch`
   `PaymentsSpec.kt` variants — the TS spec and the three native surfaces only ever change together, in one commit
@@ -180,14 +187,9 @@ src/
 
 Uses `"lib": ["es2021", "DOM"]` in all tsconfigs (needs DOM types for W3C Payment API).
 
-### E2E (arriving)
+### E2E
 
-Unit tests cover the JS layer at 100%; on-device verification of the event API (sheet opens, shipping/coupon change
-round-trip, async `updateWith` completion) is out of scope here and tracked across three follow-up issues instead:
-
-- [#397](https://github.com/rnw-community/rnw-community/issues/397) ports the `maestro-e2e` agent skill into this
-  repo's `.claude/skills`.
-- [#393](https://github.com/rnw-community/rnw-community/issues/393) adds the Maestro flow suites (iOS simulator +
-  Android emulator, both app targets) and the local `pnpm e2e:*` runner scripts.
-- [#395](https://github.com/rnw-community/rnw-community/issues/395) wires `ios-maestro.yml` / `android-maestro.yml`
-  CI workflows on the self-hosted fleet, with native build caching and failure artifacts.
+Unit tests cover the JS layer at 100%. On-device verification runs in CI through the root `e2e/tests/payments` suite, on
+devices leased from the simlock farm; see [react-native-payments-example/e2e/readme.md](../react-native-payments-example/e2e/readme.md).
+It does not cover the round trips only a user-driven native sheet dispatches (a picked shipping address or option,
+async `updateWith` completion): that readme documents the gap.

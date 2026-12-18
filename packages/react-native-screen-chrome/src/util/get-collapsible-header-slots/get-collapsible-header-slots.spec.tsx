@@ -9,7 +9,8 @@ import { getCollapsibleHeaderSlots } from './get-collapsible-header-slots.util';
 
 import type { ReactNode } from 'react';
 
-const UNKNOWN_CHILD_MESSAGE = 'CollapsibleHeader direct children must be CollapsibleHeaderSlot or CollapsibleHeaderTitleSlot';
+const UNKNOWN_CHILD_MESSAGE =
+    'CollapsibleHeader direct children must be CollapsibleHeaderSlot or CollapsibleHeaderTitleSlot';
 const MISSING_TITLE_MESSAGE = 'CollapsibleHeader requires a CollapsibleHeaderTitleSlot direct child';
 const TITLE_LAYERS_MESSAGE = 'CollapsibleHeader requires expanded and collapsed title direct children';
 
@@ -133,9 +134,9 @@ describe('getCollapsibleHeaderSlots validation', () => {
     it('rejects an invalid number of title layers', () => {
         expect.hasAssertions();
 
-        expect(() =>
-            getCollapsibleHeaderSlots(<CollapsibleHeaderTitleSlot>Large</CollapsibleHeaderTitleSlot>)
-        ).toThrow(TITLE_LAYERS_MESSAGE);
+        expect(() => getCollapsibleHeaderSlots(<CollapsibleHeaderTitleSlot>Large</CollapsibleHeaderTitleSlot>)).toThrow(
+            TITLE_LAYERS_MESSAGE
+        );
         expect(() =>
             getCollapsibleHeaderSlots(
                 <CollapsibleHeaderTitleSlot>

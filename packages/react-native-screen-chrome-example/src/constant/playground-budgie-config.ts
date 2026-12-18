@@ -1,14 +1,14 @@
 import type { PlaygroundConfigInterface } from '../interface/playground-config.interface';
 
 export const PLAYGROUND_BUDGIE_CONFIG: PlaygroundConfigInterface = {
-    topHeight: 91,
-    bottomHeight: 106,
+    topHeight: 128,
+    bottomHeight: 138,
     topChrome: 32,
     bottomChrome: 68,
-    intensity: 18,
-    maxBlurIntensity: 18,
+    intensity: 40,
+    maxBlurIntensity: 44,
     alphas: {
-        light: { solid: 0.45, wash: 0.15 },
-        dark: { solid: 0.3, wash: 0.3 },
+        light: { solid: 0.52, wash: 0.08 },
+        dark: { solid: 0.56, wash: 0.1 },
     },
 };

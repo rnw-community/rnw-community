@@ -1,23 +1,31 @@
 {
     "name": "@rnw-community/lock-decorator",
-    "version": "3.0.5",
+    "version": "3.3.1",
     "description": "Framework-agnostic sequential and exclusive method lock decorators. Dual ESM+CJS. Built on TypeScript's experimentalDecorators.",
     "keywords": [
         "decorator",
-        "lock",
-        "mutex",
-        "sequential",
         "exclusive",
+        "framework-agnostic",
+        "lock",
         "method decorator",
-        "framework-agnostic"
+        "mutex",
+        "sequential"
     ],
+    "license": "MIT",
     "repository": {
         "type": "git",
         "url": "https://github.com/rnw-community/rnw-community.git",
         "directory": "packages/lock-decorator"
     },
-    "license": "MIT",
+    "files": [
+        "dist/**/*",
+        "llms.txt",
+        "!dist/**/*.tsbuildinfo"
+    ],
     "sideEffects": false,
+    "main": "dist/cjs/index.js",
+    "module": "dist/esm/index.js",
+    "types": "dist/esm/index.d.ts",
     "exports": {
         ".": {
             "import": {
@@ -30,34 +38,27 @@
             }
         }
     },
-    "main": "dist/cjs/index.js",
-    "module": "dist/esm/index.js",
-    "types": "dist/esm/index.d.ts",
-    "files": [
-        "dist/**/*",
-        "llms.txt",
-        "!dist/**/*.tsbuildinfo"
-    ],
+    "publishConfig": {
+        "access": "public"
+    },
     "scripts": {
         "build": "pnpm run build:esm && pnpm run build:cjs && node ../../scripts/rewrite-esm-extensions.mjs ./dist/esm && node ../../scripts/assert-esm-extensions.mjs ./dist/esm && rm -rf ./dist/*/*.tsbuildinfo && echo '{\"type\":\"module\"}' > dist/esm/package.json && echo '{\"type\":\"commonjs\"}' > dist/cjs/package.json",
-        "build:cjs": "node ../../scripts/typecheck.mjs --pretty -p tsconfig.build-cjs.json",
-        "build:esm": "node ../../scripts/typecheck.mjs --pretty -p tsconfig.build-esm.json",
+        "build:cjs": "tsrs --pretty -p tsconfig.build-cjs.json",
+        "build:esm": "tsrs --pretty -p tsconfig.build-esm.json",
         "clear": "rm -rf coverage && rm -rf dist && rm -f *.tsbuildinfo",
         "clear:deps": "rm -rf ./node_modules && rm -rf ./dist",
-        "format": "prettier --write \"./src/**/*.{ts,tsx}\"",
-        "lint": "oxlint src && eslint src",
-        "lint:fix": "oxlint --fix src && eslint --fix src",
         "test": "jest",
         "test:coverage": "jest --coverage",
-        "ts": "node ../../scripts/typecheck.mjs --pretty -p tsconfig.json",
-        "ts:nodenext": "node ../../scripts/typecheck.mjs --pretty -p tsconfig.nodenext-check.json"
+        "ts": "tsrs --pretty -p tsconfig.json",
+        "ts:nodenext": "tsrs --pretty -p tsconfig.nodenext-check.json"
     },
     "dependencies": {
         "@rnw-community/decorators-core": "workspace:^",
         "@rnw-community/shared": "workspace:^"
     },
     "devDependencies": {
-        "rxjs": "^7.8.2"
+        "rxjs": "^7.8.2",
+        "typescript": "npm:@typescript/typescript6@^6.0.2"
     },
     "peerDependencies": {
         "rxjs": "^7.8.2",
@@ -73,8 +74,5 @@
     },
     "engines": {
         "node": ">=22.0.0"
-    },
-    "publishConfig": {
-        "access": "public"
     }
 }

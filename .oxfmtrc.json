@@ -1,0 +1,36 @@
+{
+    "$schema": "./node_modules/oxfmt/configuration_schema.json",
+    "singleQuote": true,
+    "printWidth": 125,
+    "tabWidth": 4,
+    "semi": true,
+    "trailingComma": "es5",
+    "arrowParens": "avoid",
+    "sortImports": {
+        "customGroups": [
+            {
+                "groupName": "rnw-community",
+                "elementNamePattern": ["@rnw-community/*"],
+                "modifiers": ["value"]
+            }
+        ],
+        "groups": ["builtin", "external", "rnw-community", "parent", "sibling", "index", "type", "unknown"],
+        "ignoreCase": true,
+        "internalPattern": [],
+        "newlinesBetween": true,
+        "order": "asc",
+        "partitionByComment": true,
+        "partitionByNewline": false,
+        "sortSideEffects": false
+    },
+    "sortPackageJson": true,
+    "ignorePatterns": [
+        ".agents/**",
+        ".claude/**",
+        "**/CHANGELOG.md",
+        "**/ios/**/*.xcassets/**",
+        "pnpm-lock.yaml",
+        "e2e/package-lock.json",
+        "skills-lock.json"
+    ]
+}

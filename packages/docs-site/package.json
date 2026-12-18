@@ -1,0 +1,25 @@
+{
+    "name": "@rnw-community/docs-site",
+    "version": "3.3.1",
+    "private": true,
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/rnw-community/rnw-community.git",
+        "directory": "packages/docs-site"
+    },
+    "type": "module",
+    "scripts": {
+        "clear": "rm -rf .vitepress/cache .vitepress/dist",
+        "clear:deps": "rm -rf ./node_modules .vitepress/cache .vitepress/dist",
+        "docs:build": "vitepress build",
+        "docs:dev": "vitepress dev",
+        "docs:preview": "vitepress preview"
+    },
+    "devDependencies": {
+        "vitepress": "^1.6.4"
+    },
+    "engines": {
+        "node": ">=22.13.0"
+    }
+}

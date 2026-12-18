@@ -66,7 +66,7 @@ export class ChangeEventDispatcher {
             }
 
             if (listeners.includes(listener)) {
-                // eslint-disable-next-line no-await-in-loop
+                // oxlint-disable-next-line no-await-in-loop
                 await this.callListener(listener);
             }
         }

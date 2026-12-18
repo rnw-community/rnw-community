@@ -1,7 +1,6 @@
-
+import type { LockModeType } from '../type/lock-mode.type';
 import type { AcquireOptionsInterface } from './acquire-options.interface';
 import type { LockHandleInterface } from './lock-handle.interface';
-import type { LockModeType } from '../type/lock-mode.type';
 
 /**
  * The pluggable lock backend (in-process, Redis, cluster-aware) that owns key acquisition and its queueing or busy semantics.

@@ -7,11 +7,11 @@ when you need the spec-shaped serialization of a response, e.g. to log or transm
 
 ## How
 
-| Member | Notes |
-| --- | --- |
-| `requestId`, `methodName`, `details` | Always present. |
-| `shippingAddress`, `payerName`, `payerEmail`, `payerPhone` | Read from `details`; default to `null` when not requested. |
-| `shippingOption` | Mirrors `PaymentRequest.shippingOption` at the moment `show()` resolved; `null` when shipping options were never offered. |
+| Member                                                     | Notes                                                                                                                                                   |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `requestId`, `methodName`, `details`                       | Always present.                                                                                                                                         |
+| `shippingAddress`, `payerName`, `payerEmail`, `payerPhone` | Read from `details` (platform defaults in [api/payment-response.md](./payment-response.md)); `null` when that `details` value is `null` or `undefined`. |
+| `shippingOption`                                           | Mirrors `PaymentRequest.shippingOption` at the moment `show()` resolved; `null` when shipping options were never offered.                               |
 
 ## Example
 

@@ -63,7 +63,7 @@ describe('isNotEmptyArray', () => {
     it('should handle any-typed values', () => {
         expect.hasAssertions();
 
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // oxlint-disable-next-line typescript/no-explicit-any
         const value: any = ['a', 'b'];
 
         expect(isNotEmptyArray(value)).toBe(true);
@@ -73,9 +73,9 @@ describe('isNotEmptyArray', () => {
     it('should not narrow any-typed value to never in false branch', () => {
         expect.hasAssertions();
 
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // oxlint-disable-next-line typescript/no-explicit-any
         const getValue = (): any => 'not an array';
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+        // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
         const value = getValue();
 
         if (isNotEmptyArray(value)) {
@@ -94,7 +94,7 @@ describe('isNotEmptyArray', () => {
             url = '';
         }
 
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
+        // oxlint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
         const handleFields = <T extends object>(data: T): string | undefined => {
             const entries = Object.entries(data) as [keyof T, T[keyof T]][];
 

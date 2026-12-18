@@ -1,8 +1,9 @@
-import { transformAsync } from '@babel/core';
-import { build } from 'esbuild';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { transformAsync } from '@babel/core';
+import { build } from 'esbuild';
 
 const harnessDir = dirname(fileURLToPath(import.meta.url));
 const outDir = join(harnessDir, '..', 'node_modules', '.cache', 'web-e2e');
@@ -24,7 +25,12 @@ const workletsPlugin = {
                 babelrc: false,
                 configFile: false,
                 parserOpts: { plugins: ['jsx', 'typescript'] },
-                plugins: ['react-native-worklets/plugin'],
+                plugins: [
+                    ...(path.startsWith(sourceDir)
+                        ? [['babel-plugin-react-compiler', { panicThreshold: 'all_errors', target: '18' }]]
+                        : []),
+                    'react-native-worklets/plugin',
+                ],
             });
 
             return { contents: result?.code ?? source, loader: path.endsWith('.tsx') ? 'tsx' : 'ts' };

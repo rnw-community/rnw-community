@@ -3,7 +3,7 @@
 The CI end-to-end tests exercise `@rnw-community/react-native-screen-chrome` through the shared demo screens. They live
 in the repo root [`e2e/`](../../../e2e) project: [`e2e/tests/screen-chrome/`](../../../e2e/tests/screen-chrome) (the
 functional suite) and [`e2e/tests/screen-chrome-harness/`](../../../e2e/tests/screen-chrome-harness) (the edge-fade
-harness), one `<flow>.e2e.ts` per scenario, with the shared steps (the former Maestro subflows) in
+harness), one `<flow>.e2e.ts` per scenario, with the shared steps in
 [`e2e/support/screen-chrome.ts`](../../../e2e/support/screen-chrome.ts),
 [`edge-fade.ts`](../../../e2e/support/edge-fade.ts) and [`edge-fade-plan.ts`](../../../e2e/support/edge-fade-plan.ts).
 Devices are leased from the simlock farm; no CI host boots a simulator or emulator.
@@ -13,7 +13,7 @@ Devices are leased from the simlock farm; no CI host boots a simulator or emulat
 ```bash
 cd e2e && npm ci
 # @mobile-ci/e2e-simlock ships in mobile-ci, not on npm: install it from the tag the workflows pin, after every npm ci.
-curl -fsSL https://raw.githubusercontent.com/rnw-community/mobile-ci/v4.10.0/scripts/fetch-e2e-simlock.sh | bash -s v4.10.0 .
+curl -fsSL https://raw.githubusercontent.com/rnw-community/mobile-ci/v4.16.0/scripts/fetch-e2e-simlock.sh | bash /dev/stdin v4.16.0 .
 SIMLOCK_URL=https://simlock.vitaliiyehorov.dev SIMLOCK_TOKEN=<token> E2E_TARGET=screen-chrome-expo \
   E2E_APP_ID=<appId> E2E_APP_PATH=<built .app or .apk> npx e2e run --target ios   # or android
 ```
@@ -69,38 +69,29 @@ the captures in the run's `e2e-<platform>-edge-fade--screen-chrome-harness` arti
 `<cell>.png` and `temporal/temporal-<cell>.mp4` layout as before; `harness/edge-fade-metrics.mjs` measures them against
 the baselines in `harness/baselines/`.
 
-The static gate also measures the width of the 20–80% stripe-contrast transition (square root of normalized
-Laplacian energy), measured from the physical edge across the whole band because the blur now eases in over the
-whole band and holds full strength only over its outer 8%. It must span at least 35% of the band, which is wider in
-points than the old 35%-of-the-ruler's-ramp gate. The adjacent-row energy check alone allowed a visibly compressed
-transition, because squared contrast and its one-point smoothing kept each rise below 0.165. The width check runs on
-both the washed capture and the blur-only control. The compact wash-versus-blur comparison likewise runs over the band
-beyond that outer 8% and measures the wash against its value at the physical edge.
+The demo's stripe pattern is dual-frequency: the left half is a 24-point-period grating (`P_lo`), the right half a
+6-point-period grating (`P_hi`, the body-text stroke scale). The static gate measures the 20–80% contrast transition of
+the 24-point half, which a true Gaussian dissolves smoothly across the band (a single 6-point stripe collapses within about
+10 points of blur and so cannot tell a progressive ramp from a compressed one). The transition must span at least 20% of
+the ramp below the safe area. The plateau is derived from the capture's geometry (safe-area rows over band rows), never a
+constant, and a compact band's per-point step allowance scales with its shorter ramp. On full bands the 6-point half must
+stay dissolved in the chrome zone (M5, worst row at most 0.2 of the reference contrast). The wash-free blur-only control also
+runs the M1 double-exposure check: where the 24-point contrast is between 0.25 and 0.85, the 6-point contrast may exceed
+its square by at most 0.10, whereas alpha-masked `m·blur + (1 − m)·sharp` content keeps both contrasts equal. The compact
+wash-versus-blur comparison tracks the 24-point contrast against the wash from the safe-area edge.
 
-## Manual Maestro capture flows
+## Readme clips and the playground matrix
 
-This package's own `e2e/` keeps manual Maestro tooling, never run in CI, alongside the harness metrics:
+Three capture suites run through the dispatch-only `docs-media.yml`, never the PR suite:
 
-- `recording/` — capture-only flows for the readme demo GIFs, one per demo (`collapsible_capture`,
-  `static_header_capture`, `footer_capture`, `snap_off_capture`, `bottom_fade_capture`, `tab_bar_capture`,
-  `keyboard_capture`, `theme_capture`). Each opens its screen, then drives the gestures between
-  `startRecording`/`stopRecording`, mirroring the collapsible-header example.
-- `manual/` — `playground_matrix.yaml` and its `playground-metrics.mjs`.
-- `subflows/` — `launch_home.yaml` (launch + first-frame wait on the demo picker), `launch_collapsible_demo.yaml` (opens
-  the collapsible-header screen and waits for its first frame) and `collapse_then_expand.yaml` (collapses a demo
-  collapsible header and scrolls back until it expands, parameterized by the `HEADER` testID prefix), included by the
-  flows above via `runFlow`.
+- `screen-chrome-media/demo_clips.e2e.ts` — one clip per demo on the `android-pixel` target (a Pixel 6, API 35
+  `google_apis`, real animations), the shape of the GIFs in `packages/react-native-screen-chrome/docs/`.
+- `screen-chrome-example-media/collapsible_header.e2e.ts` — the iOS clip for this package's own readme.
+- `screen-chrome-playground/playground_matrix.e2e.ts` — every playground cell on iOS, with stills from the XCTest runner.
+  Measure them from the repository root with
+  `node packages/react-native-screen-chrome-example/e2e/harness/playground-metrics.mjs <the artifact's playground directory>`.
 
-To record a readme GIF, with the app installed on a booted emulator or simulator, run one capture flow at a time:
-
-```bash
-maestro test -e APP_ID=<appId> e2e/recording/static_header_capture.yaml
-```
-
-Maestro writes the clip under its test output directory (`<output>/<flow>/startRecording/<name>.mp4`). Convert it
-with `ffmpeg -i <name>.mp4 -vf "fps=12,scale=320:-2:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse"
-<name>.gif` and commit the result to `packages/react-native-screen-chrome/docs/`. A launch that misses the 60s
-first-frame wait is retried rather than recorded.
+The run's `docs-media-clips` artifact holds each GIF at its path under `packages/`, ready to copy into the repository.
 
 ## What the demos document
 

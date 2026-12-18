@@ -1,4 +1,4 @@
-/* eslint-disable */
+/* oxlint-disable */
 import { isDefined } from '@rnw-community/shared';
 
 import { SelectorElement } from '../selector-element/selector-element';
@@ -6,7 +6,6 @@ import { SelectorElement } from '../selector-element/selector-element';
 import type { ComponentConfigInterface } from '../type';
 import type { ChainablePromiseArray, ChainablePromiseElement } from 'webdriverio';
 
- 
 /**
  * The page-object base class resolving each selectors-enum key to a `SelectorElement`, created through `createComponent`, `getComponent`, or `getExtendedComponent`.
  *
@@ -19,9 +18,7 @@ export class Component<T = any> {
         protected config: ComponentConfigInterface,
         protected selectors: T
     ) {
-         
         return new Proxy(this, {
-             
             get(client, field: string, receiver) {
                 return client.proxyGet(field, receiver);
             },
@@ -88,7 +85,6 @@ export class Component<T = any> {
 
     protected proxyGet(field: string, receiver: unknown, notFoundFn?: () => unknown): unknown {
         if (Reflect.has(this, field)) {
-             
             return Reflect.get(this, field, receiver);
         }
 
@@ -99,7 +95,6 @@ export class Component<T = any> {
 
         for (const parentComponent of this.parentComponents) {
             if (Reflect.has(parentComponent, field) || field in parentComponent.selectors) {
-                 
                 return Reflect.get(parentComponent, field, receiver);
             }
         }

@@ -5,7 +5,8 @@ Strongly-typed, Joi-validated NestJS configuration with Docker/K8s `_FILE` env v
 ## Package Commands
 
 ```bash
-pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm lint:fix
+pnpm test && pnpm test:coverage && pnpm build && pnpm ts
+# lint and formatting run from the repository root: pnpm lint:fix && pnpm format
 ```
 
 ## Architecture
@@ -22,9 +23,9 @@ src/
 ### Key Patterns
 
 - `NestJSTypedConfigModule.create<Enum extends string, C extends Record<Enum, boolean | number | string>>(joiSchema:
-Joi.ObjectSchema<C>)` declares an inline `class Service extends NestJSTypedConfigService<Enum, C, Extract<keyof C,
-string>>` with no constructor override, wires `ConfigModule.forRoot({ cache: true, validate: createJoiConfigValidator(joiSchema),
-isGlobal: true })`, and returns `[DynamicModule, Type<Service>]` — the
+  Joi.ObjectSchema<C>)` declares an inline `class Service extends NestJSTypedConfigService<Enum, C, Extract<keyof C,
+  string>>` with no constructor override, wires `ConfigModule.forRoot({ cache: true, validate: createJoiConfigValidator(joiSchema),
+  isGlobal: true })`, and returns `[DynamicModule, Type<Service>]` — the
   returned `DynamicModule` itself also sets `global: true`, so the module is global on two levels: NestJS's own
   `ConfigModule` and this module's own `providers`/`exports`
 - `createJoiConfigValidator(joiSchema)` (`src/create-joi-config-validator/`) runs `joiSchema.validate(config,

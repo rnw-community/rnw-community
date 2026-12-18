@@ -7,10 +7,10 @@ it when setting `methodData.data.environment` on the Android entry, or when conf
 
 ## How
 
-| Member | Runtime value | Meaning |
-| --- | --- | --- |
-| `TEST` | `'TEST'` | Google Pay's test environment — used internally by `canMakePayment()` regardless of the configured value. |
-| `PRODUCTION` | `'PRODUCTION'` | Google Pay's production environment — the default for the Expo plugin's `googlePayEnvironment` option. |
+| Member       | Runtime value  | Meaning                                                                                                                               |
+| ------------ | -------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `TEST`       | `'TEST'`       | Google Pay's test environment. Both `canMakePayment()` and `hasEnrolledInstrument()` use the environment selected in the method data. |
+| `PRODUCTION` | `'PRODUCTION'` | Google Pay's production environment — the default for the Expo plugin's `googlePayEnvironment` option.                                |
 
 ## Example
 

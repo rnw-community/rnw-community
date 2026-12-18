@@ -1,4 +1,4 @@
-// eslint-disable-next-line max-classes-per-file
+// oxlint-disable-next-line max-classes-per-file
 import { Module } from '@nestjs/common';
 import { PrometheusModule } from '@willsoto/nestjs-prometheus';
 

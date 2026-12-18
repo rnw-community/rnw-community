@@ -1,22 +1,34 @@
 {
     "name": "@rnw-community/react-native-collapsible-header",
-    "version": "3.0.7",
+    "version": "3.3.1",
     "description": "Generic Reanimated collapsible header for React Native",
     "keywords": [
+        "collapsible header",
         "react",
+        "react-compiler",
         "react-native",
         "react-native-web",
-        "reanimated",
-        "react-compiler",
-        "collapsible header"
+        "reanimated"
     ],
+    "license": "MIT",
     "repository": {
         "type": "git",
         "url": "https://github.com/rnw-community/rnw-community.git",
         "directory": "packages/react-native-collapsible-header"
     },
-    "license": "MIT",
+    "files": [
+        "dist/**/*",
+        "llms.txt",
+        "!dist/**/*.tsbuildinfo"
+    ],
     "sideEffects": false,
+    "main": "dist/commonjs/index.js",
+    "module": "dist/module/index.js",
+    "browser": {
+        "./dist/commonjs/util/get-collapsible-header-layer-accessibility-props/get-collapsible-header-layer-accessibility-props.js": "./dist/commonjs/util/get-collapsible-header-layer-accessibility-props/get-collapsible-header-layer-accessibility-props.web.js",
+        "./dist/module/util/get-collapsible-header-layer-accessibility-props/get-collapsible-header-layer-accessibility-props.js": "./dist/module/util/get-collapsible-header-layer-accessibility-props/get-collapsible-header-layer-accessibility-props.web.js"
+    },
+    "types": "dist/typescript/module/index.d.ts",
     "exports": {
         ".": {
             "import": {
@@ -29,32 +41,20 @@
             }
         }
     },
-    "main": "dist/commonjs/index.js",
-    "module": "dist/module/index.js",
-    "browser": {
-        "./dist/commonjs/util/get-collapsible-header-layer-accessibility-props/get-collapsible-header-layer-accessibility-props.js": "./dist/commonjs/util/get-collapsible-header-layer-accessibility-props/get-collapsible-header-layer-accessibility-props.web.js",
-        "./dist/module/util/get-collapsible-header-layer-accessibility-props/get-collapsible-header-layer-accessibility-props.js": "./dist/module/util/get-collapsible-header-layer-accessibility-props/get-collapsible-header-layer-accessibility-props.web.js"
+    "publishConfig": {
+        "access": "public"
     },
-    "types": "dist/typescript/module/index.d.ts",
-    "files": [
-        "dist/**/*",
-        "llms.txt",
-        "!dist/**/*.tsbuildinfo"
-    ],
     "scripts": {
         "build": "rm -rf ./dist && bob build && node ../../scripts/write-browser-field-markers.mjs . && node ../../scripts/rewrite-esm-extensions.mjs ./dist/module && node ../../scripts/assert-esm-extensions.mjs ./dist/module && node ../../scripts/assert-react-compiler-output.mjs ./dist/module ./dist/commonjs",
         "clear": "rm -rf coverage && rm -rf dist && rm -f *.tsbuildinfo",
         "clear:deps": "rm -rf ./node_modules && rm -rf ./dist",
-        "format": "prettier --write \"./src/**/*.{ts,tsx}\"",
-        "lint": "oxlint src && eslint src",
-        "lint:fix": "oxlint --fix src && eslint --fix src",
         "test": "jest",
         "test:coverage": "jest --coverage",
-        "ts": "node ../../scripts/typecheck.mjs --pretty -p tsconfig.json",
-        "ts:nodenext": "node ../../scripts/typecheck.mjs --pretty -p tsconfig.nodenext-check.json"
+        "ts": "tsrs --pretty -p tsconfig.json",
+        "ts:nodenext": "tsrs --pretty -p tsconfig.nodenext-check.json"
     },
     "dependencies": {
-        "@rnw-community/shared": "^3.0.5",
+        "@rnw-community/shared": "^3.3.1",
         "react-compiler-runtime": "^1.0.0"
     },
     "devDependencies": {
@@ -82,9 +82,6 @@
     "engines": {
         "node": ">=22.0.0"
     },
-    "publishConfig": {
-        "access": "public"
-    },
     "react-native-builder-bob": {
         "source": "src",
         "output": "dist",
@@ -108,7 +105,7 @@
                 "typescript",
                 {
                     "project": "tsconfig.build.json",
-                    "tsc": "../../scripts/typecheck.mjs"
+                    "tsc": "../../node_modules/.bin/tsrs"
                 }
             ]
         ]

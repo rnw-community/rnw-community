@@ -26,12 +26,12 @@ try {
 
 ## Available operators
 
--   [`filterWithException`](#filterwithexception) - works like `filter` from rxjs, but throw an error instead of ignoring the
-    value.
+- [`filterWithException`](#filterwithexception) - works like `filter` from rxjs, but throw an error instead of ignoring the
+  value.
 
--   [`rethrowException`](#rethrowexception) - will catch any error in the observable, log it with the required logger
-    function, and throw a new `RxJSFilterError` (or any custom) with custom message. If it catches `RxJSFilterError` (or any
-    custom), it will just rethrow that exception as is.
+- [`rethrowException`](#rethrowexception) - will catch any error in the observable, log it with the required logger
+  function, and throw a new `RxJSFilterError` (or any custom) with custom message. If it catches `RxJSFilterError` (or any
+  custom), it will just rethrow that exception as is.
 
 ## Usage examples
 
@@ -41,6 +41,7 @@ If the condition does not pass, will throw `RxJSFilterError` exception with pass
 
 ```typescript
 import { of } from 'rxjs';
+
 import { filterWithException } from '@rnw-community/rxjs-errors';
 
 of('C')
@@ -56,9 +57,10 @@ of('C')
 Passing a custom error factory as the third argument — a `(msg: string) => Error` function, not an error class:
 
 ```typescript
-import { filterWithException } from '@rnw-community/rxjs-errors';
 import { BadRequestException } from '@nestjs/common';
 import { of } from 'rxjs';
+
+import { filterWithException } from '@rnw-community/rxjs-errors';
 
 of('F')
     .pipe(
@@ -74,8 +76,9 @@ of('F')
 Passing a type guard:
 
 ```typescript
-import { filterWithException } from '@rnw-community/rxjs-errors';
 import { of } from 'rxjs';
+
+import { filterWithException } from '@rnw-community/rxjs-errors';
 
 const value: unknown = '';
 
@@ -83,7 +86,7 @@ const isString = (val: unknown): val is string => typeof val === 'string';
 
 of(value) // `unknown` here
     .pipe(filterWithException(isString, value => `Wanted string, but got ${typeof value}`))
-    .subscribe((value) /* `string` here */ => {
+    .subscribe(value /* `string` here */ => {
         console.log(value);
     });
 ```
@@ -92,6 +95,7 @@ You could also just pass in a message instead of a function:
 
 ```typescript
 import { of } from 'rxjs';
+
 import { filterWithException } from '@rnw-community/rxjs-errors';
 
 of('C')

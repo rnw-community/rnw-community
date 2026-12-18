@@ -4,13 +4,13 @@ Copy-paste integrations for the payment service providers (PSPs) that charge the
 package returns. Each recipe goes from the sheet to a charged token: the method data the PSP expects, the token to
 read off the `PaymentResponse`, the server call that charges it, and a sandbox checklist.
 
-| PSP | Google Pay tokenization | Apple Pay token handoff | Recipe |
-| --- | --- | --- | --- |
-| Stripe | `PAYMENT_GATEWAY`, `gateway: 'stripe'` | Stripe-issued certificate, `paymentData` exchanged for a Stripe token | [stripe.md](./stripe.md) |
-| Adyen | `PAYMENT_GATEWAY`, `gateway: 'adyen'` | Your own certificate, base64 `paymentData` in `/payments` | [adyen.md](./adyen.md) |
-| Braintree | `PAYMENT_GATEWAY`, `gateway: 'braintree'` | Braintree-issued certificate, `paymentData` exchanged for a nonce | [braintree.md](./braintree.md) |
-| Checkout.com | `PAYMENT_GATEWAY`, `gateway: 'checkoutltd'` | Checkout.com-issued certificate, `paymentData` exchanged for a token | [checkout-com.md](./checkout-com.md) |
-| None (self-decrypt) | `DIRECT`, your own public key | Your own certificate, decrypted on your server | [direct.md](./direct.md) |
+| PSP                 | Google Pay tokenization                     | Apple Pay token handoff                                               | Recipe                               |
+| ------------------- | ------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------ |
+| Stripe              | `PAYMENT_GATEWAY`, `gateway: 'stripe'`      | Stripe-issued certificate, `paymentData` exchanged for a Stripe token | [stripe.md](./stripe.md)             |
+| Adyen               | `PAYMENT_GATEWAY`, `gateway: 'adyen'`       | Your own certificate, base64 `paymentData` in `/payments`             | [adyen.md](./adyen.md)               |
+| Braintree           | `PAYMENT_GATEWAY`, `gateway: 'braintree'`   | Braintree-issued certificate, `paymentData` exchanged for a nonce     | [braintree.md](./braintree.md)       |
+| Checkout.com        | `PAYMENT_GATEWAY`, `gateway: 'checkoutltd'` | Checkout.com-issued certificate, `paymentData` exchanged for a token  | [checkout-com.md](./checkout-com.md) |
+| None (self-decrypt) | `DIRECT`, your own public key               | Your own certificate, decrypted on your server                        | [direct.md](./direct.md)             |
 
 ## How to read a recipe
 

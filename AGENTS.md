@@ -8,7 +8,7 @@ This file provides guidance to AI coding agents when working with code in this r
 
 ## Project Overview
 
-TypeScript monorepo with 22 packages providing NestJS, React, React Native, and React Native Web utilities. Uses pnpm workspaces (pnpm v11), Turbo for task orchestration, and Lerna for publishing.
+TypeScript monorepo with 22 packages providing NestJS, React, React Native, and React Native Web utilities. Uses pnpm workspaces (pnpm v12), Turbo for task orchestration, and Lerna for publishing.
 
 ## Common Commands
 
@@ -16,18 +16,22 @@ TypeScript monorepo with 22 packages providing NestJS, React, React Native, and 
 # Root-level (runs across all packages via Turbo)
 pnpm build              # Build all packages (dual ESM + CJS output to dist/)
 pnpm ts                 # Type check all packages
-pnpm lint               # per-package type-aware oxlint and ESLint
-pnpm lint:fast          # syntax-only oxlint (no type information)
-pnpm lint:oxlint        # oxlint syntax and type-aware rules
-pnpm lint:fix           # Auto-fix lint issues in every package (oxlint, then ESLint)
-pnpm lint:oxlint:generate # Regenerate .oxlintrc.json after editing eslint.config.mjs
+pnpm lint               # build, then one type-aware oxlint pass and the typed ESLint rules over packages/*/src
+pnpm lint:oxlint        # oxlint --type-aware on the tsrs-lint backend (native and JS-plugin rules)
+pnpm lint:eslint        # the typed rules oxlint cannot run (see Lint toolchain)
+pnpm lint:fix           # lint with --fix on both linters
 pnpm test               # Run all tests
 pnpm test:coverage      # Run tests with coverage
-pnpm format             # Prettier format all
+pnpm test:tooling       # Negative type/lint fixtures for the toolchain
+pnpm format             # oxfmt format all
+pnpm format:check       # oxfmt check (CI gate)
 pnpm cpd                # Copy-paste detection
 pnpm deadcode           # Find unused code (knip)
 pnpm assert:pack        # Pack-content gate: llms.txt shipped, no specs/build junk, entry targets present (needs build)
 pnpm assert:docs        # Root llms.txt/README/AGENTS/CONTRIBUTING/RELEASE/SECURITY: relative links and #anchors resolve
+
+pnpm --filter @rnw-community/docs-site docs:dev   # Serve package documentation locally
+pnpm --filter @rnw-community/docs-site docs:build # Build the site and check links
 
 # Single package (cd into package first)
 cd packages/shared
@@ -36,8 +40,9 @@ pnpm test --watch       # Watch mode
 pnpm test:coverage      # Tests with coverage
 pnpm build              # Build this package only
 pnpm ts                 # Type check this package only
-pnpm lint:fix           # Fix lint issues in this package (type-aware oxlint, then ESLint)
 ```
+
+Lint and formatting run from the repository root only (`pnpm lint`, `pnpm lint:fix`, `pnpm format`).
 
 ## Architecture
 
@@ -50,7 +55,7 @@ pnpm lint:fix           # Fix lint issues in this package (type-aware oxlint, th
 - **rxjs-errors** — RxJS error utilities
 - **react-native-payments** — Payment Request API for Apple Pay/Google Pay
 - **react-native-payments-example** — private example package: shared `src/` screens plus `apps/bare` (React Native CLI) and `apps/expo` (Expo) app targets
-- **react-native-payments-docs** — private VitePress site rendering `react-native-payments`' `readme.md` and `docs/` tree verbatim, deployed to GitHub Pages by `.github/workflows/docs.yml`
+- **docs-site** — private VitePress site rendering each published package's `readme.md` and `docs/` tree, deployed to GitHub Pages by `.github/workflows/docs.yml`
 - **react-native-collapsible-header** — Generic slot-based Reanimated header transition with provider-based scroll wiring, snap, overlay mode, and React Compiler precompiled output
 - **react-native-collapsible-header-example** — private example package: shared `src/` demo screen plus `apps/bare` and `apps/expo` app targets, its e2e suite lives in the root `e2e/tests/collapsible-header`, and it carries the readme demo-GIF recording flow
 - **react-native-screen-chrome** — Safe-area screen structure, progressive edge fades, and compound collapsible chrome
@@ -103,6 +108,9 @@ packages:
 - the package dropdown in `.github/ISSUE_TEMPLATE/bug_report.yml`
 - `knip.json`, if the package needs entry overrides
 - the root `llms.txt`, the `README.md` package tables and [Package Categories](#package-categories)
+
+The docs site picks up published packages automatically from the root `llms.txt`. Add one entry under the appropriate
+category, following the existing description and `Docs:` link format.
 
 Commitlint reads the allowed scopes from the workspace, so it needs no change.
 
@@ -161,7 +169,8 @@ Suffix patterns:
 
 Allowed pragma comments only (the scoped public-API TSDoc below is the single other exception):
 
-- `// eslint-disable-next-line <rule>` — suppressing a specific lint rule with good reason
+- `// oxlint-disable-next-line <rule>` / `// eslint-disable-next-line <rule>` — suppressing a specific lint rule with
+  good reason, using the directive of the linter that owns the rule (see [Lint toolchain](#lint-toolchain--oxlint-on-tsrs-plus-a-narrow-typed-eslint-run))
 - `/* istanbul ignore <next|else|if> -- <why> */` — **last resort** for truly unreachable branches; PREFER restructuring code to eliminate the dead branch entirely
 
 **Scoped TSDoc on the public API — the one sanctioned documentation comment.** Every EXPORTED public API declaration
@@ -286,15 +295,15 @@ A package MUST NOT re-export (`export type { X } from '@rnw-community/other'`) a
 
 **Production compiler and separate compatibility/API compilers, by design:**
 
-- `tsrs` (pinned to `0.18.0-ts7.1.0-dev.20260929`) runs all `ts` and `ts:nodenext` checks and all Node/NestJS
-  ESM/CJS JavaScript and declaration builds through `scripts/typecheck.mjs`. The launcher falls back to the native
-  reference compiler if the optional tsrs binary is unavailable (including Windows and Intel macOS); compile errors
-  never trigger fallback. Turbo forwards and hashes `TSRS_BINARY`, so a custom binary never reuses cached results.
-  React Native packages keep bob's Babel module/commonjs targets and use
-  `../../scripts/typecheck.mjs` through bob's `typescript` target's `tsc` option for declarations. It ports the
-  TypeScript 7.1 development compiler to Rust and supports legacy decorator metadata. Keep it pinned; compare fresh
-  JavaScript/declaration output and consumer types when upgrading. `scripts/profile-tooling.py` measures type checks,
-  builds and lint with process elapsed time and peak RSS.
+- `tsrs` (pinned to `0.25.0-ts7.1.0-beta`, the same version as the consumer apps) runs all `ts` and `ts:nodenext`
+  checks and all Node/NestJS ESM/CJS JavaScript and declaration builds; package scripts call the `tsrs` binary
+  directly. The package ships a binary for every supported platform and honours `TSRS_BINARY`, which Turbo forwards
+  and hashes, so a custom binary never reuses cached results. React Native packages keep bob's Babel
+  module/commonjs targets and pass `../../node_modules/.bin/tsrs` as the `typescript` target's `tsc` option for
+  declarations. It ports the TypeScript 7.1 beta compiler to Rust and supports legacy decorator metadata. Keep it
+  pinned; compare fresh JavaScript/declaration output and consumer types when upgrading. Its `tsrs-lint` binary is
+  also oxlint's type-aware lint backend: oxlint looks for `tsrs-lint` before `tsgolint`, so no wrapper is needed.
+  `scripts/profile-tooling.py` measures type checks, builds and lint with process elapsed time and peak RSS.
 - `@typescript/native` (`npm:typescript@^7`) provides the reference `tsc` binary for diagnostics, emit comparison and
   performance tests. Production build/check scripts use `tsrs`. The consumer package-manager smoke matrix runs both
   `tsrs`, native TypeScript 7 and TypeScript 5.9 against shipped declarations to preserve consumer coverage.
@@ -307,19 +316,22 @@ A package MUST NOT re-export (`export type { X } from '@rnw-community/other'`) a
 - TypeScript 6/7 removed `moduleResolution: "node"` and infer `rootDir` from the tsconfig's own directory: the root
   build tsconfigs set `"rootDir": "${configDir}/src"` so every package keeps emitting `dist/<format>/index.js`.
 
-### Formatting (Prettier)
+### Formatting (oxfmt)
 
-- Single quotes, 125 char width, 4-space indent, semicolons required, trailing commas ES5, no parens on single arrow params
+- `.oxfmtrc.json`: single quotes, 125 char width, 4-space indent, semicolons required, trailing commas ES5, no parens on
+  single arrow params; it also sorts every `package.json` (`sortPackageJson`)
+- `pnpm format` writes, `pnpm format:check` is the CI gate
 
-### Import Order (enforced by ESLint)
+### Import Order (oxfmt `sortImports`)
 
-Groups: builtin → external → `@rnw-community/*` → parent → sibling → index → type, alphabetized, newlines between groups
+Groups: builtin → external → `@rnw-community/*` → parent → sibling → index → type, alphabetized, newlines between
+groups. oxfmt applies the order on format, so no lint rule checks it
 
-### ESLint Key Rules
+### Lint Key Rules
 
 - Max function lines: 85 (blank lines/comments excluded)
 - Max statements per function: 12
-- Max params: 4 (`@typescript-eslint/max-params`)
+- Max params: 4 (`max-params`)
 - Complexity limit: 25
 - Enum members: UPPER_CASE or PascalCase
 - Class member ordering: fields → constructor → getters → setters → methods (public → protected → private)
@@ -327,48 +339,46 @@ Groups: builtin → external → `@rnw-community/*` → parent → sibling → i
 - Unused vars with `_` prefix are allowed (`argsIgnorePattern: ^_`)
 - `expect.hasAssertions()` in every test case
 
-### Lint toolchain — ESLint 10 + oxlint
+### Lint toolchain — oxlint on tsrs, plus a narrow typed ESLint run
 
-`eslint.config.mjs` is the single source of truth for every lint rule. `scripts/generate-oxlintrc.mjs` resolves the
-ESLint rules per file kind (`.ts`, `.tsx`, `.spec.ts`, `.spec.tsx`) and converts them with `@oxlint/migrate`: each supported syntax or type-aware rule
-moves to oxlint with identical options; `eslint-plugin-oxlint` then turns
-exactly those rules off in ESLint, so nothing is reported twice and nothing is dropped. Rules whose options oxlint
-rejects, or whose results diverge from ESLint on a third-party parity corpus, stay in ESLint (the
-`rulesKeptInEslint` / `pluginsKeptInEslint` maps list each reason). The generator fails if the handoff would replace
-an ESLint rule with different options. It also requires a resolved policy for every known typed counterpart in the
-installed public handoff catalog (including nursery entries for discovery only); newly unclassified counterparts
-fail config generation. See the [type-aware audit](docs/tooling-performance.md#type-aware-rule-audit).
+`pnpm lint` builds the workspace (so typed rules resolve current declarations), then runs two passes over
+`packages/*/src`, the same shape as the consumer apps:
 
-- Keep `oxlint`, `@oxlint/migrate` and `eslint-plugin-oxlint` aligned (currently pinned to `1.89.0`).
-  `sort-imports`, `no-lonely-if` and `no-div-regex` use the revalidated native implementations. The migrator skips
-  import sorting for Oxfmt users; this repository uses Prettier, so the generator copies the exact resolved
-  `sort-imports` rule into each override and validates its handoff. Typed JS-plugin rules still require ESLint because
-  oxlint's JS bridge provides no TypeScript program or ESTree-to-TypeScript maps
-- After changing `eslint.config.mjs`, run `pnpm lint:oxlint:generate` and commit `.oxlintrc.json`; CI runs
-  `pnpm lint:oxlint:check` and fails on drift
-- `pnpm lint` runs each package's `oxlint src && eslint src` through Turbo; package-level lint and fix commands
-  include type-aware oxlint too. Turbo builds workspace dependencies before typed checks and lint so both linters resolve current declarations.
-  CI builds and lints the affected packages; a root lint config change selects every lint task. Its repository-wide syntax pass needs no build outputs.
-  `pnpm lint:oxlint` explicitly checks every package with types and requires all dependencies built
-- `.oxlintrc.json` enables type-aware rules by default for local commands, staged files and editor integrations.
-  `pnpm lint:fast` selects `.oxlintrc.fast.json`, which extends it with type analysis disabled; it is only a quick
-  syntax pass and does not replace the full lint gate
-- Disable directives keep ESLint syntax (`// eslint-disable-next-line <rule>`) — oxlint honours them. ESLint's
-  unused-directive report skips oxlint-owned names (the `oxlint-handoff` processor), so those are not checked for
-  staleness. Mixed directives still report stale ESLint-owned names without autofixes that would delete native suppressions
-- Supported type-aware rules run through the pinned `oxlint-tsgolint` backend. Unsupported rules stay in ESLint,
-  including `no-unsafe-enum-assignment` and `naming-convention`; `no-unnecessary-condition` remains for diagnostic
-  position parity. Keep `projectService`:
-  the custom `@rnw-community/public-api-tsdoc` rule also needs the TypeScript program
-- Production TS/TSX enable 51 built-in typed policies: 47 native and four in ESLint.
-  `strict-boolean-expressions` stays in ESLint because native checks miss heterogeneous-enum conditions.
-  Exhaustive switches and numeric/object sort comparators are required; defensive defaults and string sorting remain allowed
-- `pnpm test:tooling` exercises negative type/lint fixtures, rule handoff, and mixed disable directives. CI runs it
-  alongside the config drift guard. See [Tooling performance](docs/tooling-performance.md) for measurements and reproduction
-- `eslint.config.mjs` loads `@rnw-community/eslint-plugin` from its built `dist`, so the turbo `lint`/`lint:fix` tasks
-  depend on `@rnw-community/eslint-plugin#build`, and `pnpm lint:oxlint:*` and the pre-commit hook run
-  `pnpm lint:plugin:build` first. Run `pnpm lint:plugin:build` before invoking `eslint` directly (editor integration
-  included) in a fresh checkout
+- **`pnpm lint:oxlint`** — `oxlint --type-aware` with the root `.oxlintrc.json`, the single source of truth for every
+  rule it runs. oxlint finds the `tsrs-lint` binary that `tsrs` installs and uses it as the type-aware backend. Rules
+  run natively wherever oxlint has a native rule that reports the same findings; the rest run as oxlint JS plugins with
+  the original ESLint implementation and options, under an alias where oxlint reserves the plugin name:
+    - `eslint-js` — ESLint core rules without a matching native rule, exported by `lint-rules/eslint-js.mjs`
+    - `ts-eslint` (`@typescript-eslint/eslint-plugin`, `member-ordering` only), `import-x-js` (`export` and
+      `no-duplicates`, with the TypeScript parser and resolver in `settings`), `react-js`, `n` and `rxjs`
+      (`@smarttools/eslint-plugin-rxjs`)
+    - One override for `**/*.ts` and `**/*.tsx` holds the common rules, a `**/*.ts` override adds the Node globals and
+      the `n`, `node` and `rxjs` rules, and a `**/*.spec.ts` override adds the Jest rules and the test exceptions
+    - Every type-aware rule oxlint supports is listed, as `off` when it is not enforced
+- **`pnpm lint:eslint`** — `eslint.config.mjs` runs only the typed rules that cannot run as an oxlint JS plugin,
+  because oxlint passes JS plugins no TypeScript program: `@rnw-community/public-api-tsdoc`,
+  `@typescript-eslint/strict-boolean-expressions` (native checks miss heterogeneous-enum conditions),
+  `@typescript-eslint/naming-convention` (enum members) and ten type-aware `rxjs` rules
+    - `pnpm lint:eslint` runs one ESLint process per package through `pnpm -r exec`, at most four at a time, and
+      forwards its arguments (`--fix`). A single repo-wide process holds every package's TypeScript program and exceeds the 2 GB
+      default V8 heap of an 8 GB CI runner; per package, each process stays under 600 MB
+- A rule runs in exactly one linter. `lint-rules/enforced-rules.json` lists every enforced rule and its severity per
+  file kind across both linters, and the options it runs with, as configured; after an intended rule change, regenerate it with
+  `node scripts/lint-rule-inventory.mjs --write`. `pnpm test:tooling` fails if the resolved rules or options differ from it, if a
+  rule is active in both linters, if a type-aware oxlint rule has no explicit policy, if any JS plugin, moved native
+  rule or typed ESLint rule stops reporting on its fixture, or if an unused disable directive is accepted
+- Each linter honours only its own directives (`respectEslintDisableDirectives: false`): suppress an oxlint rule with
+  `// oxlint-disable-next-line <rule>` using its oxlint name (`typescript/no-explicit-any`, `max-params`,
+  `eslint-js/max-statements`, `ts-eslint/member-ordering`), and an ESLint-owned rule with
+  `// eslint-disable-next-line <rule>` (`@typescript-eslint/strict-boolean-expressions`). Both linters report unused
+  directives as errors
+- Keep `oxlint` (currently `1.94.0`), `tsrs` and the JS plugins aligned with the consumer apps. After a
+  bump, run `pnpm lint` and `pnpm test:tooling`
+- `eslint.config.mjs` loads `@rnw-community/eslint-plugin` from its built `dist`; `pnpm lint` builds it, and the
+  pre-commit hook runs `pnpm lint:plugin:build` first. Run `pnpm lint:plugin:build` before invoking `eslint` directly
+  (editor integration included) in a fresh checkout
+- `scripts/profile-tooling.py` measures type checks, builds and both lint passes with elapsed time and peak RSS. See
+  [Tooling performance](docs/tooling-performance.md)
 
 ### Commit Messages (Conventional Commits, enforced by commitlint + husky)
 
@@ -436,9 +446,8 @@ React Compiler output (`react-compiler-runtime` as a runtime dependency). `'work
 consumer app's worklets plugin. The enforcement gates stay identical: `assert-esm-extensions.mjs` on `dist/module`,
 publint + attw, and `smoke:esm` — plus `assert-react-compiler-output.mjs` on both trees for packages that ship
 compiler output.
-`react-native-collapsible-header` is the reference implementation. **Exception — `react-native-screen-chrome` ships
-without compiler output**: its compiler-transformed code corrupts the Hermes heap at runtime on the current
-RN 0.86 / iOS 26 stack (bisect and evidence in #601); re-add the plugin there only after #601 resolves.
+`react-native-collapsible-header` is the reference implementation; `react-native-screen-chrome` ships compiler output
+the same way (validated in #759).
 Node/NestJS packages (no JSX, no compiler) keep the tsrs pipeline below.
 
 ## ESM Modernization Status
@@ -490,9 +499,9 @@ The monorepo uses dual ESM + CJS output. Rules:
 
 ## Mobile CI (E2E)
 
-Two workflows, `.github/workflows/ios-maestro.yml` ("iOS E2E") and `.github/workflows/android-maestro.yml` ("Android
+Two workflows, `.github/workflows/ios-e2e.yml` ("iOS E2E") and `.github/workflows/android-e2e.yml` ("Android
 E2E"), run the end-to-end suites. Each is a thin caller of the [`rnw-community/mobile-ci`](https://github.com/rnw-community/mobile-ci)
-reusable workflow of the same name, pinned to a commit SHA, with one call per platform and `test-framework: e2e`. Its
+reusable workflow for that platform, pinned to a commit SHA, with one call per platform and `test-framework: e2e`. Its
 `targets` list covers every example package (payments, collapsible-header and screen-chrome) for both the `bare` and
 `expo` app targets. To add an example package, add its targets to both workflows and its tests under `e2e/tests/`.
 Planning, building, installing the app, running the suite and uploading the artifacts all happen inside the reusable
@@ -501,22 +510,23 @@ workflows.
 - **The e2e project:** the tests live in `e2e/` at the repo root, a standalone npm project (its own `package.json` and
   `package-lock.json`, not a pnpm workspace member). `e2e/tests/<suite>/<flow>.e2e.ts` holds one test per scenario;
   `e2e/support/<suite>.ts` holds the shared steps and `e2e/support/core.ts` the common helpers. Devices come from
-  `@mobile-ci/e2e-simlock` (its `simlockDevices` provider and its Maestro-compatible `/steps`), which mobile-ci ships and
+  `@mobile-ci/e2e-simlock` (its `simlockDevices` provider and its `/steps`), which mobile-ci ships and
   installs into `e2e/node_modules` from the workflow's own tag; nothing in this repo copies it. The suites are `payments`, `collapsible-header`, `screen-chrome`,
-  `screen-chrome-harness` (the edge-fade harness) and `payments-media` (the docs-media Google Pay capture).
+  `screen-chrome-harness` (the edge-fade harness), `payments-media` (the docs-media Google Pay capture), and the readme
+  captures: `screen-chrome-media`, `screen-chrome-example-media`, `collapsible-header-media` and `screen-chrome-playground`.
 - **Devices:** every device is leased from the Mac Studio simlock farm (`simlock-url:
-https://simlock.vitaliiyehorov.dev`, secret `SIMLOCK_TOKEN`); no CI host boots a simulator or emulator. The e2e job
+  https://simlock.vitaliiyehorov.dev`, secret `SIMLOCK_TOKEN`); no CI host boots a simulator or emulator. The e2e job
   runs on `["self-hosted","linux-portable-4x8"]`. `e2e/e2e.config.ts` defines three targets, all leased under the `rnw-community-e2e` tenant: `ios` (iPhone 17 Pro,
   stills taken by the XCTest runner so they carry no Dynamic Island, like the edge-fade baselines; the payments suite
   leases a full, unslimmed simulator because the Apple Pay sheet needs PassKit), `android` (Galaxy
   Nexus, API 34 `aosp_atd` image, window/transition/animator animations off; the functional suites) and `android-gms`
   (Galaxy Nexus, API 35 `google_apis` image with Google Play services, animations off too; the pixel lanes, because ATD returns blank
   screenshots and recordings that never finalize).
-- **When they run:** on every pull request; on pushes to `master` that touch the payments or collapsible-header
-  packages, `e2e/` or the workflow itself; nightly (iOS at 03:17 UTC, Android at 03:47 UTC); and on manual dispatch.
+- **When they run:** on every pull request; on pushes to `master` that touch the payments, collapsible-header or
+  screen-chrome packages, `e2e/` or the workflow itself; nightly (iOS at 03:17 UTC, Android at 03:47 UTC); and on manual dispatch.
 - **Which suites run:** mobile-ci runs the e2e project once per CI target, and the target name minus a `-bare`/`-expo`
   suffix picks `e2e/tests/<suite>` (`payments-bare` runs `tests/payments`). On a pull request, mobile-ci runs `turbo ls
---affected` against every target's app package and runs every suite when any of them is affected. A
+  --affected` against every target's app package and runs every suite when any of them is affected. A
   documentation-only change (`*.md`, `llms*.txt`, `docs/`) runs no suite, and a change to either workflow or to `e2e/`
   runs every suite. Every other trigger runs every suite.
 - **Builds:** the `bare` targets set `buildStrategy: native`, because only an Expo app can be repacked, so they always
@@ -524,22 +534,25 @@ https://simlock.vitaliiyehorov.dev`, secret `SIMLOCK_TOKEN`); no CI host boots a
   native fingerprint, and compile otherwise. A cold native build gets `build-timeout-minutes: 120`.
 - **iOS:** builds run on the self-hosted macOS ARM64 runners (label `macos-maestro`) with the pinned Xcode.
 - **Android:** builds compile `android-abis: arm64-v8a`, because the farm emulator is arm64.
-- **Pinning and results:** every mobile-ci workflow and action is pinned to the commit SHA of a release tag (`# v4.10.0`),
+- **Pinning and results:** every mobile-ci workflow and action is pinned to the commit SHA of a release tag (`# v4.16.0`),
   and each workflow ends with a status job
-  that reports a single pass or fail. The screen-chrome targets set `tolerateTestFailures` on iOS, so their failures
-  are reported as warnings and do not fail the workflow, until the Hermes heap corruption tracked in #601 is fixed.
+  that reports a single pass or fail. Both screen-chrome targets gate the result on iOS and Android.
+- **iOS native unit check:** `.github/workflows/ios-native.yml` ("iOS Native") is a separate, path-filtered workflow
+  (`packages/react-native-payments/ios/**`, `packages/react-native-payments/native-tests/**` and itself), so it is not a
+  required check. On a `macos-maestro` runner it runs `sh native-tests/ios/run.sh` and then `--mutations` in that package,
+  which build the PassKit network filtering unit for macOS and Mac Catalyst without a simulator or Wallet.
 - **Edge-fade harness and docs media:** `pr.yml`'s `edge-fade-ios` and `edge-fade-android` jobs run
   `e2e/tests/screen-chrome-harness` (Android on `android-gms`) and upload the captures in the run's
   `e2e-<platform>-edge-fade--screen-chrome-harness` artifact (the job downloads it through the workflow's
   `e2e-artifact-prefix` output plus the target) under `edge-fade/`. The dispatch-only `docs-media.yml`
   records `e2e/tests/payments-media` on `android-gms` and publishes the `docs-media-payments` artifact.
-- **Running locally:** `cd e2e && npm ci`, then mobile-ci's `scripts/fetch-e2e-simlock.sh v4.10.0 .` (again after every
+- **Running locally:** `cd e2e && npm ci`, then mobile-ci's `scripts/fetch-e2e-simlock.sh v4.16.0 .` (again after every
   `npm ci`, which wipes it), then set `SIMLOCK_URL`, `SIMLOCK_TOKEN`, `E2E_APP_ID`, `E2E_APP_PATH` (a
   built `.app` or `.apk`) and optionally `E2E_TARGET` (a CI target name, to pick one suite), and run `npx e2e run
---target ios` (or `android`, `android-gms`). A local run needs a simlock token for the farm.
-- **Maestro:** only the manual readme demo-GIF capture flows (`packages/*-example/e2e/recording/`, the screen-chrome
-  example's `e2e/manual/`, and the `e2e/subflows/` they use) still use Maestro; they are run by hand, never in CI. The
-  `.agents/skills/maestro-e2e` skill covers them.
+  --target ios` (or `android`, `android-gms`). A local run needs a simlock token for the farm.
+- **Readme media:** the dispatch-only `docs-media.yml` also records every readme demo clip and the screen-chrome
+  playground matrix from those capture suites. `docs-media-clips` holds each GIF at its path under `packages/`; the job
+  fails on a clip too short to be real, because a recording can come back as a single frame while its test passes.
 
 ## PR Review & Merge Policy
 
@@ -569,6 +582,6 @@ All three must pass before creating a commit. Do not skip any of these checks.
 
 ## Pre-commit Hooks (Husky + lint-staged)
 
-- Auto-runs oxlint fix, ESLint fix and Prettier on staged `.ts/.tsx` files
-- Sorts `package.json` files
+- `.lintstagedrc.js`: staged `packages/*/src` `.ts/.tsx` files get type-aware oxlint `--fix`, then ESLint `--fix`;
+  every staged file then goes through oxfmt, which also sorts `package.json` files
 - Validates commit message format

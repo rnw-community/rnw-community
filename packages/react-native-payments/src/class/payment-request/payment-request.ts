@@ -1,4 +1,4 @@
-/* eslint-disable max-lines */
+/* oxlint-disable max-lines */
 import { Platform } from 'react-native';
 import uuidModule from 'react-native-uuid';
 
@@ -721,7 +721,9 @@ export class PaymentRequest {
             [SupportedNetworkEnum.Electron]: IosPKPaymentNetworksEnum.PKPaymentNetworkElectron,
             [SupportedNetworkEnum.Elo]: IosPKPaymentNetworksEnum.PKPaymentNetworkElo,
             [SupportedNetworkEnum.Girocard]: IosPKPaymentNetworksEnum.PKPaymentNetworkGirocard,
+            [SupportedNetworkEnum.Himyan]: IosPKPaymentNetworksEnum.PKPaymentNetworkHimyan,
             [SupportedNetworkEnum.Interac]: IosPKPaymentNetworksEnum.PKPaymentNetworkInterac,
+            [SupportedNetworkEnum.Jaywan]: IosPKPaymentNetworksEnum.PKPaymentNetworkJaywan,
             [SupportedNetworkEnum.Jcb]: IosPKPaymentNetworksEnum.PKPaymentNetworkJCB,
             [SupportedNetworkEnum.Mada]: IosPKPaymentNetworksEnum.PKPaymentNetworkMada,
             [SupportedNetworkEnum.Maestro]: IosPKPaymentNetworksEnum.PKPaymentNetworkMaestro,

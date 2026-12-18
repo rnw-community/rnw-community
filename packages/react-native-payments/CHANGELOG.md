@@ -3,6 +3,34 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.3.1](https://github.com/rnw-community/rnw-community/compare/v3.3.0...v3.3.1) (2026-12-18)
+
+**Note:** Version bump only for package @rnw-community/react-native-payments
+
+
+
+
+
+## [3.2.2](https://github.com/rnw-community/rnw-community/compare/v3.2.1...v3.2.2) (2026-12-17)
+
+**Note:** Version bump only for package @rnw-community/react-native-payments
+
+## [3.2.1](https://github.com/rnw-community/rnw-community/compare/v3.2.0...v3.2.1) (2026-12-17)
+
+### Bug Fixes
+
+- **react-native-payments:** fall back to the billing contact name for iOS payerName ([#763](https://github.com/rnw-community/rnw-community/issues/763)) ([1e6e4ac](https://github.com/rnw-community/rnw-community/commit/1e6e4ac5ef00c4efb0b5c344a24d1dc35e9ef139)), closes [#762](https://github.com/rnw-community/rnw-community/issues/762)
+
+# [3.2.0](https://github.com/rnw-community/rnw-community/compare/v3.1.1...v3.2.0) (2026-12-16)
+
+### Features
+
+- **react-native-payments:** add Jaywan and Himyan (deploy native before JS) ([#760](https://github.com/rnw-community/rnw-community/issues/760)) ([b3b8bac](https://github.com/rnw-community/rnw-community/commit/b3b8bac7b3715c40d12fe78ddf86388c07b05bf9))
+
+## [3.0.9](https://github.com/rnw-community/rnw-community/compare/v3.0.8...v3.0.9) (2026-11-04)
+
+**Note:** Version bump only for package @rnw-community/react-native-payments
+
 ## [3.0.7](https://github.com/rnw-community/rnw-community/compare/v3.0.6...v3.0.7) (2026-11-03)
 
 **Note:** Version bump only for package @rnw-community/react-native-payments

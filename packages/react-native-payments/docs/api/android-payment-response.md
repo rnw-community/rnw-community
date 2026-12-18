@@ -8,10 +8,10 @@ platform response type or read the Google Pay token via `details.androidPayToken
 
 ## How
 
-| Member | Signature | Notes |
-| --- | --- | --- |
-| `AndroidPaymentResponse` | `class extends PaymentResponse` | Parsed from the Google Pay JSON payload. Consumers do not construct it directly — it comes back from `show()`. |
-| `AndroidPaymentResponse.details.androidPayToken` | `AndroidPaymentMethodToken` | The Google Pay token exposed on the response — see [api/android-payment-method-token.md](./android-payment-method-token.md). |
+| Member                                           | Signature                       | Notes                                                                                                                        |
+| ------------------------------------------------ | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `AndroidPaymentResponse`                         | `class extends PaymentResponse` | Parsed from the Google Pay JSON payload. Consumers do not construct it directly — it comes back from `show()`.               |
+| `AndroidPaymentResponse.details.androidPayToken` | `AndroidPaymentMethodToken`     | The Google Pay token exposed on the response — see [api/android-payment-method-token.md](./android-payment-method-token.md). |
 
 ## Example
 

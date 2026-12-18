@@ -5,14 +5,14 @@ wallet tokens directly in one Checkout API `/payments` request, so there is no s
 
 ## Values
 
-| Value | Where | Source | Verified |
-| --- | --- | --- | --- |
-| `gateway: 'adyen'` | `gatewayConfig` | [Google Pay tutorial — Adyen row](https://developers.google.com/pay/api/android/guides/tutorial#tokenization), [Adyen — Google Pay](https://docs.adyen.com/payment-methods/google-pay/) | 2026-10-16 |
-| `gatewayMerchantId`: your Adyen merchant account name (or company account name) | `gatewayConfig` | [Adyen — Google Pay](https://docs.adyen.com/payment-methods/google-pay/) | 2026-10-16 |
-| Merchant ID with your **own** Apple Pay certificate, CSR downloaded from the Customer Area | `merchantIdentifier` | [Adyen — Apple Pay certificate (iOS)](https://docs.adyen.com/payment-methods/apple-pay/apple-pay-certificate/ios) | 2026-10-16 |
-| `POST https://checkout-test.adyen.com/v72/payments`, `X-API-Key` header | backend | [Adyen Checkout API reference](https://docs.adyen.com/api-explorer/Checkout/latest/overview) | 2026-10-16 |
-| `paymentMethod: { type: 'googlepay', googlePayToken }` | backend | [Adyen — Google Pay API-only](https://docs.adyen.com/payment-methods/google-pay/api-only/) | 2026-10-16 |
-| `paymentMethod: { type: 'applepay', applePayToken }`, `applePayToken` = base64 of the stringified `paymentData` | backend | [Adyen — Apple Pay API-only](https://docs.adyen.com/payment-methods/apple-pay/api-only/) | 2026-10-16 |
+| Value                                                                                                           | Where                | Source                                                                                                                                                                                  | Verified   |
+| --------------------------------------------------------------------------------------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `gateway: 'adyen'`                                                                                              | `gatewayConfig`      | [Google Pay tutorial — Adyen row](https://developers.google.com/pay/api/android/guides/tutorial#tokenization), [Adyen — Google Pay](https://docs.adyen.com/payment-methods/google-pay/) | 2026-10-16 |
+| `gatewayMerchantId`: your Adyen merchant account name (or company account name)                                 | `gatewayConfig`      | [Adyen — Google Pay](https://docs.adyen.com/payment-methods/google-pay/)                                                                                                                | 2026-10-16 |
+| Merchant ID with your **own** Apple Pay certificate, CSR downloaded from the Customer Area                      | `merchantIdentifier` | [Adyen — Apple Pay certificate (iOS)](https://docs.adyen.com/payment-methods/apple-pay/apple-pay-certificate/ios)                                                                       | 2026-10-16 |
+| `POST https://checkout-test.adyen.com/v72/payments`, `X-API-Key` header                                         | backend              | [Adyen Checkout API reference](https://docs.adyen.com/api-explorer/Checkout/latest/overview)                                                                                            | 2026-10-16 |
+| `paymentMethod: { type: 'googlepay', googlePayToken }`                                                          | backend              | [Adyen — Google Pay API-only](https://docs.adyen.com/payment-methods/google-pay/api-only/)                                                                                              | 2026-10-16 |
+| `paymentMethod: { type: 'applepay', applePayToken }`, `applePayToken` = base64 of the stringified `paymentData` | backend              | [Adyen — Apple Pay API-only](https://docs.adyen.com/payment-methods/apple-pay/api-only/)                                                                                                | 2026-10-16 |
 
 The Google Pay API-only page requires Checkout API v67 or later; v72 is the latest version listed in the API
 reference on the verification date.

@@ -6,13 +6,14 @@ Get error message text type-safely in catch blocks, or return fallback message. 
 ## Example
 
 ### RxJS
+
 ```ts
 catchError((error: unknown) => [errorAction(getErrorMessage(error, 'fallback message'))]);
 ```
 
 ### Plain JS
+
 ```ts
 try {...}
 catch(error: unknown) { console.log(getErrorMessage(error)); }
 ```
-

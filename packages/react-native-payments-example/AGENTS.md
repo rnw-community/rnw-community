@@ -29,9 +29,6 @@ apps/
   expo/                          — @rnw-community/react-native-payments-example-expo (Expo)
     index.js, app.json, babel.config.js, metro.config.js, assets/
 e2e/
-  recording/                     — android_sheet_capture.yaml, a manual Maestro capture superseded by the root
-                                   e2e/tests/payments-media test that docs-media.yml runs
-  subflows/                      — Maestro steps that capture flow includes via `runFlow`, never run standalone
   readme.md                      — test inventory, APP_ID table per target/platform, and the two documented
                                    E2E coverage gaps (iOS PassKit sheet sandboxes the app's own accessibility
                                    tree while presented; native-sheet-driven completion is out of reach on a
@@ -83,7 +80,7 @@ published.
   flow-state/can-make-status labels, never native dialogs directly — except the iOS branches, which briefly assert
   against the PassKit sheet's own accessibility tree (`dismissIosSheet`) purely to dismiss it, since iOS blocks UI-test
   tooling from querying the app's own tree while that sheet is presented.
-- `.github/workflows/ios-maestro.yml` ("iOS E2E") and `android-maestro.yml` ("Android E2E") at the repo root run this
+- `.github/workflows/ios-e2e.yml` ("iOS E2E") and `android-e2e.yml` ("Android E2E") at the repo root run this
   suite per target (`payments-bare`/`payments-expo`) on devices leased from the simlock farm, gated by a
   turbo-`--affected` check against every target's app workspace. iOS leases a full, unslimmed simulator (PassKit);
   Android runs on the API 34 `aosp_atd` image, which has no Google Play services. See the root `AGENTS.md`
@@ -92,8 +89,8 @@ published.
 ## Commands
 
 Target scripts live on this package and delegate to the nested workspaces: `ios:bare`, `android:bare`, `start:bare`,
-`ios:expo`, `android:expo`, `start:expo`, `prebuild:expo`. `ts`, `lint`, `lint:fix` and `format` cover `src` only.
-The e2e tests run from the repo root `e2e/` project (`cd e2e && npm ci`, then mobile-ci's `fetch-e2e-simlock.sh v4.10.0 .` for the device provider, then `npx e2e run --target ios|android` with
+`ios:expo`, `android:expo`, `start:expo`, `prebuild:expo`. `ts` covers `src` only; the root `pnpm lint` and `pnpm format` cover `src` too.
+The e2e tests run from the repo root `e2e/` project (`cd e2e && npm ci`, then mobile-ci's `fetch-e2e-simlock.sh v4.16.0 .` for the device provider, then `npx e2e run --target ios|android` with
 `SIMLOCK_URL`, `SIMLOCK_TOKEN`, `E2E_APP_ID`, `E2E_APP_PATH` and `E2E_TARGET=payments-bare` set) against a built
 `.app`/`.apk`; see `e2e/readme.md`.
 

@@ -217,7 +217,9 @@ describe('PaymentResponse', () => {
             jest.mocked(NativePayments.complete).mockResolvedValueOnce(undefined);
             await paymentResponse.complete(PaymentComplete.SUCCESS);
 
-            await expect(paymentResponse.retry()).rejects.toStrictEqual(new DOMException(PaymentsErrorEnum.InvalidStateError));
+            await expect(paymentResponse.retry()).rejects.toStrictEqual(
+                new DOMException(PaymentsErrorEnum.InvalidStateError)
+            );
             expect(retryMock).not.toHaveBeenCalled();
         });
 
@@ -229,7 +231,9 @@ describe('PaymentResponse', () => {
             retryMock.mockResolvedValueOnce(undefined);
             await paymentResponse.retry();
 
-            await expect(paymentResponse.retry()).rejects.toStrictEqual(new DOMException(PaymentsErrorEnum.InvalidStateError));
+            await expect(paymentResponse.retry()).rejects.toStrictEqual(
+                new DOMException(PaymentsErrorEnum.InvalidStateError)
+            );
             expect(retryMock).toHaveBeenCalledTimes(1);
         });
 
@@ -299,7 +303,12 @@ describe('PaymentResponse', () => {
         it('should round-trip through JSON.stringify', () => {
             expect.hasAssertions();
 
-            const paymentResponse = new PaymentResponse('testRequestId', 'testMethodName', mockDetailsWithPayerFields, 'express');
+            const paymentResponse = new PaymentResponse(
+                'testRequestId',
+                'testMethodName',
+                mockDetailsWithPayerFields,
+                'express'
+            );
 
             expect(JSON.parse(JSON.stringify(paymentResponse))).toStrictEqual(paymentResponse.toJSON());
         });

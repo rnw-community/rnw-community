@@ -3,7 +3,7 @@
 The CI end-to-end tests exercise `@rnw-community/react-native-collapsible-header` through the shared demo screen. They
 live in the repo root [`e2e/`](../../../e2e) project, under
 [`e2e/tests/collapsible-header/`](../../../e2e/tests/collapsible-header), one `<flow>.e2e.ts` per scenario, with the
-shared steps (the former Maestro subflows) in
+shared steps in
 [`e2e/support/collapsible-header.ts`](../../../e2e/support/collapsible-header.ts). The iOS E2E and Android E2E workflows
 run them on devices leased from the simlock farm; no CI host boots a simulator or emulator.
 
@@ -12,7 +12,7 @@ run them on devices leased from the simlock farm; no CI host boots a simulator o
 ```bash
 cd e2e && npm ci
 # @mobile-ci/e2e-simlock ships in mobile-ci, not on npm: install it from the tag the workflows pin, after every npm ci.
-curl -fsSL https://raw.githubusercontent.com/rnw-community/mobile-ci/v4.10.0/scripts/fetch-e2e-simlock.sh | bash -s v4.10.0 .
+curl -fsSL https://raw.githubusercontent.com/rnw-community/mobile-ci/v4.16.0/scripts/fetch-e2e-simlock.sh | bash /dev/stdin v4.16.0 .
 SIMLOCK_URL=https://simlock.vitaliiyehorov.dev SIMLOCK_TOKEN=<token> E2E_TARGET=collapsible-header-expo \
   E2E_APP_ID=<appId> E2E_APP_PATH=<built .app or .apk> npx e2e run --target ios   # or android
 ```
@@ -45,16 +45,11 @@ app first (`ios:expo`/`ios:bare`/`android:expo`/`android:bare`). A local run nee
 - `settings_freeze_preserves_collapsed_state.e2e.ts` — the freeze case on the settings screen: collapse, open an item
   (Details), return, and assert the small title is still the visible one.
 
-## Manual Maestro capture flows
+## Readme clips
 
-This package's own `e2e/` keeps only manual Maestro tooling, never run in CI:
-
-- `recording/demo_capture.yaml` and `recording/settings_capture.yaml` — not assertion flows; they drive the
-  collapse/expand/overscroll gestures between `startRecording`/`stopRecording` to produce the readme demo videos
-  (convert with ffmpeg to `packages/react-native-collapsible-header/docs/collapsible-header-demo.gif`).
-- `subflows/launch_header_demo.yaml` (launch + first-frame wait) and `subflows/collapse_header.yaml` (drive a screen to
-  the collapsed endpoint, parameterized by the `COLLAPSED_ID` the caller waits for) — included by the capture flows via
-  `runFlow`, never run standalone.
+`e2e/tests/collapsible-header-media` records the readme demo clips, driving the collapse/expand/overscroll gestures
+around `recordClip`. Dispatch `docs-media.yml`; its `docs-media-clips` artifact holds each GIF at its path under
+`packages/`, ready to copy over `packages/react-native-collapsible-header/docs/`.
 
 ## Waits are liveness bounds, not performance budgets
 

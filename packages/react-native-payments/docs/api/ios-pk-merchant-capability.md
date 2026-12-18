@@ -8,13 +8,13 @@ merchant configuration.
 
 ## How
 
-| Member | Meaning | Accepted by this package's native bridge? |
-| --- | --- | --- |
-| `PKMerchantCapability3DS` | Supports 3-D Secure. | Yes |
-| `PKMerchantCapabilityCredit` | Supports credit cards. | Yes |
-| `PKMerchantCapabilityDebit` | Supports debit cards. | Yes |
-| `PKMerchantCapabilityEMV` | Supports the EMV payment protocol — per Apple's guidance, only relevant for China UnionPay transactions; use `PKMerchantCapability3DS` for other networks. | Yes |
-| `PKMerchantCapabilityInstantFundsOut` | Supports Instant Funds Out **disbursements** (`PKDisbursementRequest`), not ordinary purchase payments. | **No — see Pitfalls.** |
+| Member                                | Meaning                                                                                                                                                    | Accepted by this package's native bridge? |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `PKMerchantCapability3DS`             | Supports 3-D Secure.                                                                                                                                       | Yes                                       |
+| `PKMerchantCapabilityCredit`          | Supports credit cards.                                                                                                                                     | Yes                                       |
+| `PKMerchantCapabilityDebit`           | Supports debit cards.                                                                                                                                      | Yes                                       |
+| `PKMerchantCapabilityEMV`             | Supports the EMV payment protocol — per Apple's guidance, only relevant for China UnionPay transactions; use `PKMerchantCapability3DS` for other networks. | Yes                                       |
+| `PKMerchantCapabilityInstantFundsOut` | Supports Instant Funds Out **disbursements** (`PKDisbursementRequest`), not ordinary purchase payments.                                                    | **No — see Pitfalls.**                    |
 
 `merchantCapabilities` defaults to `PKMerchantCapability3DS`, `PKMerchantCapabilityDebit` and
 `PKMerchantCapabilityCredit` when omitted from

@@ -1,3 +1,5 @@
+import { isDefined } from '@rnw-community/shared';
+
 import { SCREEN_CHROME_DEFAULT_CONFIG } from '../../constant/screen-chrome-default-config.constant';
 
 import type { ScreenChromeMaskStopInterface } from '../../edge-fade/screen-chrome-mask-stop.interface';
@@ -29,6 +31,18 @@ export const mergeScreenChromeConfig = (
             ...overrides.colors?.dark,
         },
     },
+    fallbackColors: isDefined(SCREEN_CHROME_DEFAULT_CONFIG.fallbackColors)
+        ? {
+              light: {
+                  ...SCREEN_CHROME_DEFAULT_CONFIG.fallbackColors.light,
+                  ...overrides.fallbackColors?.light,
+              },
+              dark: {
+                  ...SCREEN_CHROME_DEFAULT_CONFIG.fallbackColors.dark,
+                  ...overrides.fallbackColors?.dark,
+              },
+          }
+        : void 0,
     maskStops: {
         top: mergeMaskStops(SCREEN_CHROME_DEFAULT_CONFIG.maskStops.top, overrides.maskStops?.top),
         bottom: mergeMaskStops(SCREEN_CHROME_DEFAULT_CONFIG.maskStops.bottom, overrides.maskStops?.bottom),

@@ -1,22 +1,31 @@
 {
     "name": "@rnw-community/platform",
-    "version": "3.0.5",
+    "version": "3.3.1",
+    "gitHead": "4fd24bd92936d1793f8f7ff08d6420fce4f211d9",
     "description": "React native web platform utils and helpers",
     "keywords": [
-        "platform utils",
         "platform helpers",
+        "platform utils",
         "react",
-        "react-native",
         "react native",
+        "react-native",
         "react-native-web"
     ],
+    "license": "MIT",
     "repository": {
         "type": "git",
         "url": "https://github.com/rnw-community/rnw-community.git",
         "directory": "packages/platform"
     },
-    "license": "MIT",
+    "files": [
+        "dist/**/*",
+        "llms.txt",
+        "!dist/**/*.tsbuildinfo"
+    ],
     "sideEffects": false,
+    "main": "dist/cjs/index.js",
+    "module": "dist/esm/index.js",
+    "types": "dist/esm/index.d.ts",
     "exports": {
         ".": {
             "import": {
@@ -29,27 +38,19 @@
             }
         }
     },
-    "main": "dist/cjs/index.js",
-    "module": "dist/esm/index.js",
-    "types": "dist/esm/index.d.ts",
-    "files": [
-        "dist/**/*",
-        "llms.txt",
-        "!dist/**/*.tsbuildinfo"
-    ],
+    "publishConfig": {
+        "access": "public"
+    },
     "scripts": {
         "build": "pnpm run build:esm && pnpm run build:cjs && node ../../scripts/rewrite-esm-extensions.mjs ./dist/esm && node ../../scripts/assert-esm-extensions.mjs ./dist/esm && rm -rf ./dist/*/*.tsbuildinfo && echo '{\"type\":\"module\"}' > dist/esm/package.json && echo '{\"type\":\"commonjs\"}' > dist/cjs/package.json",
-        "build:cjs": "node ../../scripts/typecheck.mjs --pretty -p tsconfig.build-cjs.json",
-        "build:esm": "node ../../scripts/typecheck.mjs --pretty -p tsconfig.build-esm.json",
+        "build:cjs": "tsrs --pretty -p tsconfig.build-cjs.json",
+        "build:esm": "tsrs --pretty -p tsconfig.build-esm.json",
         "clear": "rm -rf coverage && rm -rf dist && rm -f *.tsbuildinfo",
         "clear:deps": "rm -rf ./node_modules && rm -rf ./dist",
-        "format": "prettier --write \"./src/**/*.{ts,tsx}\"",
-        "lint": "oxlint src && eslint src",
-        "lint:fix": "oxlint --fix src && eslint --fix src",
         "test": "jest",
         "test:coverage": "jest --coverage",
-        "ts": "node ../../scripts/typecheck.mjs --pretty -p tsconfig.json",
-        "ts:nodenext": "node ../../scripts/typecheck.mjs --pretty -p tsconfig.nodenext-check.json"
+        "ts": "tsrs --pretty -p tsconfig.json",
+        "ts:nodenext": "tsrs --pretty -p tsconfig.nodenext-check.json"
     },
     "devDependencies": {
         "@react-native/babel-preset": "0.88.0",
@@ -65,9 +66,5 @@
     },
     "engines": {
         "node": ">=22.0.0"
-    },
-    "publishConfig": {
-        "access": "public"
-    },
-    "gitHead": "4fd24bd92936d1793f8f7ff08d6420fce4f211d9"
+    }
 }

@@ -9,7 +9,6 @@ Check if variable is a `Promise` instance and narrows its type to the `Promise<T
 ```ts
 import { isPromise, isNumber } from '@rnw-community/shared';
 
-
 export const processInput = (input: unknown): Promise<boolean> | number => {
     if (isPromise(input)) {
         return input.then(() => true);

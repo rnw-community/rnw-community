@@ -5,13 +5,13 @@ yourself. Only for merchants with their own PCI DSS scope — every PSP recipe i
 
 ## Values
 
-| Value | Where | Source | Verified |
-| --- | --- | --- | --- |
-| `directConfig: { protocolVersion: 'ECv2', publicKey }` (Google Pay `DIRECT` tokenization) | `directConfig` | [Google Pay — `DIRECT` parameters](https://developers.google.com/pay/api/android/reference/request-objects#direct) | 2026-10-16 |
-| `publicKey`: base64 elliptic-curve public key, uncompressed point format, registered in the Google Pay & Wallet Console, rotated yearly | `directConfig` | [Google Pay — payment data cryptography](https://developers.google.com/pay/api/android/guides/resources/payment-data-cryptography) | 2026-10-16 |
-| Eligibility: PCI DSS certification by a Qualified Security Assessor; not available to third-party gateways and processors | Google Pay | [Google Pay — `DIRECT` parameters](https://developers.google.com/pay/api/android/reference/request-objects#direct) | 2026-10-16 |
-| `PaymentMethodTokenRecipient` (Tink), `recipientId("merchant:<your merchant id>")`, `INSTANCE_TEST` / `INSTANCE_PRODUCTION` signing keys | backend | [Google Pay — payment data cryptography](https://developers.google.com/pay/api/android/guides/resources/payment-data-cryptography) | 2026-10-16 |
-| Apple Pay `paymentData`: `version` `EC_v1` or `RSA_v1`, `header.ephemeralPublicKey` (EC) / `wrappedKey` (RSA), `publicKeyHash`, `transactionId` | backend | [Apple — payment token format reference](https://developer.apple.com/documentation/passkit/payment-token-format-reference) | 2026-10-16 |
+| Value                                                                                                                                           | Where          | Source                                                                                                                             | Verified   |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `directConfig: { protocolVersion: 'ECv2', publicKey }` (Google Pay `DIRECT` tokenization)                                                       | `directConfig` | [Google Pay — `DIRECT` parameters](https://developers.google.com/pay/api/android/reference/request-objects#direct)                 | 2026-10-16 |
+| `publicKey`: base64 elliptic-curve public key, uncompressed point format, registered in the Google Pay & Wallet Console, rotated yearly         | `directConfig` | [Google Pay — payment data cryptography](https://developers.google.com/pay/api/android/guides/resources/payment-data-cryptography) | 2026-10-16 |
+| Eligibility: PCI DSS certification by a Qualified Security Assessor; not available to third-party gateways and processors                       | Google Pay     | [Google Pay — `DIRECT` parameters](https://developers.google.com/pay/api/android/reference/request-objects#direct)                 | 2026-10-16 |
+| `PaymentMethodTokenRecipient` (Tink), `recipientId("merchant:<your merchant id>")`, `INSTANCE_TEST` / `INSTANCE_PRODUCTION` signing keys        | backend        | [Google Pay — payment data cryptography](https://developers.google.com/pay/api/android/guides/resources/payment-data-cryptography) | 2026-10-16 |
+| Apple Pay `paymentData`: `version` `EC_v1` or `RSA_v1`, `header.ephemeralPublicKey` (EC) / `wrappedKey` (RSA), `publicKeyHash`, `transactionId` | backend        | [Apple — payment token format reference](https://developer.apple.com/documentation/passkit/payment-token-format-reference)         | 2026-10-16 |
 
 ## 1. Account setup
 

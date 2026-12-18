@@ -1440,6 +1440,22 @@ describe('PaymentRequest', () => {
             Platform.OS = 'ios';
         });
 
+        it('serializes Himyan and Jaywan alongside existing Apple Pay networks in request order', async () => {
+            expect.hasAssertions();
+
+            const supportedNetworks = [SupportedNetworkEnum.Himyan, SupportedNetworkEnum.Visa, SupportedNetworkEnum.Jaywan];
+            const data = await getSerializedIosMethodData({
+                ...iosMethodData,
+                data: { ...iosMethodData.data, supportedNetworks },
+            });
+
+            expect(data.supportedNetworks).toStrictEqual([
+                'PKPaymentNetworkHimyan',
+                'PKPaymentNetworkVisa',
+                'PKPaymentNetworkJaywan',
+            ]);
+        });
+
         it('should initialize with the correct id', () => {
             expect.assertions(2);
 

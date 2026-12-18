@@ -15,6 +15,7 @@ const ENABLED_META_DATA_NAME = 'com.google.android.gms.wallet.api.enabled';
 const ENVIRONMENT_META_DATA_NAME = 'com.google.android.gms.wallet.api.environment';
 const SUPPORTED_NETWORKS_META_DATA_NAME = 'com.rnw-community.react-native-payments.supported-networks';
 
+// oxlint-disable-next-line id-length -- AndroidManifest attributes live under the $ key
 type MetaDataItem = { $: { 'android:name': string; 'android:value': string } };
 
 const createConfig = (metaData: MetaDataItem[] = []) => ({
@@ -24,7 +25,7 @@ const createConfig = (metaData: MetaDataItem[] = []) => ({
         manifest: {
             application: [
                 {
-                    // eslint-disable-next-line id-length
+                    // oxlint-disable-next-line id-length
                     $: { 'android:name': '.MainApplication' },
                     'meta-data': metaData,
                 },
@@ -80,13 +81,13 @@ describe('withGooglePay', () => {
     });
 
     it('should default supportedNetworks meta-data to every supported network', () => {
-        expect.assertions(1);
+        expect.hasAssertions();
 
         const metaData = runPlugin({ merchantIdentifier: 'merchant.com.example' });
+        const networks = findMetaDataValue(metaData, SUPPORTED_NETWORKS_META_DATA_NAME);
 
-        expect(findMetaDataValue(metaData, SUPPORTED_NETWORKS_META_DATA_NAME)).toBe(
-            Object.values(SupportedNetworkEnum).join(',')
-        );
+        expect(networks).toBe(Object.values(SupportedNetworkEnum).join(','));
+        expect(networks?.split(',')).toEqual(expect.arrayContaining(['himyan', 'jaywan']));
     });
 
     it('should use the provided supportedNetworks', () => {
@@ -103,7 +104,7 @@ describe('withGooglePay', () => {
     it('should not duplicate the wallet enabled meta-data when it already exists', () => {
         expect.assertions(1);
 
-        // eslint-disable-next-line id-length
+        // oxlint-disable-next-line id-length
         const existing = [{ $: { 'android:name': ENABLED_META_DATA_NAME, 'android:value': 'true' } }];
 
         const metaData = runPlugin({ merchantIdentifier: 'merchant.com.example' }, existing);

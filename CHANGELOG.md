@@ -3,6 +3,80 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.3.1](https://github.com/rnw-community/rnw-community/compare/v3.3.0...v3.3.1) (2026-12-18)
+
+**Note:** Version bump only for package rnw-community
+
+
+
+
+
+# [3.3.0](https://github.com/rnw-community/rnw-community/compare/v3.2.4...v3.3.0) (2026-12-17)
+
+### Features
+
+- **react-native-screen-chrome:** ship React Compiler output ([#768](https://github.com/rnw-community/rnw-community/issues/768)) ([d1798fe](https://github.com/rnw-community/rnw-community/commit/d1798fed6061fbfd91f862e1d50d7b40ab606091)), closes [#759](https://github.com/rnw-community/rnw-community/issues/759)
+
+## [3.2.4](https://github.com/rnw-community/rnw-community/compare/v3.2.3...v3.2.4) (2026-12-17)
+
+**Note:** Version bump only for package rnw-community
+
+## [3.2.3](https://github.com/rnw-community/rnw-community/compare/v3.2.2...v3.2.3) (2026-12-17)
+
+### Bug Fixes
+
+- **react-native-payments-example:** add the Apple Pay entitlement and gate the bare app on the doctor ([#765](https://github.com/rnw-community/rnw-community/issues/765)) ([d3fe45e](https://github.com/rnw-community/rnw-community/commit/d3fe45e52b2b8f0540e20a3132ab493af830b464)), closes [#473](https://github.com/rnw-community/rnw-community/issues/473)
+
+## [3.2.2](https://github.com/rnw-community/rnw-community/compare/v3.2.1...v3.2.2) (2026-12-17)
+
+**Note:** Version bump only for package rnw-community
+
+## [3.2.1](https://github.com/rnw-community/rnw-community/compare/v3.2.0...v3.2.1) (2026-12-17)
+
+### Bug Fixes
+
+- **react-native-payments:** fall back to the billing contact name for iOS payerName ([#763](https://github.com/rnw-community/rnw-community/issues/763)) ([1e6e4ac](https://github.com/rnw-community/rnw-community/commit/1e6e4ac5ef00c4efb0b5c344a24d1dc35e9ef139)), closes [#762](https://github.com/rnw-community/rnw-community/issues/762)
+
+# [3.2.0](https://github.com/rnw-community/rnw-community/compare/v3.1.1...v3.2.0) (2026-12-16)
+
+### Features
+
+- **react-native-payments:** add Jaywan and Himyan (deploy native before JS) ([#760](https://github.com/rnw-community/rnw-community/issues/760)) ([b3b8bac](https://github.com/rnw-community/rnw-community/commit/b3b8bac7b3715c40d12fe78ddf86388c07b05bf9))
+
+## [3.1.1](https://github.com/rnw-community/rnw-community/compare/v3.1.0...v3.1.1) (2026-12-16)
+
+### Bug Fixes
+
+- **react-native-screen-chrome:** reduce web blur cascade layers for WebKit responsiveness ([#758](https://github.com/rnw-community/rnw-community/issues/758)) ([58745a4](https://github.com/rnw-community/rnw-community/commit/58745a4345c31b88525c7862fdd5fb3c2f8a3b6e))
+
+# [3.1.0](https://github.com/rnw-community/rnw-community/compare/v3.0.12...v3.1.0) (2026-12-15)
+
+### Bug Fixes
+
+- move the e2e agent-device to 0.21.43 for the simlock 0.9.0 farm ([#756](https://github.com/rnw-community/rnw-community/issues/756)) ([5401023](https://github.com/rnw-community/rnw-community/commit/54010236404a2e5a17c429b84a3ed45518926a81))
+
+### Features
+
+- **react-native-screen-chrome:** true progressive edge blur on iOS, Android and web ([#757](https://github.com/rnw-community/rnw-community/issues/757)) ([b8aa249](https://github.com/rnw-community/rnw-community/commit/b8aa24968d386b296149d15071ac98aeee5f7cd9))
+
+## [3.0.12](https://github.com/rnw-community/rnw-community/compare/v3.0.11...v3.0.12) (2026-11-05)
+
+### Performance Improvements
+
+- cut CI downloads from partial pnpm stores and full-blob checkouts ([#748](https://github.com/rnw-community/rnw-community/issues/748)) ([484bf88](https://github.com/rnw-community/rnw-community/commit/484bf88b60cc40c38821ce180b584c74082de0ff))
+
+## [3.0.11](https://github.com/rnw-community/rnw-community/compare/v3.0.10...v3.0.11) (2026-11-05)
+
+**Note:** Version bump only for package rnw-community
+
+## [3.0.10](https://github.com/rnw-community/rnw-community/compare/v3.0.9...v3.0.10) (2026-11-04)
+
+**Note:** Version bump only for package rnw-community
+
+## [3.0.9](https://github.com/rnw-community/rnw-community/compare/v3.0.8...v3.0.9) (2026-11-04)
+
+**Note:** Version bump only for package rnw-community
+
 ## [3.0.8](https://github.com/rnw-community/rnw-community/compare/v3.0.7...v3.0.8) (2026-11-04)
 
 **Note:** Version bump only for package rnw-community

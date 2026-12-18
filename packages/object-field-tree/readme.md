@@ -70,15 +70,16 @@ Return type of `combine` called with 5 collections: `Record<keyof T1, CombineRet
 You need to understand how [TS converts enums](https://www.typescriptlang.org/docs/handbook/enums.html) into JS.
 
 ```ts
-import { combine } from '@rnw-community/object-field-tree';
 import { View } from 'react-native';
+
+import { combine } from '@rnw-community/object-field-tree';
 
 import { WidgetStyles } from './widget.styles';
 
 enum ScienceEnum {
-    'Mathematics' = 'Mathematics Science',
-    'Physics' = 'Physics Science',
-    'Chemistry' = 'Chemistry Science',
+    Mathematics = 'Mathematics Science',
+    Physics = 'Physics Science',
+    Chemistry = 'Chemistry Science',
 }
 
 const complexityObject = {
@@ -107,14 +108,15 @@ With this approach you can create a strictly configurable building framework of 
 easy usage and IDE autocompletion.
 
 ```tsx
-import { combine } from '@rnw-community/object-field-tree';
 import { View } from 'react-native';
+
+import { combine } from '@rnw-community/object-field-tree';
 
 import { WidgetStyles } from './widget.styles';
 
 enum WidgetHeightEnum {
-    'Small' = 'Small',
-    'Medium' = 'Medium',
+    Small = 'Small',
+    Medium = 'Medium',
 }
 
 const widgetWidthMap = {

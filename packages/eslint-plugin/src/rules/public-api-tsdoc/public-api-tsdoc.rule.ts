@@ -22,7 +22,10 @@ type EntityNode =
     | TSESTree.TSTypeAliasDeclaration
     | TSESTree.VariableDeclarator;
 type TypeMemberNode =
-    TSESTree.TSEnumMember | TSESTree.TSIndexSignature | TSESTree.TSMethodSignature | TSESTree.TSPropertySignature;
+    | TSESTree.TSEnumMember
+    | TSESTree.TSIndexSignature
+    | TSESTree.TSMethodSignature
+    | TSESTree.TSPropertySignature;
 type VisibilityType = 'exported' | 'internal' | 'referenced';
 
 const ENTITY_SELECTOR = [
@@ -76,7 +79,7 @@ export const publicApiTsDocRule = createRule({
         schema: [],
     },
     defaultOptions: [],
-    // eslint-disable-next-line max-lines-per-function, max-statements
+    // oxlint-disable-next-line max-lines-per-function, eslint-js/max-statements
     create(context) {
         const services = ESLintUtils.getParserServices(context);
         const { sourceCode } = context;

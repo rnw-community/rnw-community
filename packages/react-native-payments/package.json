@@ -1,66 +1,39 @@
 {
     "name": "@rnw-community/react-native-payments",
-    "version": "3.0.7",
+    "version": "3.3.1",
+    "gitHead": "4fd24bd92936d1793f8f7ff08d6420fce4f211d9",
     "description": "W3C Payment Request API for React Native: Apple Pay (iOS) and Google Pay (Android), with an Expo config plugin",
     "keywords": [
-        "react",
-        "react-native",
-        "apple-pay",
-        "google-pay",
-        "payment-request",
-        "payments",
         "android",
-        "ios",
         "android pay",
         "apple pay",
-        "payment intents",
+        "apple-pay",
         "cross platform",
-        "react native payments",
         "expo",
-        "expo-plugin"
+        "expo-plugin",
+        "google-pay",
+        "ios",
+        "payment intents",
+        "payment-request",
+        "payments",
+        "react",
+        "react native payments",
+        "react-native"
     ],
     "homepage": "https://github.com/rnw-community/rnw-community/tree/master/packages/react-native-payments",
     "bugs": {
         "url": "https://github.com/rnw-community/rnw-community/issues"
     },
+    "license": "MIT",
+    "author": "Vitalii Yehorov <vitalyiegorov@gmail.com> (https://github.com/rnw-community/rnw-community/packages/react-native-payments)",
     "repository": {
         "type": "git",
         "url": "https://github.com/rnw-community/rnw-community.git",
         "directory": "packages/react-native-payments"
     },
-    "license": "MIT",
-    "author": "Vitalii Yehorov <vitalyiegorov@gmail.com> (https://github.com/rnw-community/rnw-community/packages/react-native-payments)",
-    "sideEffects": false,
-    "exports": {
-        ".": {
-            "import": {
-                "types": "./dist/esm/index.d.ts",
-                "default": "./dist/esm/index.js"
-            },
-            "require": {
-                "types": "./dist/cjs/index.d.ts",
-                "default": "./dist/cjs/index.js"
-            }
-        },
-        "./app.plugin": {
-            "import": {
-                "types": "./dist/esm/app.plugin.d.ts",
-                "default": "./dist/esm/app.plugin.js"
-            },
-            "require": {
-                "types": "./dist/cjs/app.plugin.d.ts",
-                "default": "./dist/cjs/app.plugin.js"
-            }
-        },
-        "./package.json": "./package.json"
-    },
     "bin": {
         "rnw-payments": "bin/rnw-payments.js"
     },
-    "main": "dist/cjs/index.js",
-    "module": "dist/esm/index.js",
-    "react-native": "src/index.ts",
-    "types": "dist/esm/index.d.ts",
     "files": [
         "bin",
         "dist",
@@ -84,24 +57,53 @@
         "!**/.*",
         "!dist/**/*.tsbuildinfo"
     ],
+    "sideEffects": false,
+    "main": "dist/cjs/index.js",
+    "module": "dist/esm/index.js",
+    "types": "dist/esm/index.d.ts",
+    "react-native": "src/index.ts",
+    "exports": {
+        ".": {
+            "import": {
+                "types": "./dist/esm/index.d.ts",
+                "default": "./dist/esm/index.js"
+            },
+            "require": {
+                "types": "./dist/cjs/index.d.ts",
+                "default": "./dist/cjs/index.js"
+            }
+        },
+        "./app.plugin": {
+            "import": {
+                "types": "./dist/esm/app.plugin.d.ts",
+                "default": "./dist/esm/app.plugin.js"
+            },
+            "require": {
+                "types": "./dist/cjs/app.plugin.d.ts",
+                "default": "./dist/cjs/app.plugin.js"
+            }
+        },
+        "./package.json": "./package.json"
+    },
+    "publishConfig": {
+        "access": "public"
+    },
     "scripts": {
         "build": "pnpm run build:esm && pnpm run build:cjs && node ../../scripts/rewrite-esm-extensions.mjs ./dist/esm && node ../../scripts/assert-esm-extensions.mjs ./dist/esm && rm -rf ./dist/*/*.tsbuildinfo && echo '{\"type\":\"module\"}' > dist/esm/package.json && echo '{\"type\":\"commonjs\"}' > dist/cjs/package.json",
-        "build:cjs": "node ../../scripts/typecheck.mjs --pretty -p tsconfig.build-cjs.json",
-        "build:esm": "node ../../scripts/typecheck.mjs --pretty -p tsconfig.build-esm.json",
+        "build:cjs": "tsrs --pretty -p tsconfig.build-cjs.json",
+        "build:esm": "tsrs --pretty -p tsconfig.build-esm.json",
         "clear": "rm -rf coverage && rm -rf dist && rm -f *.tsbuildinfo",
         "clear:deps": "rm -rf ./node_modules && rm -rf ./dist",
         "example": "pnpm -C example",
-        "format": "prettier --write \"./src/**/*.{ts,tsx}\"",
-        "lint": "oxlint src && eslint src",
-        "lint:fix": "oxlint --fix src && eslint --fix src",
         "test": "jest",
         "test:coverage": "jest --coverage",
-        "ts": "node ../../scripts/typecheck.mjs --pretty -p tsconfig.json",
-        "ts:nodenext": "node ../../scripts/typecheck.mjs --pretty -p tsconfig.nodenext-check.json"
+        "test:ios-native": "sh native-tests/ios/run.sh",
+        "ts": "tsrs --pretty -p tsconfig.json",
+        "ts:nodenext": "tsrs --pretty -p tsconfig.nodenext-check.json"
     },
     "dependencies": {
         "@expo/config-plugins": "^58.0.9",
-        "@rnw-community/shared": "^3.0.5",
+        "@rnw-community/shared": "^3.3.1",
         "react-native-uuid": "^2.0.4"
     },
     "devDependencies": {
@@ -121,9 +123,6 @@
     "engines": {
         "node": ">=22.0.0"
     },
-    "publishConfig": {
-        "access": "public"
-    },
     "codegenConfig": {
         "name": "RNPaymentsSpec",
         "type": "modules",
@@ -131,6 +130,5 @@
         "android": {
             "javaPackageName": "com.payments"
         }
-    },
-    "gitHead": "4fd24bd92936d1793f8f7ff08d6420fce4f211d9"
+    }
 }

@@ -4,10 +4,11 @@
 
 TypeScript packages for NestJS, React, React Native and React Native Web.
 
+[![Documentation](https://img.shields.io/badge/docs-rnw--community-3451b2)](https://rnw-community.github.io/rnw-community/)
 [![Pull Request](https://github.com/rnw-community/rnw-community/actions/workflows/pr.yml/badge.svg)](https://github.com/rnw-community/rnw-community/actions/workflows/pr.yml)
 [![Release](https://github.com/rnw-community/rnw-community/actions/workflows/release.yml/badge.svg?branch=master)](https://github.com/rnw-community/rnw-community/actions/workflows/release.yml)
-[![iOS E2E](https://github.com/rnw-community/rnw-community/actions/workflows/ios-maestro.yml/badge.svg?branch=master)](https://github.com/rnw-community/rnw-community/actions/workflows/ios-maestro.yml)
-[![Android E2E](https://github.com/rnw-community/rnw-community/actions/workflows/android-maestro.yml/badge.svg?branch=master)](https://github.com/rnw-community/rnw-community/actions/workflows/android-maestro.yml)
+[![iOS E2E](https://github.com/rnw-community/rnw-community/actions/workflows/ios-e2e.yml/badge.svg?branch=master)](https://github.com/rnw-community/rnw-community/actions/workflows/ios-e2e.yml)
+[![Android E2E](https://github.com/rnw-community/rnw-community/actions/workflows/android-e2e.yml/badge.svg?branch=master)](https://github.com/rnw-community/rnw-community/actions/workflows/android-e2e.yml)
 [![codecov](https://codecov.io/gh/rnw-community/rnw-community/graph/badge.svg?token=T0THT8I97I)](https://codecov.io/gh/rnw-community/rnw-community)
 [![DeepScan grade](https://deepscan.io/api/teams/11119/projects/14033/branches/251011/badge/grade.svg)](https://deepscan.io/dashboard#view=project&tid=11119&pid=14033&bid=251011)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE.md)
@@ -23,6 +24,8 @@ payments libraries. Each package:
 - must keep unit-test coverage at 99.9%
 
 ## Packages
+
+[Browse the documentation](https://rnw-community.github.io/rnw-community/) to search all packages and explore API examples.
 
 Each package directory has a `readme.md` (the public API, with an example for every export), an `AGENTS.md` (layout and
 patterns) and an `llms.txt` (an entry point for agents). [`llms.txt`](./llms.txt) at the repository root indexes all
@@ -98,7 +101,7 @@ const ids = [1, null, 2, undefined].filter(isDefined);
 
 ### Working on the monorepo
 
-You need Node.js 22+ (see [`.nvmrc`](./.nvmrc)) and pnpm 11, which is pinned in `packageManager`. Run
+You need Node.js 22+ (see [`.nvmrc`](./.nvmrc)) and pnpm 12, which is pinned in `packageManager`. Run
 `corepack enable` to use the pinned version.
 
 ```bash
@@ -113,7 +116,8 @@ pnpm build
 | `pnpm build`       | Builds every package (dual ESM + CJS into each package's `dist/`)                                              |
 | `pnpm ts`          | Type-checks every package                                                                                      |
 | `pnpm ts:nodenext` | Type-checks sources and specs with `nodenext` resolution                                                       |
-| `pnpm lint`        | Runs oxlint, then ESLint (`pnpm lint:fix` fixes what it can)                                                   |
+| `pnpm lint`        | Runs type-aware oxlint, then the typed ESLint rules (`pnpm lint:fix` fixes what it can)                        |
+| `pnpm format`      | Formats with oxfmt (`pnpm format:check` only checks)                                                           |
 | `pnpm test`        | Runs the Jest unit tests (`pnpm test:coverage` also enforces the coverage threshold)                           |
 | `pnpm publint`     | Runs publint and `@arethetypeswrong/cli` on the built packages                                                 |
 | `pnpm assert:pack` | Checks each npm tarball: required files present, `llms.txt` links resolve, no test or build artifacts          |
@@ -122,7 +126,8 @@ pnpm build
 | `pnpm deadcode`    | Finds unused files, exports and dependencies with knip                                                         |
 | `pnpm cpd`         | Detects copy-pasted code                                                                                       |
 
-Every script also runs inside a single package, for example `cd packages/shared && pnpm test --watch`.
+Build, type-check and test scripts also run inside a single package, for example
+`cd packages/shared && pnpm test --watch`. Lint and formatting run from the repository root.
 
 ## Contributing
 

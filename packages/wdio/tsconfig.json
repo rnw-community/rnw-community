@@ -2,16 +2,8 @@
     "extends": "../../tsconfig.json",
     "compilerOptions": {
         "tsBuildInfoFile": "./node_modules/.cache/tsbuildinfo.json",
-        "types": [
-            "node",
-            "@wdio/globals/types"
-        ]
+        "types": ["node", "@wdio/globals/types"]
     },
-    "include": [
-        "./src"
-    ],
-    "exclude": [
-        "node_modules",
-        "dist"
-    ]
+    "include": ["./src"],
+    "exclude": ["node_modules", "dist"]
 }

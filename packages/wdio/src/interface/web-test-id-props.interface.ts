@@ -1,5 +1,5 @@
-import type { TestIDProps } from './test-id-props.interface';
 import type { WebSelectorConfig } from '../config';
+import type { TestIDProps } from './test-id-props.interface';
 
 /**
  * The testID props produced for web, where the testID is rendered as the `data-test-id` attribute.

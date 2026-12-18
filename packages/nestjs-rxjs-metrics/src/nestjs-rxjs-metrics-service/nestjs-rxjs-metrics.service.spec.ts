@@ -1,4 +1,4 @@
-/* eslint-disable */
+/* oxlint-disable */
 import { describe, expect, it, jest } from '@jest/globals';
 import { Logger } from '@nestjs/common';
 import { of } from 'rxjs';
@@ -51,7 +51,6 @@ jest.mock('@willsoto/nestjs-prometheus', () => ({
 }));
 jest.mock('@nestjs/common', () => ({ Logger: { error: jest.fn() } }));
 
- 
 describe('NestJSRxJSMetricsService', () => {
     it('counter metric, counter operator, with and without default increment size', done => {
         expect.assertions(3);

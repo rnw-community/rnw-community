@@ -1,5 +1,5 @@
-import { expectId, expectNoId, phase, swipePercent } from '../../support/core.ts';
 import { collapseHeader, launchHeaderDemo } from '../../support/collapsible-header.ts';
+import { expectId, expectNoId, phase, swipePercent } from '../../support/core.ts';
 import { test } from '../../support/test.ts';
 
 test('collapsible header expands on scroll back', async ({ ctx }) => {

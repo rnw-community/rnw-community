@@ -8,11 +8,11 @@ amount` algorithm, which itself throws `TypeError`.
 
 ## How
 
-| Check | Trigger |
-| --- | --- |
-| `instanceof TypeError` | Always true — `ConstructorError` is a `TypeError` subclass. |
-| `name` | `'TypeError'` |
-| Thrown from | Missing/invalid payment methods, total, display items or shipping options. |
+| Check                  | Trigger                                                                    |
+| ---------------------- | -------------------------------------------------------------------------- |
+| `instanceof TypeError` | Always true — `ConstructorError` is a `TypeError` subclass.                |
+| `name`                 | `'TypeError'`                                                              |
+| Thrown from            | Missing/invalid payment methods, total, display items or shipping options. |
 
 ## Example
 

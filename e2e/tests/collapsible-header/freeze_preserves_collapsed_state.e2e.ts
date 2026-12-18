@@ -1,5 +1,5 @@
-import { expectId, expectNoId, phase, tapId, tapUntil } from '../../support/core.ts';
 import { collapseHeader, launchHeaderDemo } from '../../support/collapsible-header.ts';
+import { expectId, expectNoId, phase, tapId, tapUntil } from '../../support/core.ts';
 import { test } from '../../support/test.ts';
 
 test('collapsible header freeze preserves the collapsed state', async ({ ctx }) => {

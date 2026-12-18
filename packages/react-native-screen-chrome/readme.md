@@ -29,8 +29,18 @@ or `pod install`) after installing it. Existing bare React Native apps without E
 `npx install-expo-modules@latest` or follow the [manual Expo modules setup](https://docs.expo.dev/bare/installing-expo-modules/).
 Expo Go does not include the view. On iOS the view applies Core Animation's
 `variableBlur` filter, which UIKit does not expose publicly; it is reached by runtime lookup. If a future iOS removes
-it, the blur view hides rather than drawing a hard-edged uniform blur. On Android it eases a QmBlurView blur out through a gradient mask. The wash is a
-`experimental_backgroundImage` gradient. Web uses CSS `backdrop-filter` layers and never loads the native view.
+it, the blur view hides rather than drawing a hard-edged uniform blur. On Android API 33+ the view runs a pure-SDK AGSL `RuntimeShader` separable Gaussian blur whose
+radius follows the same curve per pixel; API 31–32 use a five-level geometric `RenderEffect` approximation, and no third-party blur library is involved. The wash is a
+`experimental_backgroundImage` gradient. Web uses a CSS `backdrop-filter` layer cascade and never loads the native view.
+
+## React Compiler
+
+The published output is precompiled with the [React Compiler](https://react.dev/learn/react-compiler) targeting
+React 18+, so every consumer gets memoized chrome components, including applications that do not run the compiler
+themselves (the compiler never processes `node_modules`). The `react-compiler-runtime` dependency ships with the
+package and supports React 18 and 19. The test suites run compiled with `panicThreshold: 'all_errors'`, so a
+Rules-of-React violation fails the build instead of shipping. Shared values are read only through the compiler-safe
+`.get()`/`.set()` API.
 
 ## Migrating to 3.0
 
@@ -52,8 +62,8 @@ After (3.0):
 <EdgeFade position="bottom" chromeHeight={48} />
 ```
 
-`chromeHeight` is still accepted but no longer changes the look: the blur holds its full radius only over the outermost
-8% of the band and eases in across the rest of it. Bands now start at the screen edge; the native default header
+`chromeHeight` is still accepted but no longer changes the look: the blur holds its full radius over the safe-area inset and
+eases out across the rest of the band. Bands now start at the screen edge; the native default header
 backdrop height is 128 points instead of 220. `intensityInputRange` now fades a fixed-radius native blur through opacity,
 with the radius set by `maxIntensity`, rather than animating the radius.
 
@@ -351,14 +361,17 @@ const backdropProps: CollapsibleHeaderBackdropPropsInterface = { testID: 'header
 
 ## Edge fades
 
-Every band starts at the screen edge and covers the safe-area inset plus its configured height. A band holds its
-full blur only over the outermost 8% of its height, then eases the blur in with a quadratic ramp (`d²`, where `d` runs
-from 0 at the inner edge to 1 where the full blur starts), so content stays nearly sharp across most of the band and the
-blur only gathers near the screen edge, like the iOS system bars. iOS also varies the radius along the same ramp. The blur sits under a color wash that is fully
-as opaque at the screen edge as the configured color alpha allows (alpha multiplied by the `maskStops` alpha, whose
-defaults sample the same `d²` ramp) and eases to transparent inward. Bands ignore pointer events and accessibility traversal, and scroll animation
-changes opacity while the radii stay static. Native defaults use 150-point top and bottom bands, while web defaults use
-76-pixel bands.
+Every band starts at the screen edge and covers the safe-area inset plus its configured height. The blur holds its full
+radius over a plateau equal to the safe-area inset (`getEdgeFadePlateau`, never shorter than a 24-point or two-radii ramp),
+then decays along one perceptual log-octave curve: `weight(t) = (exp(-3.2·s) − exp(-3.2)) / (1 − exp(-3.2))` with
+`s = t²(3 − 2t)`, where `t` runs from 0 at the plateau to 1 at the inner edge. The curve is exactly flat at both ends
+(zero slope at `t = 0` and `t = 1`), halves the radius at equal perceived steps instead of equal distances, and is
+evaluated identically on iOS, Android and web, so no platform shows a line where the blur starts or stops. The blur sits
+under a color wash that eases from the configured edge color to transparent inward along the `maskStops` smootherstep
+alpha ramp. When Reduce Transparency is on (iOS accessibility setting, or the `prefers-reduced-transparency` media query
+on web) or Android is below API 31, no blur is drawn and the wash uses `fallbackColors` instead. Bands ignore pointer events and accessibility traversal, and scroll
+animation changes opacity while the radii stay static. Native defaults use 128-point top and 140-point bottom bands, while web
+defaults use 76-pixel bands.
 
 ## EdgeFade
 
@@ -368,15 +381,21 @@ Renders a decorative top or bottom blur band, scroll-animatable through `scrollA
 <EdgeFade position="bottom" height={96} scrollAnimation={{ opacityInputRange: [0, 80] }} />
 ```
 
-Bands hold the full blur radius over the outermost 8% of the band and ease it in with the quadratic ramp across the rest
-of the band (masked variable blur on iOS, masked uniform blur on Android and web), so content blurs in gradually
-without a visible start line. Web uses the same plateau and ramp. The edge radius is `max(8, intensity × 0.45)` points, using `scrollAnimation.maxIntensity` while an
-`intensityInputRange` is set, which fades the native view in through opacity, so scrolling never rebuilds the blur.
+Bands hold the full blur radius over the safe-area plateau and decay it along the perceptual curve described in
+[Edge fades](#edge-fades). iOS drives Core Animation's `variableBlur` filter with a per-pixel radius map; no
+`effectView.mask` is involved, because a mask on the effect view stops the blur rendering. Android API 33+ draws an AGSL
+`RuntimeShader` separable Gaussian blur through `RenderEffect`; API 31–32 composite a five-level geometric `RenderEffect`
+approximation (API 33+ is exact per pixel); neither depends on a third-party blur library. The edge radius is `max(8, intensity × 0.45)` points, using
+`scrollAnimation.maxIntensity` while an `intensityInputRange` is set, which fades the native view in through opacity, so
+scrolling never rebuilds the blur.
 
-On web a fixed-radius `backdrop-filter` blends into the original content through an eased mask across the entire
-ramp, under a separately masked wash. Its box extends two radii past the inner edge to keep the sampling boundary
-outside the visible mask. Only `scrollAnimation.opacityInputRange` animates, fading each visual rather than the
-container: an ancestor with opacity below 1 or a mask becomes the backdrop root and prevents sampling the page.
+On web the blur is a cascade of `backdrop-filter` layers whose radii double toward the edge (at least three layers, six
+at most). Each layer applies the incremental radius `sqrt(σₖ² − σₖ₋₁²)` through its own eased mask, so the layers
+approximate the Gaussian radius the curve asks for at every row instead of alpha-blending a sharp copy over a blurred
+one (the double-exposure ghost). Only the innermost layer adds `saturate(1.08)`, the wash sits above every blur layer,
+layer heights are whole pixels, and the radii stay static. Under Reduce Transparency the blur layers are omitted and only
+the `fallbackColors` scrim renders. Only `scrollAnimation.opacityInputRange` animates, fading each visual rather than the
+container: an ancestor with opacity below 1, a filter or a mask becomes the backdrop root and prevents sampling the page.
 The radius stays static so scrolling can animate opacity without re-rasterizing the blurred backdrop.
 
 ### Custom band content
@@ -405,7 +424,7 @@ const renderSolidBand: EdgeFadeBandRenderer = ({ colorScheme }) => (
 | ----------------- | ---------------------------------- | ------------------------------------------------------------------------------------ |
 | `position`        | `EdgeFadePosition`                 | Screen edge the band renders at.                                                     |
 | `height`          | `number`                           | Band height; defaults to the provider config's fade height.                          |
-| `chromeHeight`    | `number`                           | Deprecated and ignored; the full blur covers the outer 8% of every band.             |
+| `chromeHeight`    | `number`                           | Deprecated and ignored; the full blur covers the safe-area plateau of every band.    |
 | `intensity`       | `number`                           | Static blur intensity; ignored while `scrollAnimation` drives it.                    |
 | `scrollAnimation` | `EdgeFadeScrollAnimationInterface` | Optional scroll-driven opacity and blur intensity ranges.                            |
 | `renderBand`      | `EdgeFadeBandRenderer`             | Custom band content; defaults to the provider's `renderEdgeFadeBand`, then built-in. |
@@ -1165,7 +1184,7 @@ value stays `'light' | 'dark'`. A fixed value ignores the device appearance enti
 Defines the wash colors used by a chrome color scheme. `solid` is the color at the screen edge, `wash` is the color blended toward the inner edge, and each stop's opacity is the configured color alpha multiplied by the `maskStops` alpha, so a translucent color leaves the blurred content visible at the edge.
 
 ```ts
-const lightColors: ScreenChromeColorSetInterface = { solid: 'rgba(255,255,255,0.42)', wash: 'rgba(255,255,255,0.08)' };
+const lightColors: ScreenChromeColorSetInterface = { solid: 'rgba(255,255,255,0.52)', wash: 'rgba(255,255,255,0.08)' };
 ```
 
 ## ScreenChromeConfigInterface
@@ -1177,6 +1196,7 @@ Configures screen chrome geometry, colors, fade masks, scroll throttling, and co
 | Field                   | Description                                                                                                                                                                                                    |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `headerHeight`          | Expanded header content height below the safe area; used by `CollapsibleHeader` at rest, `ScreenChromeHeader`, and the header metrics.                                                                         |
+| `fallbackColors`        | Optional `colors`-shaped scrim used instead of the blur when Reduce Transparency is on or Android is below API 31. Defaults to an opaque-leaning light and dark palette.                                       |
 | `collapsedHeaderHeight` | Optional collapsed `CollapsibleHeader` content height below the safe area; must be positive and not greater than `headerHeight`. Omitted by default, which keeps the collapsed height equal to `headerHeight`. |
 
 ## ScreenChromeConfigOverridesInterface
@@ -1227,8 +1247,8 @@ Snapping also requires the provider-owned scroll: combining `snapToCollapse` wit
 
 ## SCREEN_CHROME_DEFAULT_CONFIG
 
-The platform default `ScreenChromeConfigInterface`: native (`screen-chrome-default-config.constant.ts`) uses 150-point top and
-bottom fade bands and a 128-point header backdrop; web (`screen-chrome-default-config.constant.web.ts`) uses 76-pixel bands and a
+The platform default `ScreenChromeConfigInterface`: native (`screen-chrome-default-config.constant.ts`) uses a 128-point top and
+140-point bottom fade band and a 128-point header backdrop; web (`screen-chrome-default-config.constant.web.ts`) uses 76-pixel bands and a
 128-pixel backdrop. The header backdrop is twice the 64-point `headerHeight`, so its blur holds full strength behind the
 safe-area inset and the collapsed header and eases out across the next 64 points. `mergeScreenChromeConfig` starts from this value.
 

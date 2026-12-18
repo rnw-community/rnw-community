@@ -1,5 +1,5 @@
-import type { PaymentItem } from './payment-item';
 import type { PaymentMethodNameEnum } from '../../enum/payment-method-name.enum';
+import type { PaymentItem } from './payment-item';
 
 /**
  * The W3C `PaymentDetailsModifier` dictionary.

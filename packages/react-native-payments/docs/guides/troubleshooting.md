@@ -46,7 +46,7 @@ exactly this class of stale-native-artifact failure, not a JS regression.
 architecture, the New Architecture and bridgeless — `getNativePaymentsEventEmitter()` resolves through the same
 module handle on all three, so switching `newArchEnabled` does not by itself require touching this package's
 integration (see [architecture.md](./../architecture.md)). This `null`-when-unimplemented guard only covers the
-*optional* change-event contract (`setActiveEvents`/`updatePaymentDetails`/`addListener`/`removeListeners`)
+_optional_ change-event contract (`setActiveEvents`/`updatePaymentDetails`/`addListener`/`removeListeners`)
 degrading to the v2 no-events flow — it does **not** cover the required
 `show(requestId, methodData, details)` call: a `v3` JS bundle still needs a rebuilt `v3` native binary, exactly
 as [migrate-from-v2.md](./migrate-from-v2.md) describes, regardless of architecture. A build error mentioning

@@ -8,11 +8,11 @@ tokenized card data to send to your payment gateway.
 
 ## How
 
-| Member | Type | Notes |
-| --- | --- | --- |
-| `paymentData` | `IosPaymentData` | The still-**encrypted** payment token envelope (`data`, `header`, `signature`, `version`) — send it to your e-commerce backend, where it is decrypted with your payment processing certificate and submitted to your payment processor. |
-| `paymentMethod.displayName` / `.network` / `.type` | `string` / `string` / `IosPKPaymentMethodType` | Describes the card used for the payment. |
-| `transactionIdentifier` | `string` | Correlates the payment attempt with Apple's servers. |
+| Member                                             | Type                                           | Notes                                                                                                                                                                                                                                   |
+| -------------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `paymentData`                                      | `IosPaymentData`                               | The still-**encrypted** payment token envelope (`data`, `header`, `signature`, `version`) — send it to your e-commerce backend, where it is decrypted with your payment processing certificate and submitted to your payment processor. |
+| `paymentMethod.displayName` / `.network` / `.type` | `string` / `string` / `IosPKPaymentMethodType` | Describes the card used for the payment.                                                                                                                                                                                                |
+| `transactionIdentifier`                            | `string`                                       | Correlates the payment attempt with Apple's servers.                                                                                                                                                                                    |
 
 ## Example
 

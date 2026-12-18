@@ -8,6 +8,9 @@ npm install @rnw-community/react-native-payments
 
 Autolinking picks up the TurboModule on both architectures — no manual `react-native link` step.
 
+For Jaywan and Himyan, build with Xcode 16.3 or later (iOS 18.4 SDK or newer).
+Follow the [native-first rollout instructions](../api/payments-config.md#apple-pay-upgrades) before updating JavaScript.
+
 Before writing any code, complete the one-time platform setup for every platform you target:
 
 - [iOS quickstart](./quickstart-ios.md) — Apple developer account, merchant ID, `pod install`.

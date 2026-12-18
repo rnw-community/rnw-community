@@ -3,11 +3,17 @@
 > TypeScript monorepo of `@rnw-community/*` npm packages for NestJS, React, React Native, and React Native Web: shared
 > utilities, framework-agnostic method decorators, NestJS RxJS modules, and React Native UI and payments libraries.
 
-pnpm 11 workspace orchestrated by Turbo and released by Lerna in fixed-version mode. Every public package ships dual
+pnpm 12 workspace orchestrated by Turbo and released by Lerna in fixed-version mode. Every public package ships dual
 ESM + CJS with type declarations and requires Node 22+. Each package root has a `readme.md` (public API with one
 example per export), an `AGENTS.md` (layout, patterns, commands, coverage), and an `llms.txt` (agent entry point).
 
+Browse or search all published packages on the [documentation site](https://rnw-community.github.io/rnw-community/).
+
 ## Repository
+
+- [Documentation](https://rnw-community.github.io/rnw-community/): Package catalog, guides and API reference.
+- [Documentation index](https://rnw-community.github.io/rnw-community/llms.txt): Links to raw package indexes and readmes.
+- [Full documentation](https://rnw-community.github.io/rnw-community/llms-full.txt): All published package readmes and guides in one file.
 
 - [README.md](README.md): Package catalog and badges.
 - [AGENTS.md](AGENTS.md): Repository conventions for contributors and agents: commands, file organization, comments

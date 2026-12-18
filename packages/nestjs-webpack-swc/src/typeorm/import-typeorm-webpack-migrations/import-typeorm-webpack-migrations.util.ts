@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unsafe-function-type */
+/* oxlint-disable @typescript-eslint/no-unsafe-function-type */
 /**
  * Collects the migration classes exported by every file of a webpack `require.context`, in filename order, for the TypeORM `migrations` option.
  *

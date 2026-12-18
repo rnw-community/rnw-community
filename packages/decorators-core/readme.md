@@ -23,7 +23,9 @@ const Passthrough = createInterceptor({ middleware: passthrough });
 
 class Service {
     @Passthrough
-    run(): void { /* ... */ }
+    run(): void {
+        /* ... */
+    }
 }
 ```
 
@@ -108,7 +110,9 @@ const withLog = createInterceptor({ middleware: logMiddleware });
 
 class UserService {
     @withLog
-    getUser(id: string): { id: string } { return { id }; }
+    getUser(id: string): { id: string } {
+        return { id };
+    }
 }
 ```
 

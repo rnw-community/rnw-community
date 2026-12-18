@@ -13,7 +13,7 @@ import type { Observable } from 'rxjs';
  */
 export const LockObservable =
     <
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // oxlint-disable-next-line typescript/no-explicit-any
         K extends (...args: readonly any[]) => Observable<unknown>,
         TArgs extends Parameters<K>,
     >(
@@ -28,7 +28,7 @@ export const LockObservable =
             preLock,
             duration,
             retryCount,
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            // oxlint-disable-next-line @typescript-eslint/no-non-null-assertion
             descriptor.value!,
             getMethodName(target, propertyKey),
             catchErrorFn$

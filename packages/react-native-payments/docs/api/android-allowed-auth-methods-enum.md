@@ -7,10 +7,10 @@ Reach for it only when you need to narrow acceptance below the default.
 
 ## How
 
-| Member | Meaning |
-| --- | --- |
-| `PAN_ONLY` | Accept cards without requiring 3-D Secure cryptogram data. |
-| `CRYPTOGRAM_3DS` | Accept cards tokenized with a 3-D Secure cryptogram. |
+| Member           | Meaning                                                    |
+| ---------------- | ---------------------------------------------------------- |
+| `PAN_ONLY`       | Accept cards without requiring 3-D Secure cryptogram data. |
+| `CRYPTOGRAM_3DS` | Accept cards tokenized with a 3-D Secure cryptogram.       |
 
 Both members are the default when `allowedAuthMethods` is omitted from
 [`AndroidPaymentMethodDataDataInterface`](./android-payment-method-data.md).

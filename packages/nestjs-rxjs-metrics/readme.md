@@ -10,13 +10,13 @@ NestJS prometheus metrics wrapper for using with RxJS streams with full TypeScri
 
 Install additional peer dependencies:
 
--   [prom-client](https://github.com/siimon/prom-client)
--   [nestjs-prometheus](https://github.com/willsoto/nestjs-prometheus) `^6.0.0` (NestJS 12 requires `>=6.1.1`; the
-    `7.x` line moved from `prom-client` to `@prometheus-io/client` and is not supported yet)
+- [prom-client](https://github.com/siimon/prom-client)
+- [nestjs-prometheus](https://github.com/willsoto/nestjs-prometheus) `^6.0.0` (NestJS 12 requires `>=6.1.1`; the
+  `7.x` line moved from `prom-client` to `@prometheus-io/client` and is not supported yet)
 
 ## Configuration
 
--   Create custom metrics objects for each type of metrics, this is needed for safe TS usage inside the service operators:
+- Create custom metrics objects for each type of metrics, this is needed for safe TS usage inside the service operators:
 
 ```ts
 export const counterMetrics = { my_counter_metric: 'My counter metric description' };
@@ -25,7 +25,7 @@ export const histogramMetrics = { my_histogram_metric: 'My histogram metric desc
 export const summaryMetrics = { my_summary_metric: 'My summary metric description' };
 ```
 
--   Create custom histogram and summary metrics labels objects, this is needed for safe TS usage inside the service operators:
+- Create custom histogram and summary metrics labels objects, this is needed for safe TS usage inside the service operators:
 
 > Using `[...] as const is important for TS type checking to work`
 
@@ -39,8 +39,8 @@ const summaryLabels = {
 };
 ```
 
--   Create metrics module and service for NestJS DI with [`NestJSRxJSMetricsModule.create`](#nestjsrxjsmetricsmodule),
-    this module and service should be used in the project:
+- Create metrics module and service for NestJS DI with [`NestJSRxJSMetricsModule.create`](#nestjsrxjsmetricsmodule),
+  this module and service should be used in the project:
 
 ```ts
 import { Injectable, Module } from '@nestjs/common';
@@ -99,7 +99,7 @@ Take a look at best practises and other useful docs from official [prometheus do
 
 [Counter](https://prometheus.io/docs/concepts/metric_types/#counter) supports next operator:
 
--   `counter(CounterMetric, value = 1)` operator - increment counter metric by `value`
+- `counter(CounterMetric, value = 1)` operator - increment counter metric by `value`
 
 ```ts
 const counterMetrics = { my_counter_metric: 'Text counter metric' };
@@ -121,9 +121,9 @@ export class MyService {
 
 [Gauge](https://prometheus.io/docs/concepts/metric_types/#gauge) supports next operators:
 
--   `gauge(GaugeMetric, handler: (gauge: Gauge<string>) => void)` operator - observe Gauge metric and perform callback on it
--   `gaugeInc(GaugeMetric, value = 1)` operator - increment Gauge metric by `value`
--   `gaugeDec(GaugeMetric, value = 1)` operator - decrement Gauge metric by `value`
+- `gauge(GaugeMetric, handler: (gauge: Gauge<string>) => void)` operator - observe Gauge metric and perform callback on it
+- `gaugeInc(GaugeMetric, value = 1)` operator - increment Gauge metric by `value`
+- `gaugeDec(GaugeMetric, value = 1)` operator - decrement Gauge metric by `value`
 
 ```ts
 const gaugeMetrics = { my_gauge_metric: 'Text gauge metric' };
@@ -152,8 +152,8 @@ export class MyService {
 
 [Histogram](https://prometheus.io/docs/concepts/metric_types/#histogram) supports next operators:
 
--   `histogramStart(HistogramMetric, labels?: LabelValues<L>)` operator - start observing Histogram metric with labels
--   `histogramEnd(HistogramMetric, labels?: LabelValues<L>)` operator - finish observing Histogram metric with labels
+- `histogramStart(HistogramMetric, labels?: LabelValues<L>)` operator - start observing Histogram metric with labels
+- `histogramEnd(HistogramMetric, labels?: LabelValues<L>)` operator - finish observing Histogram metric with labels
 
 ```ts
 const histogramMetrics = { my_histogram_metric: 'Text histogram metric' };
@@ -177,8 +177,8 @@ export class MyService {
 
 [Summary](https://prometheus.io/docs/concepts/metric_types/#summary) supports next operators:
 
--   `summaryStart(SummaryMetric, labels?: LabelValues<L>)` operator - start observing Summary metric with labels
--   `summaryEnd(SummaryMetric, labels?: LabelValues<L>)` operator - finish observing Summary metric with labels
+- `summaryStart(SummaryMetric, labels?: LabelValues<L>)` operator - start observing Summary metric with labels
+- `summaryEnd(SummaryMetric, labels?: LabelValues<L>)` operator - finish observing Summary metric with labels
 
 ```ts
 const summaryMetrics = { my_summary_metric: 'Text summary metric' };

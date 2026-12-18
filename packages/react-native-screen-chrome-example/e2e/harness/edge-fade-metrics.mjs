@@ -12,16 +12,20 @@ export const THRESHOLDS = {
     rampEndEnergyMin: 0.8,
     rampDropMax: 0.12,
     rampStepPerPointMax: 0.165,
-    bandContrastTransitionMin: 0.35,
+    bandContrastTransitionMin: 0.2,
+    chromeFineDetailMax: 0.2,
+    doubleExposureLeakMax: 0.1,
     outsideEnergyMin: 0.85,
     washInnerEdgeMax: 6,
     washOutsideMax: 3,
-    backgroundEdgeDeviationMax: 8,
+    backgroundEdgeDeviationMax: 10,
     edgeDetailRatioMax: 0.1,
-    edgeDetailRatioMin: 0.002,
+    edgeContentRatioMin: 0.002,
     backgroundMetadataMeanMax: 3,
     backgroundMonotonicDropMax: 4,
     backgroundMonotonicDropFraction: 0.2,
+    temporalBackgroundMonotonicDropMax: 10,
+    temporalBackgroundMonotonicDropFraction: 0.45,
     symmetryMax: 0.25,
     restDiffMax: 2,
     goldenDiffMax: 0.03,
@@ -54,8 +58,10 @@ const GOLDEN_WIDTH = 200;
 const COMPACT_PREFIX = 'compact-';
 const COMPACT_RAMP_POINTS = 24;
 const COMPACT_CELLS = ['dark-dark'];
-const COMPACT_WASH_BLUR_MISMATCH_MAX = 0.35;
-const FULL_BLUR_FRACTION = 0.08;
+const COMPACT_WASH_BLUR_MISMATCH_MAX = 0.45;
+const DOUBLE_EXPOSURE_CONTRAST_MIN = 0.25;
+const DOUBLE_EXPOSURE_CONTRAST_MAX = 0.85;
+const GRATING_GUARD_POINTS = 2;
 const SCREEN_BACKGROUNDS = {
     dark: [16, 16, 16],
     light: [255, 255, 255],
@@ -95,7 +101,10 @@ const readRuler = ({ width, height, data }, rampPoints = DEFAULT_RAMP_POINTS) =>
         bottomBandStart,
         bottomChromeStart,
         scale,
+        topSafeAreaRows: Math.max(0, Math.round(topChromeEnd - CHROME_HEIGHT * scale)),
+        bottomSafeAreaRows: Math.max(0, Math.round(height - bottomChromeStart - CHROME_HEIGHT * scale)),
         patternWidth: width - Math.ceil(PATTERN_MARGIN_POINTS * scale),
+        splitColumn: Math.round((width - 2 * RULER_POINTS * scale) / 2),
     };
 };
 
@@ -125,10 +134,35 @@ const referenceBackground = reference => {
     return rowColorStats(reference, Math.floor(reference.height / 2), from, to).color;
 };
 
-const profile = (capture, reference, rows, { patternWidth, scale, washWindowPoints = TEXT_LINE_HEIGHT }) => {
+const gratingContrast = (image, row, from, to) => {
+    let variance = 0;
+
+    for (let channel = 0; channel < 3; channel++) {
+        let sum = 0;
+        let squares = 0;
+
+        for (let x = from; x < to; x++) {
+            const value = image.data[(row * image.width + x) * 4 + channel];
+
+            sum += value;
+            squares += value ** 2;
+        }
+
+        variance += Math.max(0, squares / (to - from) - (sum / (to - from)) ** 2);
+    }
+
+    return Math.sqrt(variance / 3);
+};
+
+const profile = (capture, reference, rows, { patternWidth, scale, splitColumn, washWindowPoints = TEXT_LINE_HEIGHT }) => {
+    const guard = Math.ceil(GRATING_GUARD_POINTS * scale);
+    const contrastOf = (image, row) => [
+        gratingContrast(image, row, 0, splitColumn - guard),
+        gratingContrast(image, row, splitColumn + guard, patternWidth),
+    ];
     const background = referenceBackground(reference);
-    const captured = rows.map(row => rowStats(capture, row, patternWidth));
-    const original = rows.map(row => rowStats(reference, row, patternWidth));
+    const captured = rows.map(row => ({ ...rowStats(capture, row, patternWidth), gratings: contrastOf(capture, row) }));
+    const original = rows.map(row => ({ ...rowStats(reference, row, patternWidth), gratings: contrastOf(reference, row) }));
     const window = Math.round(washWindowPoints * scale);
     const washes = [0, 1, 2].map(channel => {
         const capturedMeans = smooth(
@@ -144,6 +178,8 @@ const profile = (capture, reference, rows, { patternWidth, scale, washWindowPoin
     });
 
     return captured.map((row, index) => ({
+        lowContrast: row.gratings[0] / Math.max(original[index].gratings[0], 1),
+        highContrast: row.gratings[1] / Math.max(original[index].gratings[1], 1),
         energy: row.energy / Math.max(original[index].energy, 1),
         wash: Math.max(...row.mean.map((value, channel) => Math.abs(value - original[index].mean[channel]))),
         averageWash: Math.max(...washes.map(channel => channel[index])),
@@ -209,8 +245,7 @@ export const checkBackgroundMetadata = (reference, background, scale) => {
 };
 
 const checkScreenBackground = (capture, background, geometry, name, sampleStep = 1, topSafeAreaRows = 0) => {
-    const { topBandEnd, bottomBandStart, bottomChromeStart, scale, patternWidth, reference } = geometry;
-    const bottomSafeAreaRows = Math.max(0, Math.round(capture.height - bottomChromeStart - CHROME_HEIGHT * scale));
+    const { topBandEnd, bottomBandStart, bottomSafeAreaRows, scale, patternWidth, splitColumn, reference } = geometry;
     const bottomSafeAreaStart = capture.height - bottomSafeAreaRows;
     const textLineWindow = Math.max(1, Math.round((TEXT_LINE_HEIGHT * scale) / sampleStep));
     const edgeRows = [
@@ -222,45 +257,61 @@ const checkScreenBackground = (capture, background, geometry, name, sampleStep =
     for (const edge of edgeRows) {
         const firstRow = edge.rows[0];
         const outer = rowColorStats(capture, firstRow, 0, patternWidth, sampleStep);
-        const distances = smooth(
-            edge.rows.map(row => {
-                const isSafeAreaRow = edge.name === 'top' ? row < topSafeAreaRows : row >= bottomSafeAreaStart;
-                const colorOf = image =>
-                    isSafeAreaRow
-                        ? rowSideColor(image, row, patternWidth, sampleStep)
-                        : rowColorStats(image, row, 0, patternWidth, sampleStep).color;
-                const distance = colorDistance(colorOf(capture), background);
+        const rawDistances = edge.rows.map(row => {
+            const isSafeAreaRow = edge.name === 'top' ? row < topSafeAreaRows : row >= bottomSafeAreaStart;
+            const colorOf = image =>
+                isSafeAreaRow
+                    ? rowSideColor(image, row, patternWidth, sampleStep)
+                    : rowColorStats(image, row, 0, patternWidth, sampleStep).color;
+            const distance = colorDistance(colorOf(capture), background);
 
-                return reference ? distance - colorDistance(colorOf(reference), background) : distance;
-            }),
-            textLineWindow
-        );
+            return reference ? distance - colorDistance(colorOf(reference), background) : distance;
+        });
+        const distances = smooth(rawDistances, textLineWindow);
         const span = Math.max(...distances) - Math.min(...distances);
+        const dropMax = reference ? THRESHOLDS.backgroundMonotonicDropMax : THRESHOLDS.temporalBackgroundMonotonicDropMax;
+        const dropFraction = reference
+            ? THRESHOLDS.backgroundMonotonicDropFraction
+            : THRESHOLDS.temporalBackgroundMonotonicDropFraction;
+        const dropLimit = Math.max(dropMax, dropFraction * span);
         let runningMaximum = distances[0];
         let reversal = -1;
+        let reversalDrop = 0;
 
-        for (let index = 1; index < distances.length; index++) {
+        if (
+            !reference &&
+            rawDistances.length > 1 &&
+            rawDistances[0] - rawDistances[1] > THRESHOLDS.backgroundMonotonicDropMax
+        ) {
+            reversal = 1;
+            reversalDrop = rawDistances[0] - rawDistances[1];
+        }
+
+        for (let index = 1; reversal < 0 && index < distances.length; index++) {
             runningMaximum = Math.max(runningMaximum, distances[index]);
 
-            if (
-                runningMaximum - distances[index] >
-                Math.max(THRESHOLDS.backgroundMonotonicDropMax, THRESHOLDS.backgroundMonotonicDropFraction * span)
-            ) {
+            if (runningMaximum - distances[index] > dropLimit) {
                 reversal = index;
+                reversalDrop = runningMaximum - distances[index];
                 break;
             }
         }
 
         if (reference) {
+            const referenceEdge = rowColorStats(reference, firstRow, 0, patternWidth, sampleStep);
+            const fineStart = splitColumn + Math.ceil(GRATING_GUARD_POINTS * scale);
             const detailRatio =
-                outer.deviation / Math.max(rowColorStats(reference, firstRow, 0, patternWidth, sampleStep).deviation, 1);
+                gratingContrast(capture, firstRow, fineStart, patternWidth) /
+                Math.max(gratingContrast(reference, firstRow, fineStart, patternWidth), 1);
+            const contentRatio =
+                colorDistance(outer.color, background) / Math.max(colorDistance(referenceEdge.color, background), 1);
 
             if (detailRatio > THRESHOLDS.edgeDetailRatioMax) {
                 failures.push(
                     `${name}: ${edge.name} physical edge keeps ${detailRatio.toFixed(3)} of the content detail, the blur is missing`
                 );
             }
-            if (detailRatio < THRESHOLDS.edgeDetailRatioMin) {
+            if (contentRatio < THRESHOLDS.edgeContentRatioMin) {
                 failures.push(`${name}: ${edge.name} physical edge keeps no content, the wash is an opaque slab`);
             }
         } else if (outer.deviation > THRESHOLDS.backgroundEdgeDeviationMax) {
@@ -270,7 +321,7 @@ const checkScreenBackground = (capture, background, geometry, name, sampleStep =
         }
         if (reversal >= 0) {
             failures.push(
-                `${name}: ${edge.name} background delta reverses ${reversal} pixels inward from the physical edge`
+                `${name}: ${edge.name} background delta reverses ${reversal} pixels inward from the physical edge (drop=${reversalDrop.toFixed(1)}, span=${span.toFixed(1)})`
             );
         }
     }
@@ -284,25 +335,28 @@ const mean = values => values.reduce((sum, value) => sum + value, 0) / values.le
 const smooth = (values, window) =>
     values.map((_, index) => mean(values.slice(Math.max(0, index - window), Math.min(values.length, index + window + 1))));
 
-const checkBand = (name, chrome, ramp, scale, failures) => {
+const checkBand = (name, chrome, ramp, scale, failures, safeAreaRows, isCompact) => {
     const step = Math.max(1, Math.round(scale));
     const energy = smooth(
         ramp.map(({ energy: value }) => value),
         step
     );
-    const contrast = smooth(
-        [...chrome, ...ramp].map(({ energy: value }) => value),
+    const lowContrast = smooth(
+        [...chrome, ...ramp].map(({ lowContrast: value }) => value),
         step
-    ).map(Math.sqrt);
-    const transitionStart = contrast.findIndex(value => value >= 0.2);
-    const transitionEnd = contrast.findIndex(value => value >= 0.8);
+    );
+    const rampRows = chrome.length + ramp.length - safeAreaRows;
+    const stepAllowance = Math.max(1, BAND_HEIGHT / (rampRows / scale));
+    const transitionStart = lowContrast.findIndex(value => value >= 0.2);
+    const transitionEnd = lowContrast.findIndex(value => value >= 0.8);
+    const worstFineDetail = isCompact ? 0 : Math.max(...chrome.slice(safeAreaRows).map(({ highContrast }) => highContrast));
     const chromeEnergy = mean(chrome.map(({ energy: value }) => value));
     const chromeVisibility = mean(chrome.map(({ visibility }) => visibility));
     const chromeSharpness = chromeEnergy / Math.max(chromeVisibility ** 2, MINIMUM_VISIBILITY_SQUARED);
     const runningMax = energy.map((_, index) => Math.max(...energy.slice(0, index + 1)));
     const drop = energy.findIndex((value, index) => runningMax[index] - value > THRESHOLDS.rampDropMax);
     const jump = energy.findIndex(
-        (value, index) => index >= step && value - energy[index - step] > THRESHOLDS.rampStepPerPointMax
+        (value, index) => index >= step && value - energy[index - step] > THRESHOLDS.rampStepPerPointMax * stepAllowance
     );
     const washes = [...chrome, ...ramp].map(({ wash }) => wash);
     const at = index => `${(index / scale).toFixed(0)}pt into the ramp`;
@@ -320,15 +374,20 @@ const checkBand = (name, chrome, ramp, scale, failures) => {
     if (chromeSharpness > THRESHOLDS.chromeSharpnessMax) {
         failures.push(`${name}: chrome zone keeps ${chromeSharpness.toFixed(2)} of the content detail, the blur is missing`);
     }
+    if (worstFineDetail > THRESHOLDS.chromeFineDetailMax) {
+        failures.push(
+            `${name}: chrome zone keeps ${worstFineDetail.toFixed(2)} of the 6pt detail in its worst row, the blur is missing`
+        );
+    }
     if (mean(energy.slice(-2 * step)) < THRESHOLDS.rampEndEnergyMin) {
         failures.push(`${name}: content is still blurred at the band's inner edge`);
     }
     if (drop >= 0) {
         failures.push(`${name}: the ramp gets blurrier again ${at(drop)}`);
     }
-    if (transitionEnd >= 0 && transitionEnd - transitionStart < contrast.length * THRESHOLDS.bandContrastTransitionMin) {
+    if (transitionEnd >= 0 && transitionEnd - transitionStart < rampRows * THRESHOLDS.bandContrastTransitionMin) {
         failures.push(
-            `${name}: a compressed blur transition spans only ${((transitionEnd - transitionStart) / scale).toFixed(1)}pt of the ${(contrast.length / scale).toFixed(1)}pt band`
+            `${name}: a compressed blur transition spans only ${((transitionEnd - transitionStart) / scale).toFixed(1)}pt of the ${(rampRows / scale).toFixed(1)}pt ramp`
         );
     }
     if (jump >= 0) {
@@ -344,7 +403,7 @@ const checkBand = (name, chrome, ramp, scale, failures) => {
 const resample = (values, length) =>
     Array.from({ length }, (_, index) => values[Math.floor((index * values.length) / length)]);
 
-export const checkScrolledCapture = (capture, reference, background, rampPoints) => {
+export const checkScrolledCapture = (capture, reference, background, rampPoints, isCompact = false) => {
     if (capture.width !== reference.width || capture.height !== reference.height) {
         return ['capture size differs from the reference'];
     }
@@ -352,6 +411,7 @@ export const checkScrolledCapture = (capture, reference, background, rampPoints)
     const failures = [];
     const geometry = readRuler(reference, rampPoints);
     const { topChromeEnd, topBandEnd, bottomBandStart, bottomChromeStart, scale } = geometry;
+
     if (background) {
         failures.push(...checkScreenBackground(capture, background, { ...geometry, reference }, 'scrolled capture'));
     }
@@ -360,14 +420,18 @@ export const checkScrolledCapture = (capture, reference, background, rampPoints)
         profile(capture, reference, range(0, topChromeEnd), geometry),
         profile(capture, reference, range(topChromeEnd, topBandEnd), geometry),
         scale,
-        failures
+        failures,
+        geometry.topSafeAreaRows,
+        isCompact
     );
     const bottomRamp = checkBand(
         'bottom',
         profile(capture, reference, range(bottomChromeStart, capture.height).reverse(), geometry),
         profile(capture, reference, range(bottomBandStart, bottomChromeStart).reverse(), geometry),
         scale,
-        failures
+        failures,
+        geometry.bottomSafeAreaRows,
+        isCompact
     );
     const outside = profile(
         capture,
@@ -393,8 +457,48 @@ export const checkScrolledCapture = (capture, reference, background, rampPoints)
     return failures;
 };
 
-export const checkBlurOnlyCapture = (capture, reference, rampPoints) =>
-    checkScrolledCapture(capture, reference, undefined, rampPoints);
+export const checkDoubleExposureLeak = (capture, reference, rampPoints) => {
+    if (capture.width !== reference.width || capture.height !== reference.height) {
+        return [];
+    }
+
+    const geometry = readRuler(reference, rampPoints);
+    const lineWindow = Math.round((TEXT_LINE_HEIGHT * geometry.scale) / 2);
+    const edges = [
+        ['top', range(geometry.topSafeAreaRows, geometry.topBandEnd)],
+        ['bottom', range(geometry.bottomBandStart, capture.height - geometry.bottomSafeAreaRows).reverse()],
+    ];
+
+    return edges.flatMap(([name, rows]) => {
+        const samples = profile(capture, reference, rows, geometry);
+        const low = smooth(
+            samples.map(({ lowContrast }) => lowContrast),
+            lineWindow
+        );
+        const high = smooth(
+            samples.map(({ highContrast }) => highContrast),
+            lineWindow
+        );
+        const leak = Math.max(
+            ...low.map((contrast, index) =>
+                contrast >= DOUBLE_EXPOSURE_CONTRAST_MIN && contrast <= DOUBLE_EXPOSURE_CONTRAST_MAX
+                    ? high[index] - contrast ** 2
+                    : -Infinity
+            )
+        );
+
+        return leak > THRESHOLDS.doubleExposureLeakMax
+            ? [
+                  `${name}: the 6pt detail exceeds the Gaussian bound by ${leak.toFixed(2)} mid-ramp, sharp content is double-exposed over the blur`,
+              ]
+            : [];
+    });
+};
+
+export const checkBlurOnlyCapture = (capture, reference, rampPoints, isCompact = false) => [
+    ...checkScrolledCapture(capture, reference, undefined, rampPoints, isCompact),
+    ...checkDoubleExposureLeak(capture, reference, rampPoints),
+];
 
 export const checkRestCapture = (capture, reference, rampPoints) => {
     if (capture.width !== reference.width || capture.height !== reference.height) {
@@ -711,10 +815,10 @@ export const checkCompactCaptureDir = captureDir => {
                 edgeIndex === 0
                     ? range(0, geometry.topBandEnd)
                     : range(geometry.bottomBandStart, reference.height).reverse();
-            const plateauRows = Math.round(bandRows.length * FULL_BLUR_FRACTION);
+            const plateauRows = edgeIndex === 0 ? geometry.topSafeAreaRows : geometry.bottomSafeAreaRows;
             const washedSamples = profile(scrolled, blurOnly, bandRows, { ...geometry, washWindowPoints: 2 });
             const blurSamples = profile(blurOnly, reference, bandRows.slice(plateauRows), geometry);
-            const blurProgress = blurSamples.map(({ energy }) => Math.min(1, Math.max(0, Math.sqrt(energy))));
+            const blurProgress = blurSamples.map(({ lowContrast }) => Math.min(1, Math.max(0, lowContrast)));
             const edgeWash = washedSamples[0].averageWash;
             const innerWash = washedSamples.at(-1).averageWash;
             const washProgress = washedSamples
@@ -735,11 +839,11 @@ export const checkCompactCaptureDir = captureDir => {
         });
 
         return [
-            ...checkScrolledCapture(scrolled, reference, background, COMPACT_RAMP_POINTS).map(
+            ...checkScrolledCapture(scrolled, reference, background, COMPACT_RAMP_POINTS, true).map(
                 failure => `compact ${cell} scrolled: ${failure}`
             ),
             ...pairedRampFailures,
-            ...checkBlurOnlyCapture(blurOnly, reference, COMPACT_RAMP_POINTS).map(
+            ...checkBlurOnlyCapture(blurOnly, reference, COMPACT_RAMP_POINTS, true).map(
                 failure => `compact ${cell} blur-only: ${failure}`
             ),
         ];

@@ -36,6 +36,10 @@ one-time platform setup before writing any code:
 [iOS](docs/getting-started/quickstart-ios.md) · [Android](docs/getting-started/quickstart-android.md) ·
 [Expo](docs/getting-started/quickstart-expo.md).
 
+**Upgrading Apple Pay apps.** Deploy the rebuilt native app before sending a JavaScript update that uses
+[`SupportedNetworkEnum.Jaywan` or `Himyan`](docs/api/supported-network-enum.md). This also applies when you
+pass the default network list from [`resolvePaymentsConfig`](docs/api/payments-config.md) to Apple Pay.
+
 ## Quickstart
 
 ```ts
@@ -85,7 +89,7 @@ below.
 
 ### Screenshots
 
-Recording is deferred, not dropped — capture needs the on-device Maestro fleet, tracked in
+Recording is deferred, not dropped — capture needs real payment sheets on the device farm, tracked in
 [docs/roadmap.md](docs/roadmap.md#docs). Once captured, an Apple Pay and a Google Pay sheet GIF replace this
 placeholder.
 
@@ -147,6 +151,9 @@ npm install @rnw-community/react-native-payments
 ```
 
 Autolinking picks up the TurboModule on both architectures — no manual `react-native link` step.
+
+For Jaywan and Himyan, build with Xcode 16.3 or later (iOS 18.4 SDK or newer).
+Follow the [native-first rollout instructions](docs/api/payments-config.md#apple-pay-upgrades) before updating JavaScript.
 
 Before writing any code, complete the one-time platform setup for every platform you target:
 
@@ -337,15 +344,19 @@ No `AppDelegate` changes are needed. The pod links `PassKit` and `Contacts` itse
   currency. The same field sets Google Pay's `allowedIssuerCountryCodes` on Android.
 - `supportedNetworks` accepts every `SupportedNetworkEnum` member, but Apple Pay introduced some of them after the
   oldest supported iOS version: `girocard` needs iOS 14, `mir` needs iOS 14.5, `dankort` needs iOS 15.1 and
-  `bancontact` needs iOS 16 — each is rejected as an invalid supported network below its minimum iOS version. See
-  [api/supported-network-enum.md](docs/api/supported-network-enum.md).
+  `bancontact` needs iOS 16 — each is rejected as an invalid supported network below its minimum iOS version.
+  `himyan` and `jaywan` require both the iOS 18.4 SDK and iOS 18.4 or newer. Earlier SDKs or devices skip those
+  two networks. If none remain after filtering, `show()` rejects with `invalid_supported_network` instead of
+  offering other cards. See [api/supported-network-enum.md](docs/api/supported-network-enum.md).
 - `shippingType` (`Shipping` / `Delivery` / `Pickup`) forwards to `PKShippingType` — `Pickup` maps to
   `PKShippingTypeStorePickup`. See [Known deviations](#known-deviations).
 - `couponCode` prefills the coupon code field of the sheet, but the field itself is only rendered when a
   `couponcodechange` listener is registered before `show()`, and only on iOS 15+. See
   [guides/change-events.md](docs/guides/change-events.md).
-- `canMakePayment()` maps to PassKit's `canMakePaymentsUsingNetworks:`, restricting the check to the request's
-  `supportedNetworks`.
+- `canMakePayment()` calls PassKit's `canMakePayments` to check device capability independently of the card list.
+- `hasEnrolledInstrument()` calls `canMakePaymentsUsingNetworks:` for the requested networks supported by both
+  the build SDK and the device's iOS version. It returns `false` when filtering removes every requested network.
+  Unknown network names reject with `invalid_supported_network`.
 - `retry()` reuses the same `PKPaymentErrorDomain` field-error constructors as
   [Sheet errors](docs/guides/change-events.md#sheet-errors) to fail the pending authorization and let the user
   correct and resubmit. See [guides/retry.md](docs/guides/retry.md).
@@ -362,8 +373,6 @@ No `AppDelegate` changes are needed. The pod links `PassKit` and `Contacts` itse
   authorization, so there is no channel left to deliver a second submission to JavaScript. If the user corrects
   the fields and resubmits, this package fails and dismisses the sheet automatically instead of silently hanging
   — see [guides/retry.md](docs/guides/retry.md).
-- **`hasEnrolledInstrument()`** maps to PassKit's `canMakePaymentsUsingNetworks:`, the same capability check as
-  `canMakePayment()` restricted to `supportedNetworks`.
 
 ---
 
@@ -576,6 +585,9 @@ prebuild fails with the same message the app would throw at runtime.
 | `merchantIdentifier`   | `string \| string[]`     | _(required)_                       | iOS entitlements plist: appends every non-empty identifier to `com.apple.developer.in-app-payments`, de-duplicated. Throws at prebuild time if no non-empty identifier is provided.                                                                |
 | `supportedNetworks`    | `SupportedNetworkEnum[]` | every `SupportedNetworkEnum` value | Android `AndroidManifest.xml`: writes the comma-joined list as the `com.rnw-community.react-native-payments.supported-networks` meta-data value on the main application. Throws if given an empty array or a value outside `SupportedNetworkEnum`. |
 | `googlePayEnvironment` | `EnvironmentEnum`        | `EnvironmentEnum.PRODUCTION`       | Android `AndroidManifest.xml`: writes the `com.google.android.gms.wallet.api.environment` meta-data value on the main application. Throws if given a value outside `EnvironmentEnum`.                                                              |
+
+The default metadata now includes `himyan` and `jaywan`. The setup doctor can report drift in an existing manifest.
+Google Pay requests still send only [networks Google Pay accepts](docs/api/supported-network-enum.md).
 
 `withGooglePay` also always writes `com.google.android.gms.wallet.api.enabled=true` (no option needed) so the
 Google Pay API is enabled for the app. `SupportedNetworkEnum` and `EnvironmentEnum` are both exported from the
@@ -1275,7 +1287,7 @@ it when setting `methodData.data.environment` on the Android entry, or when conf
 
 | Member | Runtime value | Meaning |
 | --- | --- | --- |
-| `TEST` | `'TEST'` | Google Pay's test environment — used internally by `canMakePayment()` regardless of the configured value. |
+| `TEST` | `'TEST'` | Google Pay's test environment. Both `canMakePayment()` and `hasEnrolledInstrument()` use the environment selected in the method data. |
 | `PRODUCTION` | `'PRODUCTION'` | Google Pay's production environment — the default for the Expo plugin's `googlePayEnvironment` option. |
 
 ## Example
@@ -1973,8 +1985,8 @@ import { PaymentRequest } from '@rnw-community/react-native-payments';
 | Member                                                              | Signature                                                                                          | Notes                                                                                                                                                                                                                                                           |
 | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | constructor                                                         | `new PaymentRequest(methodData, details)`                                                          | Validates per W3C spec, then serializes platform-specific JSON for native. Throws `ConstructorError` on invalid input, `DOMException NotSupportedError` when no platform-matching method is found — see [architecture.md](docs/architecture.md).                  |
-| `canMakePayment()`                                                  | `(): Promise<boolean>`                                                                             | iOS: PassKit `canMakePaymentsUsingNetworks:` restricted to `supportedNetworks`. Android: Google Pay `isReadyToPay` against `EnvironmentEnum.TEST` always — see [platforms/android.md](docs/platforms/android.md). Rejects `InvalidStateError` when not `created`. |
-| `hasEnrolledInstrument()`                                           | `(): Promise<boolean>`                                                                             | Android: `isReadyToPay` with `existingPaymentMethodRequired: true`, optimistic — see [platforms/android.md](docs/platforms/android.md). Rejects `InvalidStateError` when not `created`.                                                                           |
+| `canMakePayment()`                                                  | `(): Promise<boolean>`                                                                             | iOS: PassKit `canMakePayments` checks device capability only. Android: Google Pay `isReadyToPay` uses `methodData.data.environment` — see [platforms/android.md](docs/platforms/android.md). Rejects `InvalidStateError` when not `created`. |
+| `hasEnrolledInstrument()`                                           | `(): Promise<boolean>`                                                                             | iOS: checks for an eligible card on the requested networks. Android: `isReadyToPay` with `existingPaymentMethodRequired: true`, optimistic — see [platforms/android.md](docs/platforms/android.md). Rejects `InvalidStateError` when not `created`.                                                                           |
 | `show()`                                                            | `(): Promise<PaymentResponse>`                                                                     | Presents the sheet; single-use — see [architecture.md](docs/architecture.md). Rejects `AbortError` on user cancellation, `InvalidStateError` when not `created`.                                                                                                  |
 | `abort()`                                                           | `(): Promise<void>`                                                                                | Dismisses an interactive sheet. No effect on Android (Google Pay activity has no in-sheet dismiss). Rejects `InvalidStateError` when not `interactive`.                                                                                                         |
 | `addEventListener` / `removeEventListener`                          | `(type, listener) => void`                                                                         | See [guides/change-events.md](docs/guides/change-events.md).                                                                                                                                                                                                      |
@@ -1988,6 +2000,9 @@ one per checkout attempt from shared configuration.
 [api/ios-payment-method-data.md](docs/api/ios-payment-method-data.md) and
 [api/android-payment-method-data.md](docs/api/android-payment-method-data.md). `details` is a `PaymentDetailsInit` — see
 [api/payment-details-init.md](docs/api/payment-details-init.md).
+
+On iOS, `hasEnrolledInstrument()` returns `true` for an eligible card and `false` if none qualifies or all requested
+networks were filtered out. An unknown network rejects with `invalid_supported_network`. See [Apple Pay](docs/platforms/ios.md).
 
 ## Example
 
@@ -2106,7 +2121,7 @@ when you need the spec-shaped serialization of a response, e.g. to log or transm
 | Member | Notes |
 | --- | --- |
 | `requestId`, `methodName`, `details` | Always present. |
-| `shippingAddress`, `payerName`, `payerEmail`, `payerPhone` | Read from `details`; default to `null` when not requested. |
+| `shippingAddress`, `payerName`, `payerEmail`, `payerPhone` | Read from `details` (platform defaults in [api/payment-response.md](docs/api/payment-response.md)); `null` when that `details` value is `null` or `undefined`. |
 | `shippingOption` | Mirrors `PaymentRequest.shippingOption` at the moment `show()` resolved; `null` when shipping options were never offered. |
 
 ## Example
@@ -2162,7 +2177,7 @@ transaction.
 | `details` member | Type | Notes |
 | --- | --- | --- |
 | `billingAddress?`, `shippingAddress?` | `PaymentResponseAddressInterface` | Optional at the type level, but both concrete response classes (`IosPaymentResponse`, `AndroidPaymentResponse`) always assign a full object — never absent — with every field an empty string unless the matching `request*` flag was set (also true for `requestPayerName`/`requestPayerPhone` on Android's `billingAddress`). See [api/payment-response-address.md](docs/api/payment-response-address.md). |
-| `payerEmail?`, `payerName?`, `payerPhone?` | `string` | Always present with an empty-string default on iOS. On Android, `payerEmail` reflects the native payload directly (can be `undefined` if `requestPayerEmail` was never set) and `payerName`/`payerPhone` are only present at all when a shipping or billing address was returned. |
+| `payerEmail?`, `payerName?`, `payerPhone?` | `string` | Always present with an empty-string default on iOS, where `payerName` comes from the shipping contact name and falls back to the billing contact name when that is empty. On Android, `payerEmail` reflects the native payload directly (can be `undefined` if `requestPayerEmail` was never set) and `payerName`/`payerPhone` are only present at all when a shipping or billing address was returned, with the billing address name and phone winning over the shipping address ones. |
 | `androidPayToken` | `AndroidPaymentMethodToken` | Populated on `AndroidPaymentResponse`, an empty placeholder token otherwise — see [api/android-payment-response.md](docs/api/android-payment-response.md). |
 | `applePayToken` | `IosPKToken` | Populated on `IosPaymentResponse`, an empty placeholder token otherwise — see [api/ios-payment-response.md](docs/api/ios-payment-response.md). |
 
@@ -2185,9 +2200,10 @@ await paymentResponse.complete(PaymentComplete.SUCCESS);
 - `PaymentResponse.complete()` **after** `retry()` throws `InvalidStateError` instead of reaching native —
   `complete()` unconditionally dismisses the sheet, which would silently cancel the correction opportunity
   `retry()` just opened. See [guides/retry.md](docs/guides/retry.md).
-- `shippingAddress`, `payerName`, `payerEmail` and `payerPhone` on `toJSON()`'s output default to `null` when not
-  requested; `shippingOption` mirrors `PaymentRequest.shippingOption` at the moment `show()` resolved and is
-  `null` when shipping options were never offered.
+- `shippingAddress`, `payerName`, `payerEmail` and `payerPhone` on `toJSON()`'s output mirror `details` (the table
+  above lists each platform's defaults) and are `null` when that `details` value is `null` or `undefined`;
+  `shippingOption` mirrors `PaymentRequest.shippingOption` at the moment `show()` resolved and is `null` when
+  shipping options were never offered.
 - Reading `paymentResponse.billingAddress` (or any of the other `details` members) directly on the response
   instead of through `.details` is `undefined` at the type level — `PaymentResponse` only declares `requestId`,
   `methodName`, `details` and `shippingOption`.
@@ -2356,6 +2372,16 @@ or environment is unknown. `ResolvedPaymentsConfig` carries `merchantIdentifiers
 
 The Expo plugin uses its inline options when given and falls back to the config file otherwise.
 
+## Apple Pay upgrades
+
+Add the new `Himyan` and `Jaywan` members to any exhaustive `Record<SupportedNetworkEnum, …>` maps or
+`switch` statements in your TypeScript code.
+
+Deploy the rebuilt iOS app before any JavaScript or OTA update that uses `himyan` or `jaywan`. This includes apps
+that omit `supportedNetworks` and pass the resolved defaults to Apple Pay. Older binaries reject both `show()` and
+`hasEnrolledInstrument()` with `invalid_supported_network` for either name. During a staged rollout, set an explicit
+list of networks the installed binary supports.
+
 ## Example
 
 ```ts
@@ -2515,14 +2541,20 @@ on either platform.
 ## How
 
 Accepts the standard networks (`Visa`, `Mastercard`, `Amex`, …) plus several Apple Pay introduced after the
-oldest supported iOS version, rejected below their minimum:
+oldest supported iOS version.
 
-| Member | Minimum iOS version |
-| --- | --- |
-| `Girocard` | iOS 14 |
-| `Mir` | iOS 14.5 — **deprecated**, see Pitfalls |
-| `Dankort` | iOS 15.1 |
-| `Bancontact` | iOS 16 |
+| Member | Minimum iOS version | Below minimum |
+| --- | --- | --- |
+| `Girocard` | iOS 14 | Reject request |
+| `Mir` | iOS 14.5 — **deprecated**, see Pitfalls | Reject request |
+| `Dankort` | iOS 15.1 | Reject request |
+| `Bancontact` | iOS 16 | Reject request |
+| `Himyan` | iOS 18.4 | Skip network |
+| `Jaywan` | iOS 18.4 | Skip network |
+
+This package skips `Himyan` and `Jaywan` when the runtime or build SDK predates iOS 18.4. If that removes every
+requested network, `hasEnrolledInstrument()` returns `false` and `show()` rejects with `invalid_supported_network`.
+No replacement cards are added.
 
 On Android only the networks Google Pay accepts are sent: `Amex`, `Discover`, `Interac`, `Jcb`, `Mastercard` and
 `Visa`, plus `Electron`, `Maestro` and `Elo` for Brazilian combo cards. Other members are left out of the Google Pay
@@ -2538,6 +2570,8 @@ const supportedNetworks = [SupportedNetworkEnum.Visa, SupportedNetworkEnum.Maste
 ```
 
 ## Pitfalls
+
+[Update exhaustive TypeScript maps and deploy native before JavaScript](docs/api/payments-config.md#apple-pay-upgrades) when adopting Himyan or Jaywan.
 
 `SupportedNetworkEnum.Mir` is **deprecated**. Apple delisted the network over the sanctions against the issuing
 banks, so it resolves on iOS 14.5+ and keeps an existing integration building, but no Mir card can be
@@ -3098,10 +3132,42 @@ the assertions need real token/address fields.
 
 ## End-to-end verification
 
-Unit tests cover the JS layer at 100%; on-device verification of the event API (sheet opens, shipping/coupon
-change round-trip, async `updateWith` completion) runs locally through the Maestro flow suite in
-[react-native-payments-example/e2e/readme.md](../react-native-payments-example/e2e/readme.md), but is not
-yet wired into CI — tracked in [#395](https://github.com/rnw-community/rnw-community/issues/395).
+Unit tests cover the JS layer at 100%. On-device, the e2e suite documented in
+[react-native-payments-example/e2e/readme.md](../react-native-payments-example/e2e/readme.md) runs in CI on iOS
+and Android devices leased from the simlock farm: sheet presentation, listener wiring and the `show`/`abort`/`reset`
+state transitions. The round trips only a user-driven native sheet dispatches (a picked shipping address or option,
+async `updateWith` completion) stay the documented gap that readme describes.
+
+## Native network filtering (iOS)
+
+The PassKit network filtering behind `show()` and `hasEnrolledInstrument()` lives in
+`ios/RNPaymentsNetworkOutcome.{h,m}`, a unit that imports only Foundation and PassKit. `Payments.mm` maps its outcome
+onto the promise. `native-tests/ios` builds that same source into a plain executable, so no simulator, example app or
+provisioned Wallet is involved and no payment is authorized. It needs macOS with Xcode:
+
+```sh
+pnpm --filter @rnw-community/react-native-payments test:ios-native
+```
+
+The script compiles the unit twice with `-Werror -Wunguarded-availability-new`:
+
+- **macOS SDK:** `__IPHONE_OS_VERSION_MAX_ALLOWED` is undefined, so this is the build without the iOS 18.4 SDK. Himyan
+  and Jaywan are skipped.
+- **Mac Catalyst** (`arm64-apple-ios15.0-macabi`): the iOS 18.4 SDK branch is compiled in and `@available(iOS 18.4, *)`
+  is checked at run time, so Himyan and Jaywan are kept. The host has to run macOS 15.4 or newer.
+
+A new SDK on an older iOS skips the names the same way the first build does, and a current host cannot reach it. No lane can check the `@available(iOS 18.4, *)` guard around the skipped-recent-network warning flag, because that needs an iOS runtime older than 18.4.
+
+The checks cover available and unavailable Himyan and Jaywan, a mixed list that keeps its order, a non-array request,
+non-string entries, unknown names, and a request that starts empty versus one emptied by filtering. For both callers
+they assert the outcome: `show()` rejects with `invalid_supported_network` and `hasEnrolledInstrument()` resolves
+`false`, never with a fallback card list.
+
+`sh native-tests/ios/run.sh --mutations` proves the checks bite. It turns the skip of Himyan and Jaywan into a rejection
+and removes the exhausted-request check in two copies of the unit, and fails unless each copy compiles and fails a check.
+
+The `iOS Native` workflow (`.github/workflows/ios-native.yml`) runs both modes on a macOS runner when `ios/` or
+`native-tests/` of this package change.
 
 ---
 
@@ -3125,6 +3191,9 @@ folder is skipped). Exit code `0` means every file matches, so it can gate a CI 
 | -------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | iOS      | the entitlements file of `CODE_SIGN_ENTITLEMENTS`                     | every merchant identifier in `com.apple.developer.in-app-payments`                                                                                   |
 | Android  | `android/app/src/main/AndroidManifest.xml`                            | the `com.google.android.gms.wallet.api.enabled`, `…wallet.api.environment` and `com.rnw-community.react-native-payments.supported-networks` meta-data |
+
+If you omit `supportedNetworks`, the default manifest list now includes `himyan` and `jaywan`. Review the
+reported change before running `--fix`. For iOS, see [Apple Pay upgrades](docs/api/payments-config.md#apple-pay-upgrades).
 
 Every mismatch prints the file and the lines to remove (`-`) and add (`+`):
 
@@ -4037,8 +4106,8 @@ readme](readme.md) links here instead of carrying its own TODO ledger.
 ### Payment sheet GIFs — [#469](https://github.com/rnw-community/rnw-community/issues/469)
 
 Android capture is automated: dispatch the `docs-media.yml` workflow. It builds the bare example APK, runs
-[`e2e/recording/android_sheet_capture.yaml`](../react-native-payments-example/e2e/readme.md#layout) on the
-self-hosted Android emulator fleet, and uploads `google-pay-sheet.mp4` plus an ffmpeg-converted GIF as the
+[`e2e/tests/payments-media/google_pay_sheet.e2e.ts`](../react-native-payments-example/e2e/readme.md#layout) on the
+simlock farm's `android-gms` emulator, and uploads `google-pay-sheet.mp4` plus an ffmpeg-converted GIF as the
 `docs-media-payments` artifact.
 
 Remaining before the GIFs replace the [Screenshots](readme.md#screenshots) placeholder:
@@ -4046,8 +4115,8 @@ Remaining before the GIFs replace the [Screenshots](readme.md#screenshots) place
 - **Android**: the CI emulator has no Google account, so Google Pay answers `show()` with its "Google Pay requires a
   Google account to be set up on this device" dialog instead of the payment sheet. A recording of the real sheet
   needs an emulator image signed into a test Google account.
-- **iOS**: the Apple Pay loop needs the macOS Maestro fleet; add an iOS job to `docs-media.yml` once that fleet is
-  available.
+- **iOS**: the Apple Pay loop needs a full (unslimmed) simulator, which the simlock farm now leases to the payments
+  e2e suite; add an iOS capture to `docs-media.yml` on one.
 
 ## Native
 
@@ -4065,7 +4134,7 @@ see [guides/change-events.md](docs/guides/change-events.md#android). Outcome of 
   shipping intents; it is answered `SUCCESS` immediately today. Routing it to `PaymentResponse.complete()` /
   `retry()` would give Android an in-sheet authorization result, but changes when `show()` resolves.
 - **On-device verification** with a signed-in Google account and a TEST-environment card is pending the Android
-  Maestro suite ([#393](https://github.com/rnw-community/rnw-community/issues/393)).
+  e2e suite ([#393](https://github.com/rnw-community/rnw-community/issues/393)).
 
 ### Native modernization — [#442](https://github.com/rnw-community/rnw-community/issues/442)
 
@@ -4089,7 +4158,7 @@ Spike findings (decision recorded on the issue):
   the consuming app's root project (React Native 0.86 apps already define it).
 - **`AppDelegate.h` PassKit import: dropped.** `react-native-payments.podspec` declares
   `s.frameworks = "PassKit", "Contacts"`, linking the framework at the Pod target level, and the bare example's
-  `AppDelegate.swift` (RN 0.86 community template) builds and passes the iOS Maestro suite without `import PassKit`.
+  `AppDelegate.swift` (RN 0.86 community template) builds and passes the iOS e2e suite without `import PassKit`.
   An `AppDelegate` import only matters when the app's own delegate code references PassKit symbols.
 
 ## W3C compliance checklist

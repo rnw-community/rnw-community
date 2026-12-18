@@ -1,24 +1,33 @@
 {
     "name": "@rnw-community/object-field-tree",
-    "version": "3.0.5",
+    "version": "3.3.1",
+    "gitHead": "4fd24bd92936d1793f8f7ff08d6420fce4f211d9",
     "description": "Create a object fields combinations tree with data generator function",
     "keywords": [
-        "object field tree",
         "enum tree",
         "nested enums",
-        "typescript enum tree",
+        "object field tree",
         "react",
-        "react-native",
         "react native",
-        "react-native-web"
+        "react-native",
+        "react-native-web",
+        "typescript enum tree"
     ],
+    "license": "MIT",
     "repository": {
         "type": "git",
         "url": "https://github.com/rnw-community/rnw-community.git",
         "directory": "packages/object-field-tree"
     },
-    "license": "MIT",
+    "files": [
+        "dist/**/*",
+        "llms.txt",
+        "!dist/**/*.tsbuildinfo"
+    ],
     "sideEffects": false,
+    "main": "dist/cjs/index.js",
+    "module": "dist/esm/index.js",
+    "types": "dist/esm/index.d.ts",
     "exports": {
         ".": {
             "import": {
@@ -31,36 +40,24 @@
             }
         }
     },
-    "main": "dist/cjs/index.js",
-    "module": "dist/esm/index.js",
-    "types": "dist/esm/index.d.ts",
-    "files": [
-        "dist/**/*",
-        "llms.txt",
-        "!dist/**/*.tsbuildinfo"
-    ],
-    "scripts": {
-        "build": "pnpm run build:esm && pnpm run build:cjs && node ../../scripts/rewrite-esm-extensions.mjs ./dist/esm && node ../../scripts/assert-esm-extensions.mjs ./dist/esm && rm -rf ./dist/*/*.tsbuildinfo && echo '{\"type\":\"module\"}' > dist/esm/package.json && echo '{\"type\":\"commonjs\"}' > dist/cjs/package.json",
-        "build:cjs": "node ../../scripts/typecheck.mjs --pretty -p tsconfig.build-cjs.json",
-        "build:esm": "node ../../scripts/typecheck.mjs --pretty -p tsconfig.build-esm.json",
-        "clear": "rm -rf coverage && rm -rf dist && rm -f *.tsbuildinfo",
-        "clear:deps": "rm -rf ./node_modules && rm -rf ./dist",
-        "format": "prettier --write \"./src/**/*.{ts,tsx,js}\"",
-        "lint": "oxlint src && eslint src",
-        "lint:fix": "oxlint --fix src && eslint --fix src",
-        "test": "jest",
-        "test:coverage": "jest --coverage",
-        "ts": "node ../../scripts/typecheck.mjs --pretty -p tsconfig.json",
-        "ts:nodenext": "node ../../scripts/typecheck.mjs --pretty -p tsconfig.nodenext-check.json"
-    },
-    "dependencies": {
-        "@rnw-community/shared": "^3.0.5"
-    },
-    "engines": {
-        "node": ">=22.0.0"
-    },
     "publishConfig": {
         "access": "public"
     },
-    "gitHead": "4fd24bd92936d1793f8f7ff08d6420fce4f211d9"
+    "scripts": {
+        "build": "pnpm run build:esm && pnpm run build:cjs && node ../../scripts/rewrite-esm-extensions.mjs ./dist/esm && node ../../scripts/assert-esm-extensions.mjs ./dist/esm && rm -rf ./dist/*/*.tsbuildinfo && echo '{\"type\":\"module\"}' > dist/esm/package.json && echo '{\"type\":\"commonjs\"}' > dist/cjs/package.json",
+        "build:cjs": "tsrs --pretty -p tsconfig.build-cjs.json",
+        "build:esm": "tsrs --pretty -p tsconfig.build-esm.json",
+        "clear": "rm -rf coverage && rm -rf dist && rm -f *.tsbuildinfo",
+        "clear:deps": "rm -rf ./node_modules && rm -rf ./dist",
+        "test": "jest",
+        "test:coverage": "jest --coverage",
+        "ts": "tsrs --pretty -p tsconfig.json",
+        "ts:nodenext": "tsrs --pretty -p tsconfig.nodenext-check.json"
+    },
+    "dependencies": {
+        "@rnw-community/shared": "^3.3.1"
+    },
+    "engines": {
+        "node": ">=22.0.0"
+    }
 }

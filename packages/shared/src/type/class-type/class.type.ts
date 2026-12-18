@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* oxlint-disable typescript/no-explicit-any */
 /**
  * A concrete class constructor producing instances of `T`, for typing `instanceof` checks and constructor arguments.
  *

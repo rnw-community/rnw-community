@@ -3,7 +3,7 @@
 > **Deprecated.** Use [`createObservableLockDecorators`](../create-observable-lock-decorators/create-observable-lock-decorators.md) instead.
 > This decorator requires class inheritance from `LockableService` and will be removed in a future version.
 
-Class property decorator that locks the ***observable*** [rxjs](https://rxjs.dev/) method execution based on the provided key using [Redlock](https://github.com/mike-marcacci/node-redlock) and [IORedis](https://github.com/redis/ioredis).
+Class property decorator that locks the _**observable**_ [rxjs](https://rxjs.dev/) method execution based on the provided key using [Redlock](https://github.com/mike-marcacci/node-redlock) and [IORedis](https://github.com/redis/ioredis).
 
 ## Migration
 
@@ -29,11 +29,12 @@ Class property decorator that locks the ***observable*** [rxjs](https://rxjs.dev
 ## Usage (deprecated)
 
 ```ts
-import { Injectable } from '@nestjs/common';
-import { LockObservable, LockableService } from '@rnw-community/nestjs-enterprise';
 import { InjectRedis } from '@nestjs-modules/ioredis';
+import { Injectable } from '@nestjs/common';
 import Redis from 'ioredis';
-import { of } from 'rxjs'
+import { of } from 'rxjs';
+
+import { LockObservable, LockableService } from '@rnw-community/nestjs-enterprise';
 
 @Injectable()
 class CatsService extends LockableService {

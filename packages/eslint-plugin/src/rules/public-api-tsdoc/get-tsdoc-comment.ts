@@ -24,7 +24,7 @@ const getLeadingNode = (node: TSESTree.Node): TSESTree.Node => {
 };
 
 const isLintPragma = (comment: TSESTree.Comment): boolean =>
-    comment.type === AST_TOKEN_TYPES.Line && comment.value.trim().startsWith('eslint-');
+    comment.type === AST_TOKEN_TYPES.Line && /^(?:eslint|oxlint)-/u.test(comment.value.trim());
 
 export const getTsDocComment = (sourceCode: TSESLint.SourceCode, node: TSESTree.Node): TSESTree.Comment | undefined => {
     const docCandidate = sourceCode
