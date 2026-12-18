@@ -25,7 +25,6 @@ const mentionsCacheSlot = (node: ESTree.Node): boolean => {
 
     switch (node.type) {
         case 'BinaryExpression':
-        case 'LogicalExpression':
             return (node.left.type !== 'PrivateIdentifier' && mentionsCacheSlot(node.left)) || mentionsCacheSlot(node.right);
         case 'UnaryExpression':
             return mentionsCacheSlot(node.argument);
@@ -51,6 +50,10 @@ const isCacheBookkeeping = (node: ESTree.Node): boolean => {
         return expression.type === 'AssignmentExpression' && (isCacheSlot(expression.left) || isCacheSlot(expression.right));
     }
     if (node.type === 'VariableDeclaration') {
+        if (node.declarations.length !== 1) {
+            return false;
+        }
+
         const [declaration] = node.declarations;
 
         return isIdentifierNamed(declaration?.id, reactCompilerCacheName) && isCacheFactoryCall(declaration?.init);
@@ -65,12 +68,12 @@ export const ignoreReactCompilerCoverageNode: IgnoreCoverageNode = (node, kind) 
     }
     if (kind === 'branch') {
         return (
-            ((node.type === 'IfStatement' || node.type === 'ConditionalExpression') && mentionsCacheSlot(node.test)) ||
+            ((node.type === 'IfStatement' || node.type === 'ConditionalExpression') && isCacheComparison(node.test)) ||
             (node.type === 'LogicalExpression' && isCacheComparison(node))
         );
     }
     if (kind === 'statement') {
-        return (node.type === 'IfStatement' && mentionsCacheSlot(node.test)) || isCacheBookkeeping(node);
+        return (node.type === 'IfStatement' && isCacheComparison(node.test)) || isCacheBookkeeping(node);
     }
 
     return false;
