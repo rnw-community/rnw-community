@@ -77,6 +77,10 @@ jobs:
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
 
+            - name: Dependency hygiene (lockfile dedupe, version consistency)
+              if: matrix.node-label == '.nvmrc'
+              run: pnpm deps:check
+
             - name: Lint the PR Title
               run: echo "${PR_TITLE}" | node_modules/.bin/commitlint
 

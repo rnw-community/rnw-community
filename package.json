@@ -15,7 +15,7 @@
         "clear": "turbo run clear",
         "cpd": "jscpd packages",
         "deadcode": "pnpm knip",
-        "deps:check": "pnpm dlx check-dependency-version-consistency .",
+        "deps:check": "pnpm dedupe --check && pnpm dlx check-dependency-version-consistency@6.0.1 . --ignore-dep-pattern '^@rnw-community/' --ignore-package @rnw-community/nestjs-rxjs-lock",
         "deps:clear": "turbo run clear:deps && pnpm deps:clear:root",
         "deps:clear:root": "rm -rf ./node_modules",
         "deps:dedupe": "pnpm dedupe",

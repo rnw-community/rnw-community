@@ -33,6 +33,7 @@ pnpm format             # oxfmt format all
 pnpm format:check       # oxfmt check (CI gate)
 pnpm cpd                # Copy-paste detection
 pnpm deadcode           # Find unused code (knip)
+pnpm deps:check         # Lockfile dedupe check, then dependency version consistency across the workspace
 pnpm assert:pack        # Pack-content gate: llms.txt shipped, no specs/build junk, entry targets present (needs build)
 pnpm assert:docs        # Root llms.txt/README/AGENTS/CONTRIBUTING/RELEASE/SECURITY: relative links and #anchors resolve
 
@@ -49,6 +50,11 @@ pnpm ts                 # Type check this package only
 ```
 
 Lint and formatting run from the repository root only (`pnpm lint`, `pnpm lint:fix`, `pnpm format`).
+
+`pnpm deps:check` joins the consumer apps' two checks: suuudokuuu's `pnpm dedupe --check` and budgie's
+`check-dependency-version-consistency`. The consistency check skips `@rnw-community/*` ranges, which lerna manages, and
+`nestjs-rxjs-lock`, whose runtime dependencies deliberately span NestJS 11/12 and ioredis 5/6. The code-quality job
+runs it on the `.nvmrc` leg.
 
 ## Architecture
 
