@@ -1,6 +1,5 @@
 import { Logger } from '@nestjs/common';
-import { of } from 'rxjs';
-/* oxlint-disable */
+import { firstValueFrom, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { createMetricsRecord } from '../util/create-metrics-record.util';
@@ -31,7 +30,7 @@ const histogramRecord = createMetricsRecord<Histogram, typeof histogramMetrics>(
 );
 const summaryRecord = createMetricsRecord<Summary, typeof summaryMetrics>('Summary', summaryMetrics, summaryLabels);
 
-const endTimerFn = vi.fn<(labels?: Partial<Record<string, number | string>> | undefined) => number>();
+const endTimerFn = vi.fn<(labels?: Partial<Record<string, number | string>>) => number>();
 
 class MetricsService extends NestJSRxJSMetricsService<
     typeof counterMetrics,
@@ -53,232 +52,175 @@ vi.mock('@nestjs/common', () => ({ Logger: { error: vi.fn() } }));
 
 describe('NestJSRxJSMetricsService', () => {
     it('counter metric, counter operator, with and without default increment size', async () => {
-        await new Promise<void>(done => {
-            expect.assertions(3);
+        expect.assertions(3);
 
-            const service = new MetricsService();
+        const service = new MetricsService();
 
-            const counterSpy = vi.spyOn(counterRecord.my_counter_metric, 'inc');
+        const counterSpy = vi.spyOn(counterRecord.my_counter_metric, 'inc');
 
-            of(true)
-                .pipe(service.counter('my_counter_metric'))
-                .pipe(service.counter('my_counter_metric', 2))
-                .subscribe(() => {
-                    expect(counterSpy).toHaveBeenCalledTimes(2);
-                    // @ts-ignore
-                    expect(counterSpy).toHaveBeenCalledWith(1);
-                    // @ts-ignore
-                    expect(counterSpy).toHaveBeenCalledWith(2);
+        await firstValueFrom(
+            of(true).pipe(service.counter('my_counter_metric')).pipe(service.counter('my_counter_metric', 2))
+        );
 
-                    done();
-                });
-        });
+        expect(counterSpy).toHaveBeenCalledTimes(2);
+        expect(counterSpy).toHaveBeenCalledWith(1);
+        expect(counterSpy).toHaveBeenCalledWith(2);
     });
 
     it('gauge metric, gaugeInc operator, with and without default increment size', async () => {
-        await new Promise<void>(done => {
-            expect.assertions(3);
+        expect.assertions(3);
 
-            const service = new MetricsService();
+        const service = new MetricsService();
 
-            const gaugeSpy = vi.spyOn(gaugeRecord.my_gauge_metric, 'inc');
+        const gaugeSpy = vi.spyOn(gaugeRecord.my_gauge_metric, 'inc');
 
-            of(true)
-                .pipe(service.gaugeInc('my_gauge_metric'))
-                .pipe(service.gaugeInc('my_gauge_metric', 2))
-                .subscribe(() => {
-                    expect(gaugeSpy).toHaveBeenCalledTimes(2);
-                    expect(gaugeSpy).toHaveBeenCalledWith(1);
-                    expect(gaugeSpy).toHaveBeenCalledWith(2);
+        await firstValueFrom(
+            of(true).pipe(service.gaugeInc('my_gauge_metric')).pipe(service.gaugeInc('my_gauge_metric', 2))
+        );
 
-                    done();
-                });
-        });
+        expect(gaugeSpy).toHaveBeenCalledTimes(2);
+        expect(gaugeSpy).toHaveBeenCalledWith(1);
+        expect(gaugeSpy).toHaveBeenCalledWith(2);
     });
 
     it('gauge metric, gaugeDec operator, with and without default decrement size', async () => {
-        await new Promise<void>(done => {
-            expect.assertions(3);
+        expect.assertions(3);
 
-            const service = new MetricsService();
+        const service = new MetricsService();
 
-            const gaugeSpy = vi.spyOn(gaugeRecord.my_gauge_metric, 'dec');
+        const gaugeSpy = vi.spyOn(gaugeRecord.my_gauge_metric, 'dec');
 
-            of(true)
-                .pipe(service.gaugeDec('my_gauge_metric'))
-                .pipe(service.gaugeDec('my_gauge_metric', 2))
-                .subscribe(() => {
-                    expect(gaugeSpy).toHaveBeenCalledTimes(2);
-                    expect(gaugeSpy).toHaveBeenCalledWith(1);
-                    expect(gaugeSpy).toHaveBeenCalledWith(2);
+        await firstValueFrom(
+            of(true).pipe(service.gaugeDec('my_gauge_metric')).pipe(service.gaugeDec('my_gauge_metric', 2))
+        );
 
-                    done();
-                });
-        });
+        expect(gaugeSpy).toHaveBeenCalledTimes(2);
+        expect(gaugeSpy).toHaveBeenCalledWith(1);
+        expect(gaugeSpy).toHaveBeenCalledWith(2);
     });
 
     it('histogram metric, histogramStart operator', async () => {
-        await new Promise<void>(done => {
-            expect.assertions(1);
+        expect.assertions(1);
 
-            const service = new MetricsService();
+        const service = new MetricsService();
 
-            const histogramSpy = vi.spyOn(histogramRecord.my_histogram_metric, 'startTimer');
+        const histogramSpy = vi.spyOn(histogramRecord.my_histogram_metric, 'startTimer');
 
-            of(true)
-                .pipe(service.histogramStart('my_histogram_metric'))
-                .subscribe(() => {
-                    expect(histogramSpy).toHaveBeenCalledWith(undefined);
+        await firstValueFrom(of(true).pipe(service.histogramStart('my_histogram_metric')));
 
-                    done();
-                });
-        });
+        expect(histogramSpy).toHaveBeenCalledWith(undefined);
     });
 
     it('histogram metric, histogramEnd operator', async () => {
-        await new Promise<void>(done => {
-            expect.assertions(1);
+        expect.assertions(1);
 
-            const service = new MetricsService();
+        const service = new MetricsService();
 
-            vi.spyOn(histogramRecord.my_histogram_metric, 'startTimer').mockReturnValue(endTimerFn);
+        vi.spyOn(histogramRecord.my_histogram_metric, 'startTimer').mockReturnValue(endTimerFn);
 
-            of(true)
-                .pipe(service.histogramStart('my_histogram_metric'), service.histogramEnd('my_histogram_metric'))
-                .subscribe(() => {
-                    expect(endTimerFn).toHaveBeenCalledWith(undefined);
+        await firstValueFrom(
+            of(true).pipe(service.histogramStart('my_histogram_metric'), service.histogramEnd('my_histogram_metric'))
+        );
 
-                    done();
-                });
-        });
+        expect(endTimerFn).toHaveBeenCalledWith(undefined);
     });
 
     it('histogram metric, histogramEnd operator call without start', async () => {
-        await new Promise<void>(done => {
-            expect.assertions(2);
+        expect.assertions(2);
 
-            const service = new MetricsService();
+        const service = new MetricsService();
 
-            vi.spyOn(histogramRecord.my_histogram_metric, 'startTimer').mockReturnValue(endTimerFn);
-            const loggerErrorSpy = vi.spyOn(Logger, 'error');
+        vi.spyOn(histogramRecord.my_histogram_metric, 'startTimer').mockReturnValue(endTimerFn);
+        const loggerErrorSpy = vi.spyOn(Logger, 'error');
 
-            of(true)
-                .pipe(service.histogramEnd('my_histogram_metric'))
-                .subscribe(() => {
-                    expect(endTimerFn).not.toHaveBeenCalledWith();
-                    expect(loggerErrorSpy).toHaveBeenCalledWith(
-                        `Cannot end histogram for metric "my_histogram_metric" - It was not started`,
-                        'NestJSRxJSMetricsService'
-                    );
+        await firstValueFrom(of(true).pipe(service.histogramEnd('my_histogram_metric')));
 
-                    done();
-                });
-        });
+        expect(endTimerFn).not.toHaveBeenCalledWith();
+        expect(loggerErrorSpy).toHaveBeenCalledWith(
+            `Cannot end histogram for metric "my_histogram_metric" - It was not started`,
+            'NestJSRxJSMetricsService'
+        );
     });
 
     it('histogram metric with labels', async () => {
-        await new Promise<void>(done => {
-            expect.assertions(2);
+        expect.assertions(2);
 
-            const service = new MetricsService();
+        const service = new MetricsService();
 
-            const histogramSpy = vi.spyOn(histogramRecord.my_histogram_metric, 'startTimer');
-            vi.spyOn(histogramRecord.my_histogram_metric, 'startTimer').mockReturnValue(endTimerFn);
+        const histogramSpy = vi.spyOn(histogramRecord.my_histogram_metric, 'startTimer');
+        vi.spyOn(histogramRecord.my_histogram_metric, 'startTimer').mockReturnValue(endTimerFn);
 
-            of(true)
-                .pipe(
-                    service.histogramStart('my_histogram_metric', { my_histogram_metric_label: 1 }),
-                    service.histogramEnd('my_histogram_metric', { my_histogram_metric_label: 2 })
-                )
-                .subscribe(() => {
-                    expect(histogramSpy).toHaveBeenCalledWith({ my_histogram_metric_label: 1 });
-                    expect(endTimerFn).toHaveBeenCalledWith({ my_histogram_metric_label: 2 });
+        await firstValueFrom(
+            of(true).pipe(
+                service.histogramStart('my_histogram_metric', { my_histogram_metric_label: 1 }),
+                service.histogramEnd('my_histogram_metric', { my_histogram_metric_label: 2 })
+            )
+        );
 
-                    done();
-                });
-        });
+        expect(histogramSpy).toHaveBeenCalledWith({ my_histogram_metric_label: 1 });
+        expect(endTimerFn).toHaveBeenCalledWith({ my_histogram_metric_label: 2 });
     });
 
     it('summary metric, summaryStart operator', async () => {
-        await new Promise<void>(done => {
-            expect.assertions(1);
+        expect.assertions(1);
 
-            const service = new MetricsService();
+        const service = new MetricsService();
 
-            const summarySpy = vi.spyOn(summaryRecord.my_summary_metric, 'startTimer');
+        const summarySpy = vi.spyOn(summaryRecord.my_summary_metric, 'startTimer');
 
-            of(true)
-                .pipe(service.summaryStart('my_summary_metric'))
-                .subscribe(() => {
-                    expect(summarySpy).toHaveBeenCalledWith(undefined);
+        await firstValueFrom(of(true).pipe(service.summaryStart('my_summary_metric')));
 
-                    done();
-                });
-        });
+        expect(summarySpy).toHaveBeenCalledWith(undefined);
     });
 
     it('summary metric, summaryEnd operator', async () => {
-        await new Promise<void>(done => {
-            expect.assertions(1);
+        expect.assertions(1);
 
-            const service = new MetricsService();
+        const service = new MetricsService();
 
-            vi.spyOn(summaryRecord.my_summary_metric, 'startTimer').mockReturnValue(endTimerFn);
+        vi.spyOn(summaryRecord.my_summary_metric, 'startTimer').mockReturnValue(endTimerFn);
 
-            of(true)
-                .pipe(service.summaryStart('my_summary_metric'), service.summaryEnd('my_summary_metric'))
-                .subscribe(() => {
-                    expect(endTimerFn).toHaveBeenCalledWith(undefined);
+        await firstValueFrom(
+            of(true).pipe(service.summaryStart('my_summary_metric'), service.summaryEnd('my_summary_metric'))
+        );
 
-                    done();
-                });
-        });
+        expect(endTimerFn).toHaveBeenCalledWith(undefined);
     });
 
     it('summary metric, summaryEnd operator call without start', async () => {
-        await new Promise<void>(done => {
-            expect.assertions(2);
+        expect.assertions(2);
 
-            const service = new MetricsService();
+        const service = new MetricsService();
 
-            endTimerFn.mockReset();
-            vi.spyOn(summaryRecord.my_summary_metric, 'startTimer').mockReturnValue(endTimerFn);
-            const loggerErrorSpy = vi.spyOn(Logger, 'error');
+        endTimerFn.mockReset();
+        vi.spyOn(summaryRecord.my_summary_metric, 'startTimer').mockReturnValue(endTimerFn);
+        const loggerErrorSpy = vi.spyOn(Logger, 'error');
 
-            of(true)
-                .pipe(service.summaryEnd('my_summary_metric'))
-                .subscribe(() => {
-                    expect(endTimerFn).not.toHaveBeenCalledWith(undefined);
-                    expect(loggerErrorSpy).toHaveBeenCalledWith(
-                        `Cannot end summary for metric "my_summary_metric" - It was not started`,
-                        'NestJSRxJSMetricsService'
-                    );
+        await firstValueFrom(of(true).pipe(service.summaryEnd('my_summary_metric')));
 
-                    done();
-                });
-        });
+        expect(endTimerFn).not.toHaveBeenCalledWith(undefined);
+        expect(loggerErrorSpy).toHaveBeenCalledWith(
+            `Cannot end summary for metric "my_summary_metric" - It was not started`,
+            'NestJSRxJSMetricsService'
+        );
     });
 
     it('summary metric with labels', async () => {
-        await new Promise<void>(done => {
-            expect.assertions(2);
+        expect.assertions(2);
 
-            const service = new MetricsService();
+        const service = new MetricsService();
 
-            const summarySpy = vi.spyOn(summaryRecord.my_summary_metric, 'startTimer');
-            vi.spyOn(summaryRecord.my_summary_metric, 'startTimer').mockReturnValue(endTimerFn);
+        const summarySpy = vi.spyOn(summaryRecord.my_summary_metric, 'startTimer');
+        vi.spyOn(summaryRecord.my_summary_metric, 'startTimer').mockReturnValue(endTimerFn);
 
-            of(true)
-                .pipe(
-                    service.summaryStart('my_summary_metric', { my_summary_label: 0 }),
-                    service.summaryEnd('my_summary_metric', { my_summary_label: 1 })
-                )
-                .subscribe(() => {
-                    expect(summarySpy).toHaveBeenCalledWith({ my_summary_label: 0 });
-                    expect(endTimerFn).toHaveBeenCalledWith({ my_summary_label: 1 });
+        await firstValueFrom(
+            of(true).pipe(
+                service.summaryStart('my_summary_metric', { my_summary_label: 0 }),
+                service.summaryEnd('my_summary_metric', { my_summary_label: 1 })
+            )
+        );
 
-                    done();
-                });
-        });
+        expect(summarySpy).toHaveBeenCalledWith({ my_summary_label: 0 });
+        expect(endTimerFn).toHaveBeenCalledWith({ my_summary_label: 1 });
     });
 });

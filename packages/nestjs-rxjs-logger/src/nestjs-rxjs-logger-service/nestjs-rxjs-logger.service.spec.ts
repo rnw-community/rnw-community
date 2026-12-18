@@ -1,4 +1,4 @@
-import { Observable, concatMap, of, throwError } from 'rxjs';
+import { Observable, concatMap, firstValueFrom, of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { getErrorMessage, isNotEmptyString } from '@rnw-community/shared';
@@ -22,29 +22,22 @@ const loggerMock: LoggerService = {
 
 const create$Test =
     (method: LoggerMethod, logLevel?: AppLogLevelEnum, logContext = 'logContext') =>
-    async (): Promise<boolean> => {
+    async (): Promise<void> => {
         expect.assertions(2);
 
-        return new Promise((resolve, reject) => {
-            const loggerMethod = vi.spyOn(loggerMock, method);
+        const loggerMethod = vi.spyOn(loggerMock, method);
 
-            const service = new NestJSRxJSLoggerService(loggerMock);
-            const logMessage = 'logMessage';
+        const service = new NestJSRxJSLoggerService(loggerMock);
+        const logMessage = 'logMessage';
 
-            const stream =
-                logLevel === undefined ? service.create$(logMessage) : service.create$(logMessage, logContext, logLevel);
+        const stream =
+            logLevel === undefined ? service.create$(logMessage) : service.create$(logMessage, logContext, logLevel);
 
-            expect(stream).toBeInstanceOf(Observable);
+        expect(stream).toBeInstanceOf(Observable);
 
-            stream.subscribe({
-                next: () => {
-                    expect(loggerMethod).toHaveBeenCalledWith(logMessage, logContext);
+        await firstValueFrom(stream);
 
-                    resolve(true);
-                },
-                error: reject,
-            });
-        });
+        expect(loggerMethod).toHaveBeenCalledWith(logMessage, logContext);
     };
 
 const print$Test =
@@ -57,37 +50,27 @@ const print$Test =
         logContext = '',
         expectAssertions = 1
     ) =>
-        async (): Promise<unknown> => {
+        async (): Promise<void> => {
             if (expectAssertions > 0) {
                 expect.assertions(1);
             }
 
-            return new Promise((resolve, reject) => {
-                const loggerMethod = vi.spyOn(loggerMock, method);
+            const loggerMethod = vi.spyOn(loggerMock, method);
 
-                const getOperator = (
-                    messageInput: string | ((input: unknown) => string)
-                ): ReturnType<NestJSRxJSLoggerService['info']> => {
-                    if (isNotEmptyString(logContext)) {
-                        return service[rxjsMethod](messageInput, logContext);
-                    }
+            const getOperator = (
+                messageInput: string | ((input: unknown) => string)
+            ): ReturnType<NestJSRxJSLoggerService['info']> => {
+                if (isNotEmptyString(logContext)) {
+                    return service[rxjsMethod](messageInput, logContext);
+                }
 
-                    return service[rxjsMethod](logMessage);
-                };
+                return service[rxjsMethod](logMessage);
+            };
 
-                const stream = of(true).pipe(getOperator(logMessage));
+            const value = await firstValueFrom(of(true).pipe(getOperator(logMessage)));
+            const textMessage = typeof logMessage === 'function' ? logMessage(value) : logMessage;
 
-                stream.subscribe({
-                    next: value => {
-                        const textMessage = typeof logMessage === 'function' ? logMessage(value) : logMessage;
-
-                        expect(loggerMethod).toHaveBeenCalledWith(textMessage, logContext);
-
-                        resolve(true);
-                    },
-                    error: reject,
-                });
-            });
+            expect(loggerMethod).toHaveBeenCalledWith(textMessage, logContext);
         };
 
 describe('nestJsRxJSLoggerService', () => {
@@ -155,29 +138,22 @@ describe('nestJsRxJSLoggerService', () => {
     });
 
     it('should catch stream error and print error with error message function', async () => {
-        expect.assertions(1);
+        expect.assertions(2);
 
-        await new Promise((resolve, reject) => {
-            const loggerMethod = vi.spyOn(loggerMock, 'error');
-            const service = new NestJSRxJSLoggerService(loggerMock);
+        const loggerMethod = vi.spyOn(loggerMock, 'error');
+        const service = new NestJSRxJSLoggerService(loggerMock);
 
-            const initialMessage = 'initial error';
-            const errorMessageFn = (error: unknown): string => `Modified ${getErrorMessage(error)}`;
+        const initialMessage = 'initial error';
+        const errorMessageFn = (error: unknown): string => `Modified ${getErrorMessage(error)}`;
 
-            const stream = of(true).pipe(
-                concatMap(() => throwError(() => new Error(initialMessage))),
-                service.catch(errorMessageFn)
-            );
+        const stream = of(true).pipe(
+            concatMap(() => throwError(() => new Error(initialMessage))),
+            service.catch(errorMessageFn)
+        );
 
-            stream.subscribe({
-                next: reject,
-                error: (error: unknown) => {
-                    expect(loggerMethod).toHaveBeenCalledWith(errorMessageFn(error), '');
+        await expect(firstValueFrom(stream)).rejects.toThrow(new Error(initialMessage));
 
-                    resolve(true);
-                },
-            });
-        });
+        expect(loggerMethod).toHaveBeenCalledWith(`Modified ${initialMessage}`, '');
     });
 
     it('should print with default context and log level', () => {
