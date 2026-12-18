@@ -1,5 +1,5 @@
 import { Observable, concatMap, firstValueFrom, of, throwError } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getErrorMessage, isNotEmptyString } from '@rnw-community/shared';
 
@@ -74,17 +74,21 @@ const print$Test =
         };
 
 describe('nestJsRxJSLoggerService', () => {
+    beforeEach(() => {
+        vi.restoreAllMocks();
+    });
+
     it('should create observable and output log with info log level', create$Test('log', AppLogLevelEnum.info));
 
     it('should create observable and output log with info log debug', create$Test('debug', AppLogLevelEnum.debug));
 
     it('should create observable and output log with info log warn', create$Test('warn', AppLogLevelEnum.warn));
 
-    it('should create observable and output log with info log error', create$Test('warn', AppLogLevelEnum.error));
+    it('should create observable and output log with info log error', create$Test('error', AppLogLevelEnum.error));
 
-    it('should create observable and output log with info log verbose', create$Test('warn', AppLogLevelEnum.verbose));
+    it('should create observable and output log with info log verbose', create$Test('verbose', AppLogLevelEnum.verbose));
 
-    it('should create observable with default context and log level', create$Test('warn'));
+    it('should create observable with default context and log level', create$Test('log', undefined, ''));
 
     it('should print info log message', print$Test('info', 'log', 'test-info'));
 

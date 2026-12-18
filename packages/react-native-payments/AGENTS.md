@@ -79,8 +79,7 @@ src/
   type/          — AmountValue, PaymentRequestEventType, PaymentDetailsUpdateError, change-event listener types
   util/          — Validation utilities (monetary values, display items, shipping options, payment methods, totals,
                    updated details), getNativePaymentsEventEmitter + the JS<->native change-event contract (.md),
-                   change-event logging, getTurboPaymentsModule (the lazy `require` of the codegen spec, called
-                   only when the TurboModule proxy is installed, so the legacy path never consults the registry)
+                   change-event logging
   NativePayments.ts — TurboModule spec (TurboModuleRegistry.get<Spec>('Payments'))
   app.plugin.ts  — Expo plugin entry point
 ```
