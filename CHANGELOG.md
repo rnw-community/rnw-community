@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.5.0](https://github.com/rnw-community/rnw-community/compare/v3.4.0...v3.5.0) (2026-12-18)
+
+### Features
+
+* **react-native-payments:** forward supportedCountries to Apple Pay and Google Pay ([#745](https://github.com/rnw-community/rnw-community/issues/745)) ([78c0254](https://github.com/rnw-community/rnw-community/commit/78c02549105a8fde25de8336aee8ccc8ba5eee49))
+
+
+# [3.4.0](https://github.com/rnw-community/rnw-community/compare/v3.3.1...v3.4.0) (2026-12-18)
+
+### Features
+
+* **react-native-screen-chrome:** add showEdgeFade prop to ScreenChromeFooter ([#772](https://github.com/rnw-community/rnw-community/issues/772)) ([2ed0d2d](https://github.com/rnw-community/rnw-community/commit/2ed0d2d6cd1ba95d972c306017fefa91b079e0e1))
+
+
 ## [3.3.1](https://github.com/rnw-community/rnw-community/compare/v3.3.0...v3.3.1) (2026-12-18)
 
 **Note:** Version bump only for package rnw-community
