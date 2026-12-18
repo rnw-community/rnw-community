@@ -1,16 +1,25 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { mockNativeModules, mockTurboModule } = vi.hoisted(() => {
+const { mockGetTurboPaymentsModule, mockNativeModules, mockTurboModule, mockTurboModuleRegistryGet } = vi.hoisted(() => {
     const nativeModulesFake: { Payments?: unknown } = {};
     const turboModuleFake: { current: unknown } = { current: null };
 
-    return { mockNativeModules: nativeModulesFake, mockTurboModule: turboModuleFake };
+    return {
+        mockGetTurboPaymentsModule: vi.fn(() => turboModuleFake.current),
+        mockNativeModules: nativeModulesFake,
+        mockTurboModule: turboModuleFake,
+        mockTurboModuleRegistryGet: vi.fn(() => turboModuleFake.current),
+    };
 });
 
 vi.mock('react-native', () => ({
     NativeModules: mockNativeModules,
     Platform: { select: (specifics: { default: string }) => specifics.default },
-    TurboModuleRegistry: { get: () => mockTurboModule.current },
+    TurboModuleRegistry: { get: mockTurboModuleRegistryGet },
+}));
+
+vi.mock('../../util/get-turbo-payments-module/get-turbo-payments-module.util', () => ({
+    getTurboPaymentsModule: mockGetTurboPaymentsModule,
 }));
 
 interface LoadedNativePaymentsInterface {
@@ -39,6 +48,8 @@ describe('NativePayments', () => {
     const showMock = vi.fn();
 
     beforeEach(() => {
+        mockGetTurboPaymentsModule.mockClear();
+        mockTurboModuleRegistryGet.mockClear();
         mockTurboModule.current = null;
         delete nativeModules.Payments;
         Reflect.deleteProperty(globalThis, turboModuleProxyKey);
@@ -57,6 +68,7 @@ describe('NativePayments', () => {
         const { nativePayments } = await loadNativePayments();
 
         expect(nativePayments.show).toBe(showMock);
+        expect(mockGetTurboPaymentsModule).toHaveBeenCalledTimes(1);
     });
 
     it('should expose the legacy native module when the turbo module proxy is not installed', async () => {
@@ -67,6 +79,18 @@ describe('NativePayments', () => {
         const { nativePayments } = await loadNativePayments();
 
         expect(nativePayments.show).toBe(showMock);
+    });
+
+    it('should never load the codegen spec or consult the TurboModule registry on the legacy architecture', async () => {
+        expect.hasAssertions();
+
+        mockTurboModule.current = { show: vi.fn() };
+        nativeModules.Payments = { show: showMock };
+
+        await loadNativePayments();
+
+        expect(mockGetTurboPaymentsModule).not.toHaveBeenCalled();
+        expect(mockTurboModuleRegistryGet).not.toHaveBeenCalled();
     });
 
     it('should leave the change event methods undefined when the native module is not linked', async () => {
