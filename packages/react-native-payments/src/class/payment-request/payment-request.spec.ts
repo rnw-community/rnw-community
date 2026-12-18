@@ -1342,6 +1342,23 @@ describe('PaymentRequest', () => {
                 return JSON.parse(shownMethodData) as AndroidPaymentDataRequest;
             };
 
+            it('should show the issuer countries the request was constructed with', async () => {
+                expect.hasAssertions();
+
+                const supportedCountries = ['US'];
+                const request = new PaymentRequest(
+                    [{ ...androidMethodData, data: { ...androidMethodData.data, supportedCountries } }],
+                    paymentDetails
+                );
+                supportedCountries.splice(0, 1, 'GB');
+
+                const methodDataRequest = await getShownMethodData(request);
+
+                expect(methodDataRequest.allowedPaymentMethods[0].parameters.allowedIssuerCountryCodes).toStrictEqual([
+                    'US',
+                ]);
+            });
+
             it('should show the base request when no change listener is registered', async () => {
                 expect.hasAssertions();
 

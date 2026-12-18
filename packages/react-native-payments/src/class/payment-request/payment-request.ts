@@ -673,7 +673,7 @@ export class PaymentRequest {
                         allowedAuthMethods:
                             methodData.allowedAuthMethods ?? defaultAndroidPaymentMethod.parameters.allowedAuthMethods,
                         ...(isNotEmptyArray(methodData.supportedCountries) && {
-                            allowedIssuerCountryCodes: methodData.supportedCountries,
+                            allowedIssuerCountryCodes: [...methodData.supportedCountries],
                         }),
                         ...(isBillingRequired && {
                             billingAddressRequired: true,
@@ -754,7 +754,9 @@ export class PaymentRequest {
                 requiredBillingContactFields: [IOSPKContactField.PKContactFieldPostalAddress],
             }),
             ...(isShippingRequested && { requiredShippingContactFields: requestedShippingFields }),
-            ...(isNotEmptyArray(methodData.supportedCountries) && { supportedCountries: methodData.supportedCountries }),
+            ...(isNotEmptyArray(methodData.supportedCountries) && {
+                supportedCountries: [...methodData.supportedCountries],
+            }),
             ...(isDefined(methodData.applicationData) && { applicationData: methodData.applicationData }),
             ...(isNotEmptyString(methodData.couponCode) && { couponCode: methodData.couponCode }),
             ...(isDefined(methodData.shippingType) && { shippingType: methodData.shippingType }),
