@@ -82,7 +82,7 @@ describe('runPaymentsDoctor', () => {
 
         await expect(runPaymentsDoctor(projectRoot, false)).resolves.toStrictEqual([
             [
-                'ios/<CODE_SIGN_ENTITLEMENTS not set>',
+                join('ios', '<CODE_SIGN_ENTITLEMENTS not set>'),
                 '  - {}',
                 '  + {',
                 '  + "com.apple.developer.in-app-payments": [',

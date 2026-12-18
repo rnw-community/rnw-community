@@ -32,6 +32,7 @@ import { validateModifiers } from '../../util/validate-modifiers.util';
 import { validatePaymentMethods } from '../../util/validate-payment-methods.util';
 import { validateShippingOptions } from '../../util/validate-shipping-options.util';
 import { validateShippingType } from '../../util/validate-shipping-type.util';
+import { validateSupportedCountries } from '../../util/validate-supported-countries.util';
 import { validateTotal } from '../../util/validate-total.util';
 import { warnChangeEventError } from '../../util/warn-change-event-error.util';
 import { ChangeEventDispatcher } from '../change-event-dispatcher/change-event-dispatcher';
@@ -362,6 +363,7 @@ export class PaymentRequest {
         validateAndroidCardNetworks(methodData, ConstructorError);
         validateAndroidMerchantInitiatedTransaction(methodData, ConstructorError);
         validateShippingType(methodData, ConstructorError);
+        validateSupportedCountries(methodData, ConstructorError);
 
         validateTotal(details.total, ConstructorError);
 
@@ -672,6 +674,9 @@ export class PaymentRequest {
                         allowedCardNetworks: getAndroidCardNetworks(methodData.supportedNetworks),
                         allowedAuthMethods:
                             methodData.allowedAuthMethods ?? defaultAndroidPaymentMethod.parameters.allowedAuthMethods,
+                        ...(isNotEmptyArray(methodData.supportedCountries) && {
+                            allowedIssuerCountryCodes: [...methodData.supportedCountries],
+                        }),
                         ...(isBillingRequired && {
                             billingAddressRequired: true,
                             billingAddressParameters: {
@@ -751,6 +756,9 @@ export class PaymentRequest {
                 requiredBillingContactFields: [IOSPKContactField.PKContactFieldPostalAddress],
             }),
             ...(isShippingRequested && { requiredShippingContactFields: requestedShippingFields }),
+            ...(isNotEmptyArray(methodData.supportedCountries) && {
+                supportedCountries: [...methodData.supportedCountries],
+            }),
             ...(isDefined(methodData.applicationData) && { applicationData: methodData.applicationData }),
             ...(isNotEmptyString(methodData.couponCode) && { couponCode: methodData.couponCode }),
             ...(isDefined(methodData.shippingType) && { shippingType: methodData.shippingType }),

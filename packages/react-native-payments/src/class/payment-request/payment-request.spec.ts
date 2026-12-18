@@ -495,6 +495,46 @@ describe('PaymentRequest', () => {
             });
         });
 
+        describe(`methodData.data.supportedCountries`, () => {
+            it('should NOT throw for uppercase ISO 3166-1 alpha-2 codes', () => {
+                expect.hasAssertions();
+
+                expect(
+                    () =>
+                        new PaymentRequest(
+                            [{ ...methodData, data: { ...methodData.data, supportedCountries: ['US', 'GB'] } }],
+                            paymentDetails
+                        )
+                ).not.toThrow();
+            });
+
+            it('should throw when supportedCountries is not an array', () => {
+                expect.hasAssertions();
+
+                const invalidMethodData = {
+                    ...methodData,
+                    data: { ...methodData.data, supportedCountries: 'US' },
+                } as unknown as AndroidPaymentMethodDataInterface;
+
+                expect(() => new PaymentRequest([invalidMethodData], paymentDetails)).toThrow(
+                    new ConstructorError('supportedCountries must be an array of country codes')
+                );
+            });
+
+            it.each([['us'], ['USA'], [''], [true], [null]])('should throw for the country code %p', country => {
+                expect.hasAssertions();
+
+                const invalidMethodData = {
+                    ...methodData,
+                    data: { ...methodData.data, supportedCountries: ['US', country] },
+                } as unknown as AndroidPaymentMethodDataInterface;
+
+                expect(() => new PaymentRequest([invalidMethodData], paymentDetails)).toThrow(
+                    new ConstructorError(`'${String(country)}' is not an uppercase ISO 3166-1 alpha-2 country code`)
+                );
+            });
+        });
+
         describe(`methodData.data.shippingType`, () => {
             it('should NOT throw when shippingType is not defined', () => {
                 expect.hasAssertions();
@@ -1184,7 +1224,7 @@ describe('PaymentRequest', () => {
             const getSerializedAndroidMethodData = async (
                 requestMethodData: AndroidPaymentMethodDataInterface
             ): Promise<AndroidPaymentDataRequest> => {
-                jest.mocked(NativePayments.canMakePayments).mockResolvedValue(true);
+                jest.mocked(NativePayments.canMakePayments).mockClear().mockResolvedValue(true);
 
                 await new PaymentRequest([requestMethodData], paymentDetails).canMakePayment();
 
@@ -1243,6 +1283,38 @@ describe('PaymentRequest', () => {
                 const methodDataRequest = await getSerializedAndroidMethodData(androidMethodData);
 
                 expect(methodDataRequest.allowedPaymentMethods[0].parameters).not.toHaveProperty('billingAddressRequired');
+            });
+
+            it('should serialize the supported countries as the Google Pay allowed issuer country codes', async () => {
+                expect.hasAssertions();
+
+                const methodDataRequest = await getSerializedAndroidMethodData({
+                    ...androidMethodData,
+                    data: { ...androidMethodData.data, supportedCountries: ['US', 'GB'] },
+                });
+
+                expect(methodDataRequest.allowedPaymentMethods[0].parameters.allowedIssuerCountryCodes).toStrictEqual([
+                    'US',
+                    'GB',
+                ]);
+                expect(methodDataRequest).not.toHaveProperty('supportedCountries');
+            });
+
+            it('should not serialize missing or empty supported countries', async () => {
+                expect.hasAssertions();
+
+                const withoutSupportedCountries = await getSerializedAndroidMethodData(androidMethodData);
+                const withEmptySupportedCountries = await getSerializedAndroidMethodData({
+                    ...androidMethodData,
+                    data: { ...androidMethodData.data, supportedCountries: [] },
+                });
+
+                expect(withoutSupportedCountries.allowedPaymentMethods[0].parameters).not.toHaveProperty(
+                    'allowedIssuerCountryCodes'
+                );
+                expect(withEmptySupportedCountries.allowedPaymentMethods[0].parameters).not.toHaveProperty(
+                    'allowedIssuerCountryCodes'
+                );
             });
 
             it('should serialize a direct tokenization specification', async () => {
@@ -1309,6 +1381,23 @@ describe('PaymentRequest', () => {
 
                 return JSON.parse(shownMethodData) as AndroidPaymentDataRequest;
             };
+
+            it('should show the issuer countries the request was constructed with', async () => {
+                expect.hasAssertions();
+
+                const supportedCountries = ['US'];
+                const request = new PaymentRequest(
+                    [{ ...androidMethodData, data: { ...androidMethodData.data, supportedCountries } }],
+                    paymentDetails
+                );
+                supportedCountries.splice(0, 1, 'GB');
+
+                const methodDataRequest = await getShownMethodData(request);
+
+                expect(methodDataRequest.allowedPaymentMethods[0].parameters.allowedIssuerCountryCodes).toStrictEqual([
+                    'US',
+                ]);
+            });
 
             it('should show the base request when no change listener is registered', async () => {
                 expect.hasAssertions();
@@ -1395,7 +1484,7 @@ describe('PaymentRequest', () => {
         const getSerializedIosMethodData = async (
             requestMethodData: IosPaymentMethodDataInterface
         ): Promise<IosPaymentDataRequest> => {
-            jest.mocked(NativePayments.canMakePayments).mockResolvedValue(true);
+            jest.mocked(NativePayments.canMakePayments).mockClear().mockResolvedValue(true);
 
             await new PaymentRequest([requestMethodData], paymentDetails).canMakePayment();
 
@@ -1725,6 +1814,30 @@ describe('PaymentRequest', () => {
                 const methodDataRequest = await getSerializedIosMethodData(iosMethodData);
 
                 expect(methodDataRequest).not.toHaveProperty('applicationData');
+            });
+
+            it('should serialize the supported countries', async () => {
+                expect.hasAssertions();
+
+                const methodDataRequest = await getSerializedIosMethodData({
+                    ...iosMethodData,
+                    data: { ...iosMethodData.data, supportedCountries: ['US', 'GB'] },
+                });
+
+                expect(methodDataRequest.supportedCountries).toStrictEqual(['US', 'GB']);
+            });
+
+            it('should not serialize missing or empty supported countries', async () => {
+                expect.hasAssertions();
+
+                const withoutSupportedCountries = await getSerializedIosMethodData(iosMethodData);
+                const withEmptySupportedCountries = await getSerializedIosMethodData({
+                    ...iosMethodData,
+                    data: { ...iosMethodData.data, supportedCountries: [] },
+                });
+
+                expect(withoutSupportedCountries).not.toHaveProperty('supportedCountries');
+                expect(withEmptySupportedCountries).not.toHaveProperty('supportedCountries');
             });
 
             it('should exclude the postal address from the required shipping fields when shipping is not requested', async () => {

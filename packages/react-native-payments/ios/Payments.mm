@@ -131,8 +131,6 @@ RCT_EXPORT_METHOD(show:(NSString *)requestId
         return;
     }
 
-    // TODO: Should we add supportedCountries config, if android has the same?
-    // https://developer.apple.com/documentation/passkit/pkpaymentrequest/2865929-supportedcountries?language=objc
     if(!countryCode) {
         [self rejectPromise:@"no_country_code" message:@"No country code provided" error:nil];
         return;
@@ -205,6 +203,22 @@ RCT_EXPORT_METHOD(show:(NSString *)requestId
 
     // https://developer.apple.com/documentation/passkit/pkpaymentrequest/1619248-currencycode?language=objc
     paymentRequest.currencyCode = currencyCode;
+
+    // https://developer.apple.com/documentation/passkit/pkpaymentrequest/2865929-supportedcountries?language=objc
+    id supportedCountries = methodData[@"supportedCountries"];
+    if (supportedCountries != nil) {
+        NSPredicate *isCountryCode = [NSPredicate predicateWithBlock:^BOOL(id country, NSDictionary *bindings) {
+            return [country isKindOfClass:[NSString class]] && [(NSString *)country length] == 2;
+        }];
+        if (![supportedCountries isKindOfClass:[NSArray class]]
+            || [(NSArray *)supportedCountries filteredArrayUsingPredicate:isCountryCode].count != [(NSArray *)supportedCountries count]) {
+            [self rejectPromise:@"invalid_supported_countries" message:@"supportedCountries must be an array of ISO 3166-1 alpha-2 codes" error:nil];
+            return;
+        }
+        if ([(NSArray *)supportedCountries count] > 0) {
+            paymentRequest.supportedCountries = [NSSet setWithArray:supportedCountries];
+        }
+    }
 
     // https://developer.apple.com/documentation/applepayontheweb/applepaypaymentrequest/applicationdata?language=objc
     id applicationData = methodData[@"applicationData"];
