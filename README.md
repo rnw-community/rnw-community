@@ -101,7 +101,7 @@ const ids = [1, null, 2, undefined].filter(isDefined);
 
 ### Working on the monorepo
 
-You need Node.js 22+ (see [`.nvmrc`](./.nvmrc)) and pnpm 11, which is pinned in `packageManager`. Run
+You need Node.js 22+ (see [`.nvmrc`](./.nvmrc)) and pnpm 12, which is pinned in `packageManager`. Run
 `corepack enable` to use the pinned version.
 
 ```bash

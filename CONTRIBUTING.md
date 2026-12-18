@@ -5,7 +5,7 @@
 
 ## Setup
 
-Requirements: Node.js 22+ (see [.nvmrc](.nvmrc)) and pnpm 11 (pinned through `packageManager` in
+Requirements: Node.js 22+ (see [.nvmrc](.nvmrc)) and pnpm 12 (pinned through `packageManager` in
 [package.json](package.json); run `corepack enable` to use the pinned version).
 
 ```bash
