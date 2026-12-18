@@ -454,7 +454,8 @@ Describe **what changed and why** in code-intrinsic terms. A regression fix is d
   contain from every package's v8 report: the `typeof X === "undefined" ? Object : X` guard of emitted decorator
   metadata. The two React Compiler packages set `coverage.ignoreNode` to
   `vitest-ignore-react-compiler-coverage-node.mts`, which also drops the compiler's `$[<number>]` cache-slot checks and
-  writes and its `const $ = _c(<n>)` declaration; no other package ignores `$`-named code
+  writes and its `const $ = _c(<n>)` declarator, which Vitest's import rewrite turns into
+  `const $ = (0, __vite_ssr_import_<n>__.c)(<n>)`; no other package ignores `$`-named code
 - `clearMocks` stays off: specs that need fresh mocks reset them themselves
 - A mock that code under test calls with `new` must be a `function` (`vi.fn(function redlockMock() { … })`); arrow
   mocks cannot be constructed. `vi.mock` factories are hoisted, so values they use eagerly come from `vi.hoisted`

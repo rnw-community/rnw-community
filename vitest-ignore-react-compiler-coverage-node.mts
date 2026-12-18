@@ -9,7 +9,6 @@ const isIdentifierNamed = (node: ESTree.Node | null | undefined, pattern: RegExp
     node?.type === 'Identifier' && pattern.test(node.name);
 
 const reactCompilerCacheName = /^\$\d*$/u;
-const reactCompilerCacheFactoryName = '_c';
 
 const isCacheSlot = (node: ESTree.Node | null | undefined): boolean =>
     node?.type === 'MemberExpression' &&
@@ -38,10 +37,20 @@ const isCacheComparison = (node: ESTree.Node): boolean =>
         ? isCacheComparison(node.left) && isCacheComparison(node.right)
         : mentionsCacheSlot(node);
 
+const reactCompilerRuntimeImportName = /^__vite_ssr_import_\d+__$/u;
+const reactCompilerRuntimeCacheExport = 'c';
+
+const isRuntimeCacheExport = (node: ESTree.Node | undefined): boolean =>
+    node?.type === 'MemberExpression' &&
+    !node.computed &&
+    isIdentifierNamed(node.object, reactCompilerRuntimeImportName) &&
+    node.property.type === 'Identifier' &&
+    node.property.name === reactCompilerRuntimeCacheExport;
+
 const isCacheFactoryCall = (node: ESTree.Node | null | undefined): boolean =>
     node?.type === 'CallExpression' &&
-    node.callee.type === 'Identifier' &&
-    node.callee.name === reactCompilerCacheFactoryName;
+    node.callee.type === 'SequenceExpression' &&
+    isRuntimeCacheExport(node.callee.expressions.at(-1));
 
 const isCacheBookkeeping = (node: ESTree.Node): boolean => {
     if (node.type === 'ExpressionStatement') {
@@ -49,14 +58,8 @@ const isCacheBookkeeping = (node: ESTree.Node): boolean => {
 
         return expression.type === 'AssignmentExpression' && (isCacheSlot(expression.left) || isCacheSlot(expression.right));
     }
-    if (node.type === 'VariableDeclaration') {
-        if (node.declarations.length !== 1) {
-            return false;
-        }
-
-        const [declaration] = node.declarations;
-
-        return isIdentifierNamed(declaration?.id, reactCompilerCacheName) && isCacheFactoryCall(declaration?.init);
+    if (node.type === 'VariableDeclarator') {
+        return isIdentifierNamed(node.id, reactCompilerCacheName) && isCacheFactoryCall(node.init);
     }
 
     return false;
