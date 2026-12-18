@@ -35,7 +35,7 @@
             "outputs": ["report/jscpd/**"]
         }
     },
-    "globalEnv": ["TSRS_BINARY"],
+    "globalEnv": ["NODE_LINE", "TSRS_BINARY"],
     "futureFlags": {
         "affectedUsingTaskInputs": true
     }

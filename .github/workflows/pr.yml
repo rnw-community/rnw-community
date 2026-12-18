@@ -49,9 +49,15 @@ jobs:
                     # The toolchain's Node line, read from .nvmrc.
                     - node-label: .nvmrc
                       node-version: ''
-                    # The oldest Node line the published packages support (engines.node >=22).
+                      node-version-file: .nvmrc
+                      check-latest: false
+                    # The oldest Node line the published packages support (engines.node >=22). vitest-native
+                    # needs 22.22.3 or later, and the self-hosted tool cache holds an older 22 release, so this
+                    # leg asks setup-node for the newest 22 release instead of the cached one.
                     - node-label: 22.x
                       node-version: 22.x
+                      node-version-file: ''
+                      check-latest: true
         permissions:
             contents: read
             id-token: write # Codecov OIDC upload authentication
@@ -71,8 +77,12 @@ jobs:
               uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
                   node-version: ${{ matrix.node-version }}
-                  node-version-file: .nvmrc
+                  node-version-file: ${{ matrix.node-version-file }}
+                  check-latest: ${{ matrix.check-latest }}
                   cache: pnpm
+
+            - name: Key the Turbo cache by Node major version
+              run: echo "NODE_LINE=$(node -p 'process.versions.node.split(".")[0]')" >> "$GITHUB_ENV"
 
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
@@ -127,7 +137,7 @@ jobs:
               run: pnpm exec turbo run test:coverage --affected --concurrency=2 -- --maxWorkers=2
 
             - name: Upload coverage - decorators-core
-              if: hashFiles('packages/decorators-core/coverage/lcov.info') != ''
+              if: matrix.node-label == '.nvmrc' && hashFiles('packages/decorators-core/coverage/lcov.info') != ''
               uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
               with:
                   use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
@@ -137,7 +147,7 @@ jobs:
                   flags: decorators-core
 
             - name: Upload coverage - eslint-plugin
-              if: hashFiles('packages/eslint-plugin/coverage/lcov.info') != ''
+              if: matrix.node-label == '.nvmrc' && hashFiles('packages/eslint-plugin/coverage/lcov.info') != ''
               uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
               with:
                   use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
@@ -147,7 +157,7 @@ jobs:
                   flags: eslint-plugin
 
             - name: Upload coverage - fast-style
-              if: hashFiles('packages/fast-style/coverage/lcov.info') != ''
+              if: matrix.node-label == '.nvmrc' && hashFiles('packages/fast-style/coverage/lcov.info') != ''
               uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
               with:
                   use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
@@ -157,7 +167,7 @@ jobs:
                   flags: fast-style
 
             - name: Upload coverage - histogram-metric-decorator
-              if: hashFiles('packages/histogram-metric-decorator/coverage/lcov.info') != ''
+              if: matrix.node-label == '.nvmrc' && hashFiles('packages/histogram-metric-decorator/coverage/lcov.info') != ''
               uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
               with:
                   use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
@@ -167,7 +177,7 @@ jobs:
                   flags: histogram-metric-decorator
 
             - name: Upload coverage - lock-decorator
-              if: hashFiles('packages/lock-decorator/coverage/lcov.info') != ''
+              if: matrix.node-label == '.nvmrc' && hashFiles('packages/lock-decorator/coverage/lcov.info') != ''
               uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
               with:
                   use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
@@ -177,7 +187,7 @@ jobs:
                   flags: lock-decorator
 
             - name: Upload coverage - log-decorator
-              if: hashFiles('packages/log-decorator/coverage/lcov.info') != ''
+              if: matrix.node-label == '.nvmrc' && hashFiles('packages/log-decorator/coverage/lcov.info') != ''
               uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
               with:
                   use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
@@ -187,7 +197,7 @@ jobs:
                   flags: log-decorator
 
             - name: Upload coverage - nestjs-enterprise
-              if: hashFiles('packages/nestjs-enterprise/coverage/lcov.info') != ''
+              if: matrix.node-label == '.nvmrc' && hashFiles('packages/nestjs-enterprise/coverage/lcov.info') != ''
               uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
               with:
                   use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
@@ -197,7 +207,7 @@ jobs:
                   flags: nestjs-enterprise
 
             - name: Upload coverage - nestjs-rxjs-lock
-              if: hashFiles('packages/nestjs-rxjs-lock/coverage/lcov.info') != ''
+              if: matrix.node-label == '.nvmrc' && hashFiles('packages/nestjs-rxjs-lock/coverage/lcov.info') != ''
               uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
               with:
                   use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
@@ -207,7 +217,7 @@ jobs:
                   flags: nestjs-rxjs-lock
 
             - name: Upload coverage - nestjs-rxjs-logger
-              if: hashFiles('packages/nestjs-rxjs-logger/coverage/lcov.info') != ''
+              if: matrix.node-label == '.nvmrc' && hashFiles('packages/nestjs-rxjs-logger/coverage/lcov.info') != ''
               uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
               with:
                   use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
@@ -217,7 +227,7 @@ jobs:
                   flags: nestjs-rxjs-logger
 
             - name: Upload coverage - nestjs-rxjs-metrics
-              if: hashFiles('packages/nestjs-rxjs-metrics/coverage/lcov.info') != ''
+              if: matrix.node-label == '.nvmrc' && hashFiles('packages/nestjs-rxjs-metrics/coverage/lcov.info') != ''
               uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
               with:
                   use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
@@ -227,7 +237,7 @@ jobs:
                   flags: nestjs-rxjs-metrics
 
             - name: Upload coverage - nestjs-rxjs-redis
-              if: hashFiles('packages/nestjs-rxjs-redis/coverage/lcov.info') != ''
+              if: matrix.node-label == '.nvmrc' && hashFiles('packages/nestjs-rxjs-redis/coverage/lcov.info') != ''
               uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
               with:
                   use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
@@ -237,7 +247,7 @@ jobs:
                   flags: nestjs-rxjs-redis
 
             - name: Upload coverage - nestjs-typed-config
-              if: hashFiles('packages/nestjs-typed-config/coverage/lcov.info') != ''
+              if: matrix.node-label == '.nvmrc' && hashFiles('packages/nestjs-typed-config/coverage/lcov.info') != ''
               uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
               with:
                   use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
@@ -247,7 +257,7 @@ jobs:
                   flags: nestjs-typed-config
 
             - name: Upload coverage - object-field-tree
-              if: hashFiles('packages/object-field-tree/coverage/lcov.info') != ''
+              if: matrix.node-label == '.nvmrc' && hashFiles('packages/object-field-tree/coverage/lcov.info') != ''
               uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
               with:
                   use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
@@ -257,7 +267,7 @@ jobs:
                   flags: object-field-tree
 
             - name: Upload coverage - platform
-              if: hashFiles('packages/platform/coverage/lcov.info') != ''
+              if: matrix.node-label == '.nvmrc' && hashFiles('packages/platform/coverage/lcov.info') != ''
               uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
               with:
                   use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
@@ -267,7 +277,7 @@ jobs:
                   flags: platform
 
             - name: Upload coverage - react-native-collapsible-header
-              if: hashFiles('packages/react-native-collapsible-header/coverage/lcov.info') != ''
+              if: matrix.node-label == '.nvmrc' && hashFiles('packages/react-native-collapsible-header/coverage/lcov.info') != ''
               uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
               with:
                   use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
@@ -277,7 +287,7 @@ jobs:
                   flags: react-native-collapsible-header
 
             - name: Upload coverage - react-native-screen-chrome
-              if: hashFiles('packages/react-native-screen-chrome/coverage/lcov.info') != ''
+              if: matrix.node-label == '.nvmrc' && hashFiles('packages/react-native-screen-chrome/coverage/lcov.info') != ''
               uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
               with:
                   use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
@@ -287,7 +297,7 @@ jobs:
                   flags: react-native-screen-chrome
 
             - name: Upload coverage - react-native-payments
-              if: hashFiles('packages/react-native-payments/coverage/lcov.info') != ''
+              if: matrix.node-label == '.nvmrc' && hashFiles('packages/react-native-payments/coverage/lcov.info') != ''
               uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
               with:
                   use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
@@ -297,7 +307,7 @@ jobs:
                   flags: react-native-payments
 
             - name: Upload coverage - redux-loadable
-              if: hashFiles('packages/redux-loadable/coverage/lcov.info') != ''
+              if: matrix.node-label == '.nvmrc' && hashFiles('packages/redux-loadable/coverage/lcov.info') != ''
               uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
               with:
                   use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
@@ -307,7 +317,7 @@ jobs:
                   flags: redux-loadable
 
             - name: Upload coverage - rxjs-errors
-              if: hashFiles('packages/rxjs-errors/coverage/lcov.info') != ''
+              if: matrix.node-label == '.nvmrc' && hashFiles('packages/rxjs-errors/coverage/lcov.info') != ''
               uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
               with:
                   use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
@@ -317,7 +327,7 @@ jobs:
                   flags: rxjs-errors
 
             - name: Upload coverage - shared
-              if: hashFiles('packages/shared/coverage/lcov.info') != ''
+              if: matrix.node-label == '.nvmrc' && hashFiles('packages/shared/coverage/lcov.info') != ''
               uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
               with:
                   use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
@@ -327,7 +337,7 @@ jobs:
                   flags: shared
 
             - name: Upload coverage - wdio
-              if: hashFiles('packages/wdio/coverage/lcov.info') != ''
+              if: matrix.node-label == '.nvmrc' && hashFiles('packages/wdio/coverage/lcov.info') != ''
               uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
               with:
                   use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
