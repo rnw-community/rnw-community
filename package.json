@@ -37,7 +37,7 @@
         "ts:force": "turbo run ts --force",
         "ts:nodenext": "turbo run ts:nodenext",
         "ts:nodenext:force": "turbo run ts:nodenext --force",
-        "lint:eslint": "eslint packages/*/src"
+        "lint:eslint": "node scripts/lint-eslint.mjs"
     },
     "devDependencies": {
         "@arethetypeswrong/cli": "^0.18.5",

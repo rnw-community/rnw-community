@@ -29,6 +29,18 @@ so lint runs without a wrapper.
 `pnpm lint:oxlint` followed by `pnpm lint:eslint`. A profiler run measured 789 MiB peak RSS for the oxlint pass and
 1,826 MiB for ESLint.
 
+ESLint runs one process per package, at most four at a time (`scripts/lint-eslint.mjs`). A single repo-wide ESLint
+process held every package's TypeScript program at once: it peaked at 2.8 GB RSS under Node 22 and aborted with a
+heap out-of-memory error on the 8 GB CI runners, where V8's default heap limit is about 2 GB. Measured under Node
+22.22.2:
+
+| Typed ESLint pass                                | Wall time | Peak RSS, all processes | Largest process |
+| ------------------------------------------------ | --------- | ----------------------- | --------------- |
+| One process over `packages/*/src`                | 21.2 s    | 2,844 MB                | 2,841 MB        |
+| One process per package, four at a time          | 13.1 s    | 1,498 MB                | 566 MB          |
+| Per package, four CPUs and a 2,048 MB heap limit | 20.6 s    | 1,551 MB                | 537 MB          |
+| One process, 2,048 MB heap limit                 | aborts    | —                       | 2,278 MB        |
+
 tsrs 0.25 leaves every emitted file byte-identical: a forced rebuild of all packages compared 4,264 `dist` files, and
 only one `.tsbuildinfo` version stamp differs. The package now ships a binary for every supported platform, so the
 `scripts/typecheck.mjs` launcher and its native-compiler fallback are gone; `TSRS_BINARY` still overrides the binary.
@@ -286,8 +298,8 @@ pnpm format:check
 ```
 
 `pnpm lint` builds the workspace, then runs `pnpm lint:oxlint` (type-aware oxlint on tsrs with the JS plugins) and
-`pnpm lint:eslint` (the typed ESLint rules) over `packages/*/src`. Lint has no per-package task. CI builds once and
-calls the two passes directly.
+`pnpm lint:eslint` (the typed ESLint rules, one process per package) over `packages/*/src`. Lint has no per-package
+Turbo task. CI builds once and calls the two passes directly.
 
 `pnpm test:tooling` builds the workspace, then checks invalid assignments, emit with decorator metadata, the
 `TSRS_BINARY` Turbo hash, the enforced rule inventory, an explicit policy for every type-aware oxlint rule, native
