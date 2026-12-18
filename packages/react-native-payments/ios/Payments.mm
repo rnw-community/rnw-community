@@ -205,9 +205,19 @@ RCT_EXPORT_METHOD(show:(NSString *)requestId
     paymentRequest.currencyCode = currencyCode;
 
     // https://developer.apple.com/documentation/passkit/pkpaymentrequest/2865929-supportedcountries?language=objc
-    NSArray *supportedCountries = methodData[@"supportedCountries"];
-    if ([supportedCountries isKindOfClass:[NSArray class]] && supportedCountries.count > 0) {
-        paymentRequest.supportedCountries = [NSSet setWithArray:supportedCountries];
+    id supportedCountries = methodData[@"supportedCountries"];
+    if (supportedCountries != nil) {
+        NSPredicate *isCountryCode = [NSPredicate predicateWithBlock:^BOOL(id country, NSDictionary *bindings) {
+            return [country isKindOfClass:[NSString class]] && [(NSString *)country length] == 2;
+        }];
+        if (![supportedCountries isKindOfClass:[NSArray class]]
+            || [(NSArray *)supportedCountries filteredArrayUsingPredicate:isCountryCode].count != [(NSArray *)supportedCountries count]) {
+            [self rejectPromise:@"invalid_supported_countries" message:@"supportedCountries must be an array of ISO 3166-1 alpha-2 codes" error:nil];
+            return;
+        }
+        if ([(NSArray *)supportedCountries count] > 0) {
+            paymentRequest.supportedCountries = [NSSet setWithArray:supportedCountries];
+        }
     }
 
     // https://developer.apple.com/documentation/applepayontheweb/applepaypaymentrequest/applicationdata?language=objc

@@ -22,7 +22,8 @@ No `AppDelegate` changes are needed. The pod links `PassKit` and `Contacts` itse
 - `supportedCountries` forwards to PassKit's
   [`supportedCountries`](https://developer.apple.com/documentation/passkit/pkpaymentrequest/supportedcountries):
   the sheet only accepts cards issued in the listed uppercase ISO 3166-1 alpha-2 countries. Omitted or empty, every
-  issuer country is accepted. The list does not change the transaction currency, and `canMakePayment()` and
+  issuer country is accepted. The constructor throws a `ConstructorError` for any other entry, and the native module
+  rejects `show()` with `invalid_supported_countries` if one still reaches it. The list does not change the transaction currency, and `canMakePayment()` and
   `hasEnrolledInstrument()` ignore it, so a device can report an enrolled card that the sheet then excludes. PassKit
   applies it only in a native binary built from this version or later; an over-the-air JavaScript update on an older
   binary sends the field but does not restrict the sheet. The same field sets Google Pay's `allowedIssuerCountryCodes`

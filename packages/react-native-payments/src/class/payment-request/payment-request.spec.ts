@@ -495,6 +495,33 @@ describe('PaymentRequest', () => {
             });
         });
 
+        describe(`methodData.data.supportedCountries`, () => {
+            it('should NOT throw for uppercase ISO 3166-1 alpha-2 codes', () => {
+                expect.hasAssertions();
+
+                expect(
+                    () =>
+                        new PaymentRequest(
+                            [{ ...methodData, data: { ...methodData.data, supportedCountries: ['US', 'GB'] } }],
+                            paymentDetails
+                        )
+                ).not.toThrow();
+            });
+
+            it.each([['us'], ['USA'], [''], [true], [null]])('should throw for the country code %p', country => {
+                expect.hasAssertions();
+
+                const invalidMethodData = {
+                    ...methodData,
+                    data: { ...methodData.data, supportedCountries: ['US', country] },
+                } as unknown as AndroidPaymentMethodDataInterface;
+
+                expect(() => new PaymentRequest([invalidMethodData], paymentDetails)).toThrow(
+                    new ConstructorError(`'${String(country)}' is not an uppercase ISO 3166-1 alpha-2 country code`)
+                );
+            });
+        });
+
         describe(`methodData.data.shippingType`, () => {
             it('should NOT throw when shippingType is not defined', () => {
                 expect.hasAssertions();
