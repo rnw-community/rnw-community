@@ -10,6 +10,12 @@ This file provides guidance to AI coding agents when working with code in this r
 
 TypeScript monorepo with 22 packages providing NestJS, React, React Native, and React Native Web utilities. Uses pnpm workspaces (pnpm v12), Turbo for task orchestration, and Lerna for publishing.
 
+**Node versions.** Development runs on the consumer apps' Node line, pinned in `.nvmrc` (26.13.0) and the root
+`engines.node`. The published packages keep `engines.node >=22.0.0`, so `pr.yml`'s `code-quality` job runs twice: on
+`.nvmrc`, and on Node 22.x as the compatibility leg that proves the consumer floor. `package-manager-smoke` installs
+the packed tarballs on Node 22.x for the same reason. Every other job reads `.nvmrc`. The example app targets keep
+their `engines`, because mobile-ci picks the Node line their native builds run on.
+
 ## Common Commands
 
 ```bash
