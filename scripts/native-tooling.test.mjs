@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -72,9 +72,8 @@ const toEslintName = oxlintName => {
     return oxlintName.replace(/^typescript\//u, '@typescript-eslint/');
 };
 
-const withProject = async (files, check, base = '.scratch') => {
-    await mkdir(path.join(root, base), { recursive: true });
-    const directory = await mkdtemp(path.join(root, base, 'native-tooling-'));
+const withProject = async (files, check, base = '.') => {
+    const directory = await mkdtemp(path.join(root, base, '.native-tooling-'));
     try {
         const relativeRoot = path.relative(directory, root);
         await writeFile(
@@ -285,13 +284,13 @@ test('typed rules oxlint cannot run as JS plugins stay enforced by ESLint', asyn
         [
             '@typescript-eslint/strict-boolean-expressions',
             "enum Mixed { ZERO = 0, YES = 'yes' }\nexport const active = (value: Mixed): number => (value ? 1 : 0);\n",
-            '.scratch',
+            '.',
         ],
-        ['@typescript-eslint/naming-convention', "export enum Mode { lowercase = 'lowercase' }\n", '.scratch'],
+        ['@typescript-eslint/naming-convention', "export enum Mode { lowercase = 'lowercase' }\n", '.'],
         [
             '@smarttools/rxjs/no-nested-subscribe',
             "import { of } from 'rxjs';\n\nof(1).subscribe(() => {\n    of(2).subscribe();\n});\n",
-            'packages/rxjs-errors/.scratch',
+            'packages/rxjs-errors',
         ],
     ];
     for (const [rule, source, base] of cases) {
@@ -303,7 +302,6 @@ test('typed rules oxlint cannot run as JS plugins stay enforced by ESLint', asyn
             base
         );
     }
-    await rm(path.join(root, 'packages/rxjs-errors/.scratch'), { recursive: true, force: true });
     const config = await new ESLint({ cwd: root }).calculateConfigForFile(path.join(root, 'packages/shared/src/index.ts'));
     assert.equal(config.rules['@rnw-community/public-api-tsdoc'][0], 2);
     assert.equal(config.languageOptions.parserOptions.projectService, true);
