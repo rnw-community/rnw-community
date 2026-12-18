@@ -359,8 +359,8 @@ groups. oxfmt applies the order on format, so no lint rule checks it
   because oxlint passes JS plugins no TypeScript program: `@rnw-community/public-api-tsdoc`,
   `@typescript-eslint/strict-boolean-expressions` (native checks miss heterogeneous-enum conditions),
   `@typescript-eslint/naming-convention` (enum members) and ten type-aware `rxjs` rules
-    - `scripts/lint-eslint.mjs` runs one ESLint process per package, at most four at a time, and forwards its
-      arguments (`--fix`). A single repo-wide process holds every package's TypeScript program and exceeds the 2 GB
+    - `pnpm lint:eslint` runs one ESLint process per package through `pnpm -r exec`, at most four at a time, and
+      forwards its arguments (`--fix`). A single repo-wide process holds every package's TypeScript program and exceeds the 2 GB
       default V8 heap of an 8 GB CI runner; per package, each process stays under 600 MB
 - A rule runs in exactly one linter. `lint-rules/enforced-rules.json` lists every enforced rule and its severity per
   file kind across both linters, and the options it runs with (as configured: ESLint's expanded defaults are stripped

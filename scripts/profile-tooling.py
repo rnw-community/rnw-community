@@ -101,10 +101,14 @@ def main():
         sources = [str(directory / 'src') for directory, _ in packages if (directory / 'src').is_dir()]
         candidates = [('oxlint', binaries / 'oxlint', ['--type-aware', *sources])]
         if arguments.mode == 'lint':
-            candidates.append(('eslint', binaries / 'eslint', sources))
+            per_package = [
+                '-r', '--workspace-concurrency=4', '--no-sort', '--no-bail',
+                '--filter', './packages/*', '--filter', '!@rnw-community/docs-site', 'exec', 'eslint', 'src',
+            ]
+            candidates.append(('eslint', 'pnpm', per_package))
             if arguments.reference_eslint_config:
                 reference = str((root / arguments.reference_eslint_config).resolve())
-                candidates.append(('eslint-reference', binaries / 'eslint', ['--config', reference, *sources]))
+                candidates.append(('eslint-reference', 'pnpm', [*per_package, '--config', reference]))
         for round_index in range(arguments.runs):
             for tool, binary, flags in candidates[::1 if round_index % 2 == 0 else -1]:
                 result = measure(binary, [*flags, '--format', 'json'], root, output / f'{tool}-{round_index}.log')

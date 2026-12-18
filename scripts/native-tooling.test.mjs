@@ -103,7 +103,7 @@ const eslintRules = async file => (await eslintMessages(file)).map(message => me
 const reportsPerFile = (diagnostics, cases, codeOf, fileOf) => {
     for (const [code, name] of cases) {
         assert.ok(
-            diagnostics.some(item => codeOf(item) === code && fileOf(item).endsWith(`/${name}`)),
+            diagnostics.some(item => codeOf(item) === code && path.basename(fileOf(item)) === name),
             `${code} in ${name}: ${diagnostics.map(codeOf).join(', ')}`
         );
     }

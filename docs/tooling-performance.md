@@ -29,7 +29,7 @@ so lint runs without a wrapper.
 `pnpm lint:oxlint` followed by `pnpm lint:eslint`. A profiler run measured 789 MiB peak RSS for the oxlint pass and
 1,826 MiB for ESLint.
 
-ESLint runs one process per package, at most four at a time (`scripts/lint-eslint.mjs`). A single repo-wide ESLint
+ESLint runs one process per package, at most four at a time (`pnpm -r --workspace-concurrency=4 exec eslint src`). A single repo-wide ESLint
 process held every package's TypeScript program at once: it peaked at 2.8 GB RSS under Node 22 and aborted with a
 heap out-of-memory error on the 8 GB CI runners, where V8's default heap limit is about 2 GB. Measured under Node
 22.22.2:

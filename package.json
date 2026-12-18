@@ -38,7 +38,7 @@
         "ts:nodenext": "turbo run ts:nodenext",
         "ts:nodenext:force": "turbo run ts:nodenext --force",
         "version": "oxfmt lerna.json",
-        "lint:eslint": "node scripts/lint-eslint.mjs"
+        "lint:eslint": "pnpm -r --workspace-concurrency=4 --no-sort --no-bail --filter \"./packages/*\" --filter \"!@rnw-community/docs-site\" exec eslint src"
     },
     "devDependencies": {
         "@arethetypeswrong/cli": "^0.18.5",
