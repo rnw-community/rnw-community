@@ -37,6 +37,7 @@
         "ts:force": "turbo run ts --force",
         "ts:nodenext": "turbo run ts:nodenext",
         "ts:nodenext:force": "turbo run ts:nodenext --force",
+        "version": "oxfmt lerna.json",
         "lint:eslint": "node scripts/lint-eslint.mjs"
     },
     "devDependencies": {
