@@ -42,12 +42,10 @@ export const probePath = (root, kind) => path.join(root, 'packages/probe/src', `
 
 export const resolveOxlintConfig = (config, relativeFile) => {
     const plugins = new Set(config.plugins ?? []);
-    const env = { ...config.env };
     const rules = { ...config.rules };
     for (const override of config.overrides ?? []) {
         if (override.files.some(glob => path.matchesGlob(relativeFile, glob))) {
             override.plugins?.forEach(plugin => plugins.add(plugin));
-            Object.assign(env, override.env);
             Object.assign(rules, override.rules);
         }
     }
@@ -58,15 +56,11 @@ export const resolveOxlintConfig = (config, relativeFile) => {
         return !name.includes('/') || prefix === 'eslint' || jsPlugins.has(prefix) || plugins.has(prefix);
     };
 
-    return {
-        plugins: [...plugins].sort(),
-        env,
-        rules: Object.fromEntries(
-            Object.entries(rules)
-                .filter(([name, entry]) => runs(name) && isOn(entry))
-                .sort(([left], [right]) => left.localeCompare(right))
-        ),
-    };
+    return Object.fromEntries(
+        Object.entries(rules)
+            .filter(([name, entry]) => runs(name) && isOn(entry))
+            .sort(([left], [right]) => left.localeCompare(right))
+    );
 };
 
 const addOwnedRule = (enforced, name, severity, owner) => {
@@ -84,7 +78,7 @@ export const collectEnforcedRules = async (root, oxlintConfig) => {
     for (const kind of lintFileKinds) {
         const file = probePath(root, kind);
         const enforced = new Map();
-        const { rules: oxlintRules } = resolveOxlintConfig(oxlintConfig, path.relative(root, file));
+        const oxlintRules = resolveOxlintConfig(oxlintConfig, path.relative(root, file));
         for (const [name, entry] of Object.entries(oxlintRules)) {
             addOwnedRule(enforced, toEslintName(name), severityOf(entry), 'oxlint');
         }

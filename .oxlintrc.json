@@ -894,7 +894,7 @@
         },
         {
             "files": ["**/*.ts"],
-            "plugins": ["typescript", "node", "promise", "react"],
+            "plugins": ["node"],
             "env": {
                 "node": true
             },
@@ -930,7 +930,7 @@
         },
         {
             "files": ["**/*.spec.ts"],
-            "plugins": ["typescript", "node", "promise", "react", "jest"],
+            "plugins": ["jest"],
             "rules": {
                 "eslint-js/dot-notation": "off",
                 "eslint-js/max-statements": "off",

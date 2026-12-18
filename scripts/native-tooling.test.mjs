@@ -139,9 +139,7 @@ test('every enabled rule has exactly one owner and ESLint keeps only the typed r
     const eslint = new ESLint({ cwd: root });
     for (const kind of lintFileKinds) {
         const oxlintRules = new Set(
-            Object.keys(resolveOxlintConfig(oxlintConfig, path.relative(root, probePath(root, kind))).rules).map(
-                toEslintName
-            )
+            Object.keys(resolveOxlintConfig(oxlintConfig, path.relative(root, probePath(root, kind)))).map(toEslintName)
         );
         const { rules } = await eslint.calculateConfigForFile(probePath(root, kind));
         const active = Object.keys(rules).filter(name => isOn(rules[name]));
