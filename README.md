@@ -116,7 +116,8 @@ pnpm build
 | `pnpm build`       | Builds every package (dual ESM + CJS into each package's `dist/`)                                              |
 | `pnpm ts`          | Type-checks every package                                                                                      |
 | `pnpm ts:nodenext` | Type-checks sources and specs with `nodenext` resolution                                                       |
-| `pnpm lint`        | Runs oxlint, then ESLint (`pnpm lint:fix` fixes what it can)                                                   |
+| `pnpm lint`        | Runs type-aware oxlint, then the typed ESLint rules (`pnpm lint:fix` fixes what it can)                        |
+| `pnpm format`      | Formats with oxfmt (`pnpm format:check` only checks)                                                           |
 | `pnpm test`        | Runs the Jest unit tests (`pnpm test:coverage` also enforces the coverage threshold)                           |
 | `pnpm publint`     | Runs publint and `@arethetypeswrong/cli` on the built packages                                                 |
 | `pnpm assert:pack` | Checks each npm tarball: required files present, `llms.txt` links resolve, no test or build artifacts          |
@@ -125,7 +126,8 @@ pnpm build
 | `pnpm deadcode`    | Finds unused files, exports and dependencies with knip                                                         |
 | `pnpm cpd`         | Detects copy-pasted code                                                                                       |
 
-Every script also runs inside a single package, for example `cd packages/shared && pnpm test --watch`.
+Build, type-check and test scripts also run inside a single package, for example
+`cd packages/shared && pnpm test --watch`. Lint and formatting run from the repository root.
 
 ## Contributing
 

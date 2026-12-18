@@ -1,16 +1,46 @@
 # Type checking and lint performance
 
-Type checks, Node/NestJS JavaScript builds and all declaration emit use pinned
-[tsrs](https://github.com/oxc-project/tsrs). React Native libraries retain bob's Babel JavaScript targets and select
-tsrs through bob's declaration compiler option. Native TypeScript 7 remains the reference for compatibility and
+Type checks, Node/NestJS JavaScript builds and all declaration emit call pinned
+[tsrs](https://github.com/oxc-project/tsrs) directly. React Native libraries retain bob's Babel JavaScript targets and
+select tsrs through bob's declaration compiler option. Native TypeScript 7 remains the reference for compatibility and
 profiling. The TypeScript 6 JavaScript API shim remains available to ESLint, knip and bob.
 
-Supported type-aware rules run in [oxlint](https://oxc.rs/docs/guide/usage/linter/type-aware.html) through the
-[tsrs lint backend](https://oxc.rs/blog/2026-11-17-faster-type-aware-linting-with-tsrs) (`tsrs-lint`).
-ESLint remains the rule source of truth. The generator preserves severities, options and file overrides and verifies
-that the rules disabled in ESLint have the same options in oxlint. Rules with known behavior differences stay in
-ESLint, including `consistent-return` and heterogeneous-enum boolean checks. The custom public-API documentation rule and remaining typed rules still
-require `projectService`, so the migration does not remove the TypeScript program from ESLint.
+Lint follows the consumer apps: one root `effect-tsgo --tsrs-lint oxlint --type-aware` pass runs the native rules and
+every syntax ESLint rule as an oxlint JS plugin, and a narrow ESLint run keeps only the typed rules oxlint cannot host.
+Sections after [Toolchain parity with the consumer apps](#toolchain-parity-with-the-consumer-apps) record earlier
+migrations; their commands and configuration names are historical.
+
+## Toolchain parity with the consumer apps
+
+Measured on 2026-12-18 on the same Linux x86_64 AMD Ryzen AI 9 HX 470 machine (24 logical CPUs) with a load average
+between 5 and 10 from other work. The repository moved to pnpm 12.18.0, tsrs 0.25.0-ts7.1.0-beta, oxfmt 0.76.0 (in
+place of Prettier) and `@effect/tsgo` 0.70.0, matching the consumer apps.
+
+| Wall time, three runs                            | Before                        | After                  |
+| ------------------------------------------------ | ----------------------------- | ---------------------- |
+| `turbo run ts --force --only --concurrency=8`    | 2.82 s, 3.40 s, 3.64 s        | 0.90 s, 0.99 s, 1.13 s |
+| Full lint, uncached (dependencies already built) | 21.9 s, 18.8 s, 18.6 s        | 13.6 s, 18.7 s, 14.6 s |
+| — of which type-aware oxlint with JS plugins     | per package, inside the above | 5.2 s, 6.2 s, 6.0 s    |
+| — of which typed ESLint                          | per package, inside the above | 8.4 s, 12.6 s, 8.6 s   |
+
+"Before" is `turbo run lint --force --only --concurrency=8` (per-package oxlint and ESLint). "After" is
+`pnpm lint:oxlint` followed by `pnpm lint:eslint`. A profiler run measured 789 MiB peak RSS for the oxlint pass and
+1,826 MiB for ESLint.
+
+tsrs 0.25 leaves every emitted file byte-identical: a forced rebuild of all packages compared 4,264 `dist` files, and
+only one `.tsbuildinfo` version stamp differs. The package now ships a binary for every supported platform, so the
+`scripts/typecheck.mjs` launcher and its native-compiler fallback are gone; `TSRS_BINARY` still overrides the binary.
+
+Rule parity was checked on a corpus of all 839 `packages/*/src` files with every disable directive stripped. The old
+pipeline reported 211 findings and the new one 193, matching by file, line, rule and severity. The 18 extra findings
+were ESLint `no-implicit-globals` reports on TypeScript overload signatures, which only appeared because ESLint parsed
+`.ts` files as CommonJS scripts; the rule does not apply to ES modules. Import order moved from the `sort-imports` and
+`import-x/order` lint rules to oxfmt's `sortImports`, which applies the same groups on format.
+
+ESLint keeps 13 typed rules because oxlint passes JS plugins no TypeScript program, and those rules fail with
+"requires type information": `@rnw-community/public-api-tsdoc`, `strict-boolean-expressions` (the native rule misses
+heterogeneous enums), `naming-convention` and ten type-aware `rxjs` rules. `no-unnecessary-condition` now runs
+natively.
 
 ## tsrs lint backend (oxlint 1.94)
 
@@ -209,31 +239,20 @@ pnpm ts
 pnpm ts:nodenext
 pnpm lint
 pnpm test:tooling
-pnpm lint:oxlint:check
+pnpm format:check
 ```
 
-Package lint commands run `oxlint src && eslint src`; package lint fixes use both tools too. CI builds and lints
-affected packages and their build dependencies. Its repository-wide `lint:fast` pass only checks syntax.
-`pnpm lint:oxlint` explicitly runs type-aware oxlint over every package and requires every dependency built.
-The root `.oxlintrc.json` enables typed rules for direct commands, staged files and editor integrations;
-`.oxlintrc.fast.json` extends it with type analysis disabled for `pnpm lint:fast`.
+`pnpm lint` builds the workspace, then runs `pnpm lint:oxlint` (type-aware oxlint on tsrs with the JS plugins) and
+`pnpm lint:eslint` (the typed ESLint rules) over `packages/*/src`. Lint has no per-package task.
 
-`pnpm test:tooling` builds the local ESLint plugin automatically, then checks invalid assignments, floating promises, representative typed diagnostics, async-return
-enforcement, full/fast ownership and mixed disable directives. It runs alongside the config drift check in CI.
-No library source behavior or published entry point changes in this migration. The full-migration extension also
-checks default emit, decorator metadata and newly migrated syntax-rule positions.
+`pnpm test:tooling` builds the workspace, then checks invalid assignments, emit with decorator metadata, the
+`TSRS_BINARY` Turbo hash, representative native typed diagnostics, one fixture per JS plugin, the typed ESLint rules,
+single ownership of every rule and unused disable directives.
 
 The pinned tsrs release provides binaries for Linux x64/ARM64 (GNU and musl), macOS ARM64/x64 and Windows x64/ARM64.
-Package commands and bob use `scripts/typecheck.mjs`, which resolves the installed tsrs binary before invoking it.
-When that optional binary is unavailable for the platform, it reports the reason and invokes the
-native reference compiler instead. Invalid `TSRS_BINARY` overrides fail explicitly. Compiler diagnostics and exit
-codes never trigger a fallback. The launcher is part of Turbo's global inputs, and typed lint/check tasks depend
-on dependency builds so they cannot cache results against stale declarations. Published packages remain platform-neutral.
-The consumer smoke matrix checks TypeScript 5.9, native TypeScript 7 and tsrs independently. The tooling test runner
-invokes JavaScript launchers through Node for portability; direct compiler comparison tests explicitly skip when
-the optional tsrs binary is unavailable, while launcher fallback and lint tests still run.
-Turbo's `globalEnv` forwards and hashes `TSRS_BINARY`. With `affectedUsingTaskInputs`, a root lint config change
-selects every package lint task. The smoke fixture takes its compiler versions from the root manifest.
+Package scripts call `tsrs` directly. Turbo's `globalEnv` forwards and hashes `TSRS_BINARY`, so a custom binary never
+reuses cached results. Published packages remain platform-neutral. The consumer smoke matrix checks TypeScript 5.9,
+native TypeScript 7 and tsrs independently; the smoke fixture takes its compiler versions from the root manifest.
 
 ## Reproduce profiling
 
@@ -248,28 +267,12 @@ python3 scripts/profile-tooling.py lint --output .plans/lint-profile
 ```
 
 Each output directory contains per-process logs and `results.json`, including exit codes, elapsed time and peak RSS.
-A failing measured command makes the profiler fail. The lint summary adds the package ESLint and native oxlint
-medians for the full lint stage and also measures the standalone root native and syntax-only passes.
-Use `python3 scripts/profile-tooling.py native --output .plans/native-profile` to remeasure only the native stages.
-Turbo cache hits are excluded deliberately; use `pnpm ts:force` or `pnpm lint:force` to exercise orchestration separately.
+A failing measured command makes the profiler fail. The lint summary adds the oxlint and ESLint medians for the full
+lint stage. Use `python3 scripts/profile-tooling.py native --output .plans/native-profile` to remeasure only the oxlint
+pass. Turbo cache hits are excluded deliberately; use `pnpm ts:force` to exercise orchestration separately.
 
-To compare an ESLint migration, capture both original configs **before** changing rule ownership:
-
-```sh
-python3 - <<'PY'
-from pathlib import Path
-Path('.plans').mkdir(exist_ok=True)
-Path('.plans/oxlint-before.json').write_bytes(Path('.oxlintrc.json').read_bytes())
-Path('.plans/eslint-before.config.mjs').write_text(
-    Path('eslint.config.mjs').read_text().replace(
-        "new URL('.oxlintrc.json', import.meta.url)",
-        "new URL('oxlint-before.json', import.meta.url)"
-    )
-)
-PY
-```
-
-After changing the configuration, run:
+To compare a rule-ownership change, copy the current `eslint.config.mjs` to `.plans/eslint-before.config.mjs` first,
+then after the change run:
 
 ```sh
 python3 scripts/profile-tooling.py lint \
@@ -277,9 +280,7 @@ python3 scripts/profile-tooling.py lint \
   --output .plans/lint-comparison
 ```
 
-Both configs run from the repository root against the same absolute package source paths. An explicit ESLint
-`--config` resolves file patterns relative to the working directory; keeping it at the root preserves the custom-rule
-scope. Inspect diagnostic logs as well as timing, especially the rules moving between linters.
+Inspect diagnostic logs as well as timing, especially for rules moving between linters.
 
 For per-rule and compiler phase profiling:
 
@@ -292,5 +293,5 @@ pnpm exec tsc -p packages/react-native-payments/tsconfig.json --noEmit --increme
 ## Upgrade checks
 
 Keep tsrs pinned. Before upgrading it, which also upgrades the lint backend, compare diagnostics against the existing compiler,
-run negative fixtures and NodeNext checks, regenerate the lint config, and repeat the benchmarks. Compare JavaScript,
+run negative fixtures, NodeNext checks and `pnpm test:tooling`, and repeat the benchmarks. Compare JavaScript,
 declarations and source maps, then exercise both older and native consumers before accepting compiler emit changes.

@@ -85,7 +85,7 @@ exact and identical when bumping, and bump every manifest in the same commit.
 ## Commands
 
 Target scripts live on this package and delegate to the nested workspaces: `ios:bare`, `android:bare`, `start:bare`,
-`ios:expo`, `android:expo`, `start:expo`, `prebuild:expo`. `ts`, `lint`, `lint:fix` and `format` cover `src` only.
+`ios:expo`, `android:expo`, `start:expo`, `prebuild:expo`. `ts` covers `src` only; the root `pnpm lint` and `pnpm format` cover `src` too.
 The e2e tests run from the repo root `e2e/` project against a built `.app`/`.apk` on a device leased from the simlock
 farm; see `e2e/readme.md`.
 

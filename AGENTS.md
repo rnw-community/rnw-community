@@ -16,14 +16,15 @@ TypeScript monorepo with 22 packages providing NestJS, React, React Native, and 
 # Root-level (runs across all packages via Turbo)
 pnpm build              # Build all packages (dual ESM + CJS output to dist/)
 pnpm ts                 # Type check all packages
-pnpm lint               # per-package type-aware oxlint and ESLint
-pnpm lint:fast          # syntax-only oxlint (no type information)
-pnpm lint:oxlint        # oxlint syntax and type-aware rules
-pnpm lint:fix           # Auto-fix lint issues in every package (oxlint, then ESLint)
-pnpm lint:oxlint:generate # Regenerate .oxlintrc.json after editing eslint.config.mjs
+pnpm lint               # build, then one type-aware oxlint pass and the typed ESLint rules over packages/*/src
+pnpm lint:oxlint        # effect-tsgo --tsrs-lint oxlint --type-aware (native and JS-plugin rules)
+pnpm lint:eslint        # the typed rules oxlint cannot run (see Lint toolchain)
+pnpm lint:fix           # lint with --fix on both linters
 pnpm test               # Run all tests
 pnpm test:coverage      # Run tests with coverage
-pnpm format             # Prettier format all
+pnpm test:tooling       # Negative type/lint fixtures for the toolchain
+pnpm format             # oxfmt format all
+pnpm format:check       # oxfmt check (CI gate)
 pnpm cpd                # Copy-paste detection
 pnpm deadcode           # Find unused code (knip)
 pnpm assert:pack        # Pack-content gate: llms.txt shipped, no specs/build junk, entry targets present (needs build)
@@ -39,8 +40,9 @@ pnpm test --watch       # Watch mode
 pnpm test:coverage      # Tests with coverage
 pnpm build              # Build this package only
 pnpm ts                 # Type check this package only
-pnpm lint:fix           # Fix lint issues in this package (type-aware oxlint, then ESLint)
 ```
+
+Lint and formatting run from the repository root only (`pnpm lint`, `pnpm lint:fix`, `pnpm format`).
 
 ## Architecture
 
@@ -292,15 +294,14 @@ A package MUST NOT re-export (`export type { X } from '@rnw-community/other'`) a
 
 **Production compiler and separate compatibility/API compilers, by design:**
 
-- `tsrs` (pinned to `7.1.0-beta.tsrs2`) runs all `ts` and `ts:nodenext` checks and all Node/NestJS
-  ESM/CJS JavaScript and declaration builds through `scripts/typecheck.mjs`. The launcher falls back to the native
-  reference compiler if the optional tsrs binary is unavailable for the platform; compile errors
-  never trigger fallback. Turbo forwards and hashes `TSRS_BINARY`, so a custom binary never reuses cached results.
-  React Native packages keep bob's Babel module/commonjs targets and use
-  `../../scripts/typecheck.mjs` through bob's `typescript` target's `tsc` option for declarations. It ports the
-  TypeScript 7.1 beta compiler to Rust and supports legacy decorator metadata. Keep it pinned; compare fresh
-  JavaScript/declaration output and consumer types when upgrading. Its `tsrs-lint` binary is also oxlint's
-  type-aware lint backend. `scripts/profile-tooling.py` measures type checks,
+- `tsrs` (pinned to `0.25.0-ts7.1.0-beta`, the same version as the consumer apps) runs all `ts` and `ts:nodenext`
+  checks and all Node/NestJS ESM/CJS JavaScript and declaration builds; package scripts call the `tsrs` binary
+  directly. The package ships a binary for every supported platform and honours `TSRS_BINARY`, which Turbo forwards
+  and hashes, so a custom binary never reuses cached results. React Native packages keep bob's Babel
+  module/commonjs targets and pass `../../node_modules/.bin/tsrs` as the `typescript` target's `tsc` option for
+  declarations. It ports the TypeScript 7.1 beta compiler to Rust and supports legacy decorator metadata. Keep it
+  pinned; compare fresh JavaScript/declaration output and consumer types when upgrading. Its `tsrs-lint` binary is
+  also oxlint's type-aware lint backend, selected through `effect-tsgo --tsrs-lint`. `scripts/profile-tooling.py` measures type checks,
   builds and lint with process elapsed time and peak RSS.
 - `@typescript/native` (`npm:typescript@^7`) provides the reference `tsc` binary for diagnostics, emit comparison and
   performance tests. Production build/check scripts use `tsrs`. The consumer package-manager smoke matrix runs both
@@ -314,19 +315,23 @@ A package MUST NOT re-export (`export type { X } from '@rnw-community/other'`) a
 - TypeScript 6/7 removed `moduleResolution: "node"` and infer `rootDir` from the tsconfig's own directory: the root
   build tsconfigs set `"rootDir": "${configDir}/src"` so every package keeps emitting `dist/<format>/index.js`.
 
-### Formatting (Prettier)
+### Formatting (oxfmt)
 
-- Single quotes, 125 char width, 4-space indent, semicolons required, trailing commas ES5, no parens on single arrow params
+- `.oxfmtrc.json`: single quotes, 125 char width, 4-space indent, semicolons required, trailing commas ES5, no parens on
+  single arrow params; it also sorts every `package.json` (`sortPackageJson`)
+- `pnpm format` writes, `pnpm format:check` is the CI gate. The one-off repository reformat is listed in
+  `.git-blame-ignore-revs`; run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once to skip it in `git blame`
 
-### Import Order (enforced by ESLint)
+### Import Order (oxfmt `sortImports`)
 
-Groups: builtin → external → `@rnw-community/*` → parent → sibling → index → type, alphabetized, newlines between groups
+Groups: builtin → external → `@rnw-community/*` → parent → sibling → index → type, alphabetized, newlines between
+groups. oxfmt applies the order on format, so no lint rule checks it
 
-### ESLint Key Rules
+### Lint Key Rules
 
 - Max function lines: 85 (blank lines/comments excluded)
 - Max statements per function: 12
-- Max params: 4 (`@typescript-eslint/max-params`)
+- Max params: 4 (`ts-eslint/max-params`)
 - Complexity limit: 25
 - Enum members: UPPER_CASE or PascalCase
 - Class member ordering: fields → constructor → getters → setters → methods (public → protected → private)
@@ -334,48 +339,37 @@ Groups: builtin → external → `@rnw-community/*` → parent → sibling → i
 - Unused vars with `_` prefix are allowed (`argsIgnorePattern: ^_`)
 - `expect.hasAssertions()` in every test case
 
-### Lint toolchain — ESLint 10 + oxlint
+### Lint toolchain — oxlint on tsrs, plus a narrow typed ESLint run
 
-`eslint.config.mjs` is the single source of truth for every lint rule. `scripts/generate-oxlintrc.mjs` resolves the
-ESLint rules per file kind (`.ts`, `.tsx`, `.spec.ts`, `.spec.tsx`) and converts them with `@oxlint/migrate`: each supported syntax or type-aware rule
-moves to oxlint with identical options; `eslint-plugin-oxlint` then turns
-exactly those rules off in ESLint, so nothing is reported twice and nothing is dropped. Rules whose options oxlint
-rejects, or whose results diverge from ESLint on a third-party parity corpus, stay in ESLint (the
-`rulesKeptInEslint` / `pluginsKeptInEslint` maps list each reason). The generator fails if the handoff would replace
-an ESLint rule with different options. It also requires a resolved policy for every known typed counterpart in the
-installed public handoff catalog (including nursery entries for discovery only); newly unclassified counterparts
-fail config generation. See the [type-aware audit](docs/tooling-performance.md#type-aware-rule-audit).
+`pnpm lint` builds the workspace (so typed rules resolve current declarations), then runs two passes over
+`packages/*/src`, the same shape as the consumer apps:
 
-- Keep `oxlint`, `@oxlint/migrate` and `eslint-plugin-oxlint` aligned (currently pinned to `1.94.0`).
-  `sort-imports`, `no-lonely-if` and `no-div-regex` use the revalidated native implementations. The migrator skips
-  import sorting for Oxfmt users; this repository uses Prettier, so the generator copies the exact resolved
-  `sort-imports` rule into each override and validates its handoff. Typed JS-plugin rules still require ESLint because
-  oxlint's JS bridge provides no TypeScript program or ESTree-to-TypeScript maps
-- After changing `eslint.config.mjs`, run `pnpm lint:oxlint:generate` and commit `.oxlintrc.json`; CI runs
-  `pnpm lint:oxlint:check` and fails on drift
-- `pnpm lint` runs each package's `oxlint src && eslint src` through Turbo; package-level lint and fix commands
-  include type-aware oxlint too. Turbo builds workspace dependencies before typed checks and lint so both linters resolve current declarations.
-  CI builds and lints the affected packages; a root lint config change selects every lint task. Its repository-wide syntax pass needs no build outputs.
-  `pnpm lint:oxlint` explicitly checks every package with types and requires all dependencies built
-- `.oxlintrc.json` enables type-aware rules by default for local commands, staged files and editor integrations.
-  `pnpm lint:fast` selects `.oxlintrc.fast.json`, which extends it with type analysis disabled; it is only a quick
-  syntax pass and does not replace the full lint gate
-- Disable directives keep ESLint syntax (`// eslint-disable-next-line <rule>`) — oxlint honours them. ESLint's
-  unused-directive report skips oxlint-owned names (the `oxlint-handoff` processor), so those are not checked for
-  staleness. Mixed directives still report stale ESLint-owned names without autofixes that would delete native suppressions
-- Supported type-aware rules run through `tsrs-lint` from the pinned `tsrs` package: oxlint prefers it over the
-  `oxlint-tsgolint` optional peer that pnpm also installs, so there is nothing to configure. Unsupported rules stay
-  in ESLint, including `naming-convention`; `no-unnecessary-condition` remains for diagnostic position parity. Keep `projectService`:
-  the custom `@rnw-community/public-api-tsdoc` rule also needs the TypeScript program
-- Production TS/TSX enable 51 built-in typed policies: 48 native and three in ESLint.
-  `strict-boolean-expressions` stays in ESLint because native checks miss heterogeneous-enum conditions.
-  Exhaustive switches and numeric/object sort comparators are required; defensive defaults and string sorting remain allowed
-- `pnpm test:tooling` exercises negative type/lint fixtures, rule handoff, and mixed disable directives. CI runs it
-  alongside the config drift guard. See [Tooling performance](docs/tooling-performance.md) for measurements and reproduction
-- `eslint.config.mjs` loads `@rnw-community/eslint-plugin` from its built `dist`, so the turbo `lint`/`lint:fix` tasks
-  depend on `@rnw-community/eslint-plugin#build`, and `pnpm lint:oxlint:*` and the pre-commit hook run
-  `pnpm lint:plugin:build` first. Run `pnpm lint:plugin:build` before invoking `eslint` directly (editor integration
-  included) in a fresh checkout
+- **`pnpm lint:oxlint`** — `effect-tsgo --tsrs-lint oxlint --type-aware` with the root `.oxlintrc.json`, the single
+  source of truth for every rule it runs. `@effect/tsgo` (pinned `0.70.0`) selects the `tsrs-lint` binary from `tsrs`
+  as the type-aware backend. Native oxlint rules (syntax and type-aware) run natively; every other syntax rule runs as
+  an oxlint JS plugin with the original ESLint implementation and options, under an alias where oxlint reserves the
+  plugin name:
+    - `eslint-js` — ESLint core rules oxlint lacks, exported by `lint-rules/eslint-js.mjs`
+    - `ts-eslint` (`@typescript-eslint/eslint-plugin`), `import-x-js`, `jest-js`, `promise-js`, `react-js`,
+      `react-hooks-js`, `n`, `rxjs` (`@smarttools/eslint-plugin-rxjs`)
+    - Per file kind overrides (`**/*.ts`, `**/*.tsx`, `**/*.spec.ts`, `**/*.spec.tsx`) carry the options; `.ts` files
+      get the Node globals
+- **`pnpm lint:eslint`** — `eslint.config.mjs` runs only the typed rules that cannot run as an oxlint JS plugin,
+  because oxlint passes JS plugins no TypeScript program: `@rnw-community/public-api-tsdoc`,
+  `@typescript-eslint/strict-boolean-expressions` (native checks miss heterogeneous-enum conditions),
+  `@typescript-eslint/naming-convention` (enum members) and ten type-aware `rxjs` rules. It registers every JS-plugin
+  alias with its rules off, so disable directives naming an alias resolve in both linters
+- A rule runs in exactly one linter; `pnpm test:tooling` fails if a rule is active in both, if any JS plugin or typed
+  ESLint rule stops reporting on its fixture, or if an unused disable directive is accepted
+- Disable directives use ESLint syntax with the alias names (`// eslint-disable-next-line ts-eslint/no-explicit-any`,
+  `eslint-js/max-statements`). oxlint reports unused directives as errors (`reportUnusedDisableDirectives`)
+- Keep `oxlint` (currently `1.94.0`), `@effect/tsgo`, `tsrs` and the JS plugins aligned with the consumer apps. After a
+  bump, run `pnpm lint` and `pnpm test:tooling`
+- `eslint.config.mjs` loads `@rnw-community/eslint-plugin` from its built `dist`; `pnpm lint` builds it, and the
+  pre-commit hook runs `pnpm lint:plugin:build` first. Run `pnpm lint:plugin:build` before invoking `eslint` directly
+  (editor integration included) in a fresh checkout
+- `scripts/profile-tooling.py` measures type checks, builds and both lint passes with elapsed time and peak RSS. See
+  [Tooling performance](docs/tooling-performance.md)
 
 ### Commit Messages (Conventional Commits, enforced by commitlint + husky)
 
@@ -579,6 +573,6 @@ All three must pass before creating a commit. Do not skip any of these checks.
 
 ## Pre-commit Hooks (Husky + lint-staged)
 
-- Auto-runs oxlint fix, ESLint fix and Prettier on staged `.ts/.tsx` files
-- Sorts `package.json` files
+- `.lintstagedrc.js`: staged `packages/*/src` `.ts/.tsx` files get type-aware oxlint `--fix`, then ESLint `--fix`;
+  every staged file then goes through oxfmt, which also sorts `package.json` files
 - Validates commit message format
