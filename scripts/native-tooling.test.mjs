@@ -1,18 +1,28 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { ESLint } from 'eslint';
 
+import {
+    collectEnforcedRules,
+    inventoryPath,
+    isOn,
+    lintFileKinds,
+    probePath,
+    readOxlintConfig,
+    resolveOxlintConfig,
+    toEslintName,
+} from './lint-rule-inventory.mjs';
+
 const root = fileURLToPath(new URL('../', import.meta.url));
 const binaries = {
     tsc: '@typescript/native/bin/tsc',
     tsrs: 'tsrs/bin/tsrs',
     oxlint: 'oxlint/bin/oxlint',
-    eslint: 'eslint/bin/eslint.js',
     turbo: 'turbo/bin/turbo',
 };
 const run = (binary, args, options = {}) => {
@@ -20,6 +30,7 @@ const run = (binary, args, options = {}) => {
         cwd: root,
         encoding: 'utf8',
         timeout: 120000,
+        maxBuffer: 64 * 1024 * 1024,
         ...options,
     });
     assert.ifError(result.error);
@@ -34,56 +45,42 @@ try {
     tsrsUnavailable = error.message;
 }
 
-const oxlintConfig = JSON.parse(await readFile(path.join(root, '.oxlintrc.json'), 'utf8'));
-const jsPluginAliases = new Map([
-    ['eslint-js/', ''],
-    ['ts-eslint/', '@typescript-eslint/'],
-    ['rxjs/', '@smarttools/rxjs/'],
-    ['import-x-js/', 'import-x/'],
-    ['react-js/', 'react/'],
-]);
+const oxlintConfig = await readOxlintConfig(root);
+const inventory = JSON.parse(await readFile(inventoryPath, 'utf8'));
+const rxjsRules = [
+    'no-async-subscribe',
+    'no-create',
+    'no-ignored-notifier',
+    'no-implicit-any-catch',
+    'no-nested-subscribe',
+    'no-redundant-notify',
+    'no-subject-unsubscribe',
+    'no-unbound-methods',
+    'no-unsafe-subject-next',
+    'no-unsafe-takeuntil',
+];
 const eslintOwnedRules = [
     '@rnw-community/public-api-tsdoc',
     '@typescript-eslint/naming-convention',
     '@typescript-eslint/strict-boolean-expressions',
-    ...[
-        'no-async-subscribe',
-        'no-create',
-        'no-ignored-notifier',
-        'no-implicit-any-catch',
-        'no-nested-subscribe',
-        'no-redundant-notify',
-        'no-subject-unsubscribe',
-        'no-unbound-methods',
-        'no-unsafe-subject-next',
-        'no-unsafe-takeuntil',
-    ].map(rule => `@smarttools/rxjs/${rule}`),
+    ...rxjsRules.map(rule => `@smarttools/rxjs/${rule}`),
 ].sort();
-const isOn = entry => ![0, 'off'].includes(Array.isArray(entry) ? entry[0] : entry);
-const toEslintName = oxlintName => {
-    for (const [alias, original] of jsPluginAliases) {
-        if (oxlintName.startsWith(alias)) {
-            return original + oxlintName.slice(alias.length);
-        }
-    }
-    return oxlintName.replace(/^typescript\//u, '@typescript-eslint/');
-};
 
 const withProject = async (files, check, base = '.') => {
     const directory = await mkdtemp(path.join(root, base, '.native-tooling-'));
     try {
-        const relativeRoot = path.relative(directory, root);
         await writeFile(
             path.join(directory, 'tsconfig.json'),
             JSON.stringify({
-                extends: path.join(relativeRoot, 'tsconfig.json'),
+                extends: path.join(path.relative(directory, root), 'tsconfig.json'),
                 compilerOptions: { incremental: false, jsx: 'react-jsx', noEmit: true },
-                include: ['*.ts', '*.tsx'],
+                include: ['**/*.ts', '**/*.tsx'],
             })
         );
         const paths = {};
         for (const [name, source] of Object.entries(typeof files === 'string' ? { 'probe.ts': files } : files)) {
             paths[name] = path.join(directory, name);
+            await mkdir(path.dirname(paths[name]), { recursive: true });
             await writeFile(paths[name], source);
         }
         await check(directory, typeof files === 'string' ? paths['probe.ts'] : paths);
@@ -96,8 +93,19 @@ const oxlint = (...files) => {
     return JSON.parse(result.stdout).diagnostics;
 };
 const oxlintCodes = file => oxlint(file).map(item => item.code ?? item.message);
-const eslintRules = async file =>
-    (await new ESLint({ cwd: root }).lintFiles([file])).flatMap(result => result.messages).map(message => message.ruleId);
+const eslintMessages = async (...files) =>
+    (await new ESLint({ cwd: root }).lintFiles(files)).flatMap(result =>
+        result.messages.map(message => ({ ...message, filePath: result.filePath }))
+    );
+const eslintRules = async file => (await eslintMessages(file)).map(message => message.ruleId);
+const reportsPerFile = (diagnostics, cases, codeOf, fileOf) => {
+    for (const [code, name] of cases) {
+        assert.ok(
+            diagnostics.some(item => codeOf(item) === code && fileOf(item).endsWith(`/${name}`)),
+            `${code} in ${name}: ${diagnostics.map(codeOf).join(', ')}`
+        );
+    }
+};
 
 test('type-aware oxlint on tsrs catches floating promises', async () => {
     await withProject('Promise.resolve(1);\n', async (_directory, file) => {
@@ -105,35 +113,65 @@ test('type-aware oxlint on tsrs catches floating promises', async () => {
     });
 });
 
-test('every enabled rule has exactly one owner and ESLint keeps only the typed rules oxlint cannot run', async () => {
-    const oxlintRules = new Set(
-        oxlintConfig.overrides.flatMap(override =>
-            Object.entries(override.rules)
-                .filter(([, entry]) => isOn(entry))
-                .map(([name]) => toEslintName(name))
-        )
+test('the enforced rules and severities of every file kind match lint-rules/enforced-rules.json', async () => {
+    assert.deepEqual(inventory.kinds, lintFileKinds);
+    assert.deepEqual(
+        await collectEnforcedRules(root, oxlintConfig),
+        inventory.rules,
+        'regenerate with node scripts/lint-rule-inventory.mjs --write and justify every changed rule'
     );
+});
+
+test('the inventory check fails when an enforced rule disappears from the configuration', async () => {
+    const removed = ['import-x-js/export', 'typescript/consistent-type-exports', 'typescript/prefer-find'];
+    const stripped = structuredClone(oxlintConfig);
+    for (const override of stripped.overrides) {
+        removed.forEach(name => delete override.rules[name]);
+    }
+    const rules = await collectEnforcedRules(root, stripped);
+    for (const name of removed.map(toEslintName)) {
+        assert.ok(inventory.rules[name].includes('error'), name);
+        assert.equal(rules[name], undefined, name);
+    }
+});
+
+test('every enabled rule has exactly one owner and ESLint keeps only the typed rules oxlint cannot run', async () => {
     const eslint = new ESLint({ cwd: root });
-    for (const probe of ['probe.ts', 'probe.tsx', 'probe.spec.ts', 'probe.spec.tsx']) {
-        const { rules } = await eslint.calculateConfigForFile(path.join(root, 'packages/probe/src', probe));
+    for (const kind of lintFileKinds) {
+        const oxlintRules = new Set(
+            Object.keys(resolveOxlintConfig(oxlintConfig, path.relative(root, probePath(root, kind))).rules).map(
+                toEslintName
+            )
+        );
+        const { rules } = await eslint.calculateConfigForFile(probePath(root, kind));
         const active = Object.keys(rules).filter(name => isOn(rules[name]));
         assert.deepEqual(
             active.filter(name => oxlintRules.has(name)),
             [],
-            probe
+            kind
         );
         assert.ok(
             active.every(name => eslintOwnedRules.includes(name)),
-            `${probe}: ${active.join(', ')}`
+            `${kind}: ${active.join(', ')}`
         );
     }
-    const { rules } = await eslint.calculateConfigForFile(path.join(root, 'packages/probe/src/probe.ts'));
+    const { rules } = await eslint.calculateConfigForFile(probePath(root, 'ts'));
     assert.deepEqual(
         Object.keys(rules)
             .filter(name => isOn(rules[name]))
             .sort(),
         eslintOwnedRules
     );
+});
+
+test('every type-aware rule oxlint supports has an explicit policy', () => {
+    const catalog = JSON.parse(run('oxlint', ['--rules', '--format', 'json']).stdout);
+    const configured = Object.keys(oxlintConfig.overrides[0].rules);
+    const missing = catalog
+        .filter(rule => rule.type_aware)
+        .map(rule => `${rule.scope}/${rule.value}`)
+        .filter(name => !configured.includes(name));
+    assert.deepEqual(missing, []);
 });
 
 test('each linter honours only its own disable directives, so suppressing either side passes both', async () => {
@@ -148,7 +186,7 @@ test('each linter honours only its own disable directives, so suppressing either
             assert.deepEqual(oxlintCodes(paths['oxlint-owned.ts']), []);
             assert.deepEqual(await eslintRules(paths['oxlint-owned.ts']), []);
             assert.deepEqual(
-                oxlintCodes(paths['eslint-owned.ts']).filter(code => !code.startsWith('typescript(no-mixed-enums)')),
+                oxlintCodes(paths['eslint-owned.ts']).filter(code => code !== 'typescript(no-mixed-enums)'),
                 []
             );
             assert.deepEqual(await eslintRules(paths['eslint-owned.ts']), []);
@@ -163,8 +201,7 @@ test('unused disable directives fail the linter that owns them', async () => {
             const unusedOxlint = oxlint(file).filter(item => item.message.startsWith('Unused oxlint-disable directive'));
             assert.equal(unusedOxlint.length, 1);
             assert.equal(unusedOxlint[0].severity, 'error');
-            const [result] = await new ESLint({ cwd: root }).lintFiles([file]);
-            const unusedEslint = result.messages.filter(message =>
+            const unusedEslint = (await eslintMessages(file)).filter(message =>
                 message.message.startsWith('Unused eslint-disable directive')
             );
             assert.equal(unusedEslint.length, 1);
@@ -178,130 +215,225 @@ test('native type-aware rules reject invalid typed code', async () => {
         ['no-floating-promises', 'Promise.resolve(1);\n'],
         ['await-thenable', 'async function probe() { await 1; } void probe();\n'],
         ['no-unsafe-call', "const value: any = JSON.parse('{}'); value.missing();\n"],
+        ['no-unsafe-member-access', "const value: any = JSON.parse('{}'); value.missing();\n"],
         ['no-misused-promises', 'const schedule = (callback: () => void) => callback; schedule(async () => {});\n'],
         ['only-throw-error', "throw 'error';\n"],
         ['restrict-template-expressions', 'const value: object = {}; export const output = `${value}`;\n'],
         ['no-unnecessary-condition', "export const fallback = (value: string): string => value ?? 'fallback';\n"],
+        ['consistent-type-exports', 'type Value = string; export { Value };\n'],
+        [
+            'no-unnecessary-qualifier',
+            "namespace Example { export type Value = string; export const value: Example.Value = 'ok'; }\n",
+        ],
+        ['prefer-find', 'export const value = [1, 2].filter(item => item === 1)[0];\n'],
+        ['prefer-includes', 'export const present = [1, 2].indexOf(1) !== -1;\n'],
         [
             'prefer-nullish-coalescing',
             "export const fallback = (value: string | undefined): string => value || 'fallback';\n",
         ],
+        ['prefer-readonly', 'export class Example { private value = 1; read(): number { return this.value; } }\n'],
+        ['prefer-regexp-exec', "export const result = 'value'.match(/value/);\n"],
+        [
+            'prefer-string-starts-ends-with',
+            "export const matched = (value: string): boolean => value.indexOf('prefix') === 0;\n",
+        ],
         ['require-array-sort-compare', 'export const values = [3, 1, 2].sort();\n'],
+        [
+            'no-unsafe-enum-assignment',
+            'enum Status { ACTIVE = 1 } export const toStatus = (value: number): Status => value;\n',
+        ],
         [
             'switch-exhaustiveness-check',
             "export const result = (value: 'a' | 'b'): number => { switch (value) { case 'a': return 1; default: return 0; } };\n",
         ],
     ];
     await withProject(
-        Object.fromEntries(cases.map(([rule, source]) => [`${rule}.ts`, source])),
+        {
+            ...Object.fromEntries(cases.map(([rule, source]) => [`${rule}.ts`, source])),
+            'mixed-aggregator.ts': "export const result = async () => await Promise.all([Promise.resolve(1), 'value']);\n",
+        },
         async (_directory, paths) => {
             const diagnostics = oxlint(...Object.values(paths));
-            for (const [rule] of cases) {
-                assert.ok(
-                    diagnostics.some(item => item.code === `typescript(${rule})` && item.filename.endsWith(`/${rule}.ts`)),
-                    rule
-                );
-            }
+            reportsPerFile(
+                diagnostics,
+                [
+                    ...cases.map(([rule]) => [`typescript(${rule})`, `${rule}.ts`]),
+                    ['typescript(await-thenable)', 'mixed-aggregator.ts'],
+                ],
+                item => item.code,
+                item => item.filename
+            );
         }
     );
 });
 
-test('JS plugin rules run under oxlint with the original ESLint implementations', async () => {
+test('exhaustive switches and intentional string sorting remain valid', async () => {
+    await withProject(
+        "export const values = ['b', 'a'].sort();\nexport const result = (value: 'a' | 'b'): number => { switch (value) { case 'a': return 1; case 'b': return 2; default: throw new Error('unknown'); } };\n",
+        async (_directory, file) => {
+            const codes = oxlintCodes(file);
+            assert.ok(!codes.includes('typescript(require-array-sort-compare)'), codes.join(', '));
+            assert.ok(!codes.includes('typescript(switch-exhaustiveness-check)'), codes.join(', '));
+        }
+    );
+});
+
+test('native rules that replaced ESLint plugin rules keep reporting', async () => {
     const cases = [
         [
-            'eslint-js(consistent-return)',
-            {
-                'probe.ts':
-                    'export async function probe(flag: boolean) { if (flag) { return await Promise.resolve(1); } }\n',
-            },
+            'eslint(no-lonely-if)',
+            'no-lonely-if.ts',
+            'declare const first: () => boolean, second: () => boolean;\nif (first()) { first(); } else { if (second()) { second(); } }\n',
         ],
-        ['eslint-js(dot-notation)', { 'probe.ts': "const object = { value: 1 }; export const value = object['value'];\n" }],
+        ['eslint(no-div-regex)', 'no-div-regex.ts', 'export const pattern = /=+$/u;\n'],
         [
             'eslint(max-params)',
-            {
-                'probe.ts':
-                    'export const sum = (a1: number, a2: number, a3: number, a4: number, a5: number): number => a1 + a2 + a3 + a4 + a5;\n',
-            },
+            'max-params.ts',
+            'export const sum = (a1: number, a2: number, a3: number, a4: number, a5: number): number => a1 + a2 + a3 + a4 + a5;\n',
         ],
-        ['typescript(no-explicit-any)', { 'probe.ts': 'export const value: any = 1;\n' }],
-        [
-            'import-x-js(no-duplicates)',
-            {
-                'probe.ts':
-                    "import { first } from './values';\nimport { second } from './values';\n\nexport const value = first + second;\n",
-                'values.ts': 'export const first = 1;\nexport const second = 2;\n',
-            },
-        ],
-        ['n(no-missing-require)', { 'probe.ts': "export const missing = require('./missing') as unknown;\n" }],
+        ['typescript(no-explicit-any)', 'no-explicit-any.ts', 'export const value: any = 1;\n'],
         [
             'promise(always-return)',
-            { 'probe.ts': 'export const done = Promise.resolve(1).then(value => { void value; });\n' },
+            'always-return.ts',
+            'export const done = Promise.resolve(1).then(value => { void value; });\n',
         ],
         [
             'jest(no-identical-title)',
-            {
-                'probe.spec.ts':
-                    "import { describe, expect, it } from '@jest/globals';\n\ndescribe('probe', () => {\n    it('works', () => {\n        expect.hasAssertions();\n        expect(1).toBe(1);\n    });\n    it('works', () => {\n        expect.hasAssertions();\n        expect(1).toBe(1);\n    });\n});\n",
-            },
+            'no-identical-title.spec.ts',
+            "import { describe, expect, it } from '@jest/globals';\n\ndescribe('probe', () => {\n    it('works', () => {\n        expect.hasAssertions();\n        expect(1).toBe(1);\n    });\n    it('works', () => {\n        expect.hasAssertions();\n        expect(1).toBe(1);\n    });\n});\n",
         ],
         [
             'react-hooks(rules-of-hooks)',
-            {
-                'probe.tsx':
-                    "import { useState } from 'react';\n\nexport const Probe = ({ flag }: { flag: boolean }) => {\n    if (flag) {\n        useState(0);\n    }\n\n    return null;\n};\n",
-            },
-        ],
-        [
-            'react-js(jsx-max-depth)',
-            {
-                'probe.tsx':
-                    'export const Probe = () => (\n    <div>\n        <div>\n            <div>\n                <div>\n                    <div>\n                        <div />\n                    </div>\n                </div>\n            </div>\n        </div>\n    </div>\n);\n',
-            },
+            'rules-of-hooks.tsx',
+            "import { useState } from 'react';\n\nexport const Probe = ({ flag }: { flag: boolean }) => {\n    if (flag) {\n        useState(0);\n    }\n\n    return null;\n};\n",
         ],
     ];
-    const files = Object.fromEntries(
-        cases.flatMap(([code, caseFiles]) =>
-            Object.entries(caseFiles).map(([name, source]) => [name.replace('probe', code.replace(/\W+/gu, '-')), source])
-        )
-    );
-    await withProject(files, async (_directory, paths) => {
-        const diagnostics = oxlint(...Object.values(paths));
-        for (const [code, caseFiles] of cases) {
-            const [probe] = Object.keys(caseFiles);
-            const name = probe.replace('probe', code.replace(/\W+/gu, '-'));
-            assert.ok(
-                diagnostics.some(item => item.code === code && item.filename.endsWith(`/${name}`)),
-                `${code}: ${diagnostics.map(item => item.code).join(', ')}`
-            );
-        }
+    await withProject(Object.fromEntries(cases.map(([, name, source]) => [name, source])), async (_directory, paths) => {
+        reportsPerFile(
+            oxlint(...Object.values(paths)),
+            cases.map(([code, name]) => [code, name]),
+            item => item.code,
+            item => item.filename
+        );
     });
 });
 
-test('typed rules oxlint cannot run as JS plugins stay enforced by ESLint', async () => {
+test('every oxlint JS plugin runs with its original ESLint implementation', async () => {
     const cases = [
         [
-            '@typescript-eslint/strict-boolean-expressions',
-            "enum Mixed { ZERO = 0, YES = 'yes' }\nexport const active = (value: Mixed): number => (value ? 1 : 0);\n",
-            '.',
+            'eslint-js(consistent-return)',
+            'consistent-return.ts',
+            'export async function probe(flag: boolean) { if (flag) { return await Promise.resolve(1); } }\n',
         ],
-        ['@typescript-eslint/naming-convention', "export enum Mode { lowercase = 'lowercase' }\n", '.'],
         [
-            '@smarttools/rxjs/no-nested-subscribe',
-            "import { of } from 'rxjs';\n\nof(1).subscribe(() => {\n    of(2).subscribe();\n});\n",
-            'packages/rxjs-errors',
+            'eslint-js(dot-notation)',
+            'dot-notation.ts',
+            "const object = { value: 1 }; export const value = object['value'];\n",
+        ],
+        [
+            'ts-eslint(member-ordering)',
+            'member-ordering.ts',
+            'export class Probe { read(): number { return this.value; } value = 1; }\n',
+        ],
+        ['n(no-missing-require)', 'no-missing-require.ts', "export const missing = require('./missing') as unknown;\n"],
+        ['rxjs(no-index)', 'no-index.ts', "import { of } from 'rxjs/index';\n\nexport const value = of(1);\n"],
+        [
+            'react-js(jsx-max-depth)',
+            'jsx-max-depth.tsx',
+            'export const Probe = () => (\n    <div>\n        <div>\n            <div>\n                <div>\n                    <div>\n                        <div />\n                    </div>\n                </div>\n            </div>\n        </div>\n    </div>\n);\n',
         ],
     ];
-    for (const [rule, source, base] of cases) {
-        await withProject(
-            source,
-            async (_directory, file) => {
-                assert.ok((await eslintRules(file)).includes(rule), rule);
-            },
-            base
+    await withProject(Object.fromEntries(cases.map(([, name, source]) => [name, source])), async (_directory, paths) => {
+        reportsPerFile(
+            oxlint(...Object.values(paths)),
+            cases.map(([code, name]) => [code, name]),
+            item => item.code,
+            item => item.filename
         );
-    }
+    });
+});
+
+test('import-x resolves TypeScript modules for its cross-file checks', async () => {
+    await withProject(
+        {
+            'nested/index.ts': 'export const first = 1;\nexport const second = 2;\n',
+            'duplicates.ts':
+                "import { first } from './nested';\nimport { second } from './nested/index';\n\nexport const value = first + second;\n",
+            'a.ts': 'export const shared = 1;\n',
+            'b.ts': 'export const shared = 2;\n',
+            'barrel.ts': "export * from './a';\nexport * from './b';\n",
+            'empty.ts': 'export {};\n',
+            'empty-barrel.ts': "export * from './empty';\n",
+        },
+        async (_directory, paths) => {
+            const diagnostics = oxlint(...Object.values(paths)).filter(item => item.code?.startsWith('import-x-js('));
+            const reports = diagnostics.map(item => [path.basename(item.filename), item.code, item.severity]).sort();
+            assert.deepEqual(reports, [
+                ['barrel.ts', 'import-x-js(export)', 'error'],
+                ['barrel.ts', 'import-x-js(export)', 'error'],
+                ['duplicates.ts', 'import-x-js(no-duplicates)', 'warning'],
+                ['duplicates.ts', 'import-x-js(no-duplicates)', 'warning'],
+                ['empty-barrel.ts', 'import-x-js(export)', 'error'],
+            ]);
+        }
+    );
+});
+
+test('every typed rule ESLint keeps reports on its fixture', async () => {
+    const rxjsCases = {
+        'no-async-subscribe': 'of(1).subscribe(async () => {\n    await Promise.resolve();\n});\n',
+        'no-create': 'export const created = Observable.create(() => undefined) as unknown;\n',
+        'no-ignored-notifier': 'export const retried = of(1).pipe(retryWhen(() => timer(1)));\n',
+        'no-implicit-any-catch': 'export const caught = of(1).pipe(catchError(error => of(error)));\n',
+        'no-nested-subscribe': 'of(1).subscribe(() => {\n    of(2).subscribe();\n});\n',
+        'no-redundant-notify':
+            'export const redundant = new Observable<number>(subscriber => {\n    subscriber.complete();\n    subscriber.complete();\n});\n',
+        'no-subject-unsubscribe': 'const subject = new Subject<number>();\nsubject.unsubscribe();\n',
+        'no-unbound-methods':
+            'export class Probe {\n    readonly value$ = of(1).pipe(map(this.project));\n\n    project(value: number): number {\n        return value;\n    }\n}\n',
+        'no-unsafe-subject-next': 'const subject = new Subject<number>();\nsubject.next();\n',
+        'no-unsafe-takeuntil':
+            'const notifier = new Subject<void>();\nexport const unsafe = of(1).pipe(takeUntil(notifier), map(value => value));\n',
+    };
+    const rxjsImports = "import { Observable, Subject, catchError, map, of, retryWhen, takeUntil, timer } from 'rxjs';\n\n";
+    await withProject(
+        Object.fromEntries(Object.entries(rxjsCases).map(([rule, source]) => [`${rule}.ts`, rxjsImports + source])),
+        async (_directory, paths) => {
+            reportsPerFile(
+                await eslintMessages(...Object.values(paths)),
+                rxjsRules.map(rule => [`@smarttools/rxjs/${rule}`, `${rule}.ts`]),
+                message => message.ruleId,
+                message => message.filePath
+            );
+        },
+        'packages/rxjs-errors'
+    );
+    await withProject(
+        {
+            'strict-boolean-expressions.ts':
+                "enum Mixed { ZERO = 0, YES = 'yes' }\nexport const active = (value: Mixed): number => (value ? 1 : 0);\n",
+            'naming-convention.ts': "export enum Mode { lowercase = 'lowercase' }\n",
+        },
+        async (_directory, paths) => {
+            reportsPerFile(
+                await eslintMessages(...Object.values(paths)),
+                [
+                    ['@typescript-eslint/strict-boolean-expressions', 'strict-boolean-expressions.ts'],
+                    ['@typescript-eslint/naming-convention', 'naming-convention.ts'],
+                ],
+                message => message.ruleId,
+                message => message.filePath
+            );
+        }
+    );
+    await withProject(
+        '/** An internal constant. */\nconst internal = 1;\n\nexport const exposed = internal;\n',
+        async (_directory, file) => {
+            assert.ok((await eslintRules(file)).includes('@rnw-community/public-api-tsdoc'));
+        },
+        'packages/rxjs-errors/src'
+    );
     const config = await new ESLint({ cwd: root }).calculateConfigForFile(path.join(root, 'packages/shared/src/index.ts'));
-    assert.equal(config.rules['@rnw-community/public-api-tsdoc'][0], 2);
     assert.equal(config.languageOptions.parserOptions.projectService, true);
 });
 

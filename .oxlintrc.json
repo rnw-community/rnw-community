@@ -886,7 +886,19 @@
                         "allowProperties": false
                     }
                 ],
-                "vars-on-top": "error"
+                "vars-on-top": "error",
+                "typescript/consistent-return": "off",
+                "typescript/dot-notation": "off",
+                "typescript/no-deprecated": "off",
+                "typescript/no-meaningless-void-operator": "off",
+                "typescript/no-unsafe-type-assertion": "off",
+                "typescript/non-nullable-type-assertion-style": "off",
+                "typescript/prefer-optional-chain": "off",
+                "typescript/prefer-readonly-parameter-types": "off",
+                "typescript/promise-function-async": "off",
+                "typescript/require-await": "off",
+                "typescript/strict-boolean-expressions": "off",
+                "typescript/strict-void-return": "off"
             },
             "plugins": ["typescript", "promise", "react"]
         },
@@ -1763,7 +1775,19 @@
                         "allowProperties": false
                     }
                 ],
-                "vars-on-top": "error"
+                "vars-on-top": "error",
+                "typescript/consistent-return": "off",
+                "typescript/dot-notation": "off",
+                "typescript/no-deprecated": "off",
+                "typescript/no-meaningless-void-operator": "off",
+                "typescript/no-unsafe-type-assertion": "off",
+                "typescript/non-nullable-type-assertion-style": "off",
+                "typescript/prefer-optional-chain": "off",
+                "typescript/prefer-readonly-parameter-types": "off",
+                "typescript/promise-function-async": "off",
+                "typescript/require-await": "off",
+                "typescript/strict-boolean-expressions": "off",
+                "typescript/strict-void-return": "off"
             },
             "plugins": ["typescript", "node", "promise", "react"],
             "env": {
@@ -2622,7 +2646,19 @@
                         "allowProperties": false
                     }
                 ],
-                "vars-on-top": "error"
+                "vars-on-top": "error",
+                "typescript/consistent-return": "off",
+                "typescript/dot-notation": "off",
+                "typescript/no-deprecated": "off",
+                "typescript/no-meaningless-void-operator": "off",
+                "typescript/no-unsafe-type-assertion": "off",
+                "typescript/non-nullable-type-assertion-style": "off",
+                "typescript/prefer-optional-chain": "off",
+                "typescript/prefer-readonly-parameter-types": "off",
+                "typescript/promise-function-async": "off",
+                "typescript/require-await": "off",
+                "typescript/strict-boolean-expressions": "off",
+                "typescript/strict-void-return": "off"
             },
             "plugins": ["typescript", "node", "promise", "react", "jest"],
             "env": {
@@ -3491,7 +3527,19 @@
                         "allowProperties": false
                     }
                 ],
-                "vars-on-top": "error"
+                "vars-on-top": "error",
+                "typescript/consistent-return": "off",
+                "typescript/dot-notation": "off",
+                "typescript/no-deprecated": "off",
+                "typescript/no-meaningless-void-operator": "off",
+                "typescript/no-unsafe-type-assertion": "off",
+                "typescript/non-nullable-type-assertion-style": "off",
+                "typescript/prefer-optional-chain": "off",
+                "typescript/prefer-readonly-parameter-types": "off",
+                "typescript/promise-function-async": "off",
+                "typescript/require-await": "off",
+                "typescript/strict-boolean-expressions": "off",
+                "typescript/strict-void-return": "off"
             },
             "plugins": ["typescript", "promise", "react"]
         }
