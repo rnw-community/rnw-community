@@ -1,4 +1,4 @@
-// oxlint-disable-next-line n/no-unsupported-features/node-builtins -- test-only resolver hook; the spec runner needs Node 22.22.3 or later, where registerHooks is available
+// oxlint-disable-next-line n/no-unsupported-features/node-builtins -- test-only resolver hook; registerHooks exists from Node 22.15.0 and 23.5.0, above the >=22.0.0 engines floor the rule checks, and specs never ship
 import { createRequire, registerHooks } from 'node:module';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
