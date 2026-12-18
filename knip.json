@@ -120,7 +120,6 @@
         "run-script-webpack-plugin",
         "terser-webpack-plugin",
         "webpack",
-        "webpack-node-externals",
-        "oxlint"
+        "webpack-node-externals"
     ]
 }

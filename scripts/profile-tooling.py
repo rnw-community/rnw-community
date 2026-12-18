@@ -99,7 +99,7 @@ def main():
                 print(json.dumps(record), flush=True)
     if arguments.mode in ('lint', 'native'):
         sources = [str(directory / 'src') for directory, _ in packages if (directory / 'src').is_dir()]
-        candidates = [('oxlint', binaries / 'effect-tsgo', ['--tsrs-lint', 'oxlint', '--type-aware', *sources])]
+        candidates = [('oxlint', binaries / 'oxlint', ['--type-aware', *sources])]
         if arguments.mode == 'lint':
             candidates.append(('eslint', binaries / 'eslint', sources))
             if arguments.reference_eslint_config:

@@ -5,7 +5,7 @@ Type checks, Node/NestJS JavaScript builds and all declaration emit call pinned
 select tsrs through bob's declaration compiler option. Native TypeScript 7 remains the reference for compatibility and
 profiling. The TypeScript 6 JavaScript API shim remains available to ESLint, knip and bob.
 
-Lint follows the consumer apps: one root `effect-tsgo --tsrs-lint oxlint --type-aware` pass runs the native rules and
+Lint follows the consumer apps: one root `oxlint --type-aware` pass runs the native rules and
 every syntax ESLint rule as an oxlint JS plugin, and a narrow ESLint run keeps only the typed rules oxlint cannot host.
 Sections after [Toolchain parity with the consumer apps](#toolchain-parity-with-the-consumer-apps) record earlier
 migrations; their commands and configuration names are historical.
@@ -14,7 +14,8 @@ migrations; their commands and configuration names are historical.
 
 Measured on 2026-12-18 on the same Linux x86_64 AMD Ryzen AI 9 HX 470 machine (24 logical CPUs) with a load average
 between 5 and 10 from other work. The repository moved to pnpm 12.18.0, tsrs 0.25.0-ts7.1.0-beta, oxfmt 0.76.0 (in
-place of Prettier) and `@effect/tsgo` 0.70.0, matching the consumer apps.
+place of Prettier), matching the consumer apps. oxlint selects the `tsrs-lint` binary that `tsrs` installs on its own,
+so lint runs without a wrapper.
 
 | Wall time, three runs                            | Before                        | After                  |
 | ------------------------------------------------ | ----------------------------- | ---------------------- |

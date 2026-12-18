@@ -5,10 +5,7 @@ module.exports = {
         const lintFiles = fileNames.filter(fileName => /\/packages\/[^/]+\/src\/.+\.(?:ts|tsx)$/u.test(fileName));
         const lintCommands =
             lintFiles.length > 0
-                ? [
-                      `effect-tsgo --tsrs-lint oxlint --type-aware --fix ${quoteFileNames(lintFiles)}`,
-                      `eslint --fix ${quoteFileNames(lintFiles)}`,
-                  ]
+                ? [`oxlint --type-aware --fix ${quoteFileNames(lintFiles)}`, `eslint --fix ${quoteFileNames(lintFiles)}`]
                 : [];
 
         return [...lintCommands, `oxfmt --no-error-on-unmatched-pattern ${quoteFileNames(fileNames)}`];

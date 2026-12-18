@@ -11,7 +11,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const binaries = {
     tsc: '@typescript/native/bin/tsc',
     tsrs: 'tsrs/bin/tsrs',
-    'effect-tsgo': '@effect/tsgo/dist/effect-tsgo.cjs',
+    oxlint: 'oxlint/bin/oxlint',
     eslint: 'eslint/bin/eslint.js',
     turbo: 'turbo/bin/turbo',
 };
@@ -95,15 +95,7 @@ const withProject = async (files, check, base = '.') => {
     }
 };
 const oxlint = (...files) => {
-    const result = run('effect-tsgo', [
-        '--tsrs-lint',
-        'oxlint',
-        '--type-aware',
-        '--no-ignore',
-        '--format',
-        'json',
-        ...files,
-    ]);
+    const result = run('oxlint', ['--type-aware', '--no-ignore', '--format', 'json', ...files]);
     return JSON.parse(result.stdout).diagnostics;
 };
 const oxlintCodes = file => oxlint(file).map(item => item.code ?? item.message);
