@@ -5,7 +5,8 @@ Composable screen chrome for React Native and React Native Web.
 ## Package commands
 
 ```bash
-pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext && pnpm lint
+pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext
+# lint and formatting run from the repository root: pnpm lint:fix && pnpm format
 ```
 
 ## Architecture
