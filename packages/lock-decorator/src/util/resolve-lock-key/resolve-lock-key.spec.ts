@@ -66,10 +66,7 @@ describe('resolveLockKey (exclusive arg forms)', () => {
     });
 
     it('handles object with function key', () => {
-        const result = resolveLockKey(
-            { key: (args: readonly [number]) => `item-${args[0]}` },
-            [42] as const
-        );
+        const result = resolveLockKey({ key: (args: readonly [number]) => `item-${args[0]}` }, [42] as const);
         expect(result).toEqual({ key: 'item-42', options: { timeoutMs: undefined, signal: undefined } });
     });
 });

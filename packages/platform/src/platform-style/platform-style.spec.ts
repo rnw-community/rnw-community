@@ -12,7 +12,7 @@ describe('platform styles', () => {
         expect.hasAssertions();
 
         // @ts-expect-error no setter API, reassign for test
-         
+
         constants.isWeb = false;
 
         expect(webStyles(styleObj)).not.toStrictEqual(styleObj);
@@ -22,7 +22,7 @@ describe('platform styles', () => {
         expect.hasAssertions();
 
         // @ts-expect-error no setter API, reassign for test
-         
+
         constants.isWeb = true;
 
         expect(webStyles(styleObj)).toStrictEqual(styleObj);
@@ -32,7 +32,7 @@ describe('platform styles', () => {
         expect.hasAssertions();
 
         // @ts-expect-error no setter API, reassign for test
-         
+
         constants.isIOS = true;
 
         expect(iosStyles(styleObj)).toStrictEqual(styleObj);
@@ -42,7 +42,7 @@ describe('platform styles', () => {
         expect.hasAssertions();
 
         // @ts-expect-error no setter API, reassign for test
-         
+
         constants.isAndroid = true;
 
         expect(androidStyles(styleObj)).toStrictEqual(styleObj);
@@ -52,7 +52,7 @@ describe('platform styles', () => {
         expect.hasAssertions();
 
         // @ts-expect-error no setter API, reassign for test
-         
+
         constants.isMobile = true;
 
         expect(mobileStyles(styleObj)).toStrictEqual(styleObj);

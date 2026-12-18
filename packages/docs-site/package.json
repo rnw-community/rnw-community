@@ -2,12 +2,12 @@
     "name": "@rnw-community/docs-site",
     "version": "3.2.4",
     "private": true,
+    "license": "MIT",
     "repository": {
         "type": "git",
         "url": "https://github.com/rnw-community/rnw-community.git",
         "directory": "packages/docs-site"
     },
-    "license": "MIT",
     "type": "module",
     "scripts": {
         "clear": "rm -rf .vitepress/cache .vitepress/dist",

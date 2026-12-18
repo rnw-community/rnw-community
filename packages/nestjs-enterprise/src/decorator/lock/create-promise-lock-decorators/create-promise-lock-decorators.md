@@ -4,10 +4,10 @@ Factory that creates **Promise-based** lock decorators bound to any injectable `
 
 Returns `{ SequentialLock, ExclusiveLock }` decorators:
 
-| Decorator | Behavior | Lock method |
-|---|---|---|
-| `SequentialLock` | Waits for the lock, then executes | `acquire` |
-| `ExclusiveLock` | Skips execution if locked, returns `undefined` | `tryAcquire` |
+| Decorator        | Behavior                                       | Lock method  |
+| ---------------- | ---------------------------------------------- | ------------ |
+| `SequentialLock` | Waits for the lock, then executes              | `acquire`    |
+| `ExclusiveLock`  | Skips execution if locked, returns `undefined` | `tryAcquire` |
 
 > No class inheritance required. Works with any injectable service that implements `LockServiceInterface`.
 
@@ -17,8 +17,9 @@ Returns `{ SequentialLock, ExclusiveLock }` decorators:
 
 ```ts
 import { Injectable } from '@nestjs/common';
-import type { LockHandle, LockServiceInterface } from '@rnw-community/nestjs-enterprise';
 import Redlock from 'redlock';
+
+import type { LockHandle, LockServiceInterface } from '@rnw-community/nestjs-enterprise';
 
 @Injectable()
 class MyLockService implements LockServiceInterface {
@@ -56,6 +57,7 @@ export { SequentialLock, ExclusiveLock };
 
 ```ts
 import { Injectable } from '@nestjs/common';
+
 import { SequentialLock, ExclusiveLock } from './lock-decorators';
 
 @Injectable()
@@ -80,24 +82,24 @@ class OrderService {
 ## API
 
 ```ts
-createPromiseLockDecorators(serviceToken, defaultDuration)
+createPromiseLockDecorators(serviceToken, defaultDuration);
 ```
 
-| Param | Type | Description |
-|---|---|---|
-| `serviceToken` | `AbstractConstructor<LockServiceInterface>` | Injectable lock service class |
-| `defaultDuration` | `number` | Default lock TTL in milliseconds for all decorators |
+| Param             | Type                                        | Description                                         |
+| ----------------- | ------------------------------------------- | --------------------------------------------------- |
+| `serviceToken`    | `AbstractConstructor<LockServiceInterface>` | Injectable lock service class                       |
+| `defaultDuration` | `number`                                    | Default lock TTL in milliseconds for all decorators |
 
 ```ts
 @SequentialLock(preLock, catchErrorFn?, duration?)
 @ExclusiveLock(preLock, catchErrorFn?, duration?)
 ```
 
-| Param | Type | Description |
-|---|---|---|
-| `preLock` | `string[] \| (...args) => string[]` | Lock keys, static or derived from method arguments |
-| `catchErrorFn` | `(error: unknown) => T` | Optional error handler, return value becomes method result |
-| `duration` | `number` | Lock TTL override, defaults to factory `defaultDuration` |
+| Param          | Type                                | Description                                                |
+| -------------- | ----------------------------------- | ---------------------------------------------------------- |
+| `preLock`      | `string[] \| (...args) => string[]` | Lock keys, static or derived from method arguments         |
+| `catchErrorFn` | `(error: unknown) => T`             | Optional error handler, return value becomes method result |
+| `duration`     | `number`                            | Lock TTL override, defaults to factory `defaultDuration`   |
 
 ### preLock
 

@@ -1,6 +1,7 @@
-import { expect, test } from '@playwright/test';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+
+import { expect, test } from '@playwright/test';
 
 import type { Page } from '@playwright/test';
 

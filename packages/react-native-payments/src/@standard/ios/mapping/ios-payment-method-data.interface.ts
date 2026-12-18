@@ -1,5 +1,5 @@
-import type { IosPaymentMethodDataDataInterface } from './ios-payment-method-data-data.interface';
 import type { PaymentMethodNameEnum } from '../../../enum/payment-method-name.enum';
+import type { IosPaymentMethodDataDataInterface } from './ios-payment-method-data-data.interface';
 
 /**
  * The Apple Pay entry of the `methodData` array passed to `new PaymentRequest(...)`.

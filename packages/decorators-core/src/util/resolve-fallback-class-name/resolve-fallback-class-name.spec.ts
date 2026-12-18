@@ -26,7 +26,13 @@ describe('resolveFallbackClassName', () => {
 
     it('skips an empty function name and falls through to constructor name', () => {
         expect.hasAssertions();
-        const anon = Object.defineProperty(() => { void 0; }, 'name', { value: '' });
+        const anon = Object.defineProperty(
+            () => {
+                void 0;
+            },
+            'name',
+            { value: '' }
+        );
         expect(resolveFallbackClassName(anon)).toBe('Function');
     });
 });

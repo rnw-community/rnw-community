@@ -3,22 +3,30 @@
     "version": "3.0.5",
     "description": "Framework-agnostic interceptor primitive for building method decorators (Log, metrics, lock, retry, ...). Pure middleware composition. Dual ESM+CJS. Built on TypeScript's experimentalDecorators.",
     "keywords": [
+        "aspect",
         "decorator",
         "decorators",
+        "framework-agnostic",
         "interceptor",
-        "middleware",
         "method decorator",
-        "aspect",
-        "universal",
-        "framework-agnostic"
+        "middleware",
+        "universal"
     ],
+    "license": "MIT",
     "repository": {
         "type": "git",
         "url": "https://github.com/rnw-community/rnw-community.git",
         "directory": "packages/decorators-core"
     },
-    "license": "MIT",
+    "files": [
+        "dist/**/*",
+        "llms.txt",
+        "!dist/**/*.tsbuildinfo"
+    ],
     "sideEffects": false,
+    "main": "dist/cjs/index.js",
+    "module": "dist/esm/index.js",
+    "types": "dist/esm/index.d.ts",
     "exports": {
         ".": {
             "import": {
@@ -31,14 +39,9 @@
             }
         }
     },
-    "main": "dist/cjs/index.js",
-    "module": "dist/esm/index.js",
-    "types": "dist/esm/index.d.ts",
-    "files": [
-        "dist/**/*",
-        "llms.txt",
-        "!dist/**/*.tsbuildinfo"
-    ],
+    "publishConfig": {
+        "access": "public"
+    },
     "scripts": {
         "build": "pnpm run build:esm && pnpm run build:cjs && node ../../scripts/rewrite-esm-extensions.mjs ./dist/esm && node ../../scripts/assert-esm-extensions.mjs ./dist/esm && rm -rf ./dist/*/*.tsbuildinfo && echo '{\"type\":\"module\"}' > dist/esm/package.json && echo '{\"type\":\"commonjs\"}' > dist/cjs/package.json",
         "build:cjs": "tsrs --pretty -p tsconfig.build-cjs.json",
@@ -74,8 +77,5 @@
     },
     "engines": {
         "node": ">=22.0.0"
-    },
-    "publishConfig": {
-        "access": "public"
     }
 }

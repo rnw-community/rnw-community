@@ -3,21 +3,43 @@
     "version": "3.3.0",
     "description": "Composable scroll-driven screen chrome for React Native and React Native Web",
     "keywords": [
+        "collapsible header",
         "react",
+        "react-compiler",
         "react-native",
         "react-native-web",
         "reanimated",
-        "react-compiler",
-        "screen chrome",
-        "collapsible header"
+        "screen chrome"
     ],
+    "license": "MIT",
     "repository": {
         "type": "git",
         "url": "https://github.com/rnw-community/rnw-community.git",
         "directory": "packages/react-native-screen-chrome"
     },
-    "license": "MIT",
+    "files": [
+        "dist/**/*",
+        "android",
+        "ios",
+        "expo-module.config.json",
+        "THIRD_PARTY_NOTICES.md",
+        "llms.txt",
+        "!dist/**/*.tsbuildinfo",
+        "!android/build",
+        "!ios/build"
+    ],
     "sideEffects": false,
+    "main": "dist/commonjs/index.js",
+    "module": "dist/module/index.js",
+    "browser": {
+        "./dist/commonjs/constant/screen-chrome-default-config.constant.js": "./dist/commonjs/constant/screen-chrome-default-config.constant.web.js",
+        "./dist/commonjs/edge-fade/edge-fade.js": "./dist/commonjs/edge-fade/edge-fade.web.js",
+        "./dist/commonjs/edge-fade/hooks/use-edge-fade-reduced-transparency.hook.js": "./dist/commonjs/edge-fade/hooks/use-edge-fade-reduced-transparency.hook.web.js",
+        "./dist/module/constant/screen-chrome-default-config.constant.js": "./dist/module/constant/screen-chrome-default-config.constant.web.js",
+        "./dist/module/edge-fade/edge-fade.js": "./dist/module/edge-fade/edge-fade.web.js",
+        "./dist/module/edge-fade/hooks/use-edge-fade-reduced-transparency.hook.js": "./dist/module/edge-fade/hooks/use-edge-fade-reduced-transparency.hook.web.js"
+    },
+    "types": "dist/typescript/module/index.d.ts",
     "exports": {
         ".": {
             "import": {
@@ -30,28 +52,9 @@
             }
         }
     },
-    "main": "dist/commonjs/index.js",
-    "module": "dist/module/index.js",
-    "browser": {
-        "./dist/commonjs/constant/screen-chrome-default-config.constant.js": "./dist/commonjs/constant/screen-chrome-default-config.constant.web.js",
-        "./dist/commonjs/edge-fade/edge-fade.js": "./dist/commonjs/edge-fade/edge-fade.web.js",
-        "./dist/commonjs/edge-fade/hooks/use-edge-fade-reduced-transparency.hook.js": "./dist/commonjs/edge-fade/hooks/use-edge-fade-reduced-transparency.hook.web.js",
-        "./dist/module/constant/screen-chrome-default-config.constant.js": "./dist/module/constant/screen-chrome-default-config.constant.web.js",
-        "./dist/module/edge-fade/edge-fade.js": "./dist/module/edge-fade/edge-fade.web.js",
-        "./dist/module/edge-fade/hooks/use-edge-fade-reduced-transparency.hook.js": "./dist/module/edge-fade/hooks/use-edge-fade-reduced-transparency.hook.web.js"
+    "publishConfig": {
+        "access": "public"
     },
-    "types": "dist/typescript/module/index.d.ts",
-    "files": [
-        "dist/**/*",
-        "android",
-        "ios",
-        "expo-module.config.json",
-        "THIRD_PARTY_NOTICES.md",
-        "llms.txt",
-        "!dist/**/*.tsbuildinfo",
-        "!android/build",
-        "!ios/build"
-    ],
     "scripts": {
         "build": "rm -rf ./dist && bob build && pnpm run build:esm-extensions && node ../../scripts/write-browser-field-markers.mjs . && node ../../scripts/assert-react-compiler-output.mjs ./dist/module ./dist/commonjs",
         "build:esm-extensions": "node ../../scripts/rewrite-esm-extensions.mjs ./dist/module && node ../../scripts/rewrite-esm-extensions.mjs ./dist/typescript/module && node ../../scripts/assert-esm-extensions.mjs ./dist/module && node ../../scripts/assert-esm-extensions.mjs ./dist/typescript/module",
@@ -104,9 +107,6 @@
     },
     "engines": {
         "node": ">=22.0.0"
-    },
-    "publishConfig": {
-        "access": "public"
     },
     "react-native-builder-bob": {
         "source": "src",

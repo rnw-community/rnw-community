@@ -7,13 +7,13 @@ before constructing a request.
 
 ## How
 
-| Member | Required | Notes |
-| --- | --- | --- |
-| `total` | yes | The `PaymentItem` shown as the sheet's total — see [api/payment-item-shipping-option.md](./payment-item-shipping-option.md). |
-| `displayItems` | no | Line items shown above the total. |
-| `shippingOptions` | no | Offered shipping options — see [api/payment-item-shipping-option.md](./payment-item-shipping-option.md). |
-| `modifiers` | no | Per-method total/display-item overrides — see [guides/modifiers.md](../guides/modifiers.md). |
-| `id` | no | Generated with `uuid.v4()` when omitted. |
+| Member            | Required | Notes                                                                                                                        |
+| ----------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `total`           | yes      | The `PaymentItem` shown as the sheet's total — see [api/payment-item-shipping-option.md](./payment-item-shipping-option.md). |
+| `displayItems`    | no       | Line items shown above the total.                                                                                            |
+| `shippingOptions` | no       | Offered shipping options — see [api/payment-item-shipping-option.md](./payment-item-shipping-option.md).                     |
+| `modifiers`       | no       | Per-method total/display-item overrides — see [guides/modifiers.md](../guides/modifiers.md).                                 |
+| `id`              | no       | Generated with `uuid.v4()` when omitted.                                                                                     |
 
 ## Example
 

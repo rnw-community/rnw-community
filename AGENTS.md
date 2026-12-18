@@ -512,7 +512,7 @@ workflows.
   `screen-chrome-harness` (the edge-fade harness), `payments-media` (the docs-media Google Pay capture), and the readme
   captures: `screen-chrome-media`, `screen-chrome-example-media`, `collapsible-header-media` and `screen-chrome-playground`.
 - **Devices:** every device is leased from the Mac Studio simlock farm (`simlock-url:
-https://simlock.vitaliiyehorov.dev`, secret `SIMLOCK_TOKEN`); no CI host boots a simulator or emulator. The e2e job
+  https://simlock.vitaliiyehorov.dev`, secret `SIMLOCK_TOKEN`); no CI host boots a simulator or emulator. The e2e job
   runs on `["self-hosted","linux-portable-4x8"]`. `e2e/e2e.config.ts` defines three targets, all leased under the `rnw-community-e2e` tenant: `ios` (iPhone 17 Pro,
   stills taken by the XCTest runner so they carry no Dynamic Island, like the edge-fade baselines; the payments suite
   leases a full, unslimmed simulator because the Apple Pay sheet needs PassKit), `android` (Galaxy
@@ -523,7 +523,7 @@ https://simlock.vitaliiyehorov.dev`, secret `SIMLOCK_TOKEN`); no CI host boots a
   screen-chrome packages, `e2e/` or the workflow itself; nightly (iOS at 03:17 UTC, Android at 03:47 UTC); and on manual dispatch.
 - **Which suites run:** mobile-ci runs the e2e project once per CI target, and the target name minus a `-bare`/`-expo`
   suffix picks `e2e/tests/<suite>` (`payments-bare` runs `tests/payments`). On a pull request, mobile-ci runs `turbo ls
---affected` against every target's app package and runs every suite when any of them is affected. A
+  --affected` against every target's app package and runs every suite when any of them is affected. A
   documentation-only change (`*.md`, `llms*.txt`, `docs/`) runs no suite, and a change to either workflow or to `e2e/`
   runs every suite. Every other trigger runs every suite.
 - **Builds:** the `bare` targets set `buildStrategy: native`, because only an Expo app can be repacked, so they always
@@ -546,7 +546,7 @@ https://simlock.vitaliiyehorov.dev`, secret `SIMLOCK_TOKEN`); no CI host boots a
 - **Running locally:** `cd e2e && npm ci`, then mobile-ci's `scripts/fetch-e2e-simlock.sh v4.16.0 .` (again after every
   `npm ci`, which wipes it), then set `SIMLOCK_URL`, `SIMLOCK_TOKEN`, `E2E_APP_ID`, `E2E_APP_PATH` (a
   built `.app` or `.apk`) and optionally `E2E_TARGET` (a CI target name, to pick one suite), and run `npx e2e run
---target ios` (or `android`, `android-gms`). A local run needs a simlock token for the farm.
+  --target ios` (or `android`, `android-gms`). A local run needs a simlock token for the farm.
 - **Readme media:** the dispatch-only `docs-media.yml` also records every readme demo clip and the screen-chrome
   playground matrix from those capture suites. `docs-media-clips` holds each GIF at its path under `packages/`; the job
   fails on a clip too short to be real, because a recording can come back as a single frame while its test passes.

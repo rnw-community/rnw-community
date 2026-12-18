@@ -6,11 +6,11 @@ import rxjs from '@smarttools/eslint-plugin-rxjs';
 import importPlugin, { createNodeResolver } from 'eslint-plugin-import-x';
 import jestPlugin from 'eslint-plugin-jest';
 import nodePlugin from 'eslint-plugin-n';
+import oxlint from 'eslint-plugin-oxlint';
 import promisePlugin from 'eslint-plugin-promise';
 import reactPluginLegacy from 'eslint-plugin-react';
 import reactHooksPlugin from 'eslint-plugin-react-hooks';
 import { defineConfig } from 'eslint/config';
-import oxlint from 'eslint-plugin-oxlint';
 import tseslint from 'typescript-eslint';
 
 import rnwPlugin from '@rnw-community/eslint-plugin';

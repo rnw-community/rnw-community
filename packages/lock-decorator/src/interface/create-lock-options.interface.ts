@@ -1,6 +1,5 @@
 import type { LockStoreInterface } from './lock-store.interface';
 
-
 /**
  * The options accepted by all four lock decorator factories.
  *

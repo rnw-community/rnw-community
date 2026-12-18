@@ -7,11 +7,11 @@ to highlight in the sheet.
 
 ## How
 
-| Member | Notes |
-| --- | --- |
-| `error?` | Optional generic error message. |
-| `payer?` | Keyed by `PaymentContactFieldEnum` — see [api/payment-address-contact-field-enums.md](./payment-address-contact-field-enums.md). |
-| `shippingAddress?` | Keyed by `PaymentAddressFieldEnum`. |
+| Member             | Notes                                                                                                                            |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `error?`           | Optional generic error message.                                                                                                  |
+| `payer?`           | Keyed by `PaymentContactFieldEnum` — see [api/payment-address-contact-field-enums.md](./payment-address-contact-field-enums.md). |
+| `shippingAddress?` | Keyed by `PaymentAddressFieldEnum`.                                                                                              |
 
 Uses the same keys as the [Sheet errors](../guides/change-events.md#sheet-errors) field-level
 `PaymentDetailsUpdateError`.

@@ -8,10 +8,8 @@ export class SelectorElement {
     ) {
         // eslint-disable-next-line no-constructor-return
         return new Proxy(this, {
-             
             get(client, field: string, receiver) {
                 if (Reflect.has(client, field)) {
-                     
                     return Reflect.get(client, field, receiver);
                 }
 

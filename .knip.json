@@ -1,8 +1,6 @@
 {
     "$schema": "https://unpkg.com/knip@4/schema.json",
-    "ignoreWorkspaces": [
-        "packages/nestjs-webpack-swc"
-    ],
+    "ignoreWorkspaces": ["packages/nestjs-webpack-swc"],
     "ignore": [
         "**/dist/**",
         "**/metro.config.js",
@@ -12,7 +10,7 @@
         "packages/react-native-payments/src/expo-plugins/**"
     ],
     "ignoreDependencies": [
-        "@babel/preset-env"                     ,
+        "@babel/preset-env",
         "@babel/preset-typescript",
         "@babel/runtime",
         "babel-jest",

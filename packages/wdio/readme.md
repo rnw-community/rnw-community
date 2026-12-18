@@ -8,16 +8,16 @@ WDIO commands and utils.
 
 ## TODO
 
--  [ ] Unify `MockElement`/`mockElement` test scaffolding into one fixture — [#520](https://github.com/rnw-community/rnw-community/issues/520)
--  [ ] Rename generic test descriptions to describe real behavior — [#521](https://github.com/rnw-community/rnw-community/issues/521)
--  [ ] Add tests for the Promise-extending component ctor resolving to a WDIO element — [#522](https://github.com/rnw-community/rnw-community/issues/522)
--  [ ] Rename everything with `$` to `CSS` to make things more clear, leave backward compatibility
--  [ ] Remove all dependencies from `@wdio`, library should be agnostic, and support `wdio` and `playwright` via adapters(maybe others):
-  - [ ] Create generic adapter and element interface
-  - [ ] Playwright does not support ChainablePromise, find a best way for this API(we still can have it btw)
-  - [ ] Add `wdio` adapter
-  - [ ] Add `playwright` adapter
-  - [ ] Add `puppeteer` adapter
+- [ ] Unify `MockElement`/`mockElement` test scaffolding into one fixture — [#520](https://github.com/rnw-community/rnw-community/issues/520)
+- [ ] Rename generic test descriptions to describe real behavior — [#521](https://github.com/rnw-community/rnw-community/issues/521)
+- [ ] Add tests for the Promise-extending component ctor resolving to a WDIO element — [#522](https://github.com/rnw-community/rnw-community/issues/522)
+- [ ] Rename everything with `$` to `CSS` to make things more clear, leave backward compatibility
+- [ ] Remove all dependencies from `@wdio`, library should be agnostic, and support `wdio` and `playwright` via adapters(maybe others):
+- [ ] Create generic adapter and element interface
+- [ ] Playwright does not support ChainablePromise, find a best way for this API(we still can have it btw)
+- [ ] Add `wdio` adapter
+- [ ] Add `playwright` adapter
+- [ ] Add `puppeteer` adapter
 - [ ] Add check and human readable error for stale/missing RootEl in the rooted component and tests/docs for this case
 - [ ] rename `get*Component*` mixins to community standard
 - [ ] refactor Component classes proxy approach, add more tests
@@ -31,7 +31,7 @@ dependency of this package, so it does not need to be installed separately.
 
 Install the additional peer dependency:
 
--   [react-native](https://github.com/facebook/react-native) `>=0.72`
+- [react-native](https://github.com/facebook/react-native) `>=0.72`
 
 ## Usage
 
@@ -99,8 +99,8 @@ export const DynamicComponent = ({ children, ...props }: Props) => (
 
 #### copy 2 d.ts files into root of your e2e project
 
--   [wdio.d.ts](https://github.com/rnw-community/rnw-community/blob/9294a867193951b8f37310ef0f7092c74f6b87f2/packages/wdio/src/wdio.d.ts)
--   [webdriverio.d.ts](https://github.com/rnw-community/rnw-community/blob/9294a867193951b8f37310ef0f7092c74f6b87f2/packages/wdio/src/wevdriverio.d.ts)
+- [wdio.d.ts](https://github.com/rnw-community/rnw-community/blob/9294a867193951b8f37310ef0f7092c74f6b87f2/packages/wdio/src/wdio.d.ts)
+- [webdriverio.d.ts](https://github.com/rnw-community/rnw-community/blob/9294a867193951b8f37310ef0f7092c74f6b87f2/packages/wdio/src/wevdriverio.d.ts)
 
 #### add wdio.config.js to your e2e project
 
@@ -178,9 +178,9 @@ describe('Form', () => {
 
 `clearInput` does several things:
 
--   clearValue which usually doesn't work
--   setValue('') which usually doesn't work either
--   reads the input value and deletes it character by character with backspaces
+- clearValue which usually doesn't work
+- setValue('') which usually doesn't work either
+- reads the input value and deletes it character by character with backspaces
 
 ```ts
 import driver from '@wdio/globals';
@@ -215,8 +215,9 @@ describe('Form', () => {
 `createComponent` is a helper function to create wdio components with testID support
 
 ```ts
-import { createComponent } from '@rnw-community/wdio';
 import { CardSelectors } from 'my-react-native-project/src/card.selectors';
+
+import { createComponent } from '@rnw-community/wdio';
 
 describe('Card', () => {
     it('should find component', async () => {
@@ -240,8 +241,9 @@ describe('Card', () => {
 #### card.component.ts
 
 ```ts
-import { getComponent } from '@rnw-community/wdio';
 import { CardSelectors } from 'my-react-native-project/src/card.selectors';
+
+import { getComponent } from '@rnw-community/wdio';
 
 export class Card extends getComponent(CardSelectors) {
     public async close() {
@@ -276,8 +278,9 @@ describe('Card', () => {
 `createRootedComponent` is a helper function to create wdio components with testID support and root element
 
 ```ts
-import { createRootedComponent } from '@rnw-community/wdio';
 import { CardSelectors } from 'my-react-native-project/src/card.selectors';
+
+import { createRootedComponent } from '@rnw-community/wdio';
 
 describe('Card', () => {
     it('should find component', async () => {
@@ -302,8 +305,9 @@ describe('Card', () => {
 #### card.component.ts
 
 ```ts
-import { getRootedComponent } from '@rnw-community/wdio';
 import { CardSelectors } from 'my-react-native-project/src/card.selectors';
+
+import { getRootedComponent } from '@rnw-community/wdio';
 
 export class Card extends getRootedComponent(CardSelectors) {
     public async close() {

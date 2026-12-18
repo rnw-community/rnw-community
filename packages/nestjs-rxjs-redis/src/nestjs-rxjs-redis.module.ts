@@ -2,8 +2,8 @@ import { Module } from '@nestjs/common';
 
 import { NestJSRxJSRedisCoreModule } from './nestjs-rxjs-redis-core.module';
 
-import type { DynamicModule } from '@nestjs/common';
 import type { RedisModuleAsyncOptions } from '@nestjs-modules/ioredis';
+import type { DynamicModule } from '@nestjs/common';
 
 /**
  * The NestJS module registering the ioredis connection and `NestJSRxJSRedisService`.

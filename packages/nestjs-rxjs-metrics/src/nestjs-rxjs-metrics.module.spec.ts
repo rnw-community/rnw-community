@@ -19,7 +19,6 @@ const summaryLabels = {
 };
 
 jest.mock('@willsoto/nestjs-prometheus', () => ({
-     
     getOrCreateMetric: () => ({ inc: jest.fn(), dec: jest.fn(), startTimer: jest.fn() }),
     PrometheusModule: { register: jest.fn() },
 }));

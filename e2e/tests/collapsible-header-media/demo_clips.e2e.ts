@@ -1,5 +1,5 @@
-import { expectId, swipePercent, tapId } from '../../support/core.ts';
 import { launchHeaderDemo } from '../../support/collapsible-header.ts';
+import { expectId, swipePercent, tapId } from '../../support/core.ts';
 import { recordClip } from '../../support/media.ts';
 import { test } from '../../support/test.ts';
 

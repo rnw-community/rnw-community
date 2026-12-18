@@ -12,18 +12,20 @@ import type { InterceptorMiddleware } from '@rnw-community/decorators-core';
  *
  * @see https://github.com/rnw-community/rnw-community/blob/master/packages/lock-decorator/readme.md#createlockmiddleware
  */
-export const createLockMiddleware = <TArgs extends readonly unknown[]>(
-    store: LockStoreInterface,
-    mode: LockModeType,
-    arg: LockArgumentType<TArgs>
-): InterceptorMiddleware<TArgs> => async (context, next) => {
-    const { key, options } = resolveLockKey(arg, context.args);
-    const handle = await store.acquire(key, mode, options);
-    try {
-        return await Promise.resolve(next());
-    } finally {
-        await Promise.resolve()
-            .then(() => handle.release())
-            .catch(emptyFn);
-    }
-};
+export const createLockMiddleware =
+    <TArgs extends readonly unknown[]>(
+        store: LockStoreInterface,
+        mode: LockModeType,
+        arg: LockArgumentType<TArgs>
+    ): InterceptorMiddleware<TArgs> =>
+    async (context, next) => {
+        const { key, options } = resolveLockKey(arg, context.args);
+        const handle = await store.acquire(key, mode, options);
+        try {
+            return await Promise.resolve(next());
+        } finally {
+            await Promise.resolve()
+                .then(() => handle.release())
+                .catch(emptyFn);
+        }
+    };

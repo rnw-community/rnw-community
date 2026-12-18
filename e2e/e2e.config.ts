@@ -1,7 +1,6 @@
 import { randomBytes } from 'node:crypto';
 
 import { mobile } from '@e2e-dev/mobile';
-
 import { simlockDevices, type SimlockOptions } from '@mobile-ci/e2e-simlock';
 
 import { DEVICES, type Platform } from './support/devices.ts';
@@ -27,7 +26,9 @@ const SUITES = ['payments', 'collapsible-header', 'screen-chrome', 'screen-chrom
 // otherwise drive each other's device. Set before the workers start, so they inherit it.
 process.env.E2E_SESSION ??= `e2e-${randomBytes(4).toString('hex')}`;
 
-type Lease = Pick<SimlockOptions, 'osVersion' | 'imageTag' | 'deviceMode' | 'iosScreenshotBackend' | 'animations'> & { model?: string };
+type Lease = Pick<SimlockOptions, 'osVersion' | 'imageTag' | 'deviceMode' | 'iosScreenshotBackend' | 'animations'> & {
+    model?: string;
+};
 
 const target = (name: string, platform: Platform, { model, ...lease }: Lease = {}) => ({
     name,
@@ -51,7 +52,8 @@ const target = (name: string, platform: Platform, { model, ...lease }: Lease = {
 
 export default {
     projectId: 'rnw-community',
-    tests: suite === undefined || suite === '' ? SUITES.map(name => `tests/${name}/**/*.e2e.ts`) : `tests/${suite}/**/*.e2e.ts`,
+    tests:
+        suite === undefined || suite === '' ? SUITES.map(name => `tests/${name}/**/*.e2e.ts`) : `tests/${suite}/**/*.e2e.ts`,
     targets: [
         // Stills from the XCTest runner have no Dynamic Island, like the edge-fade baselines. The Apple
         // Pay sheet needs PassKit, which a slim simulator switches off.

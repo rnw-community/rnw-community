@@ -8,7 +8,6 @@ describe('NestJSRxJSLockModule', () => {
     it('should registerTypedAsync', () => {
         expect.hasAssertions();
 
-         
         const [module, Service] = NestJSRxJSLockModule.registerTypedAsync();
 
         expect(module).toBeTruthy();

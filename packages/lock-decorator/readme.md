@@ -8,10 +8,10 @@ Framework-agnostic sequential and exclusive method lock decorators. Promise and 
 
 ## The four decorator factories
 
-|   | Promise-returning methods | Observable-returning methods |
-|---|---|---|
+|                                    | Promise-returning methods       | Observable-returning methods     |
+| ---------------------------------- | ------------------------------- | -------------------------------- |
 | **Sequential** (FIFO queue on key) | `createSequentialLockDecorator` | `createSequentialLockDecorator$` |
-| **Exclusive** (skip-on-busy) | `createExclusiveLockDecorator` | `createExclusiveLockDecorator$` |
+| **Exclusive** (skip-on-busy)       | `createExclusiveLockDecorator`  | `createExclusiveLockDecorator$`  |
 
 Each factory takes `{ store }: CreateLockOptionsInterface` and returns a decorator factory that accepts the same key argument shape (string, `(args) => string`, or `{ key, timeoutMs?, signal? }` for sequential; `{ key }` only for exclusive — exclusive does not wait, so timeout/signal make no sense).
 
@@ -34,13 +34,19 @@ const SequentialLock = createSequentialLockDecorator({ store });
 
 class DataService {
     @SequentialLock('fetch-data')
-    async fetchData(): Promise<void> { /* ... */ }
+    async fetchData(): Promise<void> {
+        /* ... */
+    }
 
     @SequentialLock(args => `price:${args[0]}`)
-    async updatePrice(sku: string): Promise<void> { /* ... */ }
+    async updatePrice(sku: string): Promise<void> {
+        /* ... */
+    }
 
     @SequentialLock({ key: 'payment', timeoutMs: 5000 })
-    async charge(amount: number): Promise<string> { /* ... */ }
+    async charge(amount: number): Promise<string> {
+        /* ... */
+    }
 }
 ```
 
@@ -63,7 +69,9 @@ const ExclusiveLock = createExclusiveLockDecorator({ store });
 
 class Cache {
     @ExclusiveLock('cache-write')
-    async write(value: string): Promise<void> { /* ... */ }
+    async write(value: string): Promise<void> {
+        /* ... */
+    }
 }
 ```
 
@@ -85,7 +93,9 @@ const SequentialLock$ = createSequentialLockDecorator$({ store });
 
 class StreamService {
     @SequentialLock$({ key: 'feed', timeoutMs: 1000 })
-    subscribe$(symbol: string): Observable<number> { /* ... */ }
+    subscribe$(symbol: string): Observable<number> {
+        /* ... */
+    }
 }
 ```
 
@@ -103,7 +113,9 @@ const ExclusiveLock$ = createExclusiveLockDecorator$({ store });
 
 class StreamService {
     @ExclusiveLock$({ key: 'feed' })
-    subscribe$(symbol: string): Observable<number> { /* ... */ }
+    subscribe$(symbol: string): Observable<number> {
+        /* ... */
+    }
 }
 ```
 
@@ -154,7 +166,9 @@ const store: LockStoreInterface = {
     acquire: async (key, mode, options) => ({
         key,
         mode,
-        release: async () => { /* ... */ },
+        release: async () => {
+            /* ... */
+        },
     }),
 };
 ```

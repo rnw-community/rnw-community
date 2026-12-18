@@ -1,6 +1,6 @@
 // eslint-disable-next-line max-classes-per-file
-import { type DynamicModule, Injectable, Module, type Type } from '@nestjs/common';
 import { RedisModule } from '@nestjs-modules/ioredis';
+import { type DynamicModule, Injectable, Module, type Type } from '@nestjs/common';
 import { Redis } from 'ioredis';
 
 import { type NestJSRxJSLockModuleOptions, defaultNestJSRxJSLockModuleOptions } from '../nestjs-rxjs-lock-module.options';
@@ -28,7 +28,6 @@ export class NestJSRxJSLockModule {
             }
         }
 
-         
         const LockModule = {
             imports: [RedisModule],
             module: NestJSRxJSLockModule,

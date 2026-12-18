@@ -76,7 +76,10 @@ test('screen chrome keyboard footer clip', async ({ ctx: raw }) => {
     // real keyboard, so select that afterwards and type through the shell, because agent-device's typing switches back.
     const api = simlockApiFromEnv();
     const lease = await leaseIdForUdid(api, ctx.device.unstable_raw.deviceId);
-    await mustExec(api, lease, ['shell', 'ime set com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME']);
+    await mustExec(api, lease, [
+        'shell',
+        'ime set com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME',
+    ]);
     await sleep(1_500);
     await recordClip(ctx, docs('keyboard-footer'), async () => {
         await tapId(ctx, 'keyboard-demo-input');

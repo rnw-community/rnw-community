@@ -1,18 +1,27 @@
 {
     "name": "@rnw-community/rxjs-errors",
     "version": "3.0.5",
+    "gitHead": "4fd24bd92936d1793f8f7ff08d6420fce4f211d9",
     "description": "RxJS errors utils",
     "keywords": [
-        "rxjs error operator",
-        "rxjs error handling"
+        "rxjs error handling",
+        "rxjs error operator"
     ],
+    "license": "MIT",
     "repository": {
         "type": "git",
         "url": "https://github.com/rnw-community/rnw-community.git",
         "directory": "packages/rxjs-errors"
     },
-    "license": "MIT",
+    "files": [
+        "dist/**/*",
+        "llms.txt",
+        "!dist/**/*.tsbuildinfo"
+    ],
     "sideEffects": false,
+    "main": "dist/cjs/index.js",
+    "module": "dist/esm/index.js",
+    "types": "dist/esm/index.d.ts",
     "exports": {
         ".": {
             "import": {
@@ -25,14 +34,9 @@
             }
         }
     },
-    "main": "dist/cjs/index.js",
-    "module": "dist/esm/index.js",
-    "types": "dist/esm/index.d.ts",
-    "files": [
-        "dist/**/*",
-        "llms.txt",
-        "!dist/**/*.tsbuildinfo"
-    ],
+    "publishConfig": {
+        "access": "public"
+    },
     "scripts": {
         "build": "pnpm run build:esm && pnpm run build:cjs && node ../../scripts/rewrite-esm-extensions.mjs ./dist/esm && node ../../scripts/assert-esm-extensions.mjs ./dist/esm && rm -rf ./dist/*/*.tsbuildinfo && echo '{\"type\":\"module\"}' > dist/esm/package.json && echo '{\"type\":\"commonjs\"}' > dist/cjs/package.json",
         "build:cjs": "tsrs --pretty -p tsconfig.build-cjs.json",
@@ -59,9 +63,5 @@
     },
     "engines": {
         "node": ">=22.0.0"
-    },
-    "publishConfig": {
-        "access": "public"
-    },
-    "gitHead": "4fd24bd92936d1793f8f7ff08d6420fce4f211d9"
+    }
 }

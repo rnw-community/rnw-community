@@ -1,8 +1,8 @@
-/* eslint-disable */
-import type { ChainablePromiseArray, ChainablePromiseElement } from 'webdriverio';
 import { jest } from '@jest/globals';
 
- 
+/* eslint-disable */
+import type { ChainablePromiseArray, ChainablePromiseElement } from 'webdriverio';
+
 const mockWdioElement = {
     elementId: 'test-element-id',
     click: jest.fn(() => Promise.resolve(void 0)),

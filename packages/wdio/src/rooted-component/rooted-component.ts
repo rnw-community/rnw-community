@@ -33,15 +33,12 @@ export class RootedComponent<T = any> extends Component<T> {
 
         // eslint-disable-next-line no-constructor-return
         return new Proxy(this, {
-             
             get(client, field: string, receiver) {
                 return client.proxyGet(field, receiver, () => {
                     if (!['then', 'catch', 'finally'].includes(field)) {
-                         
                         return Reflect.get(client.RootEl, field, receiver);
                     }
 
-                     
                     return Reflect.get(client, field, receiver);
                 });
             },

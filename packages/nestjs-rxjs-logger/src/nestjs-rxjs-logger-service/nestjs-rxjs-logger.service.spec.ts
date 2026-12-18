@@ -1,4 +1,3 @@
- 
 import { describe, expect, it, jest } from '@jest/globals';
 import { Observable, concatMap, of, throwError } from 'rxjs';
 
@@ -91,7 +90,6 @@ const print$Test =
         });
     };
 
- 
 describe('nestJsRxJSLoggerService', () => {
     it('should create observable and output log with info log level', create$Test('log', AppLogLevelEnum.info));
 

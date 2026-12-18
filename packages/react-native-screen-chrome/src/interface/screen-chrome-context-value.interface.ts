@@ -1,6 +1,6 @@
-import type { ScreenChromeConfigInterface } from './screen-chrome-config.interface';
 import type { EdgeFadeBandRenderer } from '../edge-fade/edge-fade-band-renderer.type';
 import type { ScreenChromeColorScheme } from '../type/screen-chrome-color-scheme.type';
+import type { ScreenChromeConfigInterface } from './screen-chrome-config.interface';
 import type { SharedValue } from 'react-native-reanimated';
 
 /**

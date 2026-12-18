@@ -60,4 +60,6 @@ if (unresolved.length > 0) {
     process.exit(1);
 }
 
-console.log(`rewrite-esm-extensions: rewrote ${rewrittenSpecifiers} specifier(s) across ${rewrittenFiles} file(s) in ${rootDir}`);
+console.log(
+    `rewrite-esm-extensions: rewrote ${rewrittenSpecifiers} specifier(s) across ${rewrittenFiles} file(s) in ${rootDir}`
+);

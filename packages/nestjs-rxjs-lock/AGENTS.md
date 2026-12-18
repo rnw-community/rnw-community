@@ -26,7 +26,7 @@ src/
 ### Key Patterns
 
 - `NestJSRxJSLockModule.registerTypedAsync<E = string>(options?)` declares an anonymous `@Injectable()` `LockService
-extends NestJSRxJSLockService<E>` inline, merges `{ ...defaultNestJSRxJSLockModuleOptions, ...options }` in its
+  extends NestJSRxJSLockService<E>` inline, merges `{ ...defaultNestJSRxJSLockModuleOptions, ...options }` in its
   constructor, and returns `[DynamicModule, Type<NestJSRxJSLockService<E>>]` (imports `RedisModule` from
   `@nestjs-modules/ioredis`) — the same tuple pattern used by the other NestJS packages in this repo
 - `NestJSRxJSLockService` constructor splits `options` into `{ defaultExpireMs, ...redlockOptions }`: `defaultExpireMs`

@@ -4,12 +4,6 @@
         "outDir": "./dist/cjs",
         "lib": ["es2021", "DOM"]
     },
-    "include": [
-        "./src"
-    ],
-    "exclude": [
-        "node_modules",
-        "dist",
-        "**/*.spec.*"
-    ]
+    "include": ["./src"],
+    "exclude": ["node_modules", "dist", "**/*.spec.*"]
 }

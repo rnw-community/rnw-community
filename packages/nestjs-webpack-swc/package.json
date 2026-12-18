@@ -1,20 +1,29 @@
 {
     "name": "@rnw-community/nestjs-webpack-swc",
     "version": "3.0.5",
+    "gitHead": "4fd24bd92936d1793f8f7ff08d6420fce4f211d9",
     "description": "NestJS webpack and SWC configuration helpers: ready-made dev (HMR) and production webpack configs",
     "keywords": [
         "nestjs",
-        "nestjs webpack",
         "nestjs swc",
-        "nestjs swc-loader"
+        "nestjs swc-loader",
+        "nestjs webpack"
     ],
+    "license": "MIT",
     "repository": {
         "type": "git",
         "url": "https://github.com/rnw-community/rnw-community.git",
         "directory": "packages/nestjs-webpack-swc"
     },
-    "license": "MIT",
+    "files": [
+        "dist/**/*",
+        "llms.txt",
+        "!dist/**/*.tsbuildinfo"
+    ],
     "sideEffects": false,
+    "main": "dist/cjs/index.js",
+    "module": "dist/esm/index.js",
+    "types": "dist/esm/index.d.ts",
     "exports": {
         ".": {
             "import": {
@@ -47,14 +56,9 @@
             }
         }
     },
-    "main": "dist/cjs/index.js",
-    "module": "dist/esm/index.js",
-    "types": "dist/esm/index.d.ts",
-    "files": [
-        "dist/**/*",
-        "llms.txt",
-        "!dist/**/*.tsbuildinfo"
-    ],
+    "publishConfig": {
+        "access": "public"
+    },
     "scripts": {
         "build": "pnpm run build:esm && pnpm run build:cjs && node ../../scripts/rewrite-esm-extensions.mjs ./dist/esm && node ../../scripts/assert-esm-extensions.mjs ./dist/esm && rm -rf ./dist/*/*.tsbuildinfo && echo '{\"type\":\"module\"}' > dist/esm/package.json && echo '{\"type\":\"commonjs\"}' > dist/cjs/package.json",
         "build:cjs": "tsrs --pretty -p tsconfig.build-cjs.json",
@@ -94,9 +98,5 @@
     },
     "engines": {
         "node": ">=22.0.0"
-    },
-    "publishConfig": {
-        "access": "public"
-    },
-    "gitHead": "4fd24bd92936d1793f8f7ff08d6420fce4f211d9"
+    }
 }

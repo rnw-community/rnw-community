@@ -10,13 +10,13 @@ NestJS typed configuration with full TypeScript support.
 
 Install additional peer dependencies:
 
--   [@nestjs/config](https://github.com/nestjs/config)
--   [joi](https://github.com/sideway/joi)
+- [@nestjs/config](https://github.com/nestjs/config)
+- [joi](https://github.com/sideway/joi)
 
 Supported combinations:
 
-| `@nestjs/common` | `@nestjs/config` | `joi`                 |
-| ---------------- | ---------------- | --------------------- |
+| `@nestjs/common` | `@nestjs/config` | `joi`                  |
+| ---------------- | ---------------- | ---------------------- |
 | `^11.1.28`       | `^4.0.4`         | `^17.1.1 \|\| ^18.2.5` |
 | `^12.0.0`        | `^12.0.1`        | `^17.1.1 \|\| ^18.2.5` |
 
@@ -36,8 +36,8 @@ Injectable service with a single `get<K extends keyof Config>(envVariable: K): C
 
 ## Configuration
 
--   Create enum with names for all the required environment variable names, interface with type for every environment variable
-    and validation schema using joi.
+- Create enum with names for all the required environment variable names, interface with type for every environment variable
+  and validation schema using joi.
 
 ```ts
 export enum EnvironmentVariablesEnum {
@@ -61,7 +61,7 @@ export const environmentVariablesValidationSchema = Joi.object({
 });
 ```
 
--   Create config module and service for NestJS DI, this module and service should be used in the project:
+- Create config module and service for NestJS DI, this module and service should be used in the project:
 
 ```ts
 import { Injectable, Module } from '@nestjs/common';

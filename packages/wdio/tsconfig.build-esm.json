@@ -4,14 +4,6 @@
         "types": ["node"],
         "outDir": "./dist/esm"
     },
-    "include": [
-        "./src",
-        "./src/wdio.d.ts"
-    ],
-    "exclude": [
-        "node_modules",
-        "dist",
-        "**/*.spec.*",
-        "**/*.mock.*"
-    ]
+    "include": ["./src", "./src/wdio.d.ts"],
+    "exclude": ["node_modules", "dist", "**/*.spec.*", "**/*.mock.*"]
 }

@@ -31,29 +31,29 @@ try {
 }
 ```
 
-| Public API failure | Spec-mandated error | Implemented as |
-| --- | --- | --- |
-| `new PaymentRequest()` with no/invalid payment methods | `TypeError` | `ConstructorError` (`instanceof TypeError`) |
-| `new PaymentRequest()` with missing/invalid/negative total | `TypeError` | `ConstructorError` |
-| `new PaymentRequest()` with invalid display items | `TypeError` | `ConstructorError` |
-| `new PaymentRequest()` with invalid shipping options | `TypeError` | `ConstructorError` |
-| `new PaymentRequest()` with no platform-matching payment method | `NotSupportedError` | `DOMException` (thrown at construction, see [architecture.md](../architecture.md)) |
-| `canMakePayment()` when not `created` | `InvalidStateError` | `DOMException` |
-| `show()` when not `created` | `InvalidStateError` | `DOMException` |
-| `show()` after the user cancels the native sheet | `AbortError` | `DOMException` |
-| `abort()` when not `interactive` | `InvalidStateError` | `DOMException` |
-| `abort()` resolves a pending `show()` | `AbortError` | `DOMException` |
-| `PaymentRequestUpdateEvent.updateWith()` called twice for one event | `InvalidStateError` | `DOMException` |
-| `PaymentResponse.complete()` / `retry()` called after `complete()` | `InvalidStateError` | `DOMException` |
-| `PaymentResponse.complete()` called after `retry()` | `InvalidStateError` | `DOMException` (see [retry.md](./retry.md)) |
-| `PaymentResponse.retry()` called a second time on the same response | `InvalidStateError` | `DOMException` (see [retry.md](./retry.md)) |
-| `PaymentResponse.retry()` on a native binary built before this method existed | `NotSupportedError` | `DOMException` |
-| Native module bridge rejects `show()` with a non-`Error` reason | _(not specified)_ | `PaymentsError` |
-| Native module bridge rejects `abort()` (any reason) | _(not specified)_ | `PaymentsError` |
-| Native module bridge rejects `retry()` (any reason) | _(not specified)_ | `PaymentsError` |
-| Native payment response payload is malformed or incomplete JSON (incl. direct `AndroidPaymentResponse`/`IosPaymentResponse` construction) | _(not specified)_ | `PaymentsError` |
-| An `updateWith()` listener answers with an invalid total/items/options | _(not specified — spec treats this as no update)_ | Logged via `console.warn`, change event answered with unchanged details |
-| Native module is not linked (`Payments` bridge missing) | _(not specified — build/config error)_ | `Error` |
+| Public API failure                                                                                                                        | Spec-mandated error                               | Implemented as                                                                     |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `new PaymentRequest()` with no/invalid payment methods                                                                                    | `TypeError`                                       | `ConstructorError` (`instanceof TypeError`)                                        |
+| `new PaymentRequest()` with missing/invalid/negative total                                                                                | `TypeError`                                       | `ConstructorError`                                                                 |
+| `new PaymentRequest()` with invalid display items                                                                                         | `TypeError`                                       | `ConstructorError`                                                                 |
+| `new PaymentRequest()` with invalid shipping options                                                                                      | `TypeError`                                       | `ConstructorError`                                                                 |
+| `new PaymentRequest()` with no platform-matching payment method                                                                           | `NotSupportedError`                               | `DOMException` (thrown at construction, see [architecture.md](../architecture.md)) |
+| `canMakePayment()` when not `created`                                                                                                     | `InvalidStateError`                               | `DOMException`                                                                     |
+| `show()` when not `created`                                                                                                               | `InvalidStateError`                               | `DOMException`                                                                     |
+| `show()` after the user cancels the native sheet                                                                                          | `AbortError`                                      | `DOMException`                                                                     |
+| `abort()` when not `interactive`                                                                                                          | `InvalidStateError`                               | `DOMException`                                                                     |
+| `abort()` resolves a pending `show()`                                                                                                     | `AbortError`                                      | `DOMException`                                                                     |
+| `PaymentRequestUpdateEvent.updateWith()` called twice for one event                                                                       | `InvalidStateError`                               | `DOMException`                                                                     |
+| `PaymentResponse.complete()` / `retry()` called after `complete()`                                                                        | `InvalidStateError`                               | `DOMException`                                                                     |
+| `PaymentResponse.complete()` called after `retry()`                                                                                       | `InvalidStateError`                               | `DOMException` (see [retry.md](./retry.md))                                        |
+| `PaymentResponse.retry()` called a second time on the same response                                                                       | `InvalidStateError`                               | `DOMException` (see [retry.md](./retry.md))                                        |
+| `PaymentResponse.retry()` on a native binary built before this method existed                                                             | `NotSupportedError`                               | `DOMException`                                                                     |
+| Native module bridge rejects `show()` with a non-`Error` reason                                                                           | _(not specified)_                                 | `PaymentsError`                                                                    |
+| Native module bridge rejects `abort()` (any reason)                                                                                       | _(not specified)_                                 | `PaymentsError`                                                                    |
+| Native module bridge rejects `retry()` (any reason)                                                                                       | _(not specified)_                                 | `PaymentsError`                                                                    |
+| Native payment response payload is malformed or incomplete JSON (incl. direct `AndroidPaymentResponse`/`IosPaymentResponse` construction) | _(not specified)_                                 | `PaymentsError`                                                                    |
+| An `updateWith()` listener answers with an invalid total/items/options                                                                    | _(not specified — spec treats this as no update)_ | Logged via `console.warn`, change event answered with unchanged details            |
+| Native module is not linked (`Payments` bridge missing)                                                                                   | _(not specified — build/config error)_            | `Error`                                                                            |
 
 ## Pitfalls
 

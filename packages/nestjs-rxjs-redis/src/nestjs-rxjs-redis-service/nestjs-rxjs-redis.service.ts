@@ -1,5 +1,5 @@
-import { Injectable } from '@nestjs/common';
 import { InjectRedis } from '@nestjs-modules/ioredis';
+import { Injectable } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import { catchError, concatMap, from, map, of, throwError } from 'rxjs';
 

@@ -159,10 +159,10 @@ describe('createInterceptor — pure middleware engine', () => {
         const release = jest.fn();
         const source = new Subject<number>();
         const mw: InterceptorMiddleware<readonly unknown[], Observable<number>> = (_ctx, next) =>
-            new Observable<number>((sub) => {
+            new Observable<number>(sub => {
                 const inner$ = next();
                 const subscription = inner$.subscribe({
-                    next: (v) => void sub.next(v),
+                    next: v => void sub.next(v),
                     error: (e: unknown) => void sub.error(e),
                     complete: () => void sub.complete(),
                 });

@@ -343,8 +343,12 @@ describe('createLogDecorator (experimentalDecorators)', () => {
             expect.hasAssertions();
 
             class ErrorNarrow {
-                @Log(undefined, undefined, (error, id) =>
-                    `${id.toUpperCase()}: ${error instanceof Error ? error.message.toLowerCase() : String(error)}`)
+                @Log(
+                    undefined,
+                    undefined,
+                    (error, id) =>
+                        `${id.toUpperCase()}: ${error instanceof Error ? error.message.toLowerCase() : String(error)}`
+                )
                 fail(id: string): void {
                     throw new Error(`BOOM-${id}`);
                 }
@@ -406,18 +410,12 @@ describe('createLogDecorator (experimentalDecorators)', () => {
                     return `${id}-${qty.toString()}`;
                 }
 
-                @Log$(
-                    id => `promise:${id}`,
-                    (result, id) => `promise-ok:${id}=${result.total.toFixed(2)}`
-                )
+                @Log$(id => `promise:${id}`, (result, id) => `promise-ok:${id}=${result.total.toFixed(2)}`)
                 async promiseMethod(_id: string): Promise<{ readonly total: number }> {
                     return { total: 9.99 };
                 }
 
-                @Log$(
-                    label => `stream:${label}`,
-                    (tick, label) => `stream-ok:${label}=${tick.toFixed(0)}`
-                )
+                @Log$(label => `stream:${label}`, (tick, label) => `stream-ok:${label}=${tick.toFixed(0)}`)
                 streamMethod(_label: string): Observable<number> {
                     return of(42);
                 }
@@ -444,10 +442,7 @@ describe('createLogDecorator (experimentalDecorators)', () => {
             expect.hasAssertions();
 
             class StreamService {
-                @Log$(
-                    label => `subscribe ${label.toUpperCase()}`,
-                    (tick, label) => `${label}=${tick.toFixed(0)}`
-                )
+                @Log$(label => `subscribe ${label.toUpperCase()}`, (tick, label) => `${label}=${tick.toFixed(0)}`)
                 stream$(_label: string): Observable<number> {
                     return of(1, 2, 3);
                 }
@@ -538,5 +533,4 @@ describe('createLogDecorator (experimentalDecorators)', () => {
             );
         });
     });
-
 });

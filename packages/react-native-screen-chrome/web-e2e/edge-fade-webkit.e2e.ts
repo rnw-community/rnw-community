@@ -1,6 +1,7 @@
-import { expect, test } from '@playwright/test';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+
+import { expect, test } from '@playwright/test';
 
 const HARNESS_URL = pathToFileURL(join(__dirname, '..', 'node_modules', '.cache', 'web-e2e', 'index.html')).href;
 const FRAME_BUDGET_MS = 3000;

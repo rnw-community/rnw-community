@@ -2,6 +2,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 import { EXTERNAL_LINK, collectAnchors } from '../../../scripts/markdown-links.mjs';
+
 import { catalog } from './catalog.mts';
 
 interface Located {

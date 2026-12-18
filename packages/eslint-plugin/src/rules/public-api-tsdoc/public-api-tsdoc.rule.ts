@@ -22,7 +22,10 @@ type EntityNode =
     | TSESTree.TSTypeAliasDeclaration
     | TSESTree.VariableDeclarator;
 type TypeMemberNode =
-    TSESTree.TSEnumMember | TSESTree.TSIndexSignature | TSESTree.TSMethodSignature | TSESTree.TSPropertySignature;
+    | TSESTree.TSEnumMember
+    | TSESTree.TSIndexSignature
+    | TSESTree.TSMethodSignature
+    | TSESTree.TSPropertySignature;
 type VisibilityType = 'exported' | 'internal' | 'referenced';
 
 const ENTITY_SELECTOR = [

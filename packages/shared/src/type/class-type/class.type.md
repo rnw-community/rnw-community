@@ -7,11 +7,9 @@ Generic type for defining constructors from generic type T.
 ## Example
 
 ```ts
-class MyError extends Error {
-
-}
+class MyError extends Error {}
 
 const handleMyError = (ErrorConstructor: ClassType<MyError>, message: string) => {
     return ErrorConstructor instanceof MyError ? new MyError(message) : new ErrorConstructor(message);
-}
+};
 ```

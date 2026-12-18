@@ -7,11 +7,11 @@ confirmed (or rejected) the charge.
 
 ## How
 
-| Member | Runtime value | Meaning |
-| --- | --- | --- |
-| `SUCCESS` | `'success'` | The payment was confirmed by your backend. |
-| `FAIL` | `'fail'` | The payment failed or your backend rejected it. |
-| `UNKNOWN` | `'unknown'` | The outcome could not be determined. |
+| Member    | Runtime value | Meaning                                         |
+| --------- | ------------- | ----------------------------------------------- |
+| `SUCCESS` | `'success'`   | The payment was confirmed by your backend.      |
+| `FAIL`    | `'fail'`      | The payment failed or your backend rejected it. |
+| `UNKNOWN` | `'unknown'`   | The outcome could not be determined.            |
 
 ## Example
 

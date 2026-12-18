@@ -2,7 +2,12 @@ import { copyFile, mkdir } from 'node:fs/promises';
 import { dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { byId as firstById, retry, scrollTo as scrollUntilVisible, tapUntil as tapUntilGone } from '@mobile-ci/e2e-simlock/steps';
+import {
+    byId as firstById,
+    retry,
+    scrollTo as scrollUntilVisible,
+    tapUntil as tapUntilGone,
+} from '@mobile-ci/e2e-simlock/steps';
 import { expect } from 'e2e';
 
 import { DEVICES, type Platform } from './devices.ts';

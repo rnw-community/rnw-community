@@ -1,6 +1,6 @@
-import type { AndroidBillingAddressParameters } from './android-billing-address-parameters';
 import type { AndroidAllowedAuthMethodsEnum } from '../enum/android-allowed-auth-methods.enum';
 import type { AndroidAllowedCardNetworksEnum } from '../enum/android-allowed-card-networks.enum';
+import type { AndroidBillingAddressParameters } from './android-billing-address-parameters';
 
 /**
  * The Google Pay `CardParameters` request shape.

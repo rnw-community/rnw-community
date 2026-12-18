@@ -7,9 +7,9 @@ passed to `new PaymentRequest(...)`.
 
 ## How
 
-| Member | Runtime value | Pairs with |
-| --- | --- | --- |
-| `ApplePay` | `'apple-pay'` | [`IosPaymentMethodDataInterface`](./ios-payment-method-data.md) |
+| Member       | Runtime value   | Pairs with                                                              |
+| ------------ | --------------- | ----------------------------------------------------------------------- |
+| `ApplePay`   | `'apple-pay'`   | [`IosPaymentMethodDataInterface`](./ios-payment-method-data.md)         |
 | `AndroidPay` | `'android-pay'` | [`AndroidPaymentMethodDataInterface`](./android-payment-method-data.md) |
 
 ## Example

@@ -40,60 +40,62 @@ for what counts as public and which tags are allowed.
 Incorporating our plugin into your project is straightforward. Follow these simple steps:
 
 ### Install via NPM: Run the following command in your project directory:
+
 ```sh
 npm install @rnw-community/eslint-plugin --save-dev
 ```
 
 ### Configuration(legacy: .eslintrc*):
+
 #### Custom rule configuration:
+
 ```json
 {
-  "plugins": [
-    "@rnw-community"
-  ],
-  "rules": {
-    "@rnw-community/no-complex-jsx-logic": "error"
-  }
+    "plugins": ["@rnw-community"],
+    "rules": {
+        "@rnw-community/no-complex-jsx-logic": "error"
+    }
 }
 ```
 
 #### Extending "recommended":
+
 ```json
 {
-    "extends": [
-        "plugin:@rnw-community/recommended"
-    ]
+    "extends": ["plugin:@rnw-community/recommended"]
 }
 ```
 
 ### Configuration(new: eslint.config.js):
 
 #### Custom rule configuration
+
 ```js
 import rnwcPlugin from '@rnw-community/eslint-plugin';
 
 module.exports = [
-  {
-      files: ['**/*.{js,jsx,ts,tsx}'],
-      plugins: {
-          rnwcPlugin,
-      },
-      rules: {
-          "@rnw-community/no-complex-jsx-logic": "error"
-      },
-  }
+    {
+        files: ['**/*.{js,jsx,ts,tsx}'],
+        plugins: {
+            rnwcPlugin,
+        },
+        rules: {
+            '@rnw-community/no-complex-jsx-logic': 'error',
+        },
+    },
 ];
 ```
 
 #### Extending "recommended"
+
 ```js
 import rnwcPlugin from '@rnw-community/eslint-plugin';
 
 module.exports = [
-  {
-      files: ['**/*.{js,jsx,ts,tsx}'],
-      extends: [rnwcPlugin.configs['flat/recommended']],
-  }
+    {
+        files: ['**/*.{js,jsx,ts,tsx}'],
+        extends: [rnwcPlugin.configs['flat/recommended']],
+    },
 ];
 ```
 

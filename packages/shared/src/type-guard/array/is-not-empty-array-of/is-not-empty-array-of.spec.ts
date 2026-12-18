@@ -60,8 +60,7 @@ describe('isNotEmptyArrayOf', () => {
             name: string;
         }
 
-        const isUser = (value: unknown): value is User =>
-            typeof value === 'object' && value !== null && 'name' in value;
+        const isUser = (value: unknown): value is User => typeof value === 'object' && value !== null && 'name' in value;
 
         const users: unknown[] = [{ name: 'Alice' }, { name: 'Bob' }];
         const first = isNotEmptyArrayOf(users, isUser) ? (users[0] satisfies User) : undefined;

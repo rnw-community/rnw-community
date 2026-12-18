@@ -3,20 +3,32 @@
     "version": "3.0.11",
     "description": "Generic Reanimated collapsible header for React Native",
     "keywords": [
+        "collapsible header",
         "react",
+        "react-compiler",
         "react-native",
         "react-native-web",
-        "reanimated",
-        "react-compiler",
-        "collapsible header"
+        "reanimated"
     ],
+    "license": "MIT",
     "repository": {
         "type": "git",
         "url": "https://github.com/rnw-community/rnw-community.git",
         "directory": "packages/react-native-collapsible-header"
     },
-    "license": "MIT",
+    "files": [
+        "dist/**/*",
+        "llms.txt",
+        "!dist/**/*.tsbuildinfo"
+    ],
     "sideEffects": false,
+    "main": "dist/commonjs/index.js",
+    "module": "dist/module/index.js",
+    "browser": {
+        "./dist/commonjs/util/get-collapsible-header-layer-accessibility-props/get-collapsible-header-layer-accessibility-props.js": "./dist/commonjs/util/get-collapsible-header-layer-accessibility-props/get-collapsible-header-layer-accessibility-props.web.js",
+        "./dist/module/util/get-collapsible-header-layer-accessibility-props/get-collapsible-header-layer-accessibility-props.js": "./dist/module/util/get-collapsible-header-layer-accessibility-props/get-collapsible-header-layer-accessibility-props.web.js"
+    },
+    "types": "dist/typescript/module/index.d.ts",
     "exports": {
         ".": {
             "import": {
@@ -29,18 +41,9 @@
             }
         }
     },
-    "main": "dist/commonjs/index.js",
-    "module": "dist/module/index.js",
-    "browser": {
-        "./dist/commonjs/util/get-collapsible-header-layer-accessibility-props/get-collapsible-header-layer-accessibility-props.js": "./dist/commonjs/util/get-collapsible-header-layer-accessibility-props/get-collapsible-header-layer-accessibility-props.web.js",
-        "./dist/module/util/get-collapsible-header-layer-accessibility-props/get-collapsible-header-layer-accessibility-props.js": "./dist/module/util/get-collapsible-header-layer-accessibility-props/get-collapsible-header-layer-accessibility-props.web.js"
+    "publishConfig": {
+        "access": "public"
     },
-    "types": "dist/typescript/module/index.d.ts",
-    "files": [
-        "dist/**/*",
-        "llms.txt",
-        "!dist/**/*.tsbuildinfo"
-    ],
     "scripts": {
         "build": "rm -rf ./dist && bob build && node ../../scripts/write-browser-field-markers.mjs . && node ../../scripts/rewrite-esm-extensions.mjs ./dist/module && node ../../scripts/assert-esm-extensions.mjs ./dist/module && node ../../scripts/assert-react-compiler-output.mjs ./dist/module ./dist/commonjs",
         "clear": "rm -rf coverage && rm -rf dist && rm -f *.tsbuildinfo",
@@ -81,9 +84,6 @@
     },
     "engines": {
         "node": ">=22.0.0"
-    },
-    "publishConfig": {
-        "access": "public"
     },
     "react-native-builder-bob": {
         "source": "src",
