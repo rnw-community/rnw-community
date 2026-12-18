@@ -72,7 +72,7 @@ jobs:
               run: pnpm build
 
             - name: Validate native tooling and source
-              run: pnpm ts && pnpm lint && pnpm test:tooling
+              run: pnpm ts && pnpm lint:oxlint && pnpm lint:eslint && node --test scripts/native-tooling.test.mjs
 
             - name: Unit tests
               run: pnpm test:coverage
