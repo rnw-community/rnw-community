@@ -508,6 +508,19 @@ describe('PaymentRequest', () => {
                 ).not.toThrow();
             });
 
+            it('should throw when supportedCountries is not an array', () => {
+                expect.hasAssertions();
+
+                const invalidMethodData = {
+                    ...methodData,
+                    data: { ...methodData.data, supportedCountries: 'US' },
+                } as unknown as AndroidPaymentMethodDataInterface;
+
+                expect(() => new PaymentRequest([invalidMethodData], paymentDetails)).toThrow(
+                    new ConstructorError('supportedCountries must be an array of country codes')
+                );
+            });
+
             it.each([['us'], ['USA'], [''], [true], [null]])('should throw for the country code %p', country => {
                 expect.hasAssertions();
 

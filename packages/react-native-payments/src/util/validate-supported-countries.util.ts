@@ -1,4 +1,4 @@
-import { isString } from '@rnw-community/shared';
+import { isArray, isDefined, isString } from '@rnw-community/shared';
 
 import type { PaymentMethodData } from '../@standard/w3c/payment-method-data';
 import type { ClassType } from '@rnw-community/shared';
@@ -9,7 +9,16 @@ const isCountryCode = (country: unknown): boolean => isString(country) && countr
 
 export const validateSupportedCountries = (methodData: PaymentMethodData[], ErrorType: ClassType<Error>): void => {
     methodData.forEach(paymentMethodData => {
-        const supportedCountries: readonly unknown[] = paymentMethodData.data.supportedCountries ?? [];
+        const { supportedCountries } = paymentMethodData.data as { supportedCountries?: unknown };
+
+        if (!isDefined(supportedCountries)) {
+            return;
+        }
+
+        if (!isArray(supportedCountries)) {
+            throw new ErrorType('supportedCountries must be an array of country codes');
+        }
+
         const invalidIndex = supportedCountries.findIndex(country => !isCountryCode(country));
 
         if (invalidIndex >= 0) {

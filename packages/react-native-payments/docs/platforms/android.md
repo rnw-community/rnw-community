@@ -44,9 +44,10 @@ dependencies {
   omitted. See [api/android-payment-method-data.md](../api/android-payment-method-data.md).
 - `supportedCountries` forwards to the
   [`CardParameters.allowedIssuerCountryCodes`](https://developers.google.com/pay/api/android/reference/request-objects#CardParameters)
-  allowlist: the user can only choose cards issued in the listed uppercase ISO 3166-1 alpha-2 countries. Omitted or empty,
-  every issuer country is accepted. The constructor throws a `ConstructorError` for any other entry. The field carries PassKit's name and sets `supportedCountries` on iOS. Google's
-  `blockedIssuerCountryCodes` blocklist is not exposed.
+  allowlist: the user can only choose cards issued in the listed uppercase ISO 3166-1 alpha-2 countries. Omitted or
+  empty, every issuer country is accepted. The constructor throws a `ConstructorError` for any other entry. The field
+  carries PassKit's name and sets `supportedCountries` on iOS. Google's `blockedIssuerCountryCodes` blocklist is not
+  exposed.
 - `canMakePayment()` calls Google Pay's `isReadyToPay` against the `environment` set in `methodData.data`, the same
   environment `show()` opens the sheet in.
 - `hasEnrolledInstrument()` calls Google Pay's `isReadyToPay` with `existingPaymentMethodRequired: true`. See
