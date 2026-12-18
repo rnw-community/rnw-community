@@ -484,7 +484,8 @@
                         "caughtErrorsIgnorePattern": "^_",
                         "destructuredArrayIgnorePattern": "^_",
                         "varsIgnorePattern": "(^_)|(Fields$)",
-                        "ignoreRestSiblings": true
+                        "ignoreRestSiblings": true,
+                        "reportVarsOnlyUsedAsTypes": true
                     }
                 ],
                 "no-use-before-define": [
@@ -550,7 +551,14 @@
                         "ignoreReadBeforeAssign": false
                     }
                 ],
-                "prefer-destructuring": "error",
+                "prefer-destructuring": [
+                    "error",
+                    {
+                        "VariableDeclarator": { "array": true, "object": true },
+                        "AssignmentExpression": { "array": true, "object": true }
+                    },
+                    { "enforceForRenamedProperties": false, "enforceForDeclarationWithTypeAnnotation": true }
+                ],
                 "prefer-exponentiation-operator": "error",
                 "prefer-numeric-literals": "error",
                 "prefer-object-has-own": "error",

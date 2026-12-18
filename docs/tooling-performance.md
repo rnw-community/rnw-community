@@ -97,6 +97,23 @@ Most of the oxlint time is the fixed cost of the JS plugin runtime: removing any
 Against master it differs only by the import-order rules oxfmt replaced, the two dropped React Hooks rules, and the
 renamed rules above.
 
+The inventory also records each rule's options as configured. ESLint's `calculateConfigForFile` expands every option
+to its default, so options of ESLint-owned rules are compared against the rule's `meta.defaultOptions` and only the
+non-default values are kept. A moved rule keeps the master options, but its native implementation can default an
+unset option differently. Probe files for each of the 71 rules that moved from ESLint to native oxlint, linted with no
+disable directives by master's ESLint and by this oxlint configuration, found two such rules, now configured
+explicitly:
+
+| Rule                   | Native default                            | Explicit option                                 |
+| ---------------------- | ----------------------------------------- | ----------------------------------------------- |
+| `no-unused-vars`       | ignores variables used only as types      | `reportVarsOnlyUsedAsTypes: true`               |
+| `prefer-destructuring` | skips declarations with a type annotation | `enforceForDeclarationWithTypeAnnotation: true` |
+
+The remaining probe differences are stricter on the native side (`max-params` also checks abstract method
+signatures; `id-length` also checks interface members and function-type parameters) or come from master's ESLint
+reporting `no-implicit-globals` on ES module declarations, where the rule does not apply. The JS-plugin rules run
+ESLint's own implementations and match master, defaults included.
+
 ## tsrs lint backend (oxlint 1.94)
 
 Oxlint 1.92 and later look for a `tsrs-lint` binary before `tsgolint`. The pinned `tsrs` package ships it, so type-aware lint

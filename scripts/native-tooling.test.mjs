@@ -6,9 +6,11 @@ import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { ESLint } from 'eslint';
+import { builtinRules } from 'eslint/use-at-your-own-risk';
 
 import {
     collectEnforcedRules,
+    configuredOptions,
     inventoryPath,
     isOn,
     lintFileKinds,
@@ -113,11 +115,11 @@ test('type-aware oxlint on tsrs catches floating promises', async () => {
     });
 });
 
-test('the enforced rules and severities of every file kind match lint-rules/enforced-rules.json', async () => {
+test('the enforced rules, severities and options of every file kind match lint-rules/enforced-rules.json', async () => {
     assert.deepEqual(inventory.kinds, lintFileKinds);
     assert.deepEqual(
         await collectEnforcedRules(root, oxlintConfig),
-        inventory.rules,
+        { rules: inventory.rules, options: inventory.options },
         'regenerate with node scripts/lint-rule-inventory.mjs --write and justify every changed rule'
     );
 });
@@ -128,11 +130,30 @@ test('the inventory check fails when an enforced rule disappears from the config
     for (const override of stripped.overrides) {
         removed.forEach(name => delete override.rules[name]);
     }
-    const rules = await collectEnforcedRules(root, stripped);
+    const { rules } = await collectEnforcedRules(root, stripped);
     for (const name of removed.map(toEslintName)) {
         assert.ok(inventory.rules[name].includes('error'), name);
         assert.equal(rules[name], undefined, name);
     }
+});
+
+test('the inventory check fails when a rule option drifts', async () => {
+    const drifted = structuredClone(oxlintConfig);
+    const [base] = drifted.overrides;
+    delete base.rules['no-unused-vars'][1].reportVarsOnlyUsedAsTypes;
+    base.rules['max-params'] = ['error', { max: 5 }];
+    const { options } = await collectEnforcedRules(root, drifted);
+    for (const name of ['no-unused-vars', 'max-params']) {
+        assert.notDeepEqual(options[name], inventory.options[name], name);
+    }
+});
+
+test('ESLint default-option expansion is not recorded as configured options', () => {
+    const [defaults] = builtinRules.get('camelcase').meta.defaultOptions;
+    assert.deepEqual(configuredOptions([defaults], [defaults]), []);
+    assert.deepEqual(configuredOptions([{ ...defaults, properties: 'never' }], [defaults]), [{ properties: 'never' }]);
+    assert.deepEqual(configuredOptions(['that'], ['that']), []);
+    assert.deepEqual(configuredOptions(['always', { max: 1 }], ['always', {}]), ['always', { max: 1 }]);
 });
 
 test('every enabled rule has exactly one owner and ESLint keeps only the typed rules oxlint cannot run', async () => {
@@ -290,6 +311,16 @@ test('native rules that replaced ESLint plugin rules keep reporting', async () =
             'export const sum = (a1: number, a2: number, a3: number, a4: number, a5: number): number => a1 + a2 + a3 + a4 + a5;\n',
         ],
         ['typescript(no-explicit-any)', 'no-explicit-any.ts', 'export const value: any = 1;\n'],
+        [
+            'eslint(no-unused-vars)',
+            'no-unused-vars.ts',
+            'const define = (name: string) => ({ name });\nexport type Result = ReturnType<typeof define>;\n',
+        ],
+        [
+            'eslint(prefer-destructuring)',
+            'prefer-destructuring.ts',
+            'declare const values: number[];\nexport const first: number | undefined = values[0];\n',
+        ],
         [
             'promise(always-return)',
             'always-return.ts',

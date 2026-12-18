@@ -363,8 +363,9 @@ groups. oxfmt applies the order on format, so no lint rule checks it
       arguments (`--fix`). A single repo-wide process holds every package's TypeScript program and exceeds the 2 GB
       default V8 heap of an 8 GB CI runner; per package, each process stays under 600 MB
 - A rule runs in exactly one linter. `lint-rules/enforced-rules.json` lists every enforced rule and its severity per
-  file kind across both linters; after an intended rule change, regenerate it with
-  `node scripts/lint-rule-inventory.mjs --write`. `pnpm test:tooling` fails if the resolved rules differ from it, if a
+  file kind across both linters, and the options it runs with (as configured: ESLint's expanded defaults are stripped
+  using each rule's `meta.defaultOptions`); after an intended rule change, regenerate it with
+  `node scripts/lint-rule-inventory.mjs --write`. `pnpm test:tooling` fails if the resolved rules or options differ from it, if a
   rule is active in both linters, if a type-aware oxlint rule has no explicit policy, if any JS plugin, moved native
   rule or typed ESLint rule stops reporting on its fixture, or if an unused disable directive is accepted
 - Each linter honours only its own directives (`respectEslintDisableDirectives: false`): suppress an oxlint rule with
