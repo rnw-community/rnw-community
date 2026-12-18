@@ -1,6 +1,6 @@
 {
     "name": "@rnw-community/nestjs-rxjs-logger",
-    "version": "3.0.5",
+    "version": "3.3.1",
     "gitHead": "4fd24bd92936d1793f8f7ff08d6420fce4f211d9",
     "description": "NestJS RxJS logger",
     "keywords": [
@@ -50,7 +50,7 @@
         "ts:nodenext": "tsrs --pretty -p tsconfig.nodenext-check.json"
     },
     "dependencies": {
-        "@rnw-community/shared": "^3.0.5"
+        "@rnw-community/shared": "^3.3.1"
     },
     "devDependencies": {
         "@nestjs/common": "^12.1.3",
