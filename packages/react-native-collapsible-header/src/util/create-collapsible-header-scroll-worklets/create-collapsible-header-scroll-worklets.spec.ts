@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { makeMutable, scrollTo } from 'react-native-reanimated';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createCollapsibleHeaderScrollWorklets } from './create-collapsible-header-scroll-worklets';
 
@@ -8,14 +8,14 @@ import type { CollapsibleHeaderScrollRef } from '../../type/collapsible-header-s
 import type { Maybe } from '@rnw-community/shared';
 import type { NativeScrollEvent } from 'react-native';
 
-jest.mock('react-native-reanimated', () => ({
-    ...jest.requireActual<Record<string, unknown>>('react-native-reanimated'),
-    scrollTo: jest.fn(),
-}));
+vi.mock('react-native-reanimated', () =>
+    vi.importActual<Record<string, unknown>>('react-native-reanimated').then(actual => ({ ...actual, scrollTo: vi.fn() }))
+);
 
 type FrameCallback = (time: number) => void;
 
 const SNAP_CONFIG: CollapsibleHeaderSnapConfig = { snapStart: 20, snapEnd: 100 };
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the worklets only pass the ref through, so an opaque stand-in is enough
 const SCROLL_REF = {} as CollapsibleHeaderScrollRef;
 const SETTLE_FRAME_COUNT = 3;
 const BELOW_MIDPOINT_OFFSET = 40;
@@ -23,6 +23,7 @@ const MID_FLING_OFFSET = 70;
 const ABOVE_MIDPOINT_OFFSET = 90;
 
 const buildScrollEvent = (offsetY: number): NativeScrollEvent =>
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the worklets read only contentOffset.y
     ({ contentOffset: { x: 0, y: offsetY } }) as NativeScrollEvent;
 
 let pendingFrames: FrameCallback[] = [];
@@ -41,7 +42,7 @@ const buildSubject = (snapConfigValue: Maybe<CollapsibleHeaderSnapConfig>, snapA
     const scrollY = makeMutable(0);
     const snapConfig = makeMutable<Maybe<CollapsibleHeaderSnapConfig>>(snapConfigValue);
     const snapSettleGeneration = makeMutable(0);
-    jest.mocked(scrollTo).mockClear();
+    vi.mocked(scrollTo).mockClear();
 
     return {
         scrollY,
@@ -59,10 +60,10 @@ const buildSubject = (snapConfigValue: Maybe<CollapsibleHeaderSnapConfig>, snapA
 describe('createCollapsibleHeaderScrollWorklets', () => {
     beforeEach(() => {
         pendingFrames = [];
-        jest.spyOn(globalThis, 'requestAnimationFrame').mockImplementation(frame => pendingFrames.push(frame));
+        vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation(frame => pendingFrames.push(frame));
     });
 
-    afterEach(() => void jest.restoreAllMocks());
+    afterEach(() => void vi.restoreAllMocks());
 
     it('tracks the scroll offset', () => {
         expect.hasAssertions();
@@ -71,7 +72,7 @@ describe('createCollapsibleHeaderScrollWorklets', () => {
         worklets.onScroll(buildScrollEvent(42));
 
         expect(scrollY.get()).toBe(42);
-        expect(jest.mocked(scrollTo)).not.toHaveBeenCalled();
+        expect(vi.mocked(scrollTo)).not.toHaveBeenCalled();
     });
 
     it.each([
@@ -86,7 +87,7 @@ describe('createCollapsibleHeaderScrollWorklets', () => {
         worklets.onEndDrag(buildScrollEvent(offsetY));
         runFrames(SETTLE_FRAME_COUNT);
 
-        expect(jest.mocked(scrollTo)).not.toHaveBeenCalled();
+        expect(vi.mocked(scrollTo)).not.toHaveBeenCalled();
         expect(pendingFrames).toHaveLength(0);
     });
 
@@ -101,11 +102,11 @@ describe('createCollapsibleHeaderScrollWorklets', () => {
         worklets.onEndDrag(buildScrollEvent(offsetY));
         runFrames(SETTLE_FRAME_COUNT - 1);
 
-        expect(jest.mocked(scrollTo)).not.toHaveBeenCalled();
+        expect(vi.mocked(scrollTo)).not.toHaveBeenCalled();
 
         runFrame();
 
-        expect(jest.mocked(scrollTo)).toHaveBeenCalledWith(SCROLL_REF, 0, snapped, true);
+        expect(vi.mocked(scrollTo)).toHaveBeenCalledWith(SCROLL_REF, 0, snapped, true);
     });
 
     it('snaps without animation when the system reduces motion', () => {
@@ -116,7 +117,7 @@ describe('createCollapsibleHeaderScrollWorklets', () => {
         worklets.onEndDrag(buildScrollEvent(BELOW_MIDPOINT_OFFSET));
         runFrames(SETTLE_FRAME_COUNT);
 
-        expect(jest.mocked(scrollTo)).toHaveBeenCalledWith(SCROLL_REF, 0, SNAP_CONFIG.snapStart, false);
+        expect(vi.mocked(scrollTo)).toHaveBeenCalledWith(SCROLL_REF, 0, SNAP_CONFIG.snapStart, false);
     });
 
     it('snaps from the settled offset instead of the release offset after a fling', () => {
@@ -131,8 +132,8 @@ describe('createCollapsibleHeaderScrollWorklets', () => {
         worklets.onScroll(buildScrollEvent(ABOVE_MIDPOINT_OFFSET));
         runFrames(SETTLE_FRAME_COUNT + 1);
 
-        expect(jest.mocked(scrollTo)).toHaveBeenCalledTimes(1);
-        expect(jest.mocked(scrollTo)).toHaveBeenCalledWith(SCROLL_REF, 0, 100, true);
+        expect(vi.mocked(scrollTo)).toHaveBeenCalledTimes(1);
+        expect(vi.mocked(scrollTo)).toHaveBeenCalledWith(SCROLL_REF, 0, 100, true);
     });
 
     it('abandons a pending snap when a new drag begins', () => {
@@ -144,7 +145,7 @@ describe('createCollapsibleHeaderScrollWorklets', () => {
         worklets.onBeginDrag();
         runFrames(SETTLE_FRAME_COUNT);
 
-        expect(jest.mocked(scrollTo)).not.toHaveBeenCalled();
+        expect(vi.mocked(scrollTo)).not.toHaveBeenCalled();
         expect(pendingFrames).toHaveLength(0);
     });
 
@@ -160,7 +161,7 @@ describe('createCollapsibleHeaderScrollWorklets', () => {
         worklets.onEndDrag(buildScrollEvent(ABOVE_MIDPOINT_OFFSET));
         runFrames(SETTLE_FRAME_COUNT + 1);
 
-        expect(jest.mocked(scrollTo)).toHaveBeenCalledTimes(1);
-        expect(jest.mocked(scrollTo)).toHaveBeenCalledWith(SCROLL_REF, 0, 100, true);
+        expect(vi.mocked(scrollTo)).toHaveBeenCalledTimes(1);
+        expect(vi.mocked(scrollTo)).toHaveBeenCalledWith(SCROLL_REF, 0, 100, true);
     });
 });

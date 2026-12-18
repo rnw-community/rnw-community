@@ -1,8 +1,8 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { describe, expect, it, vi } from 'vitest';
 
 import { getEnv } from './get-env';
 
-jest.mock('react-native-config', () => ({ Config: {} }));
+vi.mock('react-native-config', () => ({ Config: {} }));
 
 describe('getEnv', () => {
     it('should return undefined if variable is not defined', () => {

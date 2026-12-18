@@ -1,7 +1,5 @@
-import { describe, expect, it, jest } from '@jest/globals';
-import { of } from 'rxjs';
-
-import { emptyFn, getErrorMessage } from '@rnw-community/shared';
+import { firstValueFrom, of } from 'rxjs';
+import { describe, expect, it, vi } from 'vitest';
 
 import { NestJSRxJSRedisService } from './nestjs-rxjs-redis.service';
 
@@ -11,443 +9,376 @@ const redisKey = 'testKey';
 const redisValue = 'testValue';
 const redisTTLValue = 100;
 
-type RedisClient = Partial<Pick<Redis, 'del' | 'expire' | 'get' | 'incr' | 'mget' | 'set' | 'ttl'>>;
-const getRedisService = (redisClient?: RedisClient): Redis =>
-    ({
-        get: jest.fn<Redis['get']>().mockResolvedValue(redisValue),
-        set: jest.fn<Redis['set']>().mockResolvedValue('OK'),
-        del: jest.fn<Redis['del']>().mockResolvedValue(1),
-        mget: jest.fn<Redis['mget']>().mockResolvedValue([redisValue]),
-        incr: jest.fn<Redis['incr']>().mockResolvedValue(2),
-        ttl: jest.fn<Redis['ttl']>().mockResolvedValue(redisTTLValue),
-        expire: jest.fn<Redis['expire']>().mockResolvedValue(1),
+interface RedisClient {
+    del: (...keys: string[]) => Promise<number>;
+    expire: (key: string, seconds: number) => Promise<number>;
+    get: (key: string) => Promise<string | null>;
+    incr: (key: string) => Promise<number>;
+    mget: (keys: string[]) => Promise<(string | null)[]>;
+    set: (key: string, value: string, mode: 'EX', seconds: number) => Promise<'OK'>;
+    ttl: (key: string) => Promise<number>;
+}
+
+const getRedisService = (redisClient?: Partial<RedisClient>): Redis => {
+    const client: RedisClient = {
+        get: vi.fn<RedisClient['get']>().mockResolvedValue(redisValue),
+        set: vi.fn<RedisClient['set']>().mockResolvedValue('OK'),
+        del: vi.fn<RedisClient['del']>().mockResolvedValue(1),
+        mget: vi.fn<RedisClient['mget']>().mockResolvedValue([redisValue]),
+        incr: vi.fn<RedisClient['incr']>().mockResolvedValue(2),
+        ttl: vi.fn<RedisClient['ttl']>().mockResolvedValue(redisTTLValue),
+        expire: vi.fn<RedisClient['expire']>().mockResolvedValue(1),
         ...redisClient,
-    }) as Redis;
+    };
+
+    // oxlint-disable-next-line slop/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- partial Redis double exposing only the commands under test
+    return client as unknown as Redis;
+};
 
 describe('NestJSRxJSRedisService', () => {
-    it('get$ operation should create observable', done => {
+    it('get$ operation should create observable', async () => {
         expect.assertions(2);
 
-        const get = jest.fn<Redis['get']>().mockResolvedValue(redisValue);
+        const get = vi.fn<RedisClient['get']>().mockResolvedValue(redisValue);
         const redisService = getRedisService({ get });
         const redis = new NestJSRxJSRedisService(redisService);
 
-        redis.get$(redisKey).subscribe(data => {
-            expect(get).toHaveBeenCalledWith(redisKey);
-            expect(data).toStrictEqual(redisValue);
+        const data = await firstValueFrom(redis.get$(redisKey));
 
-            done();
-        });
+        expect(get).toHaveBeenCalledWith(redisKey);
+        expect(data).toStrictEqual(redisValue);
     });
 
-    it('get$ operation when redis clinet returns null', done => {
+    it('get$ operation when redis clinet returns null', async () => {
         expect.assertions(2);
 
-        const get = jest.fn<Redis['get']>().mockResolvedValue(null);
+        const get = vi.fn<RedisClient['get']>().mockResolvedValue(null);
         const redisService = getRedisService({ get });
         const redis = new NestJSRxJSRedisService(redisService);
 
-        redis.get$(redisKey).subscribe({
-            next: emptyFn,
-            error(error: unknown) {
-                expect(get).toHaveBeenCalledWith(redisKey);
-                expect(getErrorMessage(error)).toBe(`Error getting ${redisKey} from redis`);
+        await expect(firstValueFrom(redis.get$(redisKey))).rejects.toThrow(
+            new Error(`Error getting ${redisKey} from redis`)
+        );
 
-                done();
-            },
-        });
+        expect(get).toHaveBeenCalledWith(redisKey);
     });
 
-    it('get$ operation when redis client throws error', done => {
+    it('get$ operation when redis client throws error', async () => {
         expect.assertions(2);
 
-        const get = jest.fn<Redis['get']>().mockRejectedValue(null);
+        const get = vi.fn<RedisClient['get']>().mockRejectedValue(null);
         const redisService = getRedisService({ get });
         const redis = new NestJSRxJSRedisService(redisService);
 
-        redis.get$(redisKey).subscribe({
-            next: emptyFn,
-            error: (error: unknown) => {
-                expect(get).toHaveBeenCalledWith(redisKey);
-                expect(getErrorMessage(error)).toBe(`Error getting ${redisKey} from redis`);
+        await expect(firstValueFrom(redis.get$(redisKey))).rejects.toThrow(
+            new Error(`Error getting ${redisKey} from redis`)
+        );
 
-                done();
-            },
-        });
+        expect(get).toHaveBeenCalledWith(redisKey);
     });
 
-    it('set$ operation should create observable', done => {
+    it('set$ operation should create observable', async () => {
         expect.assertions(2);
 
-        const set = jest.fn<Redis['set']>().mockResolvedValue('OK');
-        const redisService = getRedisService({ set } as unknown as RedisClient);
+        const set = vi.fn<RedisClient['set']>().mockResolvedValue('OK');
+        const redisService = getRedisService({ set });
         const redis = new NestJSRxJSRedisService(redisService);
 
-        redis.set$(redisKey, redisValue, 1).subscribe(data => {
-            expect(set).toHaveBeenCalledWith(redisKey, redisValue, 'EX', 1);
-            expect(data).toBe(true);
+        const data = await firstValueFrom(redis.set$(redisKey, redisValue, 1));
 
-            done();
-        });
+        expect(set).toHaveBeenCalledWith(redisKey, redisValue, 'EX', 1);
+        expect(data).toBe(true);
     });
 
-    it('set$ operation when redis client returns not OK', done => {
+    it('set$ operation when redis client returns not OK', async () => {
         expect.assertions(2);
 
-        const set = jest.fn<Redis['set']>().mockRejectedValue('FAIL');
-        const redisService = getRedisService({ set } as unknown as RedisClient);
+        const set = vi.fn<RedisClient['set']>().mockRejectedValue('FAIL');
+        const redisService = getRedisService({ set });
         const redis = new NestJSRxJSRedisService(redisService);
 
-        redis.set$(redisKey, redisValue, 1).subscribe({
-            next: emptyFn,
-            error(error: unknown) {
-                expect(set).toHaveBeenCalledWith(redisKey, redisValue, 'EX', 1);
-                expect(getErrorMessage(error)).toBe(`Error setting ${redisKey} to redis`);
+        await expect(firstValueFrom(redis.set$(redisKey, redisValue, 1))).rejects.toThrow(
+            new Error(`Error setting ${redisKey} to redis`)
+        );
 
-                done();
-            },
-        });
+        expect(set).toHaveBeenCalledWith(redisKey, redisValue, 'EX', 1);
     });
 
-    it('set$ operation when redis client throws error', done => {
+    it('set$ operation when redis client throws error', async () => {
         expect.assertions(2);
 
-        const set = jest.fn<Redis['set']>().mockRejectedValue('FAIL');
-        const redisService = getRedisService({ set } as unknown as RedisClient);
+        const set = vi.fn<RedisClient['set']>().mockRejectedValue('FAIL');
+        const redisService = getRedisService({ set });
         const redis = new NestJSRxJSRedisService(redisService);
 
-        redis.set$(redisKey, redisValue, 1).subscribe({
-            next: emptyFn,
-            error(error: unknown) {
-                expect(set).toHaveBeenCalledWith(redisKey, redisValue, 'EX', 1);
-                expect(getErrorMessage(error)).toBe(`Error setting ${redisKey} to redis`);
+        await expect(firstValueFrom(redis.set$(redisKey, redisValue, 1))).rejects.toThrow(
+            new Error(`Error setting ${redisKey} to redis`)
+        );
 
-                done();
-            },
-        });
+        expect(set).toHaveBeenCalledWith(redisKey, redisValue, 'EX', 1);
     });
 
-    it('del$ operation should create observable', done => {
+    it('del$ operation should create observable', async () => {
         expect.assertions(2);
 
-        const del = jest.fn<Redis['del']>().mockResolvedValue(1);
-        const redisService = getRedisService({ del } as unknown as RedisClient);
+        const del = vi.fn<RedisClient['del']>().mockResolvedValue(1);
+        const redisService = getRedisService({ del });
         const redis = new NestJSRxJSRedisService(redisService);
 
-        redis.del$(redisKey).subscribe(data => {
-            expect(del).toHaveBeenCalledWith(redisKey);
-            expect(data).toBe(1);
+        const data = await firstValueFrom(redis.del$(redisKey));
 
-            done();
-        });
+        expect(del).toHaveBeenCalledWith(redisKey);
+        expect(data).toBe(1);
     });
 
-    it('del$ operation when redis client throws error', done => {
+    it('del$ operation when redis client throws error', async () => {
         expect.assertions(2);
 
-        const del = jest.fn<Redis['del']>().mockRejectedValue(0);
-        const redisService = getRedisService({ del } as unknown as RedisClient);
+        const del = vi.fn<RedisClient['del']>().mockRejectedValue(0);
+        const redisService = getRedisService({ del });
         const redis = new NestJSRxJSRedisService(redisService);
 
-        redis.del$(redisKey).subscribe({
-            next: emptyFn,
-            error(error: unknown) {
-                expect(del).toHaveBeenCalledWith(redisKey);
-                expect(getErrorMessage(error)).toBe(`Error deleting ${redisKey} from redis`);
+        await expect(firstValueFrom(redis.del$(redisKey))).rejects.toThrow(
+            new Error(`Error deleting ${redisKey} from redis`)
+        );
 
-                done();
-            },
-        });
+        expect(del).toHaveBeenCalledWith(redisKey);
     });
 
-    it('mget$ operation should create observable', done => {
+    it('mget$ operation should create observable', async () => {
         expect.assertions(2);
 
-        const mget = jest.fn<Redis['mget']>().mockResolvedValue([redisValue]);
-        const redisService = getRedisService({ mget } as unknown as RedisClient);
+        const mget = vi.fn<RedisClient['mget']>().mockResolvedValue([redisValue]);
+        const redisService = getRedisService({ mget });
         const redis = new NestJSRxJSRedisService(redisService);
 
-        redis.mget$([redisKey]).subscribe(data => {
-            expect(mget).toHaveBeenCalledWith(expect.arrayContaining([redisKey]));
-            expect(data).toStrictEqual({ [redisKey]: redisValue });
+        const data = await firstValueFrom(redis.mget$([redisKey]));
 
-            done();
-        });
+        expect(mget).toHaveBeenCalledWith(expect.arrayContaining([redisKey]));
+        expect(data).toStrictEqual({ [redisKey]: redisValue });
     });
 
-    it('save operator', done => {
+    it('save operator', async () => {
         expect.assertions(3);
 
         const stringRedisValue = `"${redisValue}"`;
 
-        const set = jest.fn<Redis['set']>().mockResolvedValue('OK');
-        const redisService = getRedisService({ set } as unknown as RedisClient);
+        const set = vi.fn<RedisClient['set']>().mockResolvedValue('OK');
+        const redisService = getRedisService({ set });
         const redis = new NestJSRxJSRedisService(redisService);
 
-        const errorFn = jest.fn<(input: unknown) => string>().mockReturnValue('Error');
-        const toValueFn = jest.fn<(input: unknown) => string>().mockReturnValue(stringRedisValue);
+        const errorFn = vi.fn<(input: unknown) => string>().mockReturnValue('Error');
+        const toValueFn = vi.fn<(input: unknown) => string>().mockReturnValue(stringRedisValue);
 
-        of(redisValue)
-            .pipe(redis.save(() => redisKey, 1, errorFn, toValueFn))
-            .subscribe(data => {
-                expect(toValueFn).toHaveBeenCalledWith(redisValue);
-                expect(set).toHaveBeenCalledWith(redisKey, stringRedisValue, 'EX', 1);
-                expect(data).toStrictEqual(redisValue);
+        const data = await firstValueFrom(of(redisValue).pipe(redis.save(() => redisKey, 1, errorFn, toValueFn)));
 
-                done();
-            });
+        expect(toValueFn).toHaveBeenCalledWith(redisValue);
+        expect(set).toHaveBeenCalledWith(redisKey, stringRedisValue, 'EX', 1);
+        expect(data).toStrictEqual(redisValue);
     });
 
-    it('save operator default value JSON.stringify', done => {
+    it('save operator default value JSON.stringify', async () => {
         expect.assertions(2);
 
         const stringRedisValue = `"${redisValue}"`;
 
-        const set = jest.fn<Redis['set']>().mockResolvedValue('OK');
-        const redisService = getRedisService({ set } as unknown as RedisClient);
+        const set = vi.fn<RedisClient['set']>().mockResolvedValue('OK');
+        const redisService = getRedisService({ set });
         const redis = new NestJSRxJSRedisService(redisService);
 
-        of(redisValue)
-            .pipe(redis.save(() => redisKey, 1))
-            .subscribe(data => {
-                expect(set).toHaveBeenCalledWith(redisKey, stringRedisValue, 'EX', 1);
-                expect(data).toStrictEqual(redisValue);
+        const data = await firstValueFrom(of(redisValue).pipe(redis.save(() => redisKey, 1)));
 
-                done();
-            });
+        expect(set).toHaveBeenCalledWith(redisKey, stringRedisValue, 'EX', 1);
+        expect(data).toStrictEqual(redisValue);
     });
 
-    it('load operator', done => {
+    it('load operator', async () => {
         expect.assertions(3);
 
         const stringRedisValue = `"${redisValue}"`;
 
-        const get = jest.fn<Redis['get']>().mockResolvedValue(redisValue);
+        const get = vi.fn<RedisClient['get']>().mockResolvedValue(redisValue);
         const redisService = getRedisService({ get });
         const redis = new NestJSRxJSRedisService(redisService);
 
         const keyFn = (key: string): string => `${key}-modified`;
-        const errorFn = jest.fn<(input: unknown) => string>().mockReturnValue('Error');
-        const fromValueFn = jest.fn<(input: unknown) => string>().mockReturnValue(stringRedisValue);
+        const errorFn = vi.fn<(input: unknown) => string>().mockReturnValue('Error');
+        const fromValueFn = vi.fn<(input: unknown) => string>().mockReturnValue(stringRedisValue);
 
-        of(redisKey)
-            .pipe(redis.load(keyFn, errorFn, fromValueFn))
-            .subscribe(data => {
-                expect(get).toHaveBeenCalledWith(keyFn(redisKey));
-                expect(fromValueFn).toHaveBeenCalledWith(redisValue, 0);
-                expect(data).toStrictEqual(stringRedisValue);
+        const data = await firstValueFrom(of(redisKey).pipe(redis.load(keyFn, errorFn, fromValueFn)));
 
-                done();
-            });
+        expect(get).toHaveBeenCalledWith(keyFn(redisKey));
+        expect(fromValueFn).toHaveBeenCalledWith(redisValue, 0);
+        expect(data).toStrictEqual(stringRedisValue);
     });
 
-    it('load operator default value JSON.parse', done => {
+    it('load operator default value JSON.parse', async () => {
         expect.assertions(2);
 
-        const get = jest.fn<Redis['get']>().mockResolvedValue(JSON.stringify(redisValue));
+        const get = vi.fn<RedisClient['get']>().mockResolvedValue(JSON.stringify(redisValue));
         const redisService = getRedisService({ get });
         const redis = new NestJSRxJSRedisService(redisService);
 
-        of(redisKey)
-            .pipe(redis.load())
-            .subscribe(data => {
-                expect(get).toHaveBeenCalledWith(redisKey);
-                expect(data).toStrictEqual(redisValue);
+        const data = await firstValueFrom(of(redisKey).pipe(redis.load()));
 
-                done();
-            });
+        expect(get).toHaveBeenCalledWith(redisKey);
+        expect(data).toStrictEqual(redisValue);
     });
 
-    it('remove operator', done => {
+    it('remove operator', async () => {
         expect.assertions(2);
 
-        const del = jest.fn<Redis['del']>().mockResolvedValue(1);
-        const redis = new NestJSRxJSRedisService(getRedisService({ del } as unknown as RedisClient));
+        const del = vi.fn<RedisClient['del']>().mockResolvedValue(1);
+        const redis = new NestJSRxJSRedisService(getRedisService({ del }));
 
         const keyFn = (key: string): string => `${key}-modified`;
-        const errorFn = jest.fn<(input: unknown) => string>().mockReturnValue('Error');
+        const errorFn = vi.fn<(input: unknown) => string>().mockReturnValue('Error');
 
-        of(redisKey)
-            .pipe(redis.remove(keyFn, errorFn))
-            .subscribe(data => {
-                expect(del).toHaveBeenCalledWith(keyFn(redisKey));
-                expect(data).toStrictEqual(redisKey);
+        const data = await firstValueFrom(of(redisKey).pipe(redis.remove(keyFn, errorFn)));
 
-                done();
-            });
+        expect(del).toHaveBeenCalledWith(keyFn(redisKey));
+        expect(data).toStrictEqual(redisKey);
     });
 
-    it('remove operator with default value from stream', done => {
+    it('remove operator with default value from stream', async () => {
         expect.assertions(2);
 
-        const del = jest.fn<Redis['del']>().mockResolvedValue(1);
-        const redis = new NestJSRxJSRedisService(getRedisService({ del } as unknown as RedisClient));
+        const del = vi.fn<RedisClient['del']>().mockResolvedValue(1);
+        const redis = new NestJSRxJSRedisService(getRedisService({ del }));
 
-        of(redisKey)
-            .pipe(redis.remove())
-            .subscribe(data => {
-                expect(del).toHaveBeenCalledWith(redisKey);
-                expect(data).toStrictEqual(redisKey);
+        const data = await firstValueFrom(of(redisKey).pipe(redis.remove()));
 
-                done();
-            });
+        expect(del).toHaveBeenCalledWith(redisKey);
+        expect(data).toStrictEqual(redisKey);
     });
 
-    it('cache operator load existing value', done => {
+    it('cache operator load existing value', async () => {
         expect.assertions(3);
 
         const stringRedisValue = `"${redisValue}"`;
 
-        const get = jest.fn<Redis['get']>().mockResolvedValue(redisValue);
+        const get = vi.fn<RedisClient['get']>().mockResolvedValue(redisValue);
         const redisService = getRedisService({ get });
         const redis = new NestJSRxJSRedisService(redisService);
 
         const keyFn = (key: string): string => `${key}-modified`;
-        const toValueFn = jest.fn().mockReturnValue(stringRedisValue);
+        const toValueFn = vi.fn<(value: string) => string>().mockReturnValue(stringRedisValue);
 
-        of(redisKey)
-            .pipe(redis.cache(1, () => of(redisValue), keyFn, toValueFn))
-            .subscribe(data => {
-                expect(get).toHaveBeenCalledWith(keyFn(redisKey));
-                expect(data).toStrictEqual(stringRedisValue);
-                expect(toValueFn).toHaveBeenCalledWith(redisValue, 0);
+        const data = await firstValueFrom(of(redisKey).pipe(redis.cache(1, () => of(redisValue), keyFn, toValueFn)));
 
-                done();
-            });
+        expect(get).toHaveBeenCalledWith(keyFn(redisKey));
+        expect(data).toStrictEqual(stringRedisValue);
+        expect(toValueFn).toHaveBeenCalledWith(redisValue, 0);
     });
 
-    it('cache operator load existing value with default handlers', done => {
+    it('cache operator load existing value with default handlers', async () => {
         expect.assertions(2);
 
-        const get = jest.fn<Redis['get']>().mockResolvedValue(redisValue);
+        const get = vi.fn<RedisClient['get']>().mockResolvedValue(redisValue);
         const redisService = getRedisService({ get });
         const redis = new NestJSRxJSRedisService(redisService);
 
-        of(redisKey)
-            .pipe(redis.cache(1, () => of(redisValue)))
-            .subscribe(data => {
-                expect(get).toHaveBeenCalledWith(redisKey);
-                expect(data).toStrictEqual(redisValue);
+        const data = await firstValueFrom(of(redisKey).pipe(redis.cache(1, () => of(redisValue))));
 
-                done();
-            });
+        expect(get).toHaveBeenCalledWith(redisKey);
+        expect(data).toStrictEqual(redisValue);
     });
 
-    it('cache operator prepare and save value', done => {
+    it('cache operator prepare and save value', async () => {
         expect.assertions(3);
 
         const stringRedisValue = `"${redisValue}"`;
 
-        const set = jest.fn<Redis['set']>().mockResolvedValue('OK');
-        const get = jest.fn<Redis['get']>().mockRejectedValue('');
-        const redis = new NestJSRxJSRedisService(getRedisService({ get, set } as unknown as RedisClient));
+        const set = vi.fn<RedisClient['set']>().mockResolvedValue('OK');
+        const get = vi.fn<RedisClient['get']>().mockRejectedValue('');
+        const redis = new NestJSRxJSRedisService(getRedisService({ get, set }));
 
         const keyFn = (key: string): string => `${key}-modified`;
-        const fromValueFn = jest.fn<(input: string) => string>().mockReturnValue(stringRedisValue);
-        const toValueFn = jest.fn<(input: unknown) => string>().mockReturnValue(stringRedisValue);
+        const fromValueFn = vi.fn<(input: string) => string>().mockReturnValue(stringRedisValue);
+        const toValueFn = vi.fn<(input: unknown) => string>().mockReturnValue(stringRedisValue);
 
-        of(redisKey)
-            .pipe(redis.cache(1, () => of(redisValue), keyFn, toValueFn, fromValueFn))
-            .subscribe(data => {
-                expect(set).toHaveBeenCalledWith(keyFn(redisKey), stringRedisValue, 'EX', 1);
-                expect(data).toStrictEqual(redisValue);
-                expect(fromValueFn).toHaveBeenCalledWith(redisValue);
+        const data = await firstValueFrom(
+            of(redisKey).pipe(redis.cache(1, () => of(redisValue), keyFn, toValueFn, fromValueFn))
+        );
 
-                done();
-            });
+        expect(set).toHaveBeenCalledWith(keyFn(redisKey), stringRedisValue, 'EX', 1);
+        expect(data).toStrictEqual(redisValue);
+        expect(fromValueFn).toHaveBeenCalledWith(redisValue);
     });
 
-    it('increment value in redis', done => {
+    it('increment value in redis', async () => {
         expect.assertions(2);
 
         const incrValue = 3;
-        const incr = jest.fn<Redis['incr']>().mockResolvedValue(incrValue);
+        const incr = vi.fn<RedisClient['incr']>().mockResolvedValue(incrValue);
         const redis = new NestJSRxJSRedisService(getRedisService({ incr }));
 
-        redis.incr$(redisKey).subscribe(data => {
-            expect(incr).toHaveBeenCalledWith(redisKey);
-            expect(data).toStrictEqual(incrValue);
+        const data = await firstValueFrom(redis.incr$(redisKey));
 
-            done();
-        });
+        expect(incr).toHaveBeenCalledWith(redisKey);
+        expect(data).toStrictEqual(incrValue);
     });
 
-    it('incr$ operation when redis client throws error', done => {
+    it('incr$ operation when redis client throws error', async () => {
         expect.assertions(2);
 
-        const incr = jest.fn<Redis['incr']>().mockRejectedValue(0);
+        const incr = vi.fn<RedisClient['incr']>().mockRejectedValue(0);
         const redis = new NestJSRxJSRedisService(getRedisService({ incr }));
 
-        redis.incr$(redisKey, `Error increment ${redisKey} from redis`).subscribe({
-            next: emptyFn,
-            error(error: unknown) {
-                expect(incr).toHaveBeenCalledWith(redisKey);
-                expect(getErrorMessage(error)).toBe(`Error increment ${redisKey} from redis`);
+        await expect(firstValueFrom(redis.incr$(redisKey, `Error increment ${redisKey} from redis`))).rejects.toThrow(
+            new Error(`Error increment ${redisKey} from redis`)
+        );
 
-                done();
-            },
-        });
+        expect(incr).toHaveBeenCalledWith(redisKey);
     });
 
-    it('check the remaining time to live of a key that has a timeout', done => {
+    it('check the remaining time to live of a key that has a timeout', async () => {
         expect.assertions(2);
 
-        const ttl = jest.fn<Redis['ttl']>().mockResolvedValue(redisTTLValue);
+        const ttl = vi.fn<RedisClient['ttl']>().mockResolvedValue(redisTTLValue);
         const redis = new NestJSRxJSRedisService(getRedisService({ ttl }));
 
-        redis.ttl$(redisKey).subscribe(data => {
-            expect(ttl).toHaveBeenCalledWith(redisKey);
-            expect(data).toStrictEqual(redisTTLValue);
+        const data = await firstValueFrom(redis.ttl$(redisKey));
 
-            done();
-        });
+        expect(ttl).toHaveBeenCalledWith(redisKey);
+        expect(data).toStrictEqual(redisTTLValue);
     });
 
-    it('ttl$ operation when redis client throws error', done => {
+    it('ttl$ operation when redis client throws error', async () => {
         expect.assertions(2);
 
-        const ttl = jest.fn<Redis['ttl']>().mockRejectedValue(0);
+        const ttl = vi.fn<RedisClient['ttl']>().mockRejectedValue(0);
         const redis = new NestJSRxJSRedisService(getRedisService({ ttl }));
 
-        redis.ttl$(redisKey, `Error ttl ${redisKey} from redis`).subscribe({
-            next: emptyFn,
-            error(error: unknown) {
-                expect(ttl).toHaveBeenCalledWith(redisKey);
-                expect(getErrorMessage(error)).toBe(`Error ttl ${redisKey} from redis`);
+        await expect(firstValueFrom(redis.ttl$(redisKey, `Error ttl ${redisKey} from redis`))).rejects.toThrow(
+            new Error(`Error ttl ${redisKey} from redis`)
+        );
 
-                done();
-            },
-        });
+        expect(ttl).toHaveBeenCalledWith(redisKey);
     });
 
-    it('setting timeout for key', done => {
+    it('setting timeout for key', async () => {
         expect.assertions(2);
 
-        const expire = jest.fn<Redis['expire']>().mockResolvedValue(1);
-        const redis = new NestJSRxJSRedisService(getRedisService({ expire } as unknown as RedisClient));
+        const expire = vi.fn<RedisClient['expire']>().mockResolvedValue(1);
+        const redis = new NestJSRxJSRedisService(getRedisService({ expire }));
 
-        redis.expire$(redisKey, redisTTLValue).subscribe(data => {
-            expect(expire).toHaveBeenCalledWith(redisKey, redisTTLValue);
-            expect(data).toBe(1);
+        const data = await firstValueFrom(redis.expire$(redisKey, redisTTLValue));
 
-            done();
-        });
+        expect(expire).toHaveBeenCalledWith(redisKey, redisTTLValue);
+        expect(data).toBe(1);
     });
 
-    it('expire$ operation when redis client throws error', done => {
+    it('expire$ operation when redis client throws error', async () => {
         expect.assertions(2);
 
-        const expire = jest.fn<Redis['expire']>().mockRejectedValue(0);
-        const redis = new NestJSRxJSRedisService(getRedisService({ expire } as unknown as RedisClient));
+        const expire = vi.fn<RedisClient['expire']>().mockRejectedValue(0);
+        const redis = new NestJSRxJSRedisService(getRedisService({ expire }));
 
-        redis.expire$(redisKey, redisTTLValue, `Error setting timeout for ${redisKey} in redis`).subscribe({
-            next: emptyFn,
-            error(error: unknown) {
-                expect(expire).toHaveBeenCalledWith(redisKey, redisTTLValue);
-                expect(getErrorMessage(error)).toBe(`Error setting timeout for ${redisKey} in redis`);
+        await expect(
+            firstValueFrom(redis.expire$(redisKey, redisTTLValue, `Error setting timeout for ${redisKey} in redis`))
+        ).rejects.toThrow(new Error(`Error setting timeout for ${redisKey} in redis`));
 
-                done();
-            },
-        });
+        expect(expire).toHaveBeenCalledWith(redisKey, redisTTLValue);
     });
 });

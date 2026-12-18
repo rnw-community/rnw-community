@@ -1,8 +1,8 @@
-import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 import { Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BottomChromeInsetProvider } from '../bottom-chrome-inset-provider/bottom-chrome-inset-provider';
 import { useBottomChromeInset } from '../hooks/use-bottom-chrome-inset/use-bottom-chrome-inset.hook';
@@ -18,7 +18,7 @@ interface MeasurableInterface {
     measure: (callback: MeasureOnSuccessCallback) => void;
 }
 
-jest.mock('../edge-fade/hooks/use-edge-fade-reduced-transparency.hook', () => ({
+vi.mock('../edge-fade/hooks/use-edge-fade-reduced-transparency.hook', () => ({
     useEdgeFadeReducedTransparency: () => false,
 }));
 
@@ -47,8 +47,12 @@ const renderInChrome = (ui: ReactElement) => render(wrapInChrome(ui));
 const layoutEvent = (height: number) => ({ nativeEvent: { layout: { x: 0, y: 0, width: INSETS.frame.width, height } } });
 
 afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
 });
+
+const CONSUMER_CONTENT_STYLE = { alignSelf: 'center', maxWidth: 600 } as const;
+const CONSUMER_CONTAINER_STYLE = { zIndex: 10 };
+const FOOTER_FADE_PROPS = { height: 96, testID: 'footer-fade' };
 
 describe('ScreenChromeFooter', () => {
     it('pins a box-none container to the bottom edge padded by the safe area', () => {
@@ -76,7 +80,7 @@ describe('ScreenChromeFooter', () => {
         expect.hasAssertions();
 
         const screen = renderInChrome(
-            <ScreenChromeFooter contentStyle={{ alignSelf: 'center', maxWidth: 600 }} style={{ zIndex: 10 }} testID="footer">
+            <ScreenChromeFooter contentStyle={CONSUMER_CONTENT_STYLE} style={CONSUMER_CONTAINER_STYLE} testID="footer">
                 <Text>Total</Text>
             </ScreenChromeFooter>
         );
@@ -89,7 +93,7 @@ describe('ScreenChromeFooter', () => {
         expect.hasAssertions();
 
         const screen = renderInChrome(
-            <ScreenChromeFooter edgeFadeProps={{ height: 96, testID: 'footer-fade' }}>
+            <ScreenChromeFooter edgeFadeProps={FOOTER_FADE_PROPS}>
                 <Text>Total</Text>
             </ScreenChromeFooter>
         );
@@ -107,11 +111,7 @@ describe('ScreenChromeFooter', () => {
         const screen = renderInChrome(
             <BottomChromeInsetProvider>
                 <InsetProbe />
-                <ScreenChromeFooter
-                    edgeFadeProps={{ height: 96, testID: 'footer-fade' }}
-                    showEdgeFade={false}
-                    testID="footer"
-                >
+                <ScreenChromeFooter edgeFadeProps={FOOTER_FADE_PROPS} showEdgeFade={false} testID="footer">
                     <Text>Total</Text>
                 </ScreenChromeFooter>
             </BottomChromeInsetProvider>
@@ -159,7 +159,8 @@ describe('ScreenChromeFooter bottom chrome inset publication', () => {
     it('publishes a synchronous mount measurement before the first layout event', () => {
         expect.hasAssertions();
 
-        jest.spyOn(View.prototype as MeasurableInterface, 'measure').mockImplementation(callback => {
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- View.prototype is untyped; measure is the only member the footer calls
+        vi.spyOn(View.prototype as MeasurableInterface, 'measure').mockImplementation(callback => {
             callback(0, 0, INSETS.frame.width, MEASURED_HEIGHT, 0, 0);
         });
 
@@ -180,7 +181,7 @@ describe('ScreenChromeFooter bottom chrome inset publication', () => {
     it('withdraws its height from the inset when it unmounts', () => {
         expect.hasAssertions();
 
-        const Screen = ({ withFooter }: { readonly withFooter: boolean }): ReactNode => (
+        const renderScreen = (withFooter: boolean): ReactElement => (
             <BottomChromeInsetProvider>
                 <InsetProbe />
                 {withFooter ? (
@@ -190,12 +191,12 @@ describe('ScreenChromeFooter bottom chrome inset publication', () => {
                 ) : null}
             </BottomChromeInsetProvider>
         );
-        const screen = renderInChrome(<Screen withFooter />);
+        const screen = renderInChrome(renderScreen(true));
 
         fireEvent(screen.getByTestId('footer-content'), 'layout', layoutEvent(MEASURED_HEIGHT));
 
         act(() => {
-            screen.rerender(wrapInChrome(<Screen withFooter={false} />));
+            screen.rerender(wrapInChrome(renderScreen(false)));
         });
 
         expect(screen.getByTestId('inset-probe')).toHaveTextContent(`0/${INSETS.insets.bottom}`);
@@ -217,7 +218,7 @@ describe('ScreenChromeFooter bottom chrome inset publication', () => {
 });
 
 describe('ScreenChromeFooter with several footers under one provider', () => {
-    const TwoFooters = ({ withTallFooter }: { readonly withTallFooter: boolean }): ReactNode => (
+    const renderTwoFooters = (withTallFooter: boolean): ReactElement => (
         <BottomChromeInsetProvider>
             <InsetProbe />
             <ScreenChromeFooter testID="short-footer">
@@ -234,7 +235,7 @@ describe('ScreenChromeFooter with several footers under one provider', () => {
     it('publishes the tallest footer height because bottom-anchored footers overlap', () => {
         expect.hasAssertions();
 
-        const screen = render(wrapInChrome(<TwoFooters withTallFooter />));
+        const screen = render(wrapInChrome(renderTwoFooters(true)));
 
         fireEvent(screen.getByTestId('short-footer-content'), 'layout', layoutEvent(MEASURED_HEIGHT));
         fireEvent(screen.getByTestId('tall-footer-content'), 'layout', layoutEvent(UPDATED_HEIGHT));
@@ -253,13 +254,13 @@ describe('ScreenChromeFooter with several footers under one provider', () => {
     it('keeps the remaining footer height when another footer unmounts', () => {
         expect.hasAssertions();
 
-        const screen = render(wrapInChrome(<TwoFooters withTallFooter />));
+        const screen = render(wrapInChrome(renderTwoFooters(true)));
 
         fireEvent(screen.getByTestId('short-footer-content'), 'layout', layoutEvent(MEASURED_HEIGHT));
         fireEvent(screen.getByTestId('tall-footer-content'), 'layout', layoutEvent(UPDATED_HEIGHT));
 
         act(() => {
-            screen.rerender(wrapInChrome(<TwoFooters withTallFooter={false} />));
+            screen.rerender(wrapInChrome(renderTwoFooters(false)));
         });
 
         expect(screen.getByTestId('inset-probe')).toHaveTextContent(

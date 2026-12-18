@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { emptyFn, wait } from '@rnw-community/shared';
 
@@ -20,15 +20,15 @@ const detailsUpdate: PaymentDetailsUpdate = {
 const alwaysActive = (): boolean => true;
 
 describe('ChangeEventDispatcher', () => {
-    const warnMock = jest.spyOn(console, 'warn').mockImplementation(emptyFn);
+    const warnMock = vi.spyOn(console, 'warn').mockImplementation(emptyFn);
 
     beforeEach(() => {
-        jest.useFakeTimers();
+        vi.useFakeTimers();
         warnMock.mockClear();
     });
 
     afterEach(() => {
-        jest.useRealTimers();
+        vi.useRealTimers();
     });
 
     it('should resolve to the details the listener answered with', async () => {
@@ -56,7 +56,7 @@ describe('ChangeEventDispatcher', () => {
     it('should build a PaymentMethodChangeEvent for the paymentmethodchange type', async () => {
         expect.hasAssertions();
 
-        const listener = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
+        const listener = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
         const dispatcher = new ChangeEventDispatcher(
             'paymentmethodchange',
             { requestId: 'id', methodName: 'apple-pay', methodDetails: { network: 'Visa' } },
@@ -68,13 +68,13 @@ describe('ChangeEventDispatcher', () => {
         const [[event]] = listener.mock.calls;
 
         expect(event).toBeInstanceOf(PaymentMethodChangeEvent);
-        expect((event as PaymentMethodChangeEvent).methodName).toBe('apple-pay');
+        expect(event instanceof PaymentMethodChangeEvent && event.methodName).toBe('apple-pay');
     });
 
     it('should skip a listener removed while an earlier listener was awaited', async () => {
         expect.hasAssertions();
 
-        const removedListener = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
+        const removedListener = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
         const listeners: PaymentRequestEventListener[] = [
             async () => {
                 listeners.splice(listeners.indexOf(removedListener), 1);
@@ -119,7 +119,7 @@ describe('ChangeEventDispatcher', () => {
             },
         ]);
 
-        await jest.advanceTimersByTimeAsync(changeEventTimeoutMs);
+        await vi.advanceTimersByTimeAsync(changeEventTimeoutMs);
 
         await expect(dispatched).resolves.toBeNull();
     });
@@ -134,7 +134,7 @@ describe('ChangeEventDispatcher', () => {
             },
         ]);
 
-        await jest.advanceTimersByTimeAsync(changeEventTimeoutMs);
+        await vi.advanceTimersByTimeAsync(changeEventTimeoutMs);
 
         await expect(dispatched).resolves.toBeNull();
     });
@@ -151,7 +151,7 @@ describe('ChangeEventDispatcher', () => {
             },
         ]);
 
-        await jest.advanceTimersByTimeAsync(changeEventTimeoutMs);
+        await vi.advanceTimersByTimeAsync(changeEventTimeoutMs);
 
         await expect(dispatched).resolves.toBeNull();
     });
@@ -166,7 +166,7 @@ describe('ChangeEventDispatcher', () => {
             },
         ]);
 
-        await jest.advanceTimersByTimeAsync(0);
+        await vi.advanceTimersByTimeAsync(0);
         dispatcher.abandon();
 
         await expect(dispatched).resolves.toBeNull();
@@ -182,7 +182,7 @@ describe('ChangeEventDispatcher', () => {
             },
         ]);
 
-        await jest.advanceTimersByTimeAsync(0);
+        await vi.advanceTimersByTimeAsync(0);
         dispatcher.abandon();
 
         await expect(dispatched).resolves.toBeNull();

@@ -1,11 +1,12 @@
-import { describe, expect, it } from '@jest/globals';
 import { render } from '@testing-library/react-native';
 import React from 'react';
 import { Text } from 'react-native';
+import { describe, expect, it } from 'vitest';
 
 import { ScreenChromeFrame } from './screen-chrome-frame';
 
 const CONSUMER_FLEX = 2;
+const CONSUMER_STYLE = { flex: CONSUMER_FLEX, backgroundColor: 'red' };
 
 describe('ScreenChromeFrame', () => {
     it('renders children in mount order so later layers paint above earlier ones', () => {
@@ -44,7 +45,7 @@ describe('ScreenChromeFrame', () => {
         expect.hasAssertions();
 
         const screen = render(
-            <ScreenChromeFrame testID="frame" style={{ flex: CONSUMER_FLEX, backgroundColor: 'red' }}>
+            <ScreenChromeFrame testID="frame" style={CONSUMER_STYLE}>
                 <Text>Content</Text>
             </ScreenChromeFrame>
         );

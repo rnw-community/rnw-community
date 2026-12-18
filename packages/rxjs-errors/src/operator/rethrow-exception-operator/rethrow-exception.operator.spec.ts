@@ -1,5 +1,5 @@
-import { describe, expect, it, jest } from '@jest/globals';
 import { EMPTY, catchError, concatMap, of, throwError } from 'rxjs';
+import { describe, expect, it, vi } from 'vitest';
 
 import { getErrorMessage } from '@rnw-community/shared';
 
@@ -16,7 +16,7 @@ describe('rethrowException', () => {
             const wantedLogPrefix = 'Encountered an error';
             const wantedLogMsg = `${wantedLogPrefix}: ${wantedErrorMsg}`;
 
-            const logger = jest.fn();
+            const logger = vi.fn<(message: string) => void>();
 
             of('A')
                 .pipe(
@@ -43,7 +43,7 @@ describe('rethrowException', () => {
         await new Promise(resolve => {
             const wantedErrorMsg = 'wanted error message';
 
-            const logger = jest.fn();
+            const logger = vi.fn<(message: string) => void>();
 
             of('A')
                 .pipe(
@@ -74,7 +74,7 @@ describe('rethrowException', () => {
             const wantedErrorMsg = 'error message';
             const wantedLogPrefix = 'Encountered an error';
 
-            const logger = jest.fn();
+            const logger = vi.fn<(message: string) => void>();
 
             of('A')
                 .pipe(
@@ -99,7 +99,7 @@ describe('rethrowException', () => {
         await new Promise(resolve => {
             const wantedErrorMsg = 'wanted error message';
 
-            const logger = jest.fn();
+            const logger = vi.fn<(message: string) => void>();
 
             class CustomError extends Error {}
 
@@ -126,7 +126,7 @@ describe('rethrowException', () => {
         await new Promise(resolve => {
             const wantedErrorMsg = 'custom error';
 
-            const logger = jest.fn();
+            const logger = vi.fn<(message: string) => void>();
 
             class CustomError extends Error {}
 
@@ -156,7 +156,7 @@ describe('rethrowException', () => {
             const wantedErrorMsg = 'custom error';
             const wantedAdditionalErrorMsg = 'custom additional message';
 
-            const logger = jest.fn();
+            const logger = vi.fn<(message: string) => void>();
 
             class CustomError extends Error {
                 constructor(
@@ -177,7 +177,7 @@ describe('rethrowException', () => {
                         expect(err instanceof CustomError).toBe(true);
                         expect(getErrorMessage(err)).toBe(wantedErrorMsg);
 
-                        expect((err as CustomError).additionalMsg).toBe(wantedAdditionalErrorMsg);
+                        expect(err instanceof CustomError && err.additionalMsg).toBe(wantedAdditionalErrorMsg);
 
                         resolve(true);
 
@@ -195,7 +195,7 @@ describe('rethrowException', () => {
             const wantedErrorMsg = 'initial error';
             const wantedAdditionalErrorMsg = 'initial additional message';
 
-            const logger = jest.fn();
+            const logger = vi.fn<(message: string) => void>();
 
             class CustomError extends Error {
                 constructor(
@@ -216,7 +216,7 @@ describe('rethrowException', () => {
                         expect(err instanceof CustomError).toBe(true);
                         expect(getErrorMessage(err)).toBe(wantedErrorMsg);
 
-                        expect((err as CustomError).additionalMsg).toBe(wantedAdditionalErrorMsg);
+                        expect(err instanceof CustomError && err.additionalMsg).toBe(wantedAdditionalErrorMsg);
 
                         resolve(true);
 
@@ -235,7 +235,7 @@ describe('rethrowException', () => {
             const wantedLogPrefix = (): string => 'Encountered an error';
             const wantedLogMsg = `${wantedLogPrefix()}: ${wantedErrorMsg}`;
 
-            const logger = jest.fn();
+            const logger = vi.fn<(message: string) => void>();
 
             of('A')
                 .pipe(

@@ -19,6 +19,7 @@ export const executeLockObservable = <TResult, TArgs extends unknown[] = unknown
 ) =>
     // oxlint-disable-next-line func-names
     function (this: unknown, ...args: TArgs): TResult {
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- defer returns an Observable that the caller declares as TResult
         return defer(() => {
             const lockService = getLockServiceFn(this);
             const lockKeys = runPreLock(preLock, ...args);
@@ -38,6 +39,7 @@ export const executeLockObservable = <TResult, TArgs extends unknown[] = unknown
                         return EMPTY;
                     }
 
+                    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the original method is validated by isObservable right after the call
                     const result = originalMethod.apply(this, args) as Observable<TResult>;
 
                     if (!isObservable(result)) {
@@ -52,6 +54,7 @@ export const executeLockObservable = <TResult, TArgs extends unknown[] = unknown
                         })
                     );
                 }),
+                // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the recovery function result is the observable declared as TResult
                 isDefined(catchErrorFn$) ? catchError((err: unknown) => catchErrorFn$(err) as Observable<TResult>) : tap()
             );
         }) as TResult;

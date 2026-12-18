@@ -13,11 +13,13 @@ interface Props {
 
 export const ChromeDemoListItem = ({ colorScheme, item }: Props) => {
     const isDark = colorScheme === 'dark';
+    const titleStyle = [styles.itemTitle, isDark && styles.itemTitleDark];
+    const detailStyle = [styles.itemDetail, isDark && styles.itemDetailDark];
 
     return (
         <View style={styles.itemContainer} testID={`chrome-demo-item-${String(item.id)}`}>
-            <Text style={[styles.itemTitle, isDark && styles.itemTitleDark]}>{item.title}</Text>
-            <Text style={[styles.itemDetail, isDark && styles.itemDetailDark]}>{item.detail}</Text>
+            <Text style={titleStyle}>{item.title}</Text>
+            <Text style={detailStyle}>{item.detail}</Text>
         </View>
     );
 };

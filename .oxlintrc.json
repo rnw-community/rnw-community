@@ -47,6 +47,42 @@
         {
             "name": "react-js",
             "specifier": "eslint-plugin-react"
+        },
+        {
+            "name": "regexp",
+            "specifier": "eslint-plugin-regexp"
+        },
+        {
+            "name": "eslint-react",
+            "specifier": "@eslint-react/eslint-plugin"
+        },
+        {
+            "name": "react-effect",
+            "specifier": "eslint-plugin-react-you-might-not-need-an-effect"
+        },
+        {
+            "name": "react-native",
+            "specifier": "eslint-plugin-react-native"
+        },
+        {
+            "name": "@react-native",
+            "specifier": "@react-native/eslint-plugin"
+        },
+        {
+            "name": "slop",
+            "specifier": "eslint-plugin-slop"
+        },
+        {
+            "name": "no-comment-slop",
+            "specifier": "eslint-plugin-no-comment-slop"
+        },
+        {
+            "name": "@stylistic",
+            "specifier": "@stylistic/eslint-plugin"
+        },
+        {
+            "name": "@rnw-community",
+            "specifier": "@rnw-community/eslint-plugin"
         }
     ],
     "settings": {
@@ -70,7 +106,7 @@
     "overrides": [
         {
             "files": ["**/*.ts", "**/*.tsx"],
-            "plugins": ["typescript", "promise", "react"],
+            "plugins": ["typescript", "promise", "react", "unicorn", "oxc"],
             "rules": {
                 "accessor-pairs": [
                     "error",
@@ -127,19 +163,19 @@
                     "error",
                     {
                         "selector": "ImportDeclaration[source.value=/^\\.[^'\"]*\\.(js|jsx|mjs|cjs)$/]",
-                        "message": "Relative import/export specifiers must stay extensionless in source — scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Jest resolves the bare specifier straight to the sibling .ts file with no moduleNameMapper to strip an extension back off."
+                        "message": "Relative import/export specifiers must stay extensionless in source \u2014 scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Vite (Vitest) and Metro resolve the bare specifier to the sibling .ts or .tsx file, so source keeps a single extensionless convention."
                     },
                     {
                         "selector": "ExportNamedDeclaration[source.value=/^\\.[^'\"]*\\.(js|jsx|mjs|cjs)$/]",
-                        "message": "Relative import/export specifiers must stay extensionless in source — scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Jest resolves the bare specifier straight to the sibling .ts file with no moduleNameMapper to strip an extension back off."
+                        "message": "Relative import/export specifiers must stay extensionless in source \u2014 scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Vite (Vitest) and Metro resolve the bare specifier to the sibling .ts or .tsx file, so source keeps a single extensionless convention."
                     },
                     {
                         "selector": "ExportAllDeclaration[source.value=/^\\.[^'\"]*\\.(js|jsx|mjs|cjs)$/]",
-                        "message": "Relative import/export specifiers must stay extensionless in source — scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Jest resolves the bare specifier straight to the sibling .ts file with no moduleNameMapper to strip an extension back off."
+                        "message": "Relative import/export specifiers must stay extensionless in source \u2014 scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Vite (Vitest) and Metro resolve the bare specifier to the sibling .ts or .tsx file, so source keeps a single extensionless convention."
                     },
                     {
                         "selector": "ImportExpression[source.value=/^\\.[^'\"]*\\.(js|jsx|mjs|cjs)$/]",
-                        "message": "Relative import/export specifiers must stay extensionless in source — scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Jest resolves the bare specifier straight to the sibling .ts file with no moduleNameMapper to strip an extension back off."
+                        "message": "Relative import/export specifiers must stay extensionless in source \u2014 scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Vite (Vitest) and Metro resolve the bare specifier to the sibling .ts or .tsx file, so source keeps a single extensionless convention."
                     }
                 ],
                 "eslint-js/no-undef-init": "error",
@@ -554,10 +590,19 @@
                 "prefer-destructuring": [
                     "error",
                     {
-                        "VariableDeclarator": { "array": true, "object": true },
-                        "AssignmentExpression": { "array": true, "object": true }
+                        "VariableDeclarator": {
+                            "array": true,
+                            "object": true
+                        },
+                        "AssignmentExpression": {
+                            "array": true,
+                            "object": true
+                        }
                     },
-                    { "enforceForRenamedProperties": false, "enforceForDeclarationWithTypeAnnotation": true }
+                    {
+                        "enforceForRenamedProperties": false,
+                        "enforceForDeclarationWithTypeAnnotation": true
+                    }
                 ],
                 "prefer-exponentiation-operator": "error",
                 "prefer-numeric-literals": "error",
@@ -761,7 +806,7 @@
                         "ignoreVoidOperator": true
                     }
                 ],
-                "typescript/no-deprecated": "off",
+                "typescript/no-deprecated": "warn",
                 "typescript/no-duplicate-enum-values": "error",
                 "typescript/no-duplicate-type-constituents": "error",
                 "typescript/no-dynamic-delete": "error",
@@ -816,7 +861,7 @@
                 "typescript/no-unsafe-function-type": "error",
                 "typescript/no-unsafe-member-access": "error",
                 "typescript/no-unsafe-return": "error",
-                "typescript/no-unsafe-type-assertion": "off",
+                "typescript/no-unsafe-type-assertion": "error",
                 "typescript/no-unsafe-unary-minus": "error",
                 "typescript/no-useless-default-assignment": "error",
                 "typescript/no-wrapper-object-types": "error",
@@ -863,7 +908,7 @@
                 ],
                 "typescript/return-await": ["error", "error-handling-correctness-only"],
                 "typescript/strict-boolean-expressions": "off",
-                "typescript/strict-void-return": "off",
+                "typescript/strict-void-return": "error",
                 "typescript/switch-exhaustiveness-check": [
                     "error",
                     {
@@ -897,7 +942,218 @@
                         "exceptRange": false,
                         "onlyEquality": false
                     }
-                ]
+                ],
+                "@react-native/no-deep-imports": "error",
+                "@rnw-community/no-complex-jsx-logic": "error",
+                "@stylistic/lines-between-class-members": [
+                    "error",
+                    "always",
+                    {
+                        "exceptAfterSingleLine": true
+                    }
+                ],
+                "@stylistic/nonblock-statement-body-position": ["error", "below"],
+                "@stylistic/padding-line-between-statements": [
+                    "error",
+                    {
+                        "blankLine": "always",
+                        "prev": "*",
+                        "next": "return"
+                    }
+                ],
+                "constructor-super": "error",
+                "eslint-react/jsx-no-key-after-spread": "error",
+                "eslint-react/jsx-no-leaked-dollar": "error",
+                "eslint-react/jsx-no-leaked-semicolon": "error",
+                "eslint-react/no-nested-lazy-component-declarations": "error",
+                "eslint-react/use-state": "error",
+                "eslint-react/web-api-no-leaked-event-listener": "error",
+                "eslint-react/web-api-no-leaked-fetch": "error",
+                "eslint-react/web-api-no-leaked-intersection-observer": "error",
+                "eslint-react/web-api-no-leaked-interval": "error",
+                "eslint-react/web-api-no-leaked-resize-observer": "error",
+                "getter-return": "error",
+                "n/no-unpublished-bin": "error",
+                "no-class-assign": "error",
+                "no-comment-slop/max-comment-lines": "error",
+                "no-comment-slop/multiline-jsdoc-format": "error",
+                "no-comment-slop/no-banner-comment": "error",
+                "no-comment-slop/no-em-dash": "error",
+                "no-comment-slop/no-foreign-syntax": "error",
+                "no-comment-slop/no-jargon": "error",
+                "no-comment-slop/no-prose-semicolon": "error",
+                "no-comment-slop/no-trailing-period": "error",
+                "no-comment-slop/prefer-jsdoc-for-exports": "error",
+                "no-comment-slop/prefer-jsdoc-for-members": "error",
+                "no-const-assign": "error",
+                "no-dupe-class-members": "error",
+                "no-dupe-keys": "error",
+                "no-func-assign": "error",
+                "no-import-assign": "error",
+                "no-new-native-nonconstructor": "error",
+                "no-obj-calls": "error",
+                "no-redeclare": "error",
+                "no-setter-return": "error",
+                "no-this-before-super": "error",
+                "no-unreachable": "error",
+                "no-unsafe-negation": "error",
+                "no-with": "error",
+                "oxc/approx-constant": "error",
+                "oxc/bad-array-method-on-arguments": "error",
+                "oxc/bad-char-at-comparison": "error",
+                "oxc/bad-comparison-sequence": "error",
+                "oxc/bad-match-all-arg": "error",
+                "oxc/bad-min-max-func": "error",
+                "oxc/bad-object-literal-comparison": "error",
+                "oxc/bad-replace-all-arg": "error",
+                "oxc/const-comparisons": "error",
+                "oxc/double-comparisons": "error",
+                "oxc/misrefactored-assign-op": "error",
+                "oxc/missing-throw": "error",
+                "oxc/no-accumulating-spread": "error",
+                "oxc/no-async-endpoint-handlers": "error",
+                "oxc/no-this-in-exported-function": "error",
+                "oxc/number-arg-out-of-range": "error",
+                "oxc/only-used-in-recursion": "error",
+                "oxc/uninvoked-array-callback": "error",
+                "react-effect/no-external-store-subscription": "error",
+                "react-effect/no-pass-live-state-to-parent": "error",
+                "react-native/no-inline-styles": "error",
+                "react-native/no-raw-text": [
+                    "error",
+                    {
+                        "skip": ["Trans", "BlackText", "ListItem"]
+                    }
+                ],
+                "react-native/no-single-element-style-arrays": "error",
+                "react-native/split-platform-components": "error",
+                "react/forward-ref-uses-ref": "error",
+                "react/hooks": "error",
+                "react/jsx-boolean-value": "error",
+                "react/jsx-curly-brace-presence": "error",
+                "react/jsx-fragments": "error",
+                "react/jsx-no-useless-fragment": "error",
+                "react/jsx-pascal-case": "error",
+                "react/memo-dependencies": "error",
+                "react/no-clone-element": "error",
+                "react/no-deriving-state-in-effects": "error",
+                "react/no-multi-comp": "error",
+                "react/no-namespace": "error",
+                "react/no-object-type-as-default-prop": "error",
+                "react/no-this-in-sfc": "error",
+                "react/only-export-components": [
+                    "error",
+                    {
+                        "allowExportNames": [
+                            "metadata",
+                            "viewport",
+                            "generateMetadata",
+                            "generateStaticParams",
+                            "dynamicParams"
+                        ]
+                    }
+                ],
+                "react/prefer-function-component": "error",
+                "react/void-use-memo": "error",
+                "regexp/confusing-quantifier": "error",
+                "regexp/control-character-escape": "error",
+                "regexp/match-any": "error",
+                "regexp/negation": "error",
+                "regexp/no-contradiction-with-assertion": "error",
+                "regexp/no-dupe-characters-character-class": "error",
+                "regexp/no-dupe-disjunctions": "error",
+                "regexp/no-empty-alternative": "error",
+                "regexp/no-empty-capturing-group": "error",
+                "regexp/no-empty-group": "error",
+                "regexp/no-empty-lookarounds-assertion": "error",
+                "regexp/no-empty-string-literal": "error",
+                "regexp/no-escape-backspace": "error",
+                "regexp/no-extra-lookaround-assertions": "error",
+                "regexp/no-invisible-character": "error",
+                "regexp/no-lazy-ends": "error",
+                "regexp/no-legacy-features": "error",
+                "regexp/no-misleading-capturing-group": "error",
+                "regexp/no-misleading-unicode-character": "error",
+                "regexp/no-missing-g-flag": "error",
+                "regexp/no-non-standard-flag": "error",
+                "regexp/no-obscure-range": "error",
+                "regexp/no-optional-assertion": "error",
+                "regexp/no-potentially-useless-backreference": "error",
+                "regexp/no-super-linear-backtracking": "error",
+                "regexp/no-super-linear-move": "error",
+                "regexp/no-trivially-nested-assertion": "error",
+                "regexp/no-trivially-nested-quantifier": "error",
+                "regexp/no-unused-capturing-group": "error",
+                "regexp/no-useless-assertions": "error",
+                "regexp/no-useless-backreference": "error",
+                "regexp/no-useless-character-class": "error",
+                "regexp/no-useless-dollar-replacements": "error",
+                "regexp/no-useless-flag": "error",
+                "regexp/no-useless-lazy": "error",
+                "regexp/no-useless-non-capturing-group": "error",
+                "regexp/no-useless-quantifier": "error",
+                "regexp/no-useless-range": "error",
+                "regexp/no-useless-set-operand": "error",
+                "regexp/no-useless-string-literal": "error",
+                "regexp/no-useless-two-nums-quantifier": "error",
+                "regexp/no-zero-quantifier": "error",
+                "regexp/optimal-lookaround-quantifier": "error",
+                "regexp/optimal-quantifier-concatenation": "error",
+                "regexp/prefer-character-class": "error",
+                "regexp/prefer-d": "error",
+                "regexp/prefer-plus-quantifier": "error",
+                "regexp/prefer-predefined-assertion": "error",
+                "regexp/prefer-question-quantifier": "error",
+                "regexp/prefer-range": "error",
+                "regexp/prefer-set-operation": "error",
+                "regexp/prefer-star-quantifier": "error",
+                "regexp/prefer-unicode-codepoint-escapes": "error",
+                "regexp/prefer-w": "error",
+                "regexp/simplify-set-operations": "error",
+                "regexp/sort-flags": "error",
+                "regexp/strict": "error",
+                "regexp/use-ignore-case": "error",
+                "slop/no-chained-type-assertions": "error",
+                "slop/no-trivial-type-aliases": "error",
+                "unicorn/no-accessor-recursion": "error",
+                "unicorn/no-array-fill-with-reference-type": "error",
+                "unicorn/no-await-in-promise-methods": "error",
+                "unicorn/no-confusing-array-with": "error",
+                "unicorn/no-empty-file": "error",
+                "unicorn/no-instanceof-array": "error",
+                "unicorn/no-instanceof-builtins": "error",
+                "unicorn/no-invalid-fetch-options": "error",
+                "unicorn/no-invalid-remove-event-listener": "error",
+                "unicorn/no-lonely-if": "error",
+                "unicorn/no-negated-condition": "error",
+                "unicorn/no-new-array": "error",
+                "unicorn/no-single-promise-in-promise-methods": "error",
+                "unicorn/no-thenable": "error",
+                "unicorn/no-typeof-undefined": "error",
+                "unicorn/no-unnecessary-await": "error",
+                "unicorn/no-useless-fallback-in-spread": "error",
+                "unicorn/no-useless-length-check": "error",
+                "unicorn/no-useless-promise-resolve-reject": "error",
+                "unicorn/no-useless-spread": "error",
+                "unicorn/prefer-add-event-listener": "error",
+                "unicorn/prefer-array-flat": "error",
+                "unicorn/prefer-array-flat-map": "error",
+                "unicorn/prefer-date-now": "error",
+                "unicorn/prefer-includes": "error",
+                "unicorn/prefer-math-trunc": "error",
+                "unicorn/prefer-native-coercion-functions": "error",
+                "unicorn/prefer-node-protocol": "error",
+                "unicorn/prefer-number-properties": "error",
+                "unicorn/prefer-object-from-entries": "error",
+                "unicorn/prefer-optional-catch-binding": "error",
+                "unicorn/prefer-response-static-json": "error",
+                "unicorn/prefer-set-has": "error",
+                "unicorn/prefer-set-size": "error",
+                "unicorn/prefer-string-replace-all": "error",
+                "unicorn/prefer-string-starts-ends-with": "error",
+                "unicorn/prefer-structured-clone": "error",
+                "unicorn/require-module-specifiers": "error",
+                "unicorn/require-post-message-target-origin": "error"
             }
         },
         {
@@ -912,7 +1168,7 @@
                 "n/no-extraneous-import": [
                     "error",
                     {
-                        "allowModules": ["@jest/globals"]
+                        "allowModules": ["vitest"]
                     }
                 ],
                 "n/no-extraneous-require": "error",
@@ -937,40 +1193,51 @@
             }
         },
         {
-            "files": ["**/*.spec.ts"],
-            "plugins": ["jest"],
+            "files": ["**/*.spec.ts", "**/*.spec.tsx"],
+            "plugins": ["promise", "react", "typescript", "vitest"],
             "rules": {
                 "eslint-js/dot-notation": "off",
                 "eslint-js/max-statements": "off",
                 "func-names": "off",
-                "jest/no-alias-methods": "error",
-                "jest/no-commented-out-tests": "warn",
-                "jest/no-conditional-expect": "error",
-                "jest/no-deprecated-functions": "error",
-                "jest/no-disabled-tests": "warn",
-                "jest/no-export": "error",
-                "jest/no-focused-tests": "error",
-                "jest/no-identical-title": "error",
-                "jest/no-interpolation-in-snapshots": "error",
-                "jest/no-jasmine-globals": "error",
-                "jest/no-mocks-import": "error",
-                "jest/no-standalone-expect": "error",
-                "jest/no-test-prefixes": "error",
-                "jest/valid-describe-callback": "error",
-                "jest/valid-expect": "error",
-                "jest/valid-expect-in-promise": "error",
-                "jest/valid-title": "error",
                 "max-classes-per-file": "off",
                 "max-lines": "off",
                 "max-lines-per-function": "off",
                 "no-await-in-loop": "off",
                 "no-undefined": "off",
                 "promise/no-nesting": "off",
+                "react/no-multi-comp": "off",
                 "require-unicode-regexp": "off",
                 "typescript/no-invalid-void-type": "off",
                 "typescript/no-unsafe-argument": "off",
                 "typescript/no-unsafe-return": "off",
-                "typescript/only-throw-error": "off"
+                "typescript/only-throw-error": "off",
+                "vitest/consistent-test-it": [
+                    "error",
+                    {
+                        "fn": "it",
+                        "withinDescribe": "it"
+                    }
+                ],
+                "vitest/expect-expect": "off",
+                "vitest/hoisted-apis-on-top": "error",
+                "vitest/no-alias-methods": "error",
+                "vitest/no-commented-out-tests": "warn",
+                "vitest/no-conditional-expect": "error",
+                "vitest/no-disabled-tests": "warn",
+                "vitest/no-focused-tests": "error",
+                "vitest/no-identical-title": "error",
+                "vitest/no-import-node-test": "error",
+                "vitest/no-interpolation-in-snapshots": "error",
+                "vitest/no-mocks-import": "error",
+                "vitest/no-standalone-expect": "error",
+                "vitest/no-test-prefixes": "error",
+                "vitest/no-unneeded-async-expect-function": "error",
+                "vitest/prefer-called-exactly-once-with": "error",
+                "vitest/require-local-test-context-for-concurrent-snapshots": "error",
+                "vitest/valid-describe-callback": "error",
+                "vitest/valid-expect": "error",
+                "vitest/valid-expect-in-promise": "error",
+                "vitest/valid-title": "error"
             }
         }
     ]

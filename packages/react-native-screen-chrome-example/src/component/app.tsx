@@ -6,7 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { enableFreeze } from 'react-native-screens';
 
 import { BottomFadeDemoScreen } from './bottom-fade-demo-screen';
-import { ChromeDemoHomeScreen } from './chrome-demo-home-screen';
+import { ChromeDemoHomeRoute } from './chrome-demo-home-route';
 import { CollapsibleDemoScreen } from './collapsible-demo-screen';
 import { EdgeFadeDemoScreen } from './edge-fade-demo-screen';
 import { FooterDemoScreen } from './footer-demo-screen';
@@ -23,16 +23,14 @@ enableFreeze(true);
 
 const Stack = createNativeStackNavigator<ChromeDemoStackParamList>();
 
-const Home = ({ navigation }: { readonly navigation: { navigate: (screen: string) => void } }) => (
-    <ChromeDemoHomeScreen navigate={screen => void navigation.navigate(screen)} />
-);
+const SCREEN_OPTIONS = { freezeOnBlur: true, headerShown: false };
 
 export const App = () => (
     <SafeAreaProvider>
         <KeyboardProvider>
             <NavigationContainer>
-                <Stack.Navigator screenOptions={{ freezeOnBlur: true, headerShown: false }}>
-                    <Stack.Screen component={Home} name="Home" />
+                <Stack.Navigator screenOptions={SCREEN_OPTIONS}>
+                    <Stack.Screen component={ChromeDemoHomeRoute} name="Home" />
                     <Stack.Screen component={CollapsibleDemoScreen} name="Collapsible" />
                     <Stack.Screen component={StaticHeaderDemoScreen} name="StaticHeader" />
                     <Stack.Screen component={FooterDemoScreen} name="Footer" />

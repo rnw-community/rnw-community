@@ -1,24 +1,25 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { EMPTY, Observable, lastValueFrom, of, tap } from 'rxjs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LockBusyError } from '@rnw-community/lock-decorator';
+import { getErrorMessage } from '@rnw-community/shared';
 
 import { createObservableLockDecorators } from './create-observable-lock-decorators';
 
 import type { LockHandle } from '../interface/lock-handle.interface';
 import type { LockServiceInterface } from '../interface/lock-service.interface';
 
-const mockRelease = jest.fn<() => Promise<void>>().mockResolvedValue();
-const mockAcquire = jest
+const mockRelease = vi.fn<() => Promise<void>>().mockResolvedValue();
+const mockAcquire = vi
     .fn<(resources: string[], duration: number) => Promise<LockHandle>>()
     .mockResolvedValue({ release: mockRelease });
-const mockTryAcquire = jest
+const mockTryAcquire = vi
     .fn<(resources: string[], duration: number) => Promise<LockHandle | undefined>>()
     .mockResolvedValue({ release: mockRelease });
 
 let injectedSymbol: symbol;
 
-jest.mock('@nestjs/common', () => ({
+vi.mock('@nestjs/common', () => ({
     Inject: () => (_target: object, key: symbol) => {
         injectedSymbol = key;
     },
@@ -26,8 +27,8 @@ jest.mock('@nestjs/common', () => ({
 
 const SCALAR_CATCH_RESULT = 777;
 
-const mockErrorFn = jest.fn();
-const mockResultFn = jest.fn();
+const mockErrorFn = vi.fn<(err: unknown) => Observable<number>>();
+const mockResultFn = vi.fn<() => void>();
 
 abstract class MockLockService implements LockServiceInterface {
     abstract acquire(resources: string[], duration: number): Promise<LockHandle>;
@@ -81,7 +82,11 @@ class TestClass {
 
     @SequentialLock$(['test'])
     testReleaseAfterResultFn$(): Observable<number> {
-        return of(this.field).pipe(tap(() => mockResultFn()));
+        return of(this.field).pipe(
+            tap(() => {
+                mockResultFn();
+            })
+        );
     }
 
     @SequentialLock$(['test'], undefined, 5000)
@@ -135,7 +140,11 @@ class TestClass {
 
     @ExclusiveLock$(['test'])
     testExclusiveReleaseAfterResultFn$(): Observable<number> {
-        return of(this.field).pipe(tap(() => mockResultFn()));
+        return of(this.field).pipe(
+            tap(() => {
+                mockResultFn();
+            })
+        );
     }
 
     @ExclusiveLock$(['test'], undefined, 5000)
@@ -150,12 +159,12 @@ describe('createObservableLockDecorators', () => {
     let instance: TestClass;
 
     beforeEach(() => {
-        jest.resetAllMocks();
+        vi.resetAllMocks();
         mockRelease.mockResolvedValue();
         mockAcquire.mockResolvedValue({ release: mockRelease });
         mockTryAcquire.mockResolvedValue({ release: mockRelease });
         instance = new TestClass();
-        (instance as unknown as Record<symbol, unknown>)[injectedSymbol] = getMockLockService();
+        Reflect.set(instance, injectedSymbol, getMockLockService());
     });
 
     describe('SequentialLock$', () => {
@@ -182,6 +191,7 @@ describe('createObservableLockDecorators', () => {
 
             mockRelease.mockRejectedValueOnce(new Error('release-failed-after-non-observable'));
 
+            // oxlint-disable-next-line slop/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- deliberately non-Observable return exercising the runtime guard
             await expect(lastValueFrom(instance.testSync() as unknown as Observable<unknown>)).rejects.toThrow(
                 'does not return an observable'
             );
@@ -346,9 +356,7 @@ describe('createObservableLockDecorators', () => {
             await expect(lastValueFrom(instance.testExclusiveLockFailedErrorFn$())).resolves.toBe(0);
             expect(mockTryAcquire).toHaveBeenCalledWith(['test'], 1000);
             expect(mockRelease).not.toHaveBeenCalled();
-            expect(mockErrorFn).toHaveBeenCalledWith(
-                expect.objectContaining({ message: expect.stringContaining('Lock not acquired') })
-            );
+            expect(getErrorMessage(mockErrorFn.mock.calls[0]?.[0])).toContain('Lock not acquired');
         });
 
         it('should handle throwing error in catchErrorFn$ when lock is already held', async () => {
@@ -454,7 +462,7 @@ describe('createObservableLockDecorators', () => {
             expect.hasAssertions();
 
             const preservedInjectedSymbolForSubsequentTests = injectedSymbol;
-            const catchSpy = jest.fn();
+            const catchSpy = vi.fn<(err: unknown) => void>();
 
             try {
                 const { SequentialLock$: SeqLockCatch$ } = createObservableLockDecorators(MockLockService, 1000);
@@ -474,7 +482,7 @@ describe('createObservableLockDecorators', () => {
                 }
 
                 const instanceLocal = new CatchSetupClass();
-                (instanceLocal as unknown as Record<symbol, unknown>)[injectedSymbol] = getMockLockService();
+                Reflect.set(instanceLocal, injectedSymbol, getMockLockService());
 
                 await expect(lastValueFrom(instanceLocal.test$())).rejects.toThrow('Lock key is not defined');
                 expect(catchSpy).not.toHaveBeenCalled();
@@ -515,7 +523,7 @@ describe('createObservableLockDecorators', () => {
             }
 
             const instanceLocal = new MethodThrowsClass();
-            (instanceLocal as unknown as Record<symbol, unknown>)[injectedSymbol] = getMockLockService();
+            Reflect.set(instanceLocal, injectedSymbol, getMockLockService());
 
             await expect(lastValueFrom(instanceLocal.test$())).rejects.toBe(innerBusy);
         });
@@ -539,7 +547,7 @@ describe('createObservableLockDecorators', () => {
             }
 
             const instanceLocal = new MethodThrowsWithCatchClass();
-            (instanceLocal as unknown as Record<symbol, unknown>)[injectedSymbol] = getMockLockService();
+            Reflect.set(instanceLocal, injectedSymbol, getMockLockService());
 
             await expect(lastValueFrom(instanceLocal.test$())).resolves.toBe(0);
             expect(seen).toStrictEqual([methodError]);
@@ -559,7 +567,7 @@ describe('createObservableLockDecorators', () => {
             }
 
             const instanceLocal = new MethodThrowsScalarCatchClass();
-            (instanceLocal as unknown as Record<symbol, unknown>)[injectedSymbol] = getMockLockService();
+            Reflect.set(instanceLocal, injectedSymbol, getMockLockService());
 
             await expect(lastValueFrom(instanceLocal.test$())).resolves.toBe(SCALAR_CATCH_RESULT);
         });

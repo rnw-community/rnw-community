@@ -27,5 +27,6 @@ export const loadPaymentsConfig = (projectRoot: string): PaymentsConfig => {
         throw new Error(`Invalid payments config in "${configPath}": expected an object export`);
     }
 
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion, slop/no-chained-type-assertions -- user-authored config file, its shape is validated by resolvePaymentsConfig
     return loadedConfig as unknown as PaymentsConfig;
 };

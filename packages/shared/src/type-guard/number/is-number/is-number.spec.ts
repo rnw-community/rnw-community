@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from 'vitest';
 
 import { isNumber } from './is-number';
 
@@ -6,7 +6,7 @@ describe('isNumber', () => {
     it('should return true if variable is a number', () => {
         expect.hasAssertions();
         expect(isNumber(1)).toBe(true);
-        expect(isNumber(NaN)).toBe(true);
+        expect(isNumber(Number.NaN)).toBe(true);
     });
 
     it('should return false if variable is not a number', () => {

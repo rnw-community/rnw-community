@@ -6,7 +6,7 @@ import type { Settings } from 'redlock';
  * @see https://github.com/rnw-community/rnw-community/blob/master/packages/nestjs-rxjs-lock/readme.md#nestjsrxjslockmoduleoptions
  */
 export interface NestJSRxJSLockModuleOptions extends Settings {
-    /** The lock expiration in milliseconds used when `lock$` receives no explicit `expireInMs`. */
+    /** The lock expiration in milliseconds used when `lock$` receives no explicit `expireInMs` */
     defaultExpireMs: number;
 }
 

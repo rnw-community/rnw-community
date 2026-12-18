@@ -1,9 +1,11 @@
-import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 import { Pressable, Text } from 'react-native';
+import { describe, expect, it, vi } from 'vitest';
 
 import { CollapsibleHeaderSlot } from './collapsible-header-slot';
+
+const WIDE_STYLE = { minWidth: 88, marginLeft: 8 };
 
 describe('CollapsibleHeaderSlot', () => {
     it('keeps the touch target at the platform minimum and above the title layers', () => {
@@ -41,7 +43,7 @@ describe('CollapsibleHeaderSlot', () => {
     it('merges consumer styles after the slot defaults', () => {
         expect.hasAssertions();
 
-        const { getByTestId } = render(<CollapsibleHeaderSlot style={{ minWidth: 88, marginLeft: 8 }} testID="wide-slot" />);
+        const { getByTestId } = render(<CollapsibleHeaderSlot style={WIDE_STYLE} testID="wide-slot" />);
 
         expect(getByTestId('wide-slot')).toHaveStyle({ minWidth: 88, minHeight: 44, marginLeft: 8 });
     });
@@ -62,7 +64,7 @@ describe('CollapsibleHeaderSlot', () => {
     it('still delivers presses to the control inside the slot', () => {
         expect.hasAssertions();
 
-        const onPress = jest.fn();
+        const onPress = vi.fn();
         const { getByText } = render(
             <CollapsibleHeaderSlot>
                 <Pressable accessibilityRole="button" onPress={onPress}>

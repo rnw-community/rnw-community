@@ -20,12 +20,14 @@ reviews:
           instructions: >-
               Enforce this repo's hard rules from AGENTS.md: exactly one exported entity per file; interfaces in
               .interface.ts and type aliases in .type.ts files; no code comments except
-              eslint-disable-next-line and istanbul ignore pragmas; always use @rnw-community/shared primitives
+              oxlint-disable-next-line / eslint-disable-next-line pragmas (each naming the rule of the linter that owns
+              it), istanbul ignore pragmas as a last resort, and the scoped public-API TSDoc; always use @rnw-community/shared primitives
               (isDefined, isError, isString, getErrorMessage, emptyFn, wait, Maybe, OnEventFn) instead of inline
               checks; never re-export types owned by another workspace package.
         - path: 'packages/**/src/**/*.spec.{ts,tsx}'
           instructions: >-
-              Every test must call expect.hasAssertions() and import from @jest/globals. Test-only fixtures must
+              Tests run on Vitest: import describe, it, expect and vi from vitest (globals are off), and every test
+              must assert something (expect.requireAssertions fails one that does not). Test-only fixtures must
               be inlined in the spec file, never in separate src files. Flag tests that execute code without
               asserting behavior (values, error identities, call arguments).
         - path: '.github/workflows/**'

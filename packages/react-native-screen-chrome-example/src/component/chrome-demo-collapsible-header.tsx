@@ -18,7 +18,7 @@ export const ChromeDemoCollapsibleHeader = ({ testIDPrefix }: { readonly testIDP
         </CollapsibleHeaderSlot>
         <CollapsibleHeaderTitleSlot>
             <View testID={`${testIDPrefix}-expanded-title`}>
-                <Text style={[styles.slotText, { fontSize: 28 }]}>Ledger</Text>
+                <Text style={styles.expandedTitleText}>Ledger</Text>
             </View>
             <Text style={styles.slotText} testID={`${testIDPrefix}-collapsed-title`}>
                 Ledger

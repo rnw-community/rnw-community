@@ -5,8 +5,10 @@
 
 ## Setup
 
-Requirements: Node.js 22+ (see [.nvmrc](.nvmrc)) and pnpm 12 (pinned through `packageManager` in
-[package.json](package.json); run `corepack enable` to use the pinned version).
+Requirements: Node.js 26.13+ for development (pinned in [.nvmrc](.nvmrc); the published packages still support
+Node 22+) and pnpm 12 (pinned through `packageManager` in [package.json](package.json)). Node 25 and later no longer
+ship corepack, so install pnpm directly, for example with `npm install --global pnpm@12`; pnpm then switches to the
+pinned `packageManager` version on its own.
 
 ```bash
 git clone https://github.com/rnw-community/rnw-community.git
@@ -14,6 +16,9 @@ cd rnw-community
 pnpm install
 pnpm build
 ```
+
+`pnpm install` also activates the Husky git hooks through the root `prepare` script: the pre-commit hook runs
+lint-staged and `pnpm ts`, and the commit-msg hook runs commitlint. Set `HUSKY=0` to skip installing them.
 
 ## Commands
 
@@ -25,16 +30,17 @@ pnpm ts             # tsrs type check
 pnpm lint           # type-aware oxlint on tsrs + the typed ESLint rules (pnpm lint:fix to auto-fix)
 pnpm format         # oxfmt (pnpm format:check is the CI gate)
 pnpm test:tooling   # native compiler/linter regression checks
-pnpm test           # Jest (pnpm test:coverage for the 99.9% coverage gate)
+pnpm test           # Vitest (pnpm test:coverage for the 99.9% coverage gate)
 pnpm ts:nodenext    # type check under nodenext resolution
 pnpm publint        # publint + @arethetypeswrong/cli on built packages
 pnpm smoke:esm      # pack and import every publishable package under ESM and CommonJS
 pnpm assert:docs    # check relative links and anchors in the root docs and llms.txt
 pnpm deadcode       # knip
+pnpm deps:check     # lockfile dedupe check + dev and runtime dependency version consistency
 pnpm cpd            # copy-paste detection
 ```
 
-Build, type check and test scripts also exist per package: `cd packages/<name> && pnpm test --watch`. Lint and
+Build, type check and test scripts also exist per package: `cd packages/<name> && pnpm exec vitest` (watch mode). Lint and
 formatting run from the root only. Build once after installing so workspace types resolve.
 
 Type checks, builds and declaration emit call the pinned `tsrs` binary directly. React Native libraries retain bob for
@@ -56,7 +62,8 @@ measurements and compiler upgrade checks.
 ## Before opening a pull request
 
 1. `pnpm ts && pnpm lint && pnpm test` pass, and coverage stays at the 99.9% threshold.
-2. Packaging changes also pass `pnpm build`, `pnpm publint`, `pnpm ts:nodenext`, and `pnpm smoke:esm`.
+2. Packaging changes also pass `pnpm build`, `pnpm publint`, `pnpm ts:nodenext`, and `pnpm smoke:esm`; dependency
+   changes also pass `pnpm deps:check`.
 3. New or changed public exports are documented in the package `readme.md`.
 4. Commits and the PR title follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
    `type(scope): description`, where the scope is a package directory name (or `deps` / `deps-dev`) and the header is

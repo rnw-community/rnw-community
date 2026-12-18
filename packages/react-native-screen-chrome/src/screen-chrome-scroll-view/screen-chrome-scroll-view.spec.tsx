@@ -1,33 +1,39 @@
-import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { ScrollView, StyleSheet, Text } from 'react-native';
+import { describe, expect, it, vi } from 'vitest';
 
 import { SCREEN_CHROME_DEFAULT_CONFIG } from '../constant/screen-chrome-default-config.constant';
 
 import { ScreenChromeScrollView } from './screen-chrome-scroll-view';
 
 import type { ComponentProps, ComponentRef } from 'react';
-import type { ScrollView } from 'react-native';
+
+type TestInstance = ReturnType<ReturnType<typeof render>['getByTestId']>;
+
+const findAncestorOfType = (node: TestInstance | null, type: unknown): TestInstance | null =>
+    node === null || node.type === type ? node : findAncestorOfType(node.parent, type);
 
 type ScreenChromeScrollViewProps = ComponentProps<typeof ScreenChromeScrollView>;
+
+const forceProps = (props: object): ScreenChromeScrollViewProps => props;
 type PackageOwnedScrollProp<Prop extends string> = Prop extends keyof ScreenChromeScrollViewProps ? never : true;
 
 const ON_SCROLL_IS_PACKAGE_OWNED: PackageOwnedScrollProp<'onScroll'> = true;
 const SCROLL_EVENT_THROTTLE_IS_PACKAGE_OWNED: PackageOwnedScrollProp<'scrollEventThrottle'> = true;
 
-const mockScrollHandler = jest.fn();
-const mockScrollRef = jest.fn<(instance: ScrollView | null) => void>();
+const mockScrollHandler = vi.fn();
+const mockScrollRef = vi.fn<(instance: ScrollView | null) => void>();
 const mockConfig = SCREEN_CHROME_DEFAULT_CONFIG;
 
-jest.mock('../hooks/use-screen-chrome/use-screen-chrome.hook', () => ({
+vi.mock('../hooks/use-screen-chrome/use-screen-chrome.hook', () => ({
     useScreenChrome: () => ({ config: mockConfig }),
 }));
-jest.mock('@rnw-community/react-native-collapsible-header', () => ({
+vi.mock('@rnw-community/react-native-collapsible-header', () => ({
     useCollapsibleHeaderScroll: () => ({ onScroll: mockScrollHandler, scrollRef: mockScrollRef }),
 }));
 
-jest.mock('react-native-safe-area-context', () => ({
+vi.mock('react-native-safe-area-context', () => ({
     useSafeAreaInsets: () => ({
         top: 10,
         right: 20,
@@ -39,6 +45,7 @@ jest.mock('react-native-safe-area-context', () => ({
 const CONTENT_INSET_TOP = 5;
 const CONTENT_INSET_BOTTOM = 7;
 const CONSUMER_PADDING_TOP = 99;
+const CONSUMER_CONTENT_STYLE = { paddingTop: CONSUMER_PADDING_TOP };
 const CONSUMER_SCROLL_EVENT_THROTTLE = 1;
 const SCROLL_EVENT = { nativeEvent: { contentOffset: { y: 24, x: 0 } } };
 
@@ -80,17 +87,17 @@ describe('ScreenChromeScrollView', () => {
                 contentInsetTop={CONTENT_INSET_TOP}
                 contentInsetBottom={CONTENT_INSET_BOTTOM}
                 keyboardShouldPersistTaps="handled"
-                contentContainerStyle={{ paddingTop: CONSUMER_PADDING_TOP }}
+                contentContainerStyle={CONSUMER_CONTENT_STYLE}
             >
                 <Text>Row</Text>
             </ScreenChromeScrollView>
         );
-        const scrollView = screen.getByTestId('scroll');
-        const { contentContainerStyle } = scrollView.props;
+        const scrollViewProps = findAncestorOfType(screen.getByTestId('scroll'), ScrollView)?.props ?? {};
+        const { contentContainerStyle } = scrollViewProps;
 
-        expect(scrollView).toHaveProp('keyboardShouldPersistTaps', 'handled');
-        expect(scrollView).toHaveProp('onScroll', mockScrollHandler);
-        expect(scrollView).toHaveProp('scrollEventThrottle', SCREEN_CHROME_DEFAULT_CONFIG.scrollEventThrottle);
+        expect(scrollViewProps).toHaveProperty('keyboardShouldPersistTaps', 'handled');
+        expect(scrollViewProps).toHaveProperty('onScroll', mockScrollHandler);
+        expect(scrollViewProps).toHaveProperty('scrollEventThrottle', SCREEN_CHROME_DEFAULT_CONFIG.scrollEventThrottle);
         expect(StyleSheet.flatten(contentContainerStyle)).toMatchObject({
             paddingTop: CONSUMER_PADDING_TOP,
             paddingRight: 20,
@@ -102,8 +109,8 @@ describe('ScreenChromeScrollView', () => {
     it('keeps the provider scroll handler when a consumer forces its own onScroll', () => {
         expect.hasAssertions();
 
-        const consumerScrollHandler = jest.fn();
-        const forcedProps = { onScroll: consumerScrollHandler } as unknown as ScreenChromeScrollViewProps;
+        const consumerScrollHandler = vi.fn();
+        const forcedProps = forceProps({ onScroll: consumerScrollHandler });
         const screen = render(<ScreenChromeScrollView testID="scroll" {...forcedProps} />);
         const scrollView = screen.getByTestId('scroll');
 
@@ -117,9 +124,7 @@ describe('ScreenChromeScrollView', () => {
     it('keeps the configured scroll event throttle when a consumer forces its own', () => {
         expect.hasAssertions();
 
-        const forcedProps = {
-            scrollEventThrottle: CONSUMER_SCROLL_EVENT_THROTTLE,
-        } as unknown as ScreenChromeScrollViewProps;
+        const forcedProps = forceProps({ scrollEventThrottle: CONSUMER_SCROLL_EVENT_THROTTLE });
         const screen = render(<ScreenChromeScrollView testID="scroll" {...forcedProps} />);
 
         expect(SCROLL_EVENT_THROTTLE_IS_PACKAGE_OWNED).toBe(true);
@@ -140,7 +145,7 @@ describe('ScreenChromeScrollView additive insets and consumer ref', () => {
                 contentInsetMode="additive"
                 contentInsetTop={CONTENT_INSET_TOP}
                 contentInsetBottom={CONTENT_INSET_BOTTOM}
-                contentContainerStyle={{ paddingTop: CONSUMER_PADDING_TOP }}
+                contentContainerStyle={CONSUMER_CONTENT_STYLE}
             />
         );
         const { contentContainerStyle } = screen.getByTestId('additive-scroll').props;
@@ -158,7 +163,7 @@ describe('ScreenChromeScrollView additive insets and consumer ref', () => {
             <ScreenChromeScrollView
                 testID="replace-scroll"
                 contentInsetTop={CONTENT_INSET_TOP}
-                contentContainerStyle={{ paddingTop: CONSUMER_PADDING_TOP }}
+                contentContainerStyle={CONSUMER_CONTENT_STYLE}
             />
         );
         const { contentContainerStyle } = screen.getByTestId('replace-scroll').props;
@@ -199,7 +204,7 @@ describe('ScreenChromeScrollView additive insets and consumer ref', () => {
                 testID="indicator-scroll"
                 contentInsetTop={CONTENT_INSET_TOP}
                 contentInsetBottom={CONTENT_INSET_BOTTOM}
-                contentContainerStyle={{ paddingTop: CONSUMER_PADDING_TOP }}
+                contentContainerStyle={CONSUMER_CONTENT_STYLE}
             />
         );
         const scrollView = screen.getByTestId('indicator-scroll');

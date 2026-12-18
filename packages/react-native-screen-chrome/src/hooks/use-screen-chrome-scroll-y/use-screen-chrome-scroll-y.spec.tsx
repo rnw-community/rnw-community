@@ -1,7 +1,7 @@
-import { describe, expect, it } from '@jest/globals';
 import { renderHook } from '@testing-library/react-native';
 import React from 'react';
 import { makeMutable } from 'react-native-reanimated';
+import { describe, expect, it } from 'vitest';
 
 import { useCollapsibleHeaderScroll } from '@rnw-community/react-native-collapsible-header';
 

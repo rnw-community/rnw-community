@@ -1,19 +1,23 @@
-import { describe, expect, it, jest } from '@jest/globals';
 import { renderHook } from '@testing-library/react-native';
+import { describe, expect, it, vi } from 'vitest';
 
 import { useScrollFadeStyle } from './use-scroll-fade-style.hook';
 
-const mockScrollY = { get: jest.fn(() => 0) };
+const mockScrollY = { get: vi.fn(() => 0) };
 
-const invokeUpdater = <Result>(updater: () => Result): Result => updater();
-const toDerivedValue = <Result>(updater: () => Result): { get: () => Result } => ({ get: updater });
+const { invokeUpdater, toDerivedValue } = vi.hoisted(() => ({
+    invokeUpdater: <Result>(updater: () => Result): Result => updater(),
+    toDerivedValue: <Result>(updater: () => Result): { get: () => Result } => ({ get: updater }),
+}));
 
-jest.mock('react-native-reanimated', () => {
-    const actual = jest.requireActual<typeof import('react-native-reanimated')>('react-native-reanimated');
-
-    return { ...actual, useAnimatedStyle: jest.fn(invokeUpdater), useDerivedValue: jest.fn(toDerivedValue) };
-});
-jest.mock('../use-screen-chrome-scroll-y/use-screen-chrome-scroll-y.hook', () => ({
+vi.mock('react-native-reanimated', () =>
+    vi.importActual<typeof import('react-native-reanimated')>('react-native-reanimated').then(actual => ({
+        ...actual,
+        useAnimatedStyle: vi.fn(invokeUpdater),
+        useDerivedValue: vi.fn(toDerivedValue),
+    }))
+);
+vi.mock('../use-screen-chrome-scroll-y/use-screen-chrome-scroll-y.hook', () => ({
     useScreenChromeScrollY: () => mockScrollY,
 }));
 

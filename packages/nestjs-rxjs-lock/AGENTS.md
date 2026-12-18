@@ -56,4 +56,4 @@ ship as direct `dependencies`.
 ### Coverage
 
 Default monorepo threshold: **99.9%** on all metrics (statements, branches, functions, lines) — no package-level
-`coverageThreshold` override in `jest.config.js`.
+`coverage.thresholds` override in `vitest.config.mts`.

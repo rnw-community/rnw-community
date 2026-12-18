@@ -1,5 +1,7 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { EMPTY, Observable, lastValueFrom, of, tap } from 'rxjs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { getErrorMessage } from '@rnw-community/shared';
 
 import { LockableService } from '../lockable.service';
 
@@ -7,21 +9,22 @@ import { LockObservable } from './lock-observable.decorator';
 
 import type { Redis } from 'ioredis';
 
-const getRedisService = (): Redis => jest.fn() as unknown as Redis;
-const mockRelease = jest.fn<() => Promise<boolean>>().mockResolvedValue(true);
-const mockAcquire = jest
+// oxlint-disable-next-line slop/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- the mocked redlock never touches the Redis client
+const getRedisService = (): Redis => vi.fn() as unknown as Redis;
+const mockRelease = vi.fn<() => Promise<boolean>>().mockResolvedValue(true);
+const mockAcquire = vi
     .fn<(args: string[], timeout: number) => Promise<{ release: () => Promise<boolean> }>>()
     .mockResolvedValue({ release: mockRelease });
 
-jest.mock('redlock', () =>
-    jest.fn().mockImplementation(() => ({
-        acquire: mockAcquire,
-        release: mockRelease,
-    }))
-);
+vi.mock('redlock', () => ({
+    // oxlint-disable-next-line eslint/prefer-arrow-callback -- constructor mock invoked with new needs a function expression
+    default: vi.fn(function redlockMock() {
+        return { acquire: mockAcquire, release: mockRelease };
+    }),
+}));
 
-const mockErrorFn = jest.fn();
-const mockResultFn = jest.fn();
+const mockErrorFn = vi.fn<(err: unknown) => Observable<number>>();
+const mockResultFn = vi.fn<() => void>();
 
 class TestObservableClass extends LockableService {
     readonly field = 1;
@@ -72,7 +75,11 @@ class TestObservableClass extends LockableService {
 
     @LockObservable(['test'], 1000)
     testReleaseAfterResultFn$(): Observable<number> {
-        return of(this.field).pipe(tap(() => mockResultFn()));
+        return of(this.field).pipe(
+            tap(() => {
+                mockResultFn();
+            })
+        );
     }
 
     @LockObservable(['test'], 1000, undefined, 0)
@@ -108,7 +115,7 @@ class TestObservableClass extends LockableService {
 
 describe('LockObservableDecorator', () => {
     beforeEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
         mockRelease.mockResolvedValue(true);
         mockAcquire.mockResolvedValue({ release: mockRelease });
     });
@@ -250,6 +257,7 @@ describe('LockObservableDecorator', () => {
         const instance = new TestObservableClass();
         mockRelease.mockRejectedValueOnce(new Error('release-failed-on-sync-path'));
 
+        // oxlint-disable-next-line slop/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- deliberately non-Observable return exercising the runtime guard
         await expect(lastValueFrom(instance.testExclusiveSync() as unknown as Observable<unknown>)).rejects.toThrow(
             'Method TestObservableClass::testExclusiveSync does not return an observable'
         );
@@ -264,9 +272,7 @@ describe('LockObservableDecorator', () => {
         mockAcquire.mockRejectedValueOnce(new Error('redlock acquire failed'));
 
         await expect(lastValueFrom(instance.testExclusiveLockNotAcquiredErrorFn$())).resolves.toBe(0);
-        expect(mockErrorFn).toHaveBeenCalledWith(
-            expect.objectContaining({ message: expect.stringContaining('Lock not acquired') })
-        );
+        expect(getErrorMessage(mockErrorFn.mock.calls[0]?.[0])).toContain('Lock not acquired');
         expect(mockRelease).not.toHaveBeenCalled();
     });
 

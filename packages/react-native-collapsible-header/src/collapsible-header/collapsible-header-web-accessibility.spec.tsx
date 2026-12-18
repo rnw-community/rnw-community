@@ -1,13 +1,13 @@
-import { describe, expect, it, jest } from '@jest/globals';
 import { render, screen } from '@testing-library/react-native';
 import React from 'react';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
+import { describe, expect, it, vi } from 'vitest';
 
 import { CollapsibleHeader } from './collapsible-header';
 
-jest.mock('../util/get-collapsible-header-layer-accessibility-props/get-collapsible-header-layer-accessibility-props', () =>
-    jest.requireActual(
+vi.mock('../util/get-collapsible-header-layer-accessibility-props/get-collapsible-header-layer-accessibility-props', () =>
+    vi.importActual(
         '../util/get-collapsible-header-layer-accessibility-props/get-collapsible-header-layer-accessibility-props.web'
     )
 );
@@ -36,8 +36,15 @@ const Subject = ({ scrollOffset }: SubjectProps) => {
     );
 };
 
-const getLayerAriaHidden = (layer: string): unknown =>
-    screen.getByTestId(`header-${layer}`, { includeHiddenElements: true }).props['aria-hidden'];
+type TestInstance = ReturnType<typeof screen.getByTestId>;
+
+const findAncestorOfType = (node: TestInstance | null, type: unknown): TestInstance | null =>
+    node === null || node.type === type ? node : findAncestorOfType(node.parent, type);
+
+const getLayerViewProps = (layer: string): Record<string, unknown> =>
+    findAncestorOfType(screen.getByTestId(`header-${layer}`, { includeHiddenElements: true }), View)?.props ?? {};
+
+const getLayerAriaHidden = (layer: string): unknown => getLayerViewProps(layer)['aria-hidden'];
 
 describe('CollapsibleHeader web accessibility handoff', () => {
     it.each([
@@ -54,7 +61,7 @@ describe('CollapsibleHeader web accessibility handoff', () => {
     it('leaves the native-only accessibility props off web layers', () => {
         expect.hasAssertions();
         render(<Subject scrollOffset={0} />);
-        const collapsedLayerProps = screen.getByTestId('header-collapsed', { includeHiddenElements: true }).props;
+        const collapsedLayerProps = getLayerViewProps('collapsed');
 
         expect(collapsedLayerProps).not.toHaveProperty('accessibilityElementsHidden');
         expect(collapsedLayerProps).not.toHaveProperty('importantForAccessibility');

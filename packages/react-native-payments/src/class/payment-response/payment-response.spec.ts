@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { IosPKPaymentMethodType } from '../../@standard/ios/enum/ios-pk-payment-method-type.enum';
 import { PaymentComplete } from '../../enum/payment-complete.enum';
@@ -13,20 +13,22 @@ import { PaymentResponse } from './payment-response';
 import type { PaymentValidationErrors } from '../../@standard/w3c/payment-validation-errors';
 import type { PaymentResponseDetailsInterface } from '../../interface/payment-response-details.interface';
 
-jest.mock('../native-payments/native-payments', () => ({
+const { retryMock } = vi.hoisted(() => ({
+    retryMock: vi.fn<(requestId: string, errorFields: PaymentValidationErrors) => Promise<void>>(),
+}));
+
+vi.mock('../native-payments/native-payments', () => ({
     NativePayments: {
-        complete: jest.fn(),
-        retry: jest.fn(),
+        complete: vi.fn(),
+        retry: retryMock,
     },
 }));
 
-jest.mock('react-native', () => ({
+vi.mock('react-native', () => ({
     Platform: {
         OS: 'android',
     },
 }));
-
-const retryMock = jest.mocked(NativePayments.retry as NonNullable<typeof NativePayments.retry>);
 
 describe('PaymentResponse', () => {
     const mockDetails: PaymentResponseDetailsInterface = {
@@ -103,7 +105,7 @@ describe('PaymentResponse', () => {
     };
 
     beforeEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     describe('constructor', () => {
@@ -133,7 +135,7 @@ describe('PaymentResponse', () => {
 
             const paymentResponse = new PaymentResponse('testRequestId', 'testMethodName', mockDetails);
 
-            jest.mocked(NativePayments.complete).mockResolvedValueOnce(undefined);
+            vi.mocked(NativePayments.complete).mockResolvedValueOnce(undefined);
             await paymentResponse.complete(PaymentComplete.SUCCESS);
 
             expect(NativePayments.complete).toHaveBeenCalledWith(PaymentComplete.SUCCESS);
@@ -144,7 +146,7 @@ describe('PaymentResponse', () => {
 
             const paymentResponse = new PaymentResponse('testRequestId', 'testMethodName', mockDetails);
 
-            jest.mocked(NativePayments.complete).mockResolvedValueOnce(undefined);
+            vi.mocked(NativePayments.complete).mockResolvedValueOnce(undefined);
             await paymentResponse.complete(PaymentComplete.SUCCESS);
 
             await expect(paymentResponse.complete(PaymentComplete.SUCCESS)).rejects.toStrictEqual(
@@ -214,7 +216,7 @@ describe('PaymentResponse', () => {
 
             const paymentResponse = new PaymentResponse('testRequestId', 'testMethodName', mockDetails);
 
-            jest.mocked(NativePayments.complete).mockResolvedValueOnce(undefined);
+            vi.mocked(NativePayments.complete).mockResolvedValueOnce(undefined);
             await paymentResponse.complete(PaymentComplete.SUCCESS);
 
             await expect(paymentResponse.retry()).rejects.toStrictEqual(
@@ -310,6 +312,7 @@ describe('PaymentResponse', () => {
                 'express'
             );
 
+            // oxlint-disable-next-line unicorn/prefer-structured-clone -- the JSON round trip is the behaviour under test
             expect(JSON.parse(JSON.stringify(paymentResponse))).toStrictEqual(paymentResponse.toJSON());
         });
     });

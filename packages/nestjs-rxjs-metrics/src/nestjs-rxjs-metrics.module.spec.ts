@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { describe, expect, it, vi } from 'vitest';
 
 import { NestJSRxJSMetricsModule } from './nestjs-rxjs-metrics.module';
 import { createMetricsRecord } from './util/create-metrics-record.util';
@@ -18,9 +18,9 @@ const summaryLabels = {
     my_summary_metric: ['my_summary_label'] as const,
 };
 
-jest.mock('@willsoto/nestjs-prometheus', () => ({
-    getOrCreateMetric: () => ({ inc: jest.fn(), dec: jest.fn(), startTimer: jest.fn() }),
-    PrometheusModule: { register: jest.fn() },
+vi.mock('@willsoto/nestjs-prometheus', () => ({
+    getOrCreateMetric: () => ({ inc: vi.fn(), dec: vi.fn(), startTimer: vi.fn() }),
+    PrometheusModule: { register: vi.fn() },
 }));
 
 describe('NestJSRxJSMetricsModule', () => {

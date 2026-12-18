@@ -1,4 +1,6 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { getErrorMessage } from '@rnw-community/shared';
 
 import { LockableService } from '../lockable.service';
 
@@ -6,21 +8,22 @@ import { LockPromise } from './lock-promise.decorator';
 
 import type { Redis } from 'ioredis';
 
-const getRedisService = (): Redis => jest.fn() as unknown as Redis;
-const mockRelease = jest.fn<() => Promise<boolean>>().mockResolvedValue(true);
-const mockAcquire = jest
+// oxlint-disable-next-line slop/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- the mocked redlock never touches the Redis client
+const getRedisService = (): Redis => vi.fn() as unknown as Redis;
+const mockRelease = vi.fn<() => Promise<boolean>>().mockResolvedValue(true);
+const mockAcquire = vi
     .fn<(args: string[], timeout: number) => Promise<{ release: () => Promise<boolean> }>>()
     .mockResolvedValue({ release: mockRelease });
 
-jest.mock('redlock', () =>
-    jest.fn().mockImplementation(() => ({
-        acquire: mockAcquire,
-        release: mockRelease,
-    }))
-);
+vi.mock('redlock', () => ({
+    // oxlint-disable-next-line eslint/prefer-arrow-callback -- constructor mock invoked with new needs a function expression
+    default: vi.fn(function redlockMock() {
+        return { acquire: mockAcquire, release: mockRelease };
+    }),
+}));
 
-const mockErrorFn = jest.fn();
-const mockResultFn = jest.fn();
+const mockErrorFn = vi.fn<(err: unknown) => void>();
+const mockResultFn = vi.fn<() => void>();
 
 class TestClass extends LockableService {
     readonly field = 1;
@@ -31,12 +34,12 @@ class TestClass extends LockableService {
 
     @LockPromise(['test'], 1000)
     async testArray(): Promise<number> {
-        return Promise.resolve(this.field);
+        return this.field;
     }
 
     @LockPromise(id => ['test', String(id)], 1000)
     async testFunction(id: number): Promise<number[]> {
-        return Promise.resolve([this.field, id]);
+        return [this.field, id];
     }
 
     @LockPromise(['test'], 1000)
@@ -51,33 +54,33 @@ class TestClass extends LockableService {
 
     @LockPromise(['test'], 1000)
     async testLockFailed(): Promise<number> {
-        return Promise.resolve(this.field);
+        return this.field;
     }
 
-    @LockPromise(['test'], 1000, (err: unknown) => {
+    @LockPromise(['test'], 1000, async (err: unknown) => {
         mockErrorFn(err);
 
-        return Promise.resolve(0);
+        return 0;
     })
     async testLockFailedErrorFn(): Promise<number> {
-        return Promise.resolve(this.field);
+        return this.field;
     }
 
     @LockPromise(['test'], 1000)
-    testReleaseAfterResultFn(): Promise<number> {
+    async testReleaseAfterResultFn(): Promise<number> {
         mockResultFn();
 
-        return Promise.resolve(this.field);
+        return this.field;
     }
 
     @LockPromise(['test'], 1000, undefined, 0)
     async testExclusive(): Promise<number> {
-        return Promise.resolve(this.field);
+        return this.field;
     }
 
     @LockPromise(id => ['test', String(id)], 1000, undefined, 0)
     async testExclusiveFunction(id: number): Promise<number[]> {
-        return Promise.resolve([this.field, id]);
+        return [this.field, id];
     }
 
     @LockPromise(['test'], 1000, undefined, 0)
@@ -88,20 +91,20 @@ class TestClass extends LockableService {
     @LockPromise(
         ['test'],
         1000,
-        (err: unknown) => {
+        async (err: unknown) => {
             mockErrorFn(err);
 
-            return Promise.resolve(0);
+            return 0;
         },
         0
     )
     async testExclusiveLockNotAcquiredErrorFn(): Promise<number> {
-        return Promise.resolve(this.field);
+        return this.field;
     }
 }
 
 describe('LockPromiseDecorator', () => {
-    beforeEach(() => void jest.clearAllMocks());
+    beforeEach(() => void vi.clearAllMocks());
 
     it('should lock resource with key as array and duration', async () => {
         expect.assertions(3);
@@ -186,8 +189,7 @@ describe('LockPromiseDecorator', () => {
         const instance = new TestClass();
         const errorMsg = 'Acquire lock failed';
         mockAcquire.mockRejectedValueOnce(new Error(errorMsg));
-        // @ts-expect-error mock resolves with mismatched type
-        mockErrorFn.mockResolvedValue(0);
+        mockErrorFn.mockReturnValue();
 
         await expect(instance.testLockFailedErrorFn()).resolves.toBe(0);
         expect(mockAcquire).toHaveBeenCalledWith([`test`], 1000);
@@ -244,9 +246,7 @@ describe('LockPromiseDecorator', () => {
         mockAcquire.mockRejectedValueOnce(new Error('redlock acquire failed'));
 
         await expect(instance.testExclusiveLockNotAcquiredErrorFn()).resolves.toBe(0);
-        expect(mockErrorFn).toHaveBeenCalledWith(
-            expect.objectContaining({ message: expect.stringContaining('Lock not acquired') })
-        );
+        expect(getErrorMessage(mockErrorFn.mock.calls[0]?.[0])).toContain('Lock not acquired');
         expect(mockRelease).not.toHaveBeenCalled();
     });
 

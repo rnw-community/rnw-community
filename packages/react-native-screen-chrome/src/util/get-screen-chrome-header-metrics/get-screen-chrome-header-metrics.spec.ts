@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from 'vitest';
 
 import { getScreenChromeHeaderMetrics } from './get-screen-chrome-header-metrics.util';
 

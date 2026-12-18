@@ -1,17 +1,14 @@
-import { unlinkSync, writeFileSync } from 'fs';
-import { tmpdir } from 'os';
-import { join } from 'path';
+import { unlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
-import { describe, expect, it } from '@jest/globals';
 import { Module } from '@nestjs/common';
 import { ConfigService as NestConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import Joi from 'joi';
+import { describe, expect, it } from 'vitest';
 
 import { NestJSTypedConfigModule } from './nest-js-typed-config.module';
-
-import type { DynamicModule } from '@nestjs/common';
-import type { ObjectSchema } from 'joi';
 
 enum EnvEnum {
     TEST1 = 'TEST1',
@@ -55,7 +52,7 @@ describe('NestJSTypedConfigModule', () => {
     it('should create type config module with exported service', () => {
         expect.assertions(3);
 
-        const validationSchema = Joi.object({}) as unknown as ObjectSchema<EnvironmentVariablesInterface>;
+        const validationSchema = Joi.object<EnvironmentVariablesInterface>({});
 
         const [ConfigModule, ConfigService] = NestJSTypedConfigModule.create<
             EnvironmentVariablesEnum,
@@ -70,9 +67,9 @@ describe('NestJSTypedConfigModule', () => {
     it('should successfully be created if required environment variable is set', async () => {
         expect.assertions(1);
 
-        const validationSchema = Joi.object({
+        const validationSchema = Joi.object<EnvironmentVariablesInterface>({
             [EnvironmentVariablesEnum.ENVIRONMENT_VARIABLE]: Joi.string().required(),
-        }) as unknown as ObjectSchema<EnvironmentVariablesInterface>;
+        });
 
         process.env[EnvironmentVariablesEnum.ENVIRONMENT_VARIABLE] = 'value';
 
@@ -80,7 +77,7 @@ describe('NestJSTypedConfigModule', () => {
             validationSchema
         );
 
-        await expect((ConfigModule.imports ?? [])[0] as Promise<DynamicModule>).resolves.toBeDefined();
+        await expect(Promise.resolve((ConfigModule.imports ?? [])[0])).resolves.toBeDefined();
 
         // oxlint-disable-next-line @typescript-eslint/no-dynamic-delete
         delete process.env[EnvironmentVariablesEnum.ENVIRONMENT_VARIABLE];
@@ -89,15 +86,15 @@ describe('NestJSTypedConfigModule', () => {
     it('should throw an error if required environment variable is not set', async () => {
         expect.assertions(1);
 
-        const validationSchema = Joi.object({
+        const validationSchema = Joi.object<EnvironmentVariablesInterface>({
             [EnvironmentVariablesEnum.ENVIRONMENT_VARIABLE]: Joi.string().required(),
-        }) as unknown as ObjectSchema<EnvironmentVariablesInterface>;
+        });
 
         const [ConfigModule] = NestJSTypedConfigModule.create<EnvironmentVariablesEnum, EnvironmentVariablesInterface>(
             validationSchema
         );
 
-        await expect((ConfigModule.imports ?? [])[0] as Promise<DynamicModule>).rejects.toThrow(
+        await expect(Promise.resolve((ConfigModule.imports ?? [])[0])).rejects.toThrow(
             `Config validation error: "${EnvironmentVariablesEnum.ENVIRONMENT_VARIABLE}" is required`
         );
     });
@@ -112,7 +109,7 @@ describe('NestJSTypedConfigModule', () => {
             typedValidationSchema
         );
 
-        await expect((ConfigModule.imports ?? [])[0] as Promise<DynamicModule>).rejects.toThrow(
+        await expect(Promise.resolve((ConfigModule.imports ?? [])[0])).rejects.toThrow(
             `Config validation error: "${EnvironmentVariablesEnum.ENVIRONMENT_VARIABLE}" is required. "${EnvironmentVariablesEnum.ENVIRONMENT_VARIABLE_BOOL}" must be a boolean. "${EnvironmentVariablesEnum.ENVIRONMENT_VARIABLE_NUMBER}" must be a number`
         );
 

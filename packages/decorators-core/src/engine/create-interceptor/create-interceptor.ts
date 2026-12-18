@@ -33,6 +33,7 @@ export const createInterceptor = <TArgs extends readonly unknown[], TResult>(
 
         return {
             ...descriptor,
+            // oxlint-disable-next-line typescript/no-unsafe-type-assertion, slop/no-chained-type-assertions -- the intercepted wrapper cannot be related to the decorated method's generic function type
             value: interceptedMethod as unknown as typeof descriptor.value,
         };
     };

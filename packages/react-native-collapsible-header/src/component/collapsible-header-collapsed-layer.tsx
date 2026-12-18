@@ -40,8 +40,11 @@ export const CollapsibleHeaderCollapsedLayer = ({
         return layer;
     }
 
+    const clipStyle = [styles.clip, { height: collapsedHeight }];
+    const clipTestID = isDefined(testID) ? `${testID}-clip` : testID;
+
     return (
-        <View style={[styles.clip, { height: collapsedHeight }]} testID={isDefined(testID) ? `${testID}-clip` : testID}>
+        <View style={clipStyle} testID={clipTestID}>
             {layer}
         </View>
     );

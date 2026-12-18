@@ -6,29 +6,24 @@ import {
     ScreenChromeFrame,
     ScreenChromeHeader,
     ScreenChromeProvider,
-    useScreenChromeHeaderMetrics,
 } from '@rnw-community/react-native-screen-chrome';
 
 import { CHROME_DEMO_STYLES as styles } from '../constant/chrome-demo-style';
 
 import { AccessibleEdgeFade } from './accessible-edge-fade';
-import { ChromeDemoList } from './chrome-demo-list';
+import { ThemeDemoContent } from './theme-demo-content';
 
 import type { ScreenChromeColorScheme } from '@rnw-community/react-native-screen-chrome';
-
-const ThemeDemoContent = ({ colorScheme }: { readonly colorScheme: ScreenChromeColorScheme }) => {
-    const headerTotalHeight = useScreenChromeHeaderMetrics();
-
-    return <ChromeDemoList colorScheme={colorScheme} contentInsetTop={headerTotalHeight} testID="theme-demo-scroll" />;
-};
 
 export const ThemeDemoScreen = () => {
     const [colorScheme, setColorScheme] = useState<ScreenChromeColorScheme>('light');
     const isDark = colorScheme === 'dark';
+    const frameStyle = isDark ? styles.screenDark : styles.screenLight;
+    const toggleColorScheme = (): void => void setColorScheme(isDark ? 'light' : 'dark');
 
     return (
         <ScreenChromeProvider colorScheme={colorScheme}>
-            <ScreenChromeFrame style={isDark ? styles.screenDark : styles.screenLight}>
+            <ScreenChromeFrame style={frameStyle}>
                 <ThemeDemoContent colorScheme={colorScheme} />
                 <AccessibleEdgeFade position="top" testID="theme-demo-top-fade" />
                 <EdgeFade position="bottom" testID="theme-demo-bottom-fade" />
@@ -36,11 +31,7 @@ export const ThemeDemoScreen = () => {
                     <Text style={styles.slotText} testID="theme-demo-scheme">
                         {isDark ? 'Dark' : 'Light'}
                     </Text>
-                    <Pressable
-                        accessibilityRole="button"
-                        onPress={() => void setColorScheme(isDark ? 'light' : 'dark')}
-                        testID="theme-demo-toggle"
-                    >
+                    <Pressable accessibilityRole="button" onPress={toggleColorScheme} testID="theme-demo-toggle">
                         <Text style={styles.slotText}>Switch</Text>
                     </Pressable>
                 </ScreenChromeHeader>

@@ -1,7 +1,7 @@
-import { describe, expect, it } from '@jest/globals';
 import { renderHook } from '@testing-library/react-native';
 import React from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { describe, expect, it } from 'vitest';
 
 import { BottomChromeHeightContext } from '../../context/bottom-chrome-height.context';
 

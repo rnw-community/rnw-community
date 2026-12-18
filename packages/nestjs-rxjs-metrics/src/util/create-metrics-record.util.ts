@@ -11,15 +11,14 @@ export const createMetricsRecord = <M, T extends MetricConfig>(
     enumObj: T,
     labelNames?: LabelsConfig<T>
 ): Record<keyof T, M> =>
-    Object.keys(enumObj).reduce<Record<keyof T, M>>(
-        (acc, metric) => ({
-            ...acc,
-            [metric]: getOrCreateMetric(type, {
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Object.fromEntries yields a string-keyed record whose keys are exactly keyof T
+    Object.fromEntries(
+        Object.keys(enumObj).map(metric => [
+            metric,
+            getOrCreateMetric(type, {
                 name: metric,
                 help: enumObj[metric],
                 ...(isDefined(labelNames) && { labelNames: Object.keys(labelNames[metric]) }),
             }),
-        }),
-
-        {} as Record<keyof T, M>
-    );
+        ])
+    ) as Record<keyof T, M>;

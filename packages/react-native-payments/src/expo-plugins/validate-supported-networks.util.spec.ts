@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from 'vitest';
 
 import { SupportedNetworkEnum } from '../enum/supported-networks.enum';
 
@@ -31,7 +31,7 @@ describe('validateSupportedNetworks', () => {
     it('should throw naming every invalid network', () => {
         expect.assertions(1);
 
-        expect(() => validateSupportedNetworks(['visa', 'unknown-network', 'another-unknown'] as never)).toThrow(
+        expect(() => validateSupportedNetworks(['visa', 'unknown-network', 'another-unknown'])).toThrow(
             'Invalid "supportedNetworks" payments config value(s): "unknown-network", "another-unknown"'
         );
     });

@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { describe, expect, it, vi } from 'vitest';
 
 import { EnvironmentEnum } from '../enum/environment.enum';
 import { SupportedNetworkEnum } from '../enum/supported-networks.enum';
@@ -6,9 +6,9 @@ import { resolvePaymentsConfig } from '../util/resolve-payments-config/resolve-p
 
 import { withGooglePay } from './with-google-pay';
 
-jest.mock('@expo/config-plugins', () => ({
-    ...jest.requireActual<typeof import('@expo/config-plugins')>('@expo/config-plugins'),
-    withAndroidManifest: jest.fn((config: unknown, modifier: (config: unknown) => unknown) => modifier(config)),
+vi.mock('@expo/config-plugins', async () => ({
+    ...(await vi.importActual<typeof import('@expo/config-plugins')>('@expo/config-plugins')),
+    withAndroidManifest: vi.fn((config: unknown, modifier: (config: unknown) => unknown) => modifier(config)),
 }));
 
 const ENABLED_META_DATA_NAME = 'com.google.android.gms.wallet.api.enabled';
@@ -42,11 +42,11 @@ const runPlugin = (
     },
     metaData?: MetaDataItem[]
 ) => {
-    const result = withGooglePay(createConfig(metaData), resolvePaymentsConfig(props)) as unknown as {
-        modResults: { manifest: { application: [{ 'meta-data': MetaDataItem[] }] } };
-    };
+    const config = createConfig(metaData);
 
-    return result.modResults.manifest.application[0]['meta-data'];
+    withGooglePay(config, resolvePaymentsConfig(props));
+
+    return config.modResults.manifest.application[0]['meta-data'];
 };
 
 const findMetaDataValue = (metaData: MetaDataItem[], name: string) =>
@@ -121,8 +121,8 @@ describe('withGooglePay', () => {
             modResults: { manifest: { application: [] } },
         };
 
-        expect(() =>
-            withGooglePay(config as never, resolvePaymentsConfig({ merchantIdentifier: 'merchant.com.example' }))
-        ).toThrow('AndroidManifest.xml is missing the required MainApplication element');
+        expect(() => withGooglePay(config, resolvePaymentsConfig({ merchantIdentifier: 'merchant.com.example' }))).toThrow(
+            'AndroidManifest.xml is missing the required MainApplication element'
+        );
     });
 });

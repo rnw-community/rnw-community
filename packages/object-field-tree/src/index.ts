@@ -62,6 +62,7 @@ export function combine<D, T1 extends Enum, T2 extends Enum, T3 extends Enum, T4
 export function combine(dataFn: (...keys: any) => any, ...objects: any[]): any {
     const result = {};
 
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the implementation signature takes any[]; the overloads guarantee object collections
     const obj = objects.shift() as object;
     if (objects.length > 0) {
         for (const key of Object.keys(obj)) {

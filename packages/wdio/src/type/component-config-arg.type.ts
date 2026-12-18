@@ -8,10 +8,10 @@ import type { ElsSelectorFn } from './els-selector-fn.type';
  * @see https://github.com/rnw-community/rnw-community/blob/master/packages/wdio/readme.md#components
  */
 export interface ComponentConfigInterface {
-    /** Finds the first element matching a selector. */
+    /** Finds the first element matching a selector */
     elSelectorFn: ElSelectorFn;
-    /** Finds the element at an index among all elements matching a selector. */
+    /** Finds the element at an index among all elements matching a selector */
     elsIndexSelectorFn: ElsIndexSelectorFn;
-    /** Finds all elements matching a selector. */
+    /** Finds all elements matching a selector */
     elsSelectorFn: ElsSelectorFn;
 }

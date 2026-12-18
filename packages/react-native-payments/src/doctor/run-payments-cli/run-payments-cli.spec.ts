@@ -1,14 +1,14 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { runPaymentsDoctor } from '../run-payments-doctor/run-payments-doctor';
 
 import { runPaymentsCli } from './run-payments-cli';
 
-jest.mock('../run-payments-doctor/run-payments-doctor', () => ({ runPaymentsDoctor: jest.fn() }));
+vi.mock('../run-payments-doctor/run-payments-doctor', () => ({ runPaymentsDoctor: vi.fn() }));
 
-const runDoctor = jest.mocked(runPaymentsDoctor);
-const stdout = jest.spyOn(process.stdout, 'write');
-const stderr = jest.spyOn(process.stderr, 'write');
+const runDoctor = vi.mocked(runPaymentsDoctor);
+const stdout = vi.spyOn(process.stdout, 'write');
+const stderr = vi.spyOn(process.stderr, 'write');
 
 describe('runPaymentsCli', () => {
     beforeEach(() => {

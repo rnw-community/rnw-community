@@ -13,7 +13,7 @@ export interface ScreenChromeScrollPropsOptionsInterface<T = unknown> {
     readonly contentInsetBottom?: number;
     /** Whether the computed padding replaces or stacks on consumer padding. @defaultValue `'replace'` */
     readonly contentInsetMode?: ScrollContentInsetMode;
-    /** Consumer content container style composed with the computed padding. */
+    /** Consumer content container style composed with the computed padding */
     readonly contentContainerStyle?: StyleProp<ViewStyle>;
     /** Whether the top safe-area inset is added, `false` when an in-flow header above the scrollable already pads it. @defaultValue `true` */
     readonly includeTopSafeArea?: boolean;

@@ -1,13 +1,13 @@
-import { describe, expect, it, jest } from '@jest/globals';
 import { AppRegistry } from 'react-native';
+import { describe, expect, it, vi } from 'vitest';
 
 import { androidChangeEventsTaskKey } from '../../constant/android-change-events-task-key';
 
 import { registerAndroidChangeEventsTask } from './register-android-change-events-task.util';
 
-jest.mock('react-native', () => ({
+vi.mock('react-native', () => ({
     AppRegistry: {
-        registerHeadlessTask: jest.fn(),
+        registerHeadlessTask: vi.fn(),
     },
 }));
 
@@ -20,7 +20,7 @@ describe('registerAndroidChangeEventsTask', () => {
         registerAndroidChangeEventsTask();
         registerAndroidChangeEventsTask();
 
-        const registerHeadlessTaskMock = jest.mocked(AppRegistry.registerHeadlessTask);
+        const registerHeadlessTaskMock = vi.mocked(AppRegistry.registerHeadlessTask);
 
         expect(registerHeadlessTaskMock).toHaveBeenCalledTimes(1);
 

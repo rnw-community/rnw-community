@@ -28,6 +28,8 @@ const NUMERIC_SLIDERS: ReadonlyArray<{ readonly key: NumericKey; readonly maximu
     { key: 'maxBlurIntensity', maximum: 100 },
 ];
 
+const ALPHA_KINDS = ['solid', 'wash'] as const;
+
 interface Props {
     readonly config: PlaygroundConfigInterface;
     readonly scheme: ScreenChromeColorScheme;
@@ -41,9 +43,19 @@ export const PlaygroundSliders = ({ config, scheme, onChange }: Props) => {
             alphas: { ...config.alphas, [scheme]: { ...config.alphas[scheme], [kind]: value } },
         });
 
+    const numericSliders = NUMERIC_SLIDERS.map(({ key, maximum }) => ({
+        key,
+        maximum,
+        onChange: (value: number): void => void onChange({ ...config, [key]: value }),
+    }));
+    const alphaSliders = ALPHA_KINDS.map(kind => ({
+        kind,
+        onChange: (value: number): void => void setAlpha(kind, value),
+    }));
+
     return (
         <ScrollView style={styles.panel} testID="playground-sliders">
-            {NUMERIC_SLIDERS.map(({ key, maximum }) => (
+            {numericSliders.map(({ key, maximum, onChange: onSliderChange }) => (
                 <PlaygroundSlider
                     key={key}
                     label={key}
@@ -51,10 +63,10 @@ export const PlaygroundSliders = ({ config, scheme, onChange }: Props) => {
                     maximum={maximum}
                     step={1}
                     testID={`playground-slider-${key}`}
-                    onChange={value => void onChange({ ...config, [key]: value })}
+                    onChange={onSliderChange}
                 />
             ))}
-            {(['solid', 'wash'] as const).map(kind => (
+            {alphaSliders.map(({ kind, onChange: onSliderChange }) => (
                 <PlaygroundSlider
                     key={kind}
                     label={`${scheme} ${kind} alpha`}
@@ -62,7 +74,7 @@ export const PlaygroundSliders = ({ config, scheme, onChange }: Props) => {
                     maximum={1}
                     step={0.01}
                     testID={`playground-slider-${kind}-alpha`}
-                    onChange={value => void setAlpha(kind, value)}
+                    onChange={onSliderChange}
                 />
             ))}
         </ScrollView>

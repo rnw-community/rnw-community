@@ -1,11 +1,11 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { describe, expect, it, vi } from 'vitest';
 
 import { WebSelectorConfig } from '../../config';
 import { Platform } from '../get-platform/get-platform.util';
 
 import { setTestID } from './set-test-id';
 
-jest.mock('../get-platform/get-platform.util', () => ({ Platform: { OS: 'web' } }));
+vi.mock('../get-platform/get-platform.util', () => ({ Platform: { OS: 'web' } }));
 
 describe('setTestID', () => {
     it('should return object with testID prop from WebSelectorConfig for the web', () => {

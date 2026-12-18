@@ -11,7 +11,6 @@ overrides:
     '@expo/metro-runtime': 58.0.14
     '@types/react': 19.3.0
     axios: ^1.20.0
-    babel-jest: ^29.7.0
     basic-ftp@<6.2.1: ^6.2.1
     brace-expansion@<1.1.21: ^1.1.21
     brace-expansion@>=2.0.0 <2.1.7: ^2.1.7
@@ -68,5 +67,4 @@ allowBuilds:
     unrs-resolver: false
 
 patchedDependencies:
-    react-native-worklets: patches/react-native-worklets.patch
     redlock@5.0.0-beta2: patches/redlock@5.0.0-beta2.patch

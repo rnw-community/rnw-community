@@ -52,45 +52,41 @@ export const PlaygroundScreen = () => {
             height: config.bottomHeight - config.bottomChrome,
             backgroundColor: '#00FFFF',
         },
-    ];
+    ].map(segment => ({ key: JSON.stringify(segment), style: [styles.ruler, segment] }));
+    const screenChromeConfig = {
+        headerHeight: Math.max(MINIMUM_HEADER_HEIGHT, config.topChrome),
+        collapsedHeaderHeight: Math.max(1, config.topChrome),
+        topFadeHeight: config.topHeight,
+        headerBackdropHeight: config.topHeight,
+        bottomFadeHeight: config.bottomHeight,
+        intensity: config.intensity,
+        maxBlurIntensity: config.maxBlurIntensity,
+        colors: {
+            [scheme]: {
+                solid: toColor(scheme, config.alphas[scheme].solid),
+                wash: toColor(scheme, config.alphas[scheme].wash),
+            },
+        },
+    };
+    const backgroundStyle = [StyleSheet.absoluteFill, { backgroundColor: BACKGROUNDS[scheme] }];
+    const applyBudgiePreset = (): void => void setConfig(PLAYGROUND_BUDGIE_CONFIG);
 
     useEffect(() => {
         scrollRef.current?.scrollTo({ y: toggles.isScrolled ? PLAYGROUND_GEOMETRY.scrolledOffset : 0, animated: false });
     }, [toggles.isScrolled]);
 
     return (
-        <ScreenChromeProvider
-            colorScheme={scheme}
-            config={{
-                headerHeight: Math.max(MINIMUM_HEADER_HEIGHT, config.topChrome),
-                collapsedHeaderHeight: Math.max(1, config.topChrome),
-                topFadeHeight: config.topHeight,
-                headerBackdropHeight: config.topHeight,
-                bottomFadeHeight: config.bottomHeight,
-                intensity: config.intensity,
-                maxBlurIntensity: config.maxBlurIntensity,
-                colors: {
-                    [scheme]: {
-                        solid: toColor(scheme, config.alphas[scheme].solid),
-                        wash: toColor(scheme, config.alphas[scheme].wash),
-                    },
-                },
-            }}
-        >
+        <ScreenChromeProvider colorScheme={scheme} config={screenChromeConfig}>
             <StatusBar hidden />
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: BACKGROUNDS[scheme] }]}>
+            <View style={backgroundStyle}>
                 <PlaygroundContent scrollRef={scrollRef} stripeColor={STRIPES[scheme]} />
             </View>
             <PlaygroundBands config={config} toggles={toggles} />
             {rulerSegments.map(segment => (
-                <View key={JSON.stringify(segment)} style={[styles.ruler, segment]} />
+                <View key={segment.key} style={segment.style} />
             ))}
             <View style={styles.controls} pointerEvents="box-none">
-                <PlaygroundToggleButtons
-                    toggles={toggles}
-                    onChange={setToggles}
-                    onPreset={() => void setConfig(PLAYGROUND_BUDGIE_CONFIG)}
-                />
+                <PlaygroundToggleButtons toggles={toggles} onChange={setToggles} onPreset={applyBudgiePreset} />
                 {toggles.isPanelOpen ? <PlaygroundSliders config={config} scheme={scheme} onChange={setConfig} /> : null}
             </View>
         </ScreenChromeProvider>

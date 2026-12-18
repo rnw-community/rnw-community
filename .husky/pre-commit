@@ -1,5 +1,3 @@
-#!/bin/sh
-. "$(dirname "$0")/_/husky.sh"
-
 pnpm lint:plugin:build
 pnpm lint-staged
+pnpm ts

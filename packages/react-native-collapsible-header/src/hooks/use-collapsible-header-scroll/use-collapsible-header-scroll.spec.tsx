@@ -1,7 +1,7 @@
-import { describe, expect, it } from '@jest/globals';
 import { render } from '@testing-library/react-native';
 import React, { useEffect } from 'react';
 import { Text } from 'react-native';
+import { describe, expect, it } from 'vitest';
 
 import { isDefined } from '@rnw-community/shared';
 
@@ -24,13 +24,12 @@ describe('useCollapsibleHeaderScroll', () => {
     it('returns the provider scroll wiring', () => {
         expect.hasAssertions();
         const captured: { value: Maybe<CollapsibleHeaderScroll> } = { value: null };
+        const capture = (scroll: CollapsibleHeaderScroll): void => {
+            captured.value = scroll;
+        };
         render(
             <CollapsibleHeaderProvider>
-                <ScrollProbe
-                    onCapture={scroll => {
-                        captured.value = scroll;
-                    }}
-                />
+                <ScrollProbe onCapture={capture} />
             </CollapsibleHeaderProvider>
         );
 
@@ -42,14 +41,12 @@ describe('useCollapsibleHeaderScroll', () => {
     it('requires a provider ancestor', () => {
         expect.hasAssertions();
 
-        expect(() =>
-            render(
-                <ScrollProbe
-                    onCapture={() => {
-                        throw new Error('Scroll wiring must not resolve without a provider');
-                    }}
-                />
-            )
-        ).toThrow('useCollapsibleHeaderScroll requires a CollapsibleHeaderProvider ancestor');
+        const failOnCapture = (): void => {
+            throw new Error('Scroll wiring must not resolve without a provider');
+        };
+
+        expect(() => render(<ScrollProbe onCapture={failOnCapture} />)).toThrow(
+            'useCollapsibleHeaderScroll requires a CollapsibleHeaderProvider ancestor'
+        );
     });
 });

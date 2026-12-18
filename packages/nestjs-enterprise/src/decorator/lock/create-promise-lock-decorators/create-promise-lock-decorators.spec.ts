@@ -1,30 +1,31 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LockBusyError } from '@rnw-community/lock-decorator';
+import { getErrorMessage } from '@rnw-community/shared';
 
 import { createPromiseLockDecorators } from './create-promise-lock-decorators';
 
 import type { LockHandle } from '../interface/lock-handle.interface';
 import type { LockServiceInterface } from '../interface/lock-service.interface';
 
-const mockRelease = jest.fn<() => Promise<void>>().mockResolvedValue();
-const mockAcquire = jest
+const mockRelease = vi.fn<() => Promise<void>>().mockResolvedValue();
+const mockAcquire = vi
     .fn<(resources: string[], duration: number) => Promise<LockHandle>>()
     .mockResolvedValue({ release: mockRelease });
-const mockTryAcquire = jest
+const mockTryAcquire = vi
     .fn<(resources: string[], duration: number) => Promise<LockHandle | undefined>>()
     .mockResolvedValue({ release: mockRelease });
 
 const injectedSymbols: symbol[] = [];
 
-jest.mock('@nestjs/common', () => ({
+vi.mock('@nestjs/common', () => ({
     Inject: () => (_target: object, key: symbol) => {
         injectedSymbols.push(key);
     },
 }));
 
-const mockErrorFn = jest.fn();
-const mockResultFn = jest.fn();
+const mockErrorFn = vi.fn<(err: unknown) => void>();
+const mockResultFn = vi.fn<() => void>();
 
 abstract class MockLockService implements LockServiceInterface {
     abstract acquire(resources: string[], duration: number): Promise<LockHandle>;
@@ -38,12 +39,12 @@ class TestClass {
 
     @SequentialLock(['test'])
     async testArray(): Promise<number> {
-        return Promise.resolve(this.field);
+        return this.field;
     }
 
     @SequentialLock(id => ['test', String(id)])
     async testFunction(id: number): Promise<number[]> {
-        return Promise.resolve([this.field, id]);
+        return [this.field, id];
     }
 
     // @ts-expect-error sync return violates Promise contract
@@ -60,38 +61,38 @@ class TestClass {
 
     @SequentialLock(['test'])
     async testLockFailed(): Promise<number> {
-        return Promise.resolve(this.field);
+        return this.field;
     }
 
-    @SequentialLock(['test'], (err: unknown) => {
+    @SequentialLock(['test'], async (err: unknown) => {
         mockErrorFn(err);
 
-        return Promise.resolve(0);
+        return 0;
     })
     async testLockFailedErrorFn(): Promise<number> {
-        return Promise.resolve(this.field);
+        return this.field;
     }
 
     @SequentialLock(['test'])
-    testReleaseAfterResultFn(): Promise<number> {
+    async testReleaseAfterResultFn(): Promise<number> {
         mockResultFn();
 
-        return Promise.resolve(this.field);
+        return this.field;
     }
 
     @SequentialLock(['test'], undefined, 5000)
     async testOverrideDuration(): Promise<number> {
-        return Promise.resolve(this.field);
+        return this.field;
     }
 
     @ExclusiveLock(['test'])
     async testExclusiveArray(): Promise<number> {
-        return Promise.resolve(this.field);
+        return this.field;
     }
 
     @ExclusiveLock(id => ['test', String(id)])
     async testExclusiveFunction(id: number): Promise<number[]> {
-        return Promise.resolve([this.field, id]);
+        return [this.field, id];
     }
 
     // @ts-expect-error sync return violates Promise contract
@@ -108,28 +109,28 @@ class TestClass {
 
     @ExclusiveLock(['test'])
     async testExclusiveLockFailed(): Promise<number> {
-        return Promise.resolve(this.field);
+        return this.field;
     }
 
-    @ExclusiveLock(['test'], (err: unknown) => {
+    @ExclusiveLock(['test'], async (err: unknown) => {
         mockErrorFn(err);
 
-        return Promise.resolve(0);
+        return 0;
     })
     async testExclusiveLockFailedErrorFn(): Promise<number> {
-        return Promise.resolve(this.field);
+        return this.field;
     }
 
     @ExclusiveLock(['test'])
-    testExclusiveReleaseAfterResultFn(): Promise<number> {
+    async testExclusiveReleaseAfterResultFn(): Promise<number> {
         mockResultFn();
 
-        return Promise.resolve(this.field);
+        return this.field;
     }
 
     @ExclusiveLock(['test'], undefined, 5000)
     async testExclusiveOverrideDuration(): Promise<number> {
-        return Promise.resolve(this.field);
+        return this.field;
     }
 }
 
@@ -139,13 +140,13 @@ describe('createPromiseLockDecorators', () => {
     let instance: TestClass;
 
     beforeEach(() => {
-        jest.resetAllMocks();
+        vi.resetAllMocks();
         mockRelease.mockResolvedValue();
         mockAcquire.mockResolvedValue({ release: mockRelease });
         mockTryAcquire.mockResolvedValue({ release: mockRelease });
         instance = new TestClass();
         for (const sym of injectedSymbols) {
-            (instance as unknown as Record<symbol, unknown>)[sym] = getMockLockService();
+            Reflect.set(instance, sym, getMockLockService());
         }
     });
 
@@ -286,9 +287,7 @@ describe('createPromiseLockDecorators', () => {
             await expect(instance.testExclusiveLockFailedErrorFn()).resolves.toBe(0);
             expect(mockTryAcquire).toHaveBeenCalledWith(['test'], 1000);
             expect(mockRelease).not.toHaveBeenCalled();
-            expect(mockErrorFn).toHaveBeenCalledWith(
-                expect.objectContaining({ message: expect.stringContaining('Lock not acquired') })
-            );
+            expect(getErrorMessage(mockErrorFn.mock.calls[0]?.[0])).toContain('Lock not acquired');
         });
 
         it('should handle throwing error in catchErrorFn when lock is already held', async () => {
@@ -406,18 +405,18 @@ describe('createPromiseLockDecorators', () => {
             class MultiFactoryClass {
                 @SequentialLock(['first'])
                 async methodA(): Promise<string> {
-                    return Promise.resolve('a');
+                    return 'a';
                 }
 
                 @SequentialLock2(['second'])
                 async methodB(): Promise<string> {
-                    return Promise.resolve('b');
+                    return 'b';
                 }
             }
 
             const multi = new MultiFactoryClass();
             for (const sym of injectedSymbols) {
-                (multi as unknown as Record<symbol, unknown>)[sym] = getMockLockService();
+                Reflect.set(multi, sym, getMockLockService());
             }
 
             await expect(multi.methodA()).resolves.toBe('a');
@@ -442,13 +441,13 @@ describe('createPromiseLockDecorators', () => {
             class EmptyKeyClass {
                 @SeqLockEmpty(() => [])
                 async test(): Promise<number> {
-                    return Promise.resolve(1);
+                    return 1;
                 }
             }
 
             const emptyInstance = new EmptyKeyClass();
             for (const sym of injectedSymbols) {
-                (emptyInstance as unknown as Record<symbol, unknown>)[sym] = getMockLockService();
+                Reflect.set(emptyInstance, sym, getMockLockService());
             }
 
             await expect(emptyInstance.test()).rejects.toThrow('Lock key is not defined');
@@ -458,25 +457,25 @@ describe('createPromiseLockDecorators', () => {
             expect.hasAssertions();
 
             const { SequentialLock: SeqLockCatch } = createPromiseLockDecorators(MockLockService, 1000);
-            const catchSpy = jest.fn();
+            const catchSpy = vi.fn<(err: unknown) => void>();
 
             class CatchSetupClass {
                 @SeqLockCatch(
                     () => [],
-                    (err: unknown) => {
+                    async (err: unknown) => {
                         catchSpy(err);
 
-                        return Promise.resolve(0);
+                        return 0;
                     }
                 )
                 async test(): Promise<number> {
-                    return Promise.resolve(1);
+                    return 1;
                 }
             }
 
             const instanceLocal = new CatchSetupClass();
             for (const sym of injectedSymbols) {
-                (instanceLocal as unknown as Record<symbol, unknown>)[sym] = getMockLockService();
+                Reflect.set(instanceLocal, sym, getMockLockService());
             }
 
             await expect(instanceLocal.test()).rejects.toThrow('Lock key is not defined');
@@ -487,16 +486,16 @@ describe('createPromiseLockDecorators', () => {
             expect.hasAssertions();
 
             const { SequentialLock: SeqLockCatch } = createPromiseLockDecorators(MockLockService, 1000);
-            const catchSpy = jest.fn();
+            const catchSpy = vi.fn<(err: unknown) => void>();
 
             class NoDIClass {
-                @SeqLockCatch(['test'], (err: unknown) => {
+                @SeqLockCatch(['test'], async (err: unknown) => {
                     catchSpy(err);
 
-                    return Promise.resolve(0);
+                    return 0;
                 })
                 async test(): Promise<number> {
-                    return Promise.resolve(1);
+                    return 1;
                 }
             }
 
@@ -523,7 +522,7 @@ describe('createPromiseLockDecorators', () => {
 
             const instanceLocal = new MethodThrowsClass();
             for (const sym of injectedSymbols) {
-                (instanceLocal as unknown as Record<symbol, unknown>)[sym] = getMockLockService();
+                Reflect.set(instanceLocal, sym, getMockLockService());
             }
 
             await expect(instanceLocal.test()).rejects.toBe(innerBusy);
@@ -537,10 +536,10 @@ describe('createPromiseLockDecorators', () => {
             const methodError = new Error('method-side failure');
 
             class MethodThrowsWithCatchClass {
-                @ExclusiveLockLocal(['outer-resource'], (err: unknown) => {
+                @ExclusiveLockLocal(['outer-resource'], async (err: unknown) => {
                     seen.push(err);
 
-                    return Promise.resolve(0);
+                    return 0;
                 })
                 async test(): Promise<number> {
                     throw methodError;
@@ -549,7 +548,7 @@ describe('createPromiseLockDecorators', () => {
 
             const instanceLocal = new MethodThrowsWithCatchClass();
             for (const sym of injectedSymbols) {
-                (instanceLocal as unknown as Record<symbol, unknown>)[sym] = getMockLockService();
+                Reflect.set(instanceLocal, sym, getMockLockService());
             }
 
             await expect(instanceLocal.test()).resolves.toBe(0);

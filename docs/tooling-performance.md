@@ -8,8 +8,23 @@ profiling. The TypeScript 6 JavaScript API shim remains available to ESLint, kni
 Lint follows the consumer apps: one root `oxlint --type-aware` pass runs native oxlint rules first and the ESLint
 rules oxlint has no matching native rule for as JS plugins, and a narrow ESLint run keeps only the typed rules oxlint
 cannot host.
-Sections after [Toolchain parity with the consumer apps](#toolchain-parity-with-the-consumer-apps) record earlier
+Sections after [Node 26, the consumer apps' lint plugins and Vitest](#node-26-the-consumer-apps-lint-plugins-and-vitest) record earlier
 migrations; their commands and configuration names are historical.
+
+## Node 26, the consumer apps' lint plugins and Vitest
+
+Measured on 2026-12-18 on the same machine under the same load, Node 26.13.0. Development moved to Node 26.13 (Node 22
+stays as the CI compatibility leg), the lint configuration gained the consumer apps' plugins and rules, and every
+package moved from Jest 29 with Babel to Vitest 5.1 (`vitest-native` for the React Native packages).
+
+| Wall time                                    | Before (Jest, previous rules) | After (Vitest, apps' rules) |
+| -------------------------------------------- | ----------------------------- | --------------------------- |
+| `pnpm test --force --concurrency=4`          | 193.1 s                       | 19.8 s                      |
+| `pnpm test:coverage --force --concurrency=4` | not measured                  | 19.9 s                      |
+| `pnpm lint` (dependencies already built)     | 25.5 s                        | 16.8 s                      |
+
+Vitest transforms TypeScript with Oxc, so the Babel transform of every spec and of the ESM-only `@nestjs/*` modules is
+gone; the React Native packages still run their own Babel config so specs exercise the React Compiler output.
 
 ## Toolchain parity with the consumer apps
 
@@ -229,20 +244,18 @@ The newly documented [allowMixedPromiseArrays option](https://typescript-eslint.
 is rejected by both installed configuration schemas, so it is intentionally not configured. A negative fixture
 locks in the mixed-promise check that works today.
 
-Nine available policies remain deliberate opt-outs. Shadow runs cover sources and specs; finding counts are not
-claims that every occurrence is a bug:
+Six available policies remain deliberate opt-outs. `no-unsafe-type-assertion` and `strict-void-return` are now
+enforced as errors and `no-deprecated` as a warning, after the consumer-app lint adoption fixed their findings at the
+root. Shadow runs cover sources and specs; finding counts are not claims that every occurrence is a bug:
 
-| Policy                              | Shadow findings | Reason                                                                                 |
-| ----------------------------------- | --------------: | -------------------------------------------------------------------------------------- |
-| `no-unsafe-type-assertion`          |             249 | Generic/decorator boundaries and test narrowing need a separate guard/decoder adoption |
-| `prefer-readonly-parameter-types`   |             691 | Would change mutable contracts and test fixtures across the libraries                  |
-| `no-meaningless-void-operator`      |              71 | Explicit void operations are an established cleanup/fire-and-forget convention         |
-| `promise-function-async`            |              58 | Direct promise forwarding is intentional                                               |
-| `require-await`                     |              42 | Uniform async contracts and promise-shaped test callbacks remain valid                 |
-| `no-deprecated`                     |              25 | Compatibility and current React test tooling need a separate migration                 |
-| `strict-void-return`                |              18 | Legitimate value-discarding callbacks; async misuse is already checked                 |
-| `non-nullable-type-assertion-style` |               6 | Prefers non-null assertions that the existing strict policy forbids                    |
-| `prefer-optional-chain`             |               1 | Nursery implementation; retained as a separate parity/style adoption                   |
+| Policy                              | Shadow findings | Reason                                                                         |
+| ----------------------------------- | --------------: | ------------------------------------------------------------------------------ |
+| `prefer-readonly-parameter-types`   |             691 | Would change mutable contracts and test fixtures across the libraries          |
+| `no-meaningless-void-operator`      |              71 | Explicit void operations are an established cleanup/fire-and-forget convention |
+| `promise-function-async`            |              58 | Direct promise forwarding is intentional                                       |
+| `require-await`                     |              42 | Uniform async contracts and promise-shaped test callbacks remain valid         |
+| `non-nullable-type-assertion-style` |               6 | Prefers non-null assertions that the existing strict policy forbids            |
+| `prefer-optional-chain`             |               1 | Nursery implementation; retained as a separate parity/style adoption           |
 
 The two remaining catalog counterparts use the existing core `consistent-return` and `dot-notation` policies.
 No rule is silently dropped to increase native counts.
@@ -311,11 +324,17 @@ pnpm ts:nodenext
 pnpm lint
 pnpm test:tooling
 pnpm format:check
+pnpm deps:check
 ```
 
 `pnpm lint` builds the workspace, then runs `pnpm lint:oxlint` (type-aware oxlint on tsrs with the JS plugins) and
 `pnpm lint:eslint` (the typed ESLint rules, one process per package) over `packages/*/src`. Lint has no per-package
 Turbo task. CI builds once and calls the two passes directly.
+
+`pnpm deps:check` runs `pnpm dedupe --check --prefer-offline`, then `check-dependency-version-consistency` twice: once
+over `devDependencies`, and once over `dependencies`, `optionalDependencies` and `resolutions` with only the
+`@rnw-community/*` ranges skipped. No dependency is exempt, so the published multi-major ranges are only compared with
+other runtime ranges.
 
 `pnpm test:tooling` builds the workspace, then checks invalid assignments, emit with decorator metadata, the
 `TSRS_BINARY` Turbo hash, the enforced rule inventory, an explicit policy for every type-aware oxlint rule, native

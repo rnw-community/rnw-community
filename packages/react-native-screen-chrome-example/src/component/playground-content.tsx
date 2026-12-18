@@ -19,36 +19,45 @@ const styles = StyleSheet.create({
     stripe: { width: 3, height: 14, marginRight: 3 },
 });
 
+const CARD_ROWS = ROWS.map(row => ({
+    row,
+    cards: [0, 1].map(column => ({
+        column,
+        style: [styles.card, { backgroundColor: CARD_COLORS[(row * 3 + column * 5) % CARD_COLORS.length] }],
+    })),
+}));
+
 interface Props {
     readonly scrollRef: ComponentProps<typeof ScrollView>['ref'];
     readonly stripeColor: string;
 }
 
-export const PlaygroundContent = ({ scrollRef, stripeColor }: Props) => (
-    <ScrollView
-        ref={scrollRef}
-        style={StyleSheet.absoluteFill}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-        testID="playground-scroll"
-    >
-        {ROWS.map(row => (
-            <View key={row} style={styles.row}>
-                {[0, 1].map(column => (
-                    <View
-                        key={column}
-                        style={[styles.card, { backgroundColor: CARD_COLORS[(row * 3 + column * 5) % CARD_COLORS.length] }]}
-                    >
-                        <Text style={styles.title}>{`Groceries ${String(row * 2 + column)}`}</Text>
-                        <Text style={styles.amount}>{`-${String(12 + row)}.${String(10 + column * 45)} EUR`}</Text>
-                        <View style={styles.stripes}>
-                            {STRIPES.map(stripe => (
-                                <View key={stripe} style={[styles.stripe, { backgroundColor: stripeColor }]} />
-                            ))}
+export const PlaygroundContent = ({ scrollRef, stripeColor }: Props) => {
+    const stripeStyle = [styles.stripe, { backgroundColor: stripeColor }];
+
+    return (
+        <ScrollView
+            ref={scrollRef}
+            style={StyleSheet.absoluteFill}
+            contentContainerStyle={styles.content}
+            showsVerticalScrollIndicator={false}
+            testID="playground-scroll"
+        >
+            {CARD_ROWS.map(({ row, cards }) => (
+                <View key={row} style={styles.row}>
+                    {cards.map(({ column, style }) => (
+                        <View key={column} style={style}>
+                            <Text style={styles.title}>{`Groceries ${String(row * 2 + column)}`}</Text>
+                            <Text style={styles.amount}>{`-${String(12 + row)}.${String(10 + column * 45)} EUR`}</Text>
+                            <View style={styles.stripes}>
+                                {STRIPES.map(stripe => (
+                                    <View key={stripe} style={stripeStyle} />
+                                ))}
+                            </View>
                         </View>
-                    </View>
-                ))}
-            </View>
-        ))}
-    </ScrollView>
-);
+                    ))}
+                </View>
+            ))}
+        </ScrollView>
+    );
+};

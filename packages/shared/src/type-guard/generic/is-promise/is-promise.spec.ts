@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from 'vitest';
 
 import { emptyFn } from '../../../util/empty-fn/empty-fn';
 
@@ -10,6 +10,7 @@ describe('isPromise', () => {
 
         expect(isPromise(Promise.resolve(true))).toBe(true);
         expect(isPromise(new Promise(emptyFn))).toBe(true);
+        // oxlint-disable-next-line unicorn/no-thenable -- a thenable object is the input under test
         expect(isPromise({ then: emptyFn })).toBe(true);
     });
 

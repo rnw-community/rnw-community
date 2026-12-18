@@ -25,17 +25,21 @@ export const ChromeDemoList = ({
     contentInsetBottom = DEMO_LIST_TRAILING_INSET,
     contentInsetTop = 0,
     testID,
-}: Props) => (
-    <ScreenChromeScrollView
-        contentContainerStyle={styles.listContent}
-        contentInsetBottom={contentInsetBottom}
-        contentInsetTop={contentInsetTop + DEMO_LIST_LEADING_GAP}
-        testID={testID}
-    >
-        <View>
-            {CHROME_DEMO_ITEMS.map(item => (
-                <ChromeDemoListItem colorScheme={colorScheme} item={item} key={item.id} />
-            ))}
-        </View>
-    </ScreenChromeScrollView>
-);
+}: Props) => {
+    const leadingInset = contentInsetTop + DEMO_LIST_LEADING_GAP;
+
+    return (
+        <ScreenChromeScrollView
+            contentContainerStyle={styles.listContent}
+            contentInsetBottom={contentInsetBottom}
+            contentInsetTop={leadingInset}
+            testID={testID}
+        >
+            <View>
+                {CHROME_DEMO_ITEMS.map(item => (
+                    <ChromeDemoListItem colorScheme={colorScheme} item={item} key={item.id} />
+                ))}
+            </View>
+        </ScreenChromeScrollView>
+    );
+};

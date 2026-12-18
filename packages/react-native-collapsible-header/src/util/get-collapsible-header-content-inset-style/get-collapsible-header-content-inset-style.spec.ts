@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from 'vitest';
 
 import { getCollapsibleHeaderContentInsetStyle } from './get-collapsible-header-content-inset-style';
 

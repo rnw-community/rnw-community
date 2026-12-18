@@ -1,8 +1,8 @@
-import { describe, expect, it } from '@jest/globals';
 import { render } from '@testing-library/react-native';
 import React from 'react';
 import { Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { describe, expect, it } from 'vitest';
 
 import { SCREEN_CHROME_DEFAULT_CONFIG } from '../constant/screen-chrome-default-config.constant';
 import { ScreenChromeProvider } from '../screen-chrome-provider/screen-chrome-provider';
@@ -17,6 +17,9 @@ const INSETS: Metrics = {
 };
 const EXTRA_TOP_INSET = 10;
 const TITLE = 'Static header title';
+const CONSUMER_PADDING_STYLE = { paddingTop: 99 };
+const CONSUMER_ROW_STYLE = { paddingHorizontal: 4 };
+const CONSUMER_ROW_HEIGHT_STYLE = { height: 80 };
 
 const renderHeader = (ui: React.ReactElement) =>
     render(
@@ -72,7 +75,7 @@ describe('ScreenChromeHeader', () => {
         expect.hasAssertions();
 
         const { getByTestId } = renderHeader(
-            <ScreenChromeHeader testID="static-header" style={{ paddingTop: 99 }}>
+            <ScreenChromeHeader testID="static-header" style={CONSUMER_PADDING_STYLE}>
                 <Text>{TITLE}</Text>
             </ScreenChromeHeader>
         );
@@ -84,7 +87,7 @@ describe('ScreenChromeHeader', () => {
         expect.hasAssertions();
 
         const { getByTestId } = renderHeader(
-            <ScreenChromeHeader testID="static-header" accessibilityRole="header" rowStyle={{ paddingHorizontal: 4 }}>
+            <ScreenChromeHeader testID="static-header" accessibilityRole="header" rowStyle={CONSUMER_ROW_STYLE}>
                 <Text>{TITLE}</Text>
             </ScreenChromeHeader>
         );
@@ -100,7 +103,7 @@ describe('ScreenChromeHeader', () => {
         expect.hasAssertions();
 
         const { getByTestId } = renderHeader(
-            <ScreenChromeHeader testID="static-header" rowStyle={{ height: 80 }}>
+            <ScreenChromeHeader testID="static-header" rowStyle={CONSUMER_ROW_HEIGHT_STYLE}>
                 <Text>{TITLE}</Text>
             </ScreenChromeHeader>
         );

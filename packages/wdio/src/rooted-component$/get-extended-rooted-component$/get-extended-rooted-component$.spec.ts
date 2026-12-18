@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { describe, expect, it, vi } from 'vitest';
 
 import { mockDefault$Config, mockElement } from '../../element.mock';
 import { DefaultRootRootedExtendedComponent$Mock } from '../mocks/default-root-rooted-extended-component$.mock';
@@ -14,7 +14,7 @@ describe('getExtendedRootedComponent$', () => {
         await expect(component.RootEl).resolves.toBe(mockElement);
         expect(mockDefault$Config.elSelectorFn).toHaveBeenNthCalledWith(1, RootedComponent$SelectorsMock.Root$);
 
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('falls back to the enum Root$ selector when the extended $ class passes no root argument', async () => {

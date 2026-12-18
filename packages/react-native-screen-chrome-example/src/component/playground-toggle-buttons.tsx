@@ -25,27 +25,28 @@ interface Props {
     readonly onPreset: () => void;
 }
 
-export const PlaygroundToggleButtons = ({ toggles, onChange, onPreset }: Props) => (
-    <View style={styles.row}>
-        <Pressable
-            style={styles.button}
-            testID="playground-toggle-scheme"
-            onPress={() => void onChange({ ...toggles, scheme: toggles.scheme === 'dark' ? 'light' : 'dark' })}
-        >
-            <Text style={styles.label}>{toggles.scheme}</Text>
-        </Pressable>
-        {BOOLEAN_TOGGLES.map(({ key, name, testID }) => (
-            <Pressable
-                key={key}
-                style={styles.button}
-                testID={testID}
-                onPress={() => void onChange({ ...toggles, [key]: !toggles[key] })}
-            >
-                <Text style={styles.label}>{`${name} ${toggles[key] ? 'on' : 'off'}`}</Text>
+export const PlaygroundToggleButtons = ({ toggles, onChange, onPreset }: Props) => {
+    const toggleScheme = (): void => void onChange({ ...toggles, scheme: toggles.scheme === 'dark' ? 'light' : 'dark' });
+    const booleanToggles = BOOLEAN_TOGGLES.map(({ key, name, testID }) => ({
+        key,
+        testID,
+        label: `${name} ${toggles[key] ? 'on' : 'off'}`,
+        onPress: (): void => void onChange({ ...toggles, [key]: !toggles[key] }),
+    }));
+
+    return (
+        <View style={styles.row}>
+            <Pressable style={styles.button} testID="playground-toggle-scheme" onPress={toggleScheme}>
+                <Text style={styles.label}>{toggles.scheme}</Text>
             </Pressable>
-        ))}
-        <Pressable style={styles.button} testID="playground-preset-budgie" onPress={onPreset}>
-            <Text style={styles.label}>Budgie</Text>
-        </Pressable>
-    </View>
-);
+            {booleanToggles.map(({ key, testID, label, onPress }) => (
+                <Pressable key={key} style={styles.button} testID={testID} onPress={onPress}>
+                    <Text style={styles.label}>{label}</Text>
+                </Pressable>
+            ))}
+            <Pressable style={styles.button} testID="playground-preset-budgie" onPress={onPreset}>
+                <Text style={styles.label}>Budgie</Text>
+            </Pressable>
+        </View>
+    );
+};

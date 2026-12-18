@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from 'vitest';
 
 import { mockDefault$Config, mockElement } from '../../element.mock';
 import { ExtendedComponent$Mock } from '../mocks/extended-component$.mock';

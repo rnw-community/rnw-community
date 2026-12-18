@@ -27,7 +27,7 @@ export const resolveLockKey = <TArgs extends readonly unknown[]>(
 
     const keyOrFn = arg.key;
     const resolvedKey = typeof keyOrFn === 'function' ? keyOrFn(args) : keyOrFn;
-    const { timeoutMs } = arg as { timeoutMs?: number };
+    const { timeoutMs, signal }: AcquireOptionsInterface & { readonly key: unknown } = arg;
 
     assertValidTimeoutMs(timeoutMs);
 
@@ -35,7 +35,7 @@ export const resolveLockKey = <TArgs extends readonly unknown[]>(
         key: assertNonEmptyKey(resolvedKey),
         options: {
             timeoutMs,
-            signal: (arg as { signal?: AbortSignal }).signal,
+            signal,
         },
     };
 };

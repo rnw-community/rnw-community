@@ -1,7 +1,12 @@
-import { describe, expect, it } from '@jest/globals';
 import { RuleTester } from '@typescript-eslint/rule-tester';
+import { afterAll, describe, expect, it } from 'vitest';
 
 import { noComplexJsxLogicRule } from './no-complex-jsx-logic.rule';
+
+RuleTester.afterAll = afterAll;
+Object.assign(RuleTester, { describe });
+RuleTester.it = it;
+RuleTester.itOnly = it.only;
 
 const ruleTester = new RuleTester({
     languageOptions: {

@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { describe, expect, it, vi } from 'vitest';
 
 import { mockDefault$Config, mockDefaultConfig, mockElement } from '../../element.mock';
 import { RootedComponentSelectorsMock } from '../../rooted-component/mocks/rooted-component-selectors.mock';
@@ -26,7 +26,7 @@ describe('getRootedComponent$', () => {
         await expect(component.Button$.els()).resolves.toStrictEqual([mockElement]);
         await expect(component.Button$.byIdx(1)).resolves.toStrictEqual(mockElement);
 
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should have access to extended component$ selector elements with recent root', async () => {
@@ -56,7 +56,7 @@ describe('getRootedComponent$', () => {
             expect.objectContaining({})
         );
 
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should use different selector configs for parent and child component', async () => {

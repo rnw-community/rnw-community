@@ -1,7 +1,8 @@
 {
     "extends": "../../tsconfig.json",
     "compilerOptions": {
-        "tsBuildInfoFile": "./node_modules/.cache/tsbuildinfo.json"
+        "tsBuildInfoFile": "./node_modules/.cache/tsbuildinfo.json",
+        "types": ["node", "vitest-native/rntl-matchers"]
     },
     "include": ["./src"],
     "exclude": ["node_modules", "dist"]

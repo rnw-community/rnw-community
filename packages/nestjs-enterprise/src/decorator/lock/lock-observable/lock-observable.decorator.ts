@@ -7,7 +7,7 @@ import type { MethodDecoratorType } from '@rnw-community/shared';
 import type { Observable } from 'rxjs';
 
 /**
- * Deprecated Redlock-based lock decorator for `Observable` methods of `LockableService` subclasses; use `createObservableLockDecorators` instead.
+ * Deprecated Redlock-based lock decorator for `Observable` methods of `LockableService` subclasses, superseded by `createObservableLockDecorators`.
  *
  * @see https://github.com/rnw-community/rnw-community/blob/master/packages/nestjs-enterprise/src/decorator/lock/lock-observable/lock-observable-decorator.md
  */
@@ -23,6 +23,7 @@ export const LockObservable =
         retryCount?: number
     ): MethodDecoratorType<K> =>
     (target, propertyKey, descriptor) => {
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion, slop/no-chained-type-assertions -- the lock wrapper cannot be related to the decorated method type K
         descriptor.value = executeLockObservable(
             getRedlockService,
             preLock,

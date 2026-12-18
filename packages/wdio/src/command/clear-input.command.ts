@@ -6,7 +6,8 @@ const attemptNativeClear = async (el: WebdriverIO.Element): Promise<void> => {
 const forceClearWithBackspaces = async (el: WebdriverIO.Element): Promise<void> => {
     const currentValue = await el.getValue();
 
-    await el.sendKeys(Array(currentValue.length).fill('\ue003') as string[]);
+    // oxlint-disable-next-line typescript/no-deprecated -- performActions key sequences are not a drop-in for the element-scoped sendKeys backspace clearing
+    await el.sendKeys(Array.from({ length: currentValue.length }, () => '\ue003'));
 };
 
 /**

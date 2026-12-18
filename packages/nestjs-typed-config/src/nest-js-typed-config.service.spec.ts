@@ -1,22 +1,25 @@
-import { unlinkSync, writeFileSync } from 'fs';
+import { unlinkSync, writeFileSync } from 'node:fs';
 
-import { describe, expect, it, jest } from '@jest/globals';
 import { ConfigService as NestConfigService } from '@nestjs/config';
+import { describe, expect, it, vi } from 'vitest';
 
 import { NestJSTypedConfigService } from './nest-js-typed-config.service';
 
-jest.mock('@nestjs/common', () => {
-    const actual = jest.requireActual<typeof import('@nestjs/common')>('@nestjs/common');
+vi.mock('@nestjs/common', async () => {
+    const actual = await vi.importActual<typeof import('@nestjs/common')>('@nestjs/common');
 
     return {
         ...actual,
         // oxlint-disable-next-line @typescript-eslint/no-misused-spread
-        Logger: { ...actual.Logger, debug: jest.fn() },
+        Logger: { ...actual.Logger, debug: vi.fn() },
     };
 });
-jest.mock('@nestjs/config', () => ({
-    ...jest.requireActual<typeof import('@nestjs/config')>('@nestjs/config'),
-    ConfigService: jest.fn().mockImplementation(() => ({ get: jest.fn() })),
+vi.mock('@nestjs/config', async () => ({
+    ...(await vi.importActual<typeof import('@nestjs/config')>('@nestjs/config')),
+    // oxlint-disable-next-line eslint/prefer-arrow-callback -- constructor mock invoked with new needs a function expression
+    ConfigService: vi.fn(function configServiceMock() {
+        return { get: vi.fn() };
+    }),
 }));
 
 enum EnvironmentVariablesEnum {
@@ -38,7 +41,7 @@ describe('NestJSTypedConfigService', () => {
         const nestConfigService = new NestConfigService<EnvironmentVariablesInterface>();
         const service = new ConfigService(nestConfigService);
 
-        const nestConfigGetSpy = jest.spyOn(nestConfigService, 'get');
+        const nestConfigGetSpy = vi.spyOn(nestConfigService, 'get');
 
         const expectedResult = 'value';
         nestConfigGetSpy.mockReturnValue(expectedResult);
@@ -53,7 +56,7 @@ describe('NestJSTypedConfigService', () => {
         const nestConfigService = new NestConfigService<EnvironmentVariablesInterface>();
         const service = new ConfigService(nestConfigService);
 
-        const nestConfigGetSpy = jest.spyOn(nestConfigService, 'get');
+        const nestConfigGetSpy = vi.spyOn(nestConfigService, 'get');
 
         const filePath = './test-file';
         const expectedResult = 'file value';
@@ -74,7 +77,7 @@ describe('NestJSTypedConfigService', () => {
         const nestConfigService = new NestConfigService<EnvironmentVariablesInterface>();
         const service = new ConfigService(nestConfigService);
 
-        const nestConfigGetSpy = jest.spyOn(nestConfigService, 'get');
+        const nestConfigGetSpy = vi.spyOn(nestConfigService, 'get');
 
         const filePath = './test-file';
         nestConfigGetSpy.mockReturnValue(filePath);
@@ -90,7 +93,7 @@ describe('NestJSTypedConfigService', () => {
         const nestConfigService = new NestConfigService<EnvironmentVariablesInterface>();
         const service = new ConfigService(nestConfigService);
 
-        const nestConfigGetSpy = jest.spyOn(nestConfigService, 'get');
+        const nestConfigGetSpy = vi.spyOn(nestConfigService, 'get');
 
         const expectedResult = 'file value';
         nestConfigGetSpy.mockImplementation(envVar =>
@@ -109,7 +112,7 @@ describe('NestJSTypedConfigService', () => {
         const nestConfigService = new NestConfigService<EnvironmentVariablesInterface>();
         const service = new ConfigService(nestConfigService);
 
-        const nestConfigGetSpy = jest.spyOn(nestConfigService, 'get');
+        const nestConfigGetSpy = vi.spyOn(nestConfigService, 'get');
 
         nestConfigGetSpy.mockReturnValue('cached');
         service.get(EnvironmentVariablesEnum.ENV_VARIABLE);

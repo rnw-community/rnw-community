@@ -1,28 +1,28 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 /* oxlint-disable */
 import type { ChainablePromiseArray, ChainablePromiseElement } from 'webdriverio';
 
 const mockWdioElement = {
     elementId: 'test-element-id',
-    click: jest.fn(() => Promise.resolve(void 0)),
-    getText: jest.fn(() => Promise.resolve('')),
-    isDisplayed: jest.fn(() => Promise.resolve(true)),
-    isExisting: jest.fn(() => Promise.resolve(true)),
-    waitForExist: jest.fn(() => Promise.resolve(void 0)),
-    waitForDisplayed: jest.fn(() => Promise.resolve(void 0)),
-    waitForEnabled: jest.fn(() => Promise.resolve(void 0)),
-    setValue: jest.fn(() => Promise.resolve(void 0)),
-    getLocation: jest.fn(() => Promise.resolve({ x: 0, y: 0 })),
-    getSize: jest.fn(() => Promise.resolve({ width: 0, height: 0 })),
+    click: vi.fn(() => Promise.resolve(void 0)),
+    getText: vi.fn(() => Promise.resolve('')),
+    isDisplayed: vi.fn(() => Promise.resolve(true)),
+    isExisting: vi.fn(() => Promise.resolve(true)),
+    waitForExist: vi.fn(() => Promise.resolve(void 0)),
+    waitForDisplayed: vi.fn(() => Promise.resolve(void 0)),
+    waitForEnabled: vi.fn(() => Promise.resolve(void 0)),
+    setValue: vi.fn(() => Promise.resolve(void 0)),
+    getLocation: vi.fn(() => Promise.resolve({ x: 0, y: 0 })),
+    getSize: vi.fn(() => Promise.resolve({ width: 0, height: 0 })),
 } as unknown as WebdriverIO.Element;
 
-jest.mock('@wdio/globals', () => ({
-    $: jest.fn().mockImplementation(() => Promise.resolve(mockWdioElement) as unknown as ChainablePromiseElement),
-    $$: jest.fn().mockImplementation(() => Promise.resolve([mockWdioElement]) as unknown as ChainablePromiseArray),
+vi.mock('@wdio/globals', () => ({
+    $: vi.fn().mockImplementation(() => Promise.resolve(mockWdioElement) as unknown as ChainablePromiseElement),
+    $$: vi.fn().mockImplementation(() => Promise.resolve([mockWdioElement]) as unknown as ChainablePromiseArray),
     browser: {
-        $: jest.fn(() => Promise.resolve(mockWdioElement) as unknown as ChainablePromiseElement),
-        $$: jest.fn(() => Promise.resolve([mockWdioElement]) as unknown as ChainablePromiseArray),
+        $: vi.fn(() => Promise.resolve(mockWdioElement) as unknown as ChainablePromiseElement),
+        $$: vi.fn(() => Promise.resolve([mockWdioElement]) as unknown as ChainablePromiseArray),
         capabilities: {
             browserName: 'test-browser-name',
         },

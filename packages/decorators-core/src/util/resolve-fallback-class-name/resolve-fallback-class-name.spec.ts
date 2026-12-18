@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from 'vitest';
 
 import { resolveFallbackClassName } from './resolve-fallback-class-name';
 
@@ -20,7 +20,7 @@ describe('resolveFallbackClassName', () => {
 
     it('returns "Object" when neither own name nor constructor name is available', () => {
         expect.hasAssertions();
-        const empty = Object.create(null) as object;
+        const empty = { __proto__: null };
         expect(resolveFallbackClassName(empty)).toBe('Object');
     });
 

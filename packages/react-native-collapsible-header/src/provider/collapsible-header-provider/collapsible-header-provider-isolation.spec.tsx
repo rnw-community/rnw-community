@@ -1,8 +1,8 @@
-import { describe, expect, it } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React, { useEffect } from 'react';
 import { Text } from 'react-native';
 import Animated from 'react-native-reanimated';
+import { describe, expect, it } from 'vitest';
 
 import { getDefined } from '@rnw-community/shared';
 

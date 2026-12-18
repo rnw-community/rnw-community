@@ -175,8 +175,8 @@ src/
 - The Reanimated peer floor is `4.1.0` and the `react-native` floor is `0.78`, the oldest React Native Reanimated 4.1
   supports per its compatibility table. The `Reanimated compatibility` leg in `.github/workflows/pr.yml` is a type and
   JS-API check, not a native-runtime proof: it swaps the Reanimated/Worklets JS packages while the workspace stays on
-  its own React Native version, then typechecks against 4.1.x and runs typecheck plus the full jest suites against
-  4.2.x (Reanimated 4.1's `getAnimatedStyle` Jest helper throws on `undefined` style-array entries, so the suites
+  its own React Native version, then typechecks against 4.1.x and runs typecheck plus the full Vitest suites against
+  4.2.x (Reanimated 4.1's `getAnimatedStyle` test helper throws on `undefined` style-array entries, so the suites
   cannot run there). `scrollTo` and `useScrollOffset` take an explicit `<Component>` type argument because 4.1 infers
   `never` from `CollapsibleHeaderScrollRef`'s extra call signature. Reanimated 3 lacks `useScrollOffset` and a named
   `createAnimatedComponent`; 4.0 types the `useScrollOffset` ref as a scroll view. Raise the floors and the leg
@@ -188,8 +188,8 @@ src/
   memoized output.
 - Public exports carry the repository-standard one-sentence TSDoc and canonical readme `@see` link; exported interface
   members carry one-line TSDoc with `@defaultValue` where a default applies.
-- Tests must retain at least 99.9% statements, branches, functions, and lines coverage, and the whole Jest suite runs
-  through `babel-plugin-react-compiler` with `panicThreshold: 'all_errors'` — a Rules-of-React violation anywhere in
+- Tests must retain at least 99.9% statements, branches, functions, and lines coverage, and the whole Vitest suite runs
+  through `babel-plugin-react-compiler` (`babel.config.js`, applied by `vitest-native`'s `projectBabel: 'always'`) with `panicThreshold: 'all_errors'` — a Rules-of-React violation anywhere in
   src (specs included) fails the suite.
 
 ## Publication pipeline (react-native-builder-bob)

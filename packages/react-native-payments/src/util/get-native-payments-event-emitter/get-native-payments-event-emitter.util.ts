@@ -11,18 +11,20 @@ import type { Maybe } from '@rnw-community/shared';
 type NativePaymentsEventEmitter = NativeEventEmitter<
     Readonly<Record<PaymentRequestEventType, readonly [PaymentRequestEventPayloadInterface]>>
 >;
-type NativeEventEmitterModule = ConstructorParameters<typeof NativeEventEmitter>[0];
+
+const hasEventMethods = (
+    nativeModule: typeof NativePayments
+): nativeModule is typeof NativePayments & Required<Pick<typeof NativePayments, 'addListener' | 'removeListeners'>> =>
+    isDefined(nativeModule.addListener) && isDefined(nativeModule.removeListeners);
 
 let nativePaymentsEventEmitter: Maybe<NativePaymentsEventEmitter> = null;
 
 export const getNativePaymentsEventEmitter = (): Maybe<NativePaymentsEventEmitter> => {
-    const { addListener, removeListeners } = NativePayments;
-
-    if (!isDefined(addListener) || !isDefined(removeListeners)) {
+    if (!hasEventMethods(NativePayments)) {
         return null;
     }
 
-    nativePaymentsEventEmitter ??= new NativeEventEmitter(NativePayments as unknown as NativeEventEmitterModule);
+    nativePaymentsEventEmitter ??= new NativeEventEmitter(NativePayments);
 
     return nativePaymentsEventEmitter;
 };

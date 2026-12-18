@@ -13,8 +13,10 @@ export const AccessibleEdgeFade = ({ testID, ...edgeFadeProps }: EdgeFadePropsIn
     const insets = useSafeAreaInsets();
     const bandMetrics = getEdgeFadeBandMetrics(edgeFadeProps.position, edgeFadeProps.height, config, insets);
 
+    const bandStyle = [styles.accessibleEdgeFade, bandMetrics];
+
     return (
-        <View accessible pointerEvents="none" style={[styles.accessibleEdgeFade, bandMetrics]} testID={testID}>
+        <View accessible pointerEvents="none" style={bandStyle} testID={testID}>
             <EdgeFade {...edgeFadeProps} />
         </View>
     );
