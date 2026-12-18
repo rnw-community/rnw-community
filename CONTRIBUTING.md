@@ -36,7 +36,7 @@ pnpm publint        # publint + @arethetypeswrong/cli on built packages
 pnpm smoke:esm      # pack and import every publishable package under ESM and CommonJS
 pnpm assert:docs    # check relative links and anchors in the root docs and llms.txt
 pnpm deadcode       # knip
-pnpm deps:check     # lockfile dedupe check + dependency version consistency
+pnpm deps:check     # lockfile dedupe check + dev and runtime dependency version consistency
 pnpm cpd            # copy-paste detection
 ```
 

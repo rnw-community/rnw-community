@@ -37,7 +37,7 @@ pnpm format             # oxfmt format all
 pnpm format:check       # oxfmt check (CI gate)
 pnpm cpd                # Copy-paste detection
 pnpm deadcode           # Find unused code (knip)
-pnpm deps:check         # Lockfile dedupe check, then dependency version consistency across the workspace
+pnpm deps:check         # Lockfile dedupe check, then devDependency and runtime dependency version consistency
 pnpm assert:pack        # Pack-content gate: llms.txt shipped, no specs/build junk, entry targets present (needs build)
 pnpm assert:docs        # Root llms.txt/README/AGENTS/CONTRIBUTING/RELEASE/SECURITY: relative links and #anchors resolve
 
@@ -55,11 +55,13 @@ pnpm ts                 # Type check this package only
 
 Lint and formatting run from the repository root only (`pnpm lint`, `pnpm lint:fix`, `pnpm format`).
 
-`pnpm deps:check` joins the consumer apps' two checks: suuudokuuu's `pnpm dedupe --check` (with `--offline`, so it
-reads only the store) and budgie's `check-dependency-version-consistency`, a pinned root devDependency. The consistency
-check skips `@rnw-community/*` ranges, which lerna manages, and only `@nestjs/common`, `@nestjs/core` and `ioredis`:
-`nestjs-rxjs-lock` ships them as runtime dependencies whose ranges deliberately span NestJS 11/12 and ioredis 5/6, while
-every other package develops against the newest major. The code-quality job runs it on the `.nvmrc` leg.
+`pnpm deps:check` joins the consumer apps' two checks: suuudokuuu's `pnpm dedupe --check` (with `--prefer-offline`, so
+a warm store needs no network and a fresh one still resolves) and budgie's `check-dependency-version-consistency`, a
+pinned root devDependency. The consistency check runs in two passes with no per-dependency exemptions:
+`deps:check:dev` compares every `devDependencies` range across the workspace, and `deps:check:runtime` compares the
+`dependencies`, `optionalDependencies` and `resolutions` ranges, skipping only the `@rnw-community/*` ranges that lerna
+manages. Splitting the passes keeps the published runtime ranges, which deliberately span NestJS 11/12 and ioredis 5/6,
+apart from the development ranges, which track the newest major. The code-quality job runs it on the `.nvmrc` leg.
 
 ## Architecture
 

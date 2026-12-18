@@ -324,11 +324,17 @@ pnpm ts:nodenext
 pnpm lint
 pnpm test:tooling
 pnpm format:check
+pnpm deps:check
 ```
 
 `pnpm lint` builds the workspace, then runs `pnpm lint:oxlint` (type-aware oxlint on tsrs with the JS plugins) and
 `pnpm lint:eslint` (the typed ESLint rules, one process per package) over `packages/*/src`. Lint has no per-package
 Turbo task. CI builds once and calls the two passes directly.
+
+`pnpm deps:check` runs `pnpm dedupe --check --prefer-offline`, then `check-dependency-version-consistency` twice: once
+over `devDependencies`, and once over `dependencies`, `optionalDependencies` and `resolutions` with only the
+`@rnw-community/*` ranges skipped. No dependency is exempt, so the published multi-major ranges are only compared with
+other runtime ranges.
 
 `pnpm test:tooling` builds the workspace, then checks invalid assignments, emit with decorator metadata, the
 `TSRS_BINARY` Turbo hash, the enforced rule inventory, an explicit policy for every type-aware oxlint rule, native
