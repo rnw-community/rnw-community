@@ -1,5 +1,6 @@
 // oxlint-disable-next-line n/no-unsupported-features/node-builtins -- test-only resolver hook; registerHooks exists from Node 22.15.0 and 23.5.0, above the >=22.0.0 engines floor the rule checks, and specs never ship
 import { createRequire, registerHooks } from 'node:module';
+import { join, sep } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -33,11 +34,12 @@ const turboModuleRegistryGet = (name: string): unknown => {
     return registeredTurboModule;
 };
 
+const codegenSpecFileSuffix = join(sep, 'src', 'NativePayments.ts');
 const nodeRequireCache = createRequire(`${process.cwd()}/`).cache;
 
 const evictCodegenSpecFromRequireCache = (): void => {
     for (const cachedFilename of Object.keys(nodeRequireCache)) {
-        if (cachedFilename.endsWith(codegenSpecPath)) {
+        if (cachedFilename.endsWith(codegenSpecFileSuffix)) {
             Reflect.deleteProperty(nodeRequireCache, cachedFilename);
         }
     }
@@ -98,6 +100,7 @@ describe('NativePayments', () => {
         codegenSpecHooks = registerCodegenSpecHooks();
         Reflect.set(globalThis, turboModuleRegistryGetKey, turboModuleRegistryGet);
         codegenSpecResolutions.length = 0;
+        registryLookups.length = 0;
         delete nativeModules.Payments;
         Reflect.deleteProperty(globalThis, turboModuleProxyKey);
     });
@@ -133,13 +136,12 @@ describe('NativePayments', () => {
     it('should never load the codegen spec or consult the TurboModule registry on the legacy architecture', async () => {
         expect.hasAssertions();
 
-        const registryLookupsBefore = [...registryLookups];
         nativeModules.Payments = { show: showMock };
 
         await loadNativePayments();
 
         expect(codegenSpecResolutions).toHaveLength(0);
-        expect(registryLookups).toStrictEqual(registryLookupsBefore);
+        expect(registryLookups).toHaveLength(0);
     });
 
     it('should leave the change event methods undefined when the native module is not linked', async () => {
