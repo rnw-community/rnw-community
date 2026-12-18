@@ -34,15 +34,11 @@ export const CollapsibleHeaderProvider = ({ children, syncNativeScrollOffset = f
         createCollapsibleHeaderScrollWorklets({ scrollY, scrollRef, snapConfig, snapSettleGeneration, snapAnimated })
     );
 
-    // Opt-in because resolving the ref to a host instance is what mirrors the native offset: refs that expose
-    // only an imperative handle (a supported attachment) never resolve to one and would throw in observe().
-    // With it off, a navigator restoring a scrolled screen without an accompanying scroll event leaves scrollY
-    // at its stale value until the next scroll; consumers whose ref always lands on a real scrollable enable it.
     useScrollOffset<Component>(syncNativeScrollOffset ? scrollRef : null, scrollY);
 
+    const contextValue = { onScroll, scrollRef, scrollY, snapConfig, snapOwnerCount };
+
     return (
-        <CollapsibleHeaderScrollContext.Provider value={{ onScroll, scrollRef, scrollY, snapConfig, snapOwnerCount }}>
-            {children}
-        </CollapsibleHeaderScrollContext.Provider>
+        <CollapsibleHeaderScrollContext.Provider value={contextValue}>{children}</CollapsibleHeaderScrollContext.Provider>
     );
 };

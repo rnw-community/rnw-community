@@ -23,6 +23,7 @@ import { getNativePaymentsEventEmitter } from '../../util/get-native-payments-ev
 import { isNativeUserCancellation } from '../../util/is-native-user-cancellation.util';
 import { registerAndroidChangeEventsTask } from '../../util/register-android-change-events-task/register-android-change-events-task.util';
 import { resolvePaymentDetailsModifier } from '../../util/resolve-payment-details-modifier.util';
+import { toPaymentRequestEventListener } from '../../util/to-payment-request-event-listener.util';
 import { validateAndroidCardNetworks } from '../../util/validate-android-card-networks.util';
 import { validateAndroidMerchantInitiatedTransaction } from '../../util/validate-android-merchant-initiated-transaction.util';
 import { validateAndroidTransactionInfo } from '../../util/validate-android-transaction-info.util';
@@ -57,12 +58,10 @@ import type { PaymentRequestEventListener } from '../../type/payment-request-eve
 import type { PaymentRequestEventType } from '../../type/payment-request-event.type';
 import type { PaymentRequestUpdateEvent } from '../payment-request-update-event/payment-request-update-event';
 import type { Maybe } from '@rnw-community/shared';
-import type { EmitterSubscription } from 'react-native';
-
-const uuid = uuidModule as unknown as { v4: () => string };
+import type { EventSubscription } from 'react-native';
 
 /**
- * The W3C Payment Request API entry point; construct one per checkout attempt and call `show()` to present it.
+ * The W3C Payment Request API entry point: construct one per checkout attempt and call `show()` to present it.
  *
  * @see https://developers.google.com/pay/api/android/support/troubleshooting
  * @see https://developers.google.com/pay/api/web/reference/error-objects
@@ -80,10 +79,8 @@ export class PaymentRequest {
     private readonly platformMethodData: AndroidPaymentMethodDataDataInterface | IosPaymentMethodDataDataInterface;
     private readonly eventRegistrations = new Map<PaymentRequestEventType, PaymentRequestEventRegistrationInterface>();
     private readonly pendingDispatchers = new Set<ChangeEventDispatcher>();
-    private readonly attributeHandlers = new Map<
-        PaymentRequestEventType,
-        PaymentMethodChangeEventListener | PaymentRequestEventListener
-    >();
+    private readonly attributeHandlers = new Map<PaymentRequestEventType, PaymentRequestEventListener>();
+
     private readonly attributeHandlerWrappers = new Map<PaymentRequestEventType, PaymentRequestEventListener>();
     private eventGeneration = 0;
     private isNativeEventsSynced = false;
@@ -95,7 +92,7 @@ export class PaymentRequest {
         public details: PaymentDetailsInit
     ) {
         if (!isNotEmptyString(details.id)) {
-            details.id = uuid.v4();
+            details.id = uuidModule.v4();
         }
         this.id = details.id;
 
@@ -106,10 +103,10 @@ export class PaymentRequest {
         this.nativePlatformMethodData =
             Platform.OS === 'android'
                 ? this.getAndroidPaymentMethodData(
-                      this.platformMethodData as AndroidPaymentMethodDataDataInterface,
+                      this.getAndroidPlatformMethodData(),
                       this.resolveEffectiveDetails(details).total
                   )
-                : this.getIosPaymentMethodData(this.platformMethodData as IosPaymentMethodDataDataInterface);
+                : this.getIosPaymentMethodData(this.getIosPlatformMethodData());
 
         this.serializedMethodData = JSON.stringify(this.nativePlatformMethodData);
     }
@@ -120,7 +117,7 @@ export class PaymentRequest {
      * @see https://www.w3.org/TR/payment-request/#dom-paymentrequest-onshippingaddresschange
      */
     get onshippingaddresschange(): Maybe<PaymentRequestEventListener> {
-        return this.getAttributeHandler('shippingaddresschange') as Maybe<PaymentRequestEventListener>;
+        return this.getAttributeHandler('shippingaddresschange');
     }
 
     /**
@@ -129,7 +126,7 @@ export class PaymentRequest {
      * @see https://www.w3.org/TR/payment-request/#dom-paymentrequest-onshippingoptionchange
      */
     get onshippingoptionchange(): Maybe<PaymentRequestEventListener> {
-        return this.getAttributeHandler('shippingoptionchange') as Maybe<PaymentRequestEventListener>;
+        return this.getAttributeHandler('shippingoptionchange');
     }
 
     /**
@@ -147,7 +144,7 @@ export class PaymentRequest {
      * @see https://developer.apple.com/documentation/passkit/pkpaymentrequest/3801275-couponcode?language=objc
      */
     get oncouponcodechange(): Maybe<PaymentRequestEventListener> {
-        return this.getAttributeHandler('couponcodechange') as Maybe<PaymentRequestEventListener>;
+        return this.getAttributeHandler('couponcodechange');
     }
 
     set onshippingaddresschange(listener: Maybe<PaymentRequestEventListener>) {
@@ -211,7 +208,7 @@ export class PaymentRequest {
             Platform.OS === 'android'
                 ? {
                       ...this.details,
-                      environment: (this.platformMethodData as AndroidPaymentMethodDataDataInterface).environment,
+                      environment: this.getAndroidPlatformMethodData().environment,
                       ...resolvedDetails,
                   }
                 : { ...this.details, ...resolvedDetails };
@@ -282,7 +279,7 @@ export class PaymentRequest {
             return;
         }
 
-        const listener = eventListener as PaymentRequestEventListener;
+        const listener = toPaymentRequestEventListener(eventListener);
         const registration = this.eventRegistrations.get(type);
 
         if (isDefined(registration)) {
@@ -323,7 +320,7 @@ export class PaymentRequest {
             return;
         }
 
-        this.forgetListener(registration, eventListener as PaymentRequestEventListener);
+        this.forgetListener(registration, toPaymentRequestEventListener(eventListener));
 
         if (isNotEmptyArray(registration.listeners)) {
             return;
@@ -332,13 +329,28 @@ export class PaymentRequest {
         this.dropRegistration(type, registration);
     }
 
+    private getAndroidPlatformMethodData(): AndroidPaymentMethodDataDataInterface {
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- findPlatformPaymentMethodData selects the entry by the Android method name
+        return this.platformMethodData as AndroidPaymentMethodDataDataInterface;
+    }
+
+    private getIosPlatformMethodData(): IosPaymentMethodDataDataInterface {
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- findPlatformPaymentMethodData selects the entry by the Apple Pay method name
+        return this.platformMethodData as IosPaymentMethodDataDataInterface;
+    }
+
+    private getAndroidNativeRequest(): AndroidPaymentDataRequest {
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the native request is built by getAndroidPaymentMethodData on Android
+        return this.nativePlatformMethodData as AndroidPaymentDataRequest;
+    }
+
     private getShowMethodData(resolvedDetails: ResolvedPaymentDetailsInterface): string {
         if (Platform.OS !== 'android') {
             return this.serializedMethodData;
         }
 
         const androidPaymentDataRequest = getAndroidCallbackPaymentDataRequest(
-            this.nativePlatformMethodData as AndroidPaymentDataRequest,
+            this.getAndroidNativeRequest(),
             [...this.eventRegistrations.keys()],
             resolvedDetails.displayItems,
             this.details.shippingOptions ?? []
@@ -371,9 +383,7 @@ export class PaymentRequest {
         validateModifiers(ConstructorError, details.modifiers);
     }
 
-    private getAttributeHandler(
-        type: PaymentRequestEventType
-    ): Maybe<PaymentMethodChangeEventListener | PaymentRequestEventListener> {
+    private getAttributeHandler(type: PaymentRequestEventType): Maybe<PaymentRequestEventListener> {
         return this.attributeHandlers.get(type) ?? null;
     }
 
@@ -388,7 +398,7 @@ export class PaymentRequest {
             return;
         }
 
-        this.attributeHandlers.set(type, listener);
+        this.attributeHandlers.set(type, toPaymentRequestEventListener(listener));
         this.ensureAttributeHandlerWrapper(type);
     }
 
@@ -418,6 +428,7 @@ export class PaymentRequest {
         type: PaymentRequestEventType,
         event: PaymentRequestUpdateEvent
     ): Promise<void> | void {
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the wrapper is registered only while an attribute handler is set
         return (this.attributeHandlers.get(type) as PaymentRequestEventListener)(event);
     }
 
@@ -430,7 +441,7 @@ export class PaymentRequest {
     private subscribeToNativeEvent(
         type: PaymentRequestEventType,
         listeners: PaymentRequestEventListener[]
-    ): Maybe<EmitterSubscription> {
+    ): Maybe<EventSubscription> {
         const eventEmitter = getNativePaymentsEventEmitter();
 
         if (!isDefined(eventEmitter)) {
@@ -644,9 +655,7 @@ export class PaymentRequest {
     }
 
     private getReadyToPayDetails(): Partial<Pick<AndroidPaymentMethodDataDataInterface, 'environment'>> {
-        return Platform.OS === 'android'
-            ? { environment: (this.platformMethodData as AndroidPaymentMethodDataDataInterface).environment }
-            : {};
+        return Platform.OS === 'android' ? { environment: this.getAndroidPlatformMethodData().environment } : {};
     }
 
     private getAndroidPaymentMethodData(

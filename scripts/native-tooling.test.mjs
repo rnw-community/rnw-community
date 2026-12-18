@@ -356,6 +356,39 @@ test('every oxlint JS plugin runs with its original ESLint implementation', asyn
         ],
         ['n(no-missing-require)', 'no-missing-require.ts', "export const missing = require('./missing') as unknown;\n"],
         ['rxjs(no-index)', 'no-index.ts', "import { of } from 'rxjs/index';\n\nexport const value = of(1);\n"],
+        ['regexp(prefer-d)', 'regexp.ts', 'export const pattern = /[0-9]/u;\n'],
+        [
+            'eslint-react(use-state)',
+            'use-state.tsx',
+            "import { useState } from 'react';\n\nexport const Probe = () => {\n    const [count, update] = useState(0);\n    update(count);\n\n    return null;\n};\n",
+        ],
+        [
+            'react-effect(no-pass-live-state-to-parent)',
+            'no-pass-live-state-to-parent.tsx',
+            "import { useEffect, useState } from 'react';\n\nexport const Probe = ({ onChange }: { onChange: (value: number) => void }) => {\n    const [value] = useState(0);\n    useEffect(() => {\n        onChange(value);\n    }, [onChange, value]);\n\n    return null;\n};\n",
+        ],
+        [
+            'react-native(no-inline-styles)',
+            'no-inline-styles.tsx',
+            "import { View } from 'react-native';\n\nexport const Probe = () => <View style={{ flex: 1 }} />;\n",
+        ],
+        [
+            '@react-native(no-deep-imports)',
+            'no-deep-imports.ts',
+            "import Platform from 'react-native/Libraries/Utilities/Platform';\n\nexport const os = Platform;\n",
+        ],
+        ['slop(no-chained-type-assertions)', 'no-chained-type-assertions.ts', 'export const value = 1 as unknown as string;\n'],
+        ['no-comment-slop(no-em-dash)', 'no-em-dash.ts', '// first \u2014 second\nexport const value = 1;\n'],
+        [
+            '@stylistic(lines-between-class-members)',
+            'lines-between-class-members.ts',
+            'export class Probe {\n    first(): number {\n        return 1;\n    }\n    second(): number {\n        return 2;\n    }\n}\n',
+        ],
+        [
+            '@rnw-community(no-complex-jsx-logic)',
+            'no-complex-jsx-logic.tsx',
+            "import { View } from 'react-native';\n\nexport const Probe = ({ flag }: { flag: boolean }) => <View pointerEvents={flag ? 'auto' : 'none'} />;\n",
+        ],
         [
             'react-js(jsx-max-depth)',
             'jsx-max-depth.tsx',

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -18,7 +18,7 @@ export class NestJSTypedConfigService<
     EnvTypes extends Record<EnvEnum, boolean | number | string>,
     EnvKeys extends Extract<keyof EnvTypes, string> = Extract<keyof EnvTypes, string>,
 > {
-    private readonly envCache = new Map();
+    private readonly envCache = new Map<string, unknown>();
 
     constructor(private readonly config: ConfigService<EnvTypes>) {}
 
@@ -29,6 +29,7 @@ export class NestJSTypedConfigService<
      */
     get<T extends EnvKeys>(envVariable: T): EnvType<EnvTypes, T> {
         if (this.envCache.has(envVariable)) {
+            // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the cache only stores values previously returned for this key
             const value = this.envCache.get(envVariable) as EnvType<EnvTypes, T>;
             Logger.debug(`Using env variable "${envVariable}" from cache`, NestJSTypedConfigService.name);
 
@@ -47,6 +48,7 @@ export class NestJSTypedConfigService<
         this.envCache.set(envVariable, variableValue);
         Logger.debug(`Using env variable "${envVariable}"`, NestJSTypedConfigService.name);
 
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion, slop/no-chained-type-assertions -- config.get is typed from the module's env schema, which validated the value
         return variableValue as unknown as EnvType<EnvTypes, T>;
     }
 
@@ -61,10 +63,11 @@ export class NestJSTypedConfigService<
     }
 
     private readFileEnvFromEnvironment<T extends EnvKeys>(envVariable: T): EnvType<EnvTypes, T> {
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the key without the _FILE suffix is a declared env key whose validated type is EnvType
         const value = this.config.get(envVariable.replace('_FILE', '') as T) as EnvType<EnvTypes, T>;
 
         Logger.debug(
-            `Using env variable "${envVariable}" from environment "${value as string}"`,
+            `Using env variable "${envVariable}" from environment "${String(value)}"`,
             NestJSTypedConfigService.name
         );
 
@@ -72,12 +75,11 @@ export class NestJSTypedConfigService<
     }
 
     private readFileEnvFromFS<T extends EnvKeys>(envVariable: T, variableValue: EnvType<EnvTypes, T>): EnvType<EnvTypes, T> {
-        if (!existsSync(variableValue as string)) {
+        if (!existsSync(String(variableValue))) {
             throw new Error(`Could not read file "${envVariable}"`);
         }
 
-        return readFileSync(variableValue as string)
-            .toString()
-            .trim() as EnvType<EnvTypes, T>;
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- file contents are the string form of the validated env value type
+        return readFileSync(String(variableValue)).toString().trim() as EnvType<EnvTypes, T>;
     }
 }

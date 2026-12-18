@@ -11,5 +11,6 @@ export const createJoiConfigValidator =
             throw new Error(`Config validation error: ${result.error.message}`);
         }
 
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Joi types the validated value as any; the schema guarantees shape C
         return result.value as C;
     };

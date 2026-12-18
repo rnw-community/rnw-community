@@ -60,6 +60,7 @@ export class ChangeEventDispatcher {
     }
 
     private async callListeners(listeners: readonly PaymentRequestEventListener[]): Promise<void> {
+        // oxlint-disable-next-line unicorn/no-useless-spread -- snapshot, a listener may add or remove listeners while iterating
         for (const listener of [...listeners]) {
             if (this.event.isAnswered) {
                 return;

@@ -10,8 +10,8 @@ import type { IsNotEmptyArray } from '@rnw-community/shared';
  * @see https://developers.google.com/pay/api/android/reference/request-objects#RecurringTransactionInfo
  */
 export interface AndroidRecurringTransactionInfo extends AndroidMerchantInitiatedTransactionOptions {
-    /** A time-bound free or flat-fee period that ends before the first recurrence item starts. */
+    /** A time-bound free or flat-fee period that ends before the first recurrence item starts */
     introductoryPeriodInfo?: AndroidIntroductoryPeriodInfo;
-    /** The billing frequencies and prices of the subscription. */
+    /** The billing frequencies and prices of the subscription */
     recurrenceItems: IsNotEmptyArray<AndroidRecurrencePeriodItem>;
 }

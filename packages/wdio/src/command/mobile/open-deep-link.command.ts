@@ -1,11 +1,11 @@
 import { $, browser } from '@wdio/globals';
 
-import { isEmptyString } from '@rnw-community/shared';
+import { isEmptyString, isString } from '@rnw-community/shared';
 
 import { isAndroidCapability, isIOSCapability } from '../../capability';
 
 const getPackageNameFromCapabilities = (context: WebdriverIO.Browser): string =>
-    'appPackage' in context.capabilities ? (context.capabilities.appPackage as string) : '';
+    'appPackage' in context.capabilities && isString(context.capabilities.appPackage) ? context.capabilities.appPackage : '';
 
 /**
  * Browser command opening a deep link through `mobile:deepLink` on Android or by typing it into Safari's address bar on iOS.

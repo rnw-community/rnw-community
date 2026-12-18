@@ -60,6 +60,7 @@ const findEnclosingEntity = (node: TSESTree.Node): EntityNode | undefined => {
         ancestors.push(current);
     }
 
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- ENTITY_TYPES is built from ENTITY_SELECTOR, so a matching type name is always an EntityNode
     return ancestors.find(ancestor => ENTITY_TYPES.has(ancestor.type)) as EntityNode | undefined;
 };
 
@@ -77,8 +78,8 @@ export const publicApiTsDocRule = createRule({
         },
         type: 'suggestion',
         schema: [],
+        defaultOptions: [],
     },
-    defaultOptions: [],
     // oxlint-disable-next-line max-lines-per-function, eslint-js/max-statements
     create(context) {
         const services = ESLintUtils.getParserServices(context);

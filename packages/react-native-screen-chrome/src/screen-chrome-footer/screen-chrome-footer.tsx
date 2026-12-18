@@ -30,18 +30,20 @@ export const ScreenChromeFooter = ({
     const safeAreaPadding = includeBottomSafeArea ? insets.bottom : 0;
     const contentPublisher = useBottomChromeHeightPublisher({ offset: bottomOffset + safeAreaPadding - insets.bottom });
 
+    const containerStyle = [
+        screenChromeFooterStyles.container,
+        { bottom: bottomOffset, paddingBottom: safeAreaPadding },
+        style,
+    ];
+    const contentStyles = [screenChromeFooterStyles.content, contentStyle];
+
     return (
-        <View
-            {...viewProps}
-            pointerEvents="box-none"
-            style={[screenChromeFooterStyles.container, { bottom: bottomOffset, paddingBottom: safeAreaPadding }, style]}
-            testID={testID}
-        >
+        <View {...viewProps} pointerEvents="box-none" style={containerStyle} testID={testID}>
             <EdgeFade position="bottom" {...edgeFadeProps} />
             <View
                 {...contentPublisher}
                 collapsable={false}
-                style={[screenChromeFooterStyles.content, contentStyle]}
+                style={contentStyles}
                 {...(isDefined(testID) ? { testID: `${testID}-content` } : {})}
             >
                 {children}

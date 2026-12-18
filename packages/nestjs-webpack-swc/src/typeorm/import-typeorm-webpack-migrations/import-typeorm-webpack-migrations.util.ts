@@ -8,9 +8,9 @@ export const importTypeormWebpackMigrations = (requireContext: __WebpackModuleAp
     requireContext
         .keys()
         .sort()
-        .map(filename =>
-            Object.entries(requireContext(filename) as Record<string, Function>)
-                .filter(([, exported]) => typeof exported === 'function')
-                .reduce<Function[]>((result, [, exported]) => [...result, exported], [])
-        )
-        .flat();
+        .flatMap(filename =>
+            // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the webpack require.context module is typed any; migration files export classes by name
+            Object.values(requireContext(filename) as Record<string, Function>).filter(
+                exported => typeof exported === 'function'
+            )
+        );

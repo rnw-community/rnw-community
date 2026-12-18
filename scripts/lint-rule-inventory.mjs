@@ -15,6 +15,8 @@ const jsPluginAliases = new Map([
     ['rxjs/', '@smarttools/rxjs/'],
     ['import-x-js/', 'import-x/'],
     ['react-js/', 'react/'],
+    ['eslint-react/', '@eslint-react/'],
+    ['react-effect/', 'react-you-might-not-need-an-effect/'],
 ]);
 const severities = new Map([
     [0, 'off'],

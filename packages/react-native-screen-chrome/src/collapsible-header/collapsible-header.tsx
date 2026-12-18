@@ -46,8 +46,22 @@ export const CollapsibleHeader = ({
     const { leading, expandedTitle, collapsedTitle, trailing } = getCollapsibleHeaderSlots(children);
     const contentLayerStyle = { top: insets.top };
     const vacantSlot = <View pointerEvents="none" />;
+    const persistentRowStyles = [collapsibleHeaderStyles.persistentRow, persistentRowStyle];
+    const containerStyle = [collapsibleHeaderStyles.container, style];
+    const expandedHeight = insets.top + config.headerHeight;
+    const collapsedHeight = insets.top + (config.collapsedHeaderHeight ?? config.headerHeight);
+    const collapseDistance = config.collapseEnd - config.collapseStart;
+    const resolvedMotion = { ...getCollapsibleHeaderMotion(config), ...motion };
+    const expandedLayerStyle = [
+        collapsibleHeaderStyles.expandedTitleLayer,
+        getExpandedTitleLayerStyle(expandedTitleAlignment, leading, trailing),
+        contentLayerStyle,
+        expandedContentContainerStyle,
+    ];
+    const collapsedLayerStyle = [collapsibleHeaderStyles.titleLayer, contentLayerStyle, collapsedContentContainerStyle];
+    const persistentLayerStyle = [contentLayerStyle, persistentContentContainerStyle];
     const persistentContent = (
-        <View style={[collapsibleHeaderStyles.persistentRow, persistentRowStyle]} pointerEvents="box-none">
+        <View style={persistentRowStyles} pointerEvents="box-none">
             {leading ?? vacantSlot}
             {trailing ?? vacantSlot}
         </View>
@@ -57,30 +71,21 @@ export const CollapsibleHeader = ({
         <GenericCollapsibleHeader
             {...viewProps}
             pointerEvents="box-none"
-            style={[collapsibleHeaderStyles.container, style]}
+            style={containerStyle}
             mode="overlay"
             snap={config.snapToCollapse}
             scrollY={externalScrollY}
-            expandedHeight={insets.top + config.headerHeight}
-            collapsedHeight={insets.top + (config.collapsedHeaderHeight ?? config.headerHeight)}
+            expandedHeight={expandedHeight}
+            collapsedHeight={collapsedHeight}
             collapseStart={config.collapseStart}
-            collapseDistance={config.collapseEnd - config.collapseStart}
+            collapseDistance={collapseDistance}
             expandedContent={expandedTitle}
             collapsedContent={collapsedTitle}
             persistentContent={persistentContent}
-            motion={{ ...getCollapsibleHeaderMotion(config), ...motion }}
-            expandedContentContainerStyle={[
-                collapsibleHeaderStyles.expandedTitleLayer,
-                getExpandedTitleLayerStyle(expandedTitleAlignment, leading, trailing),
-                contentLayerStyle,
-                expandedContentContainerStyle,
-            ]}
-            collapsedContentContainerStyle={[
-                collapsibleHeaderStyles.titleLayer,
-                contentLayerStyle,
-                collapsedContentContainerStyle,
-            ]}
-            persistentContentContainerStyle={[contentLayerStyle, persistentContentContainerStyle]}
+            motion={resolvedMotion}
+            expandedContentContainerStyle={expandedLayerStyle}
+            collapsedContentContainerStyle={collapsedLayerStyle}
+            persistentContentContainerStyle={persistentLayerStyle}
         />
     );
 };

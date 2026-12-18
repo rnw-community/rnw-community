@@ -82,11 +82,14 @@ export const createObservableLockDecorators = (
             Inject(serviceToken)(target, serviceSymbol);
 
             const methodName = `${target.constructor.name}::${String(propertyKey)}`;
+            // oxlint-disable-next-line typescript/no-unsafe-type-assertion, slop/no-chained-type-assertions -- the legacy descriptor value cannot be related to the typed original method
             const originalMethod = descriptor.value as unknown as (this: unknown, ...args: TArgs) => unknown;
             const effectiveDuration = duration ?? defaultDuration;
 
+            // oxlint-disable-next-line typescript/no-unsafe-type-assertion, slop/no-chained-type-assertions -- the lock wrapper cannot be related to the decorated method type K
             descriptor.value = function observableLockDecorator(this: unknown, ...args: TArgs) {
                 return defer(() => {
+                    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the injected service is stored on the instance under a private symbol
                     const lockService = (this as Record<symbol, unknown>)[serviceSymbol] as LockServiceInterface | undefined;
                     if (!isDefined(lockService)) {
                         throw new Error(LOCK_SERVICE_NOT_INJECTED_MESSAGE);

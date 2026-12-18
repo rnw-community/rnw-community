@@ -4,11 +4,11 @@
  * @see https://github.com/rnw-community/rnw-community/blob/master/packages/redux-loadable/readme.md#loadingstateinterface
  */
 export interface LoadingStateInterface {
-    /** The last request error message, or an empty string when there is no error. */
+    /** The last request error message, or an empty string when there is no error */
     error: string;
-    /** Whether a request is in progress. */
+    /** Whether a request is in progress */
     isLoading: boolean;
-    /** Whether the slice is still in its initial state with no request made yet. */
+    /** Whether the slice is still in its initial state with no request made yet */
     isPristine: boolean;
 }
 

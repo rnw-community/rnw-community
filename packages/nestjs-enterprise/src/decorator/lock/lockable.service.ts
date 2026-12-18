@@ -3,7 +3,7 @@ import Redlock, { type Settings } from 'redlock';
 import type { Redis } from 'ioredis';
 
 /**
- * Deprecated base class exposing the Redlock instance required by `LockPromise` and `LockObservable`; implement `LockServiceInterface` instead.
+ * Deprecated base class exposing the Redlock instance required by `LockPromise` and `LockObservable`, superseded by `LockServiceInterface`.
  *
  * @see https://github.com/rnw-community/rnw-community/blob/master/packages/nestjs-enterprise/src/decorator/lock/lock-decorator.md
  */

@@ -17,6 +17,7 @@ export const App = (): React.JSX.Element => {
     const { canMakePaymentStatus, flowState, showRequest, abortRequest, resetRequest } = usePaymentDemo(options, log);
 
     return (
+        // oxlint-disable-next-line typescript/no-deprecated -- the example app targets ship no react-native-safe-area-context native module
         <SafeAreaView style={demoStyle.screen}>
             <ScrollView contentContainerStyle={demoStyle.scrollContent}>
                 <DemoStatus canMakePaymentStatus={canMakePaymentStatus} flowState={flowState} />

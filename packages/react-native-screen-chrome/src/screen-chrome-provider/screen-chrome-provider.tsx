@@ -44,18 +44,16 @@ export const ScreenChromeProvider = ({
 
     assertScreenChromeScrollSource(resolvedConfig.snapToCollapse, scrollY);
 
+    const contextValue = {
+        colorScheme: resolvedColorScheme,
+        config: resolvedConfig,
+        renderEdgeFadeBand,
+        externalScrollY: scrollY,
+    };
+
     return (
         <CollapsibleHeaderProvider syncNativeScrollOffset={syncNativeScrollOffset}>
-            <ScreenChromeContext.Provider
-                value={{
-                    colorScheme: resolvedColorScheme,
-                    config: resolvedConfig,
-                    renderEdgeFadeBand,
-                    externalScrollY: scrollY,
-                }}
-            >
-                {children}
-            </ScreenChromeContext.Provider>
+            <ScreenChromeContext.Provider value={contextValue}>{children}</ScreenChromeContext.Provider>
         </CollapsibleHeaderProvider>
     );
 };

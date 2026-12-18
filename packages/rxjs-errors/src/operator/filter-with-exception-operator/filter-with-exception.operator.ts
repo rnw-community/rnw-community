@@ -25,7 +25,8 @@ export const filterWithException =
         source$.pipe(
             concatMap(val =>
                 passingCondition(val)
-                    ? of(val as TOutput)
+                    ? // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a boolean passing condition cannot narrow TInput, so the caller guarantees the value is a TOutput
+                      of(val as TOutput)
                     : throwError(() =>
                           createError(typeof errorCodeOrMsgFn === 'string' ? errorCodeOrMsgFn : errorCodeOrMsgFn(val))
                       )

@@ -7,10 +7,10 @@ import type { AndroidMerchantInitiatedTransactionOptions } from './android-merch
  * @see https://developers.google.com/pay/api/android/reference/request-objects#AutomaticReloadTransactionInfo
  */
 export interface AndroidAutomaticReloadTransactionInfo extends AndroidMerchantInitiatedTransactionOptions {
-    /** A short label of at most 100 characters, such as `Gift Card Reload`. */
+    /** A short label of at most 100 characters, such as `Gift Card Reload` */
     label: string;
-    /** The stored-value balance that triggers a reload, `'0.00'` allowed. */
+    /** The stored-value balance that triggers a reload, `'0.00'` allowed */
     minimumBalanceAmount: string;
-    /** The non-zero amount charged on every reload. */
+    /** The non-zero amount charged on every reload */
     reloadAmount: string;
 }

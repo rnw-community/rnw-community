@@ -27,7 +27,15 @@ const styles = StyleSheet.create({
     highFrequencyStripe: { width: HIGH_FREQUENCY_STRIPE_WIDTH, marginRight: HIGH_FREQUENCY_STRIPE_WIDTH },
     text: { position: 'absolute', top: 0, bottom: 0, left: 0, right: RULER_WIDTH * 2, overflow: 'hidden' },
     textRow: { fontSize: 13, lineHeight: 24, fontWeight: '700' },
-    temporalWitness: { position: 'absolute', left: 18, width: 18, height: 18, backgroundColor: '#00FF00', zIndex: 5 },
+    temporalWitness: {
+        position: 'absolute',
+        top: TEMPORAL_WITNESS_CONTENT_OFFSET,
+        left: 18,
+        width: 18,
+        height: 18,
+        backgroundColor: '#00FF00',
+        zIndex: 5,
+    },
 });
 
 interface Props {
@@ -48,43 +56,48 @@ export const EdgeFadeDemoContent = ({
     onScroll,
     temporalPrepared,
     temporalDone,
-}: Props) => (
-    <View style={[StyleSheet.absoluteFill, { backgroundColor: base }]}>
-        <Animated.ScrollView
-            ref={scrollRef}
-            onScroll={onScroll}
-            scrollEventThrottle={16}
-            showsVerticalScrollIndicator={false}
-            style={StyleSheet.absoluteFill}
-            contentContainerStyle={{ height }}
-        >
-            <View style={[styles.content, { height }]} testID="edge-fade-harness">
-                <View style={styles.pattern}>
-                    <View style={styles.half}>
-                        {LOW_FREQUENCY_STRIPES.map(stripe => (
-                            <View key={stripe} style={[styles.lowFrequencyStripe, { backgroundColor: stripeColor }]} />
-                        ))}
+}: Props) => {
+    const rootStyle = [StyleSheet.absoluteFill, { backgroundColor: base }];
+    const scrollContentStyle = { height };
+    const contentStyle = [styles.content, { height }];
+    const lowFrequencyStripeStyle = [styles.lowFrequencyStripe, { backgroundColor: stripeColor }];
+    const highFrequencyStripeStyle = [styles.highFrequencyStripe, { backgroundColor: stripeColor }];
+    const textRowStyle = [styles.textRow, { color: base }];
+    const witnessTestID = temporalDone ? 'edge-fade-harness-temporal-done' : 'edge-fade-harness-temporal-witness';
+
+    return (
+        <View style={rootStyle}>
+            <Animated.ScrollView
+                ref={scrollRef}
+                onScroll={onScroll}
+                scrollEventThrottle={16}
+                showsVerticalScrollIndicator={false}
+                style={StyleSheet.absoluteFill}
+                contentContainerStyle={scrollContentStyle}
+            >
+                <View style={contentStyle} testID="edge-fade-harness">
+                    <View style={styles.pattern}>
+                        <View style={styles.half}>
+                            {LOW_FREQUENCY_STRIPES.map(stripe => (
+                                <View key={stripe} style={lowFrequencyStripeStyle} />
+                            ))}
+                        </View>
+                        <View style={styles.half}>
+                            {HIGH_FREQUENCY_STRIPES.map(stripe => (
+                                <View key={stripe} style={highFrequencyStripeStyle} />
+                            ))}
+                        </View>
                     </View>
-                    <View style={styles.half}>
-                        {HIGH_FREQUENCY_STRIPES.map(stripe => (
-                            <View key={stripe} style={[styles.highFrequencyStripe, { backgroundColor: stripeColor }]} />
-                        ))}
-                    </View>
+                    {temporalPrepared ? <View style={styles.temporalWitness} testID={witnessTestID} /> : null}
                 </View>
-                {temporalPrepared ? (
-                    <View
-                        style={[styles.temporalWitness, { top: TEMPORAL_WITNESS_CONTENT_OFFSET }]}
-                        testID={temporalDone ? 'edge-fade-harness-temporal-done' : 'edge-fade-harness-temporal-witness'}
-                    />
-                ) : null}
+            </Animated.ScrollView>
+            <View style={styles.text}>
+                {TEXT_ROWS.map(row => (
+                    <Text key={row} numberOfLines={1} style={textRowStyle}>
+                        Hamburgefonstiv 0123456789 Hamburgefonstiv
+                    </Text>
+                ))}
             </View>
-        </Animated.ScrollView>
-        <View style={styles.text}>
-            {TEXT_ROWS.map(row => (
-                <Text key={row} numberOfLines={1} style={[styles.textRow, { color: base }]}>
-                    Hamburgefonstiv 0123456789 Hamburgefonstiv
-                </Text>
-            ))}
         </View>
-    </View>
-);
+    );
+};

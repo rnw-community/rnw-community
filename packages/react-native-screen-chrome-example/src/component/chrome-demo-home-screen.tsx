@@ -24,11 +24,20 @@ const CHROME_DEMO_LINKS: ReadonlyArray<{
     { screen: 'Playground', target: 'Edge chrome playground', testID: 'home-open-playground' },
 ];
 
-export const ChromeDemoHomeScreen = ({ navigate }: { readonly navigate: (screen: string) => void }) => (
-    <ScrollView contentContainerStyle={styles.homeContainer}>
-        <Text style={styles.homeTitle}>Screen chrome demos</Text>
-        {CHROME_DEMO_LINKS.map(({ screen, target, testID }) => (
-            <ChromeDemoLink key={screen} onPress={() => void navigate(screen)} target={target} testID={testID} />
-        ))}
-    </ScrollView>
-);
+export const ChromeDemoHomeScreen = ({ navigate }: { readonly navigate: (screen: string) => void }) => {
+    const links = CHROME_DEMO_LINKS.map(({ screen, target, testID }) => ({
+        screen,
+        target,
+        testID,
+        onPress: (): void => void navigate(screen),
+    }));
+
+    return (
+        <ScrollView contentContainerStyle={styles.homeContainer}>
+            <Text style={styles.homeTitle}>Screen chrome demos</Text>
+            {links.map(({ screen, target, testID, onPress }) => (
+                <ChromeDemoLink key={screen} onPress={onPress} target={target} testID={testID} />
+            ))}
+        </ScrollView>
+    );
+};

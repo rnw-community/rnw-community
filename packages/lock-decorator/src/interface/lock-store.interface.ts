@@ -8,6 +8,6 @@ import type { LockHandleInterface } from './lock-handle.interface';
  * @see https://github.com/rnw-community/rnw-community/blob/master/packages/lock-decorator/readme.md#lockstoreinterface
  */
 export interface LockStoreInterface {
-    /** Acquires `key` in the given mode, resolving with a handle or rejecting with `LockBusyError`, `LockAcquireTimeoutError`, or an abort error. */
+    /** Acquires `key` in the given mode, resolving with a handle or rejecting with `LockBusyError`, `LockAcquireTimeoutError`, or an abort error */
     acquire: (key: string, mode: LockModeType, options?: AcquireOptionsInterface) => Promise<LockHandleInterface>;
 }

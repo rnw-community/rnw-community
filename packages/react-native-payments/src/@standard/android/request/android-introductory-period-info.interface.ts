@@ -7,14 +7,14 @@ import type { AndroidDisplayItem } from './android-display-item.interface';
  * @see https://developers.google.com/pay/api/android/reference/request-objects#IntroductoryPeriodInfo
  */
 export interface AndroidIntroductoryPeriodInfo {
-    /** Line items that compose the introductory period. */
+    /** Line items that compose the introductory period */
     displayItems?: AndroidDisplayItem[];
-    /** The RFC 3339 end of the introductory service period. */
+    /** The RFC 3339 end of the introductory service period */
     introductoryPeriodEndDateTime: string;
-    /** The RFC 3339 start of the introductory service period, omitted when it starts immediately. */
+    /** The RFC 3339 start of the introductory service period, omitted when it starts immediately */
     introductoryPeriodStartDateTime?: string;
-    /** A short label of at most 100 characters, such as `7 Day Free Trial`. */
+    /** A short label of at most 100 characters, such as `7 Day Free Trial` */
     label: string;
-    /** The price of the introductory period, `'0.00'` for a free period. */
+    /** The price of the introductory period, `'0.00'` for a free period */
     totalPrice: string;
 }

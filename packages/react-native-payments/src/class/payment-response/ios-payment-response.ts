@@ -3,6 +3,7 @@ import { isNotEmptyString } from '@rnw-community/shared';
 import { emptyAndroidPaymentMethodToken } from '../../@standard/android/response/android-payment-method-token';
 import { emptyIosPaymentData } from '../../@standard/ios/response/ios-payment-data';
 import { PaymentsError } from '../../error/payments.error';
+import { parseNativePayload } from '../../util/parse-native-payload.util';
 
 import { PaymentResponse } from './payment-response';
 
@@ -30,7 +31,7 @@ export class IosPaymentResponse extends PaymentResponse {
 
     private static parseDetails(jsonData: string): PaymentResponseDetailsInterface {
         try {
-            const data = JSON.parse(jsonData) as IosPKPayment;
+            const data = parseNativePayload<IosPKPayment>(jsonData);
 
             return {
                 billingAddress: IosPaymentResponse.parsePKContact(data.billingContact?.postalAddress),
@@ -52,7 +53,7 @@ export class IosPaymentResponse extends PaymentResponse {
         return {
             ...input,
             paymentData: isNotEmptyString(input.paymentData)
-                ? (JSON.parse(input.paymentData) as IosPaymentData)
+                ? parseNativePayload<IosPaymentData>(input.paymentData)
                 : emptyIosPaymentData,
         };
     }

@@ -8,12 +8,12 @@ import type { SharedValue } from 'react-native-reanimated';
  * @see https://github.com/rnw-community/rnw-community/tree/master/packages/react-native-screen-chrome#screenchromecontextvalueinterface
  */
 export interface ScreenChromeContextValueInterface {
-    /** Active color scheme selecting the configured color set. */
+    /** Active color scheme selecting the configured color set */
     readonly colorScheme: ScreenChromeColorScheme;
-    /** Validated configuration merged from defaults and caller overrides. */
+    /** Validated configuration merged from defaults and caller overrides */
     readonly config: ScreenChromeConfigInterface;
-    /** App-wide band renderer every `EdgeFade` without its own `renderBand` uses. */
+    /** App-wide band renderer every `EdgeFade` without its own `renderBand` uses */
     readonly renderEdgeFadeBand?: EdgeFadeBandRenderer;
-    /** App-owned scroll offset passed as the provider's `scrollY`; absent when the provider owns the scroll. */
+    /** App-owned scroll offset passed as the provider's `scrollY`, absent when the provider owns the scroll */
     readonly externalScrollY?: SharedValue<number>;
 }
