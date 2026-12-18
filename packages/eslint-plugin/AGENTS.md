@@ -78,8 +78,7 @@ Modernization Status for the full reasoning). `package.json` reflects this with 
 ### Dependencies
 
 - `@typescript-eslint/utils` — `ESLintUtils.RuleCreator` and `TSESLint`/`AST_NODE_TYPES` used by the rule
-- `@typescript-eslint/rule-tester` — `RuleTester` used in the spec (listed as a production dependency, not a
-  devDependency, in this package's package.json)
+- `@typescript-eslint/rule-tester` — `RuleTester` used in the specs (a devDependency)
 - Peers: `eslint` (^9 || ^10), `typescript` (>=5.2.0, used by `public-api-tsdoc` for symbol resolution)
 
 ### Coverage

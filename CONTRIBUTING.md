@@ -6,8 +6,9 @@
 ## Setup
 
 Requirements: Node.js 26.13+ for development (pinned in [.nvmrc](.nvmrc); the published packages still support
-Node 22+) and pnpm 12 (pinned through `packageManager` in
-[package.json](package.json); run `corepack enable` to use the pinned version).
+Node 22+) and pnpm 12 (pinned through `packageManager` in [package.json](package.json)). Node 25 and later no longer
+ship corepack, so install pnpm directly, for example with `npm install --global pnpm@12`; pnpm then switches to the
+pinned `packageManager` version on its own.
 
 ```bash
 git clone https://github.com/rnw-community/rnw-community.git
@@ -32,6 +33,7 @@ pnpm publint        # publint + @arethetypeswrong/cli on built packages
 pnpm smoke:esm      # pack and import every publishable package under ESM and CommonJS
 pnpm assert:docs    # check relative links and anchors in the root docs and llms.txt
 pnpm deadcode       # knip
+pnpm deps:check     # lockfile dedupe check + dependency version consistency
 pnpm cpd            # copy-paste detection
 ```
 
@@ -57,7 +59,8 @@ measurements and compiler upgrade checks.
 ## Before opening a pull request
 
 1. `pnpm ts && pnpm lint && pnpm test` pass, and coverage stays at the 99.9% threshold.
-2. Packaging changes also pass `pnpm build`, `pnpm publint`, `pnpm ts:nodenext`, and `pnpm smoke:esm`.
+2. Packaging changes also pass `pnpm build`, `pnpm publint`, `pnpm ts:nodenext`, and `pnpm smoke:esm`; dependency
+   changes also pass `pnpm deps:check`.
 3. New or changed public exports are documented in the package `readme.md`.
 4. Commits and the PR title follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
    `type(scope): description`, where the scope is a package directory name (or `deps` / `deps-dev`) and the header is

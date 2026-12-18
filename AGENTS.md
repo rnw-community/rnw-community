@@ -13,8 +13,11 @@ TypeScript monorepo with 22 packages providing NestJS, React, React Native, and 
 **Node versions.** Development runs on the consumer apps' Node line, pinned in `.nvmrc` (26.13.0) and the root
 `engines.node`. The published packages keep `engines.node >=22.0.0`, so `pr.yml`'s `code-quality` job runs twice: on
 `.nvmrc`, and on Node 22.x as the compatibility leg that proves the consumer floor. `package-manager-smoke` installs
-the packed tarballs on Node 22.x for the same reason. `vitest-native` needs Node 22.22.3 or later on the 22 line; `22.x` in CI resolves to the
-newest 22 release. Every other job reads `.nvmrc`. The example app targets keep
+the packed tarballs on Node 22.x for the same reason. `vitest-native` needs Node 22.22.3 or later on the 22 line, and the
+self-hosted runners' tool cache holds an older 22 release, so the compatibility leg passes `check-latest: true` and
+setup-node downloads the newest 22 release. Each leg passes only one of `node-version` and `node-version-file`, and
+each exports its Node major as `NODE_LINE`, a Turbo `globalEnv`, so the legs never replay each other's cached
+results. Codecov uploads run on the `.nvmrc` leg only. Every other job reads `.nvmrc`. The example app targets keep
 their `engines`, because mobile-ci picks the Node line their native builds run on.
 
 ## Common Commands
@@ -351,7 +354,10 @@ groups. oxfmt applies the order on format, so no lint rule checks it
 - Class member ordering: fields → constructor → getters → setters → methods (public → protected → private)
 - JSX only in `.tsx` files, max depth 4
 - Unused vars with `_` prefix are allowed (`argsIgnorePattern: ^_`)
-- `expect.hasAssertions()` in every test case
+- Every test asserts: the shared Vitest config sets `expect.requireAssertions`, which fails a test that runs no
+  assertion (no lint rule checks it; `vitest/expect-expect` is off). `expect.assertions(n)` still pins an exact count
+  where a test asserts inside callbacks. `eslint-plugin` is the one exception: its `RuleTester` specs assert
+  through `node:assert`, which Vitest does not count, so its `vitest.config.mts` turns `requireAssertions` off
 
 ### Lint toolchain — oxlint on tsrs, plus a narrow typed ESLint run
 
@@ -438,7 +444,7 @@ Describe **what changed and why** in code-intrinsic terms. A regression fix is d
 - Every package's `vitest.config.mts` calls `createVitestConfig(overrides)` from the root `get-vitest.config.mts`, which
   merges the overrides over the shared base: specs under `src`, the `node` environment, at most 4 workers, Oxc legacy
   decorators with metadata and assignment-semantics class fields (decorated fields keep their `this`),
-  `expect.requireAssertions` (a test without an assertion fails, on top of the `expect.hasAssertions()` lint rule), v8
+  `expect.requireAssertions` (a test without an assertion fails; `eslint-plugin`'s `RuleTester` specs turn it off), v8
   coverage with `text-summary` + `lcov` into `coverage/` for the codecov uploads
 - **Coverage threshold: 99.9%** for statements, branches, functions, and lines. Coverage counts
   the files the specs load; packages that need every file counted set `coverage.include` (react-native-payments,
@@ -514,7 +520,7 @@ The monorepo uses dual ESM + CJS output. Rules:
 - `node10` resolution is not supported: `pnpm publint` runs attw with `--profile node16` (node16/nodenext + bundler),
   and packages declare their Node floor in `engines.node`
 - **Invariant: no extensionless relative specifier in published output.** Source stays extensionless
-  (`import { x } from './x'`). ESLint rejects a `.js`/`.jsx`/`.mjs`/`.cjs` extension on relative source specifiers
+  (`import { x } from './x'`). Lint (`eslint-js/no-restricted-syntax`) rejects a `.js`/`.jsx`/`.mjs`/`.cjs` extension on relative source specifiers
   (`.json` is allowed), because the build adds the extension, so source keeps a single spelling.
   After `build:esm`/`build:cjs`, each `build` script runs `scripts/rewrite-esm-extensions.mjs ./dist/esm`. It appends
   `.js` or `/index.js` to every relative static/dynamic import and export specifier in the emitted `.js` **and**

@@ -244,20 +244,18 @@ The newly documented [allowMixedPromiseArrays option](https://typescript-eslint.
 is rejected by both installed configuration schemas, so it is intentionally not configured. A negative fixture
 locks in the mixed-promise check that works today.
 
-Nine available policies remain deliberate opt-outs. Shadow runs cover sources and specs; finding counts are not
-claims that every occurrence is a bug:
+Six available policies remain deliberate opt-outs. `no-unsafe-type-assertion` and `strict-void-return` are now
+enforced as errors and `no-deprecated` as a warning, after the consumer-app lint adoption fixed their findings at the
+root. Shadow runs cover sources and specs; finding counts are not claims that every occurrence is a bug:
 
-| Policy                              | Shadow findings | Reason                                                                                 |
-| ----------------------------------- | --------------: | -------------------------------------------------------------------------------------- |
-| `no-unsafe-type-assertion`          |             249 | Generic/decorator boundaries and test narrowing need a separate guard/decoder adoption |
-| `prefer-readonly-parameter-types`   |             691 | Would change mutable contracts and test fixtures across the libraries                  |
-| `no-meaningless-void-operator`      |              71 | Explicit void operations are an established cleanup/fire-and-forget convention         |
-| `promise-function-async`            |              58 | Direct promise forwarding is intentional                                               |
-| `require-await`                     |              42 | Uniform async contracts and promise-shaped test callbacks remain valid                 |
-| `no-deprecated`                     |              25 | Compatibility and current React test tooling need a separate migration                 |
-| `strict-void-return`                |              18 | Legitimate value-discarding callbacks; async misuse is already checked                 |
-| `non-nullable-type-assertion-style` |               6 | Prefers non-null assertions that the existing strict policy forbids                    |
-| `prefer-optional-chain`             |               1 | Nursery implementation; retained as a separate parity/style adoption                   |
+| Policy                              | Shadow findings | Reason                                                                         |
+| ----------------------------------- | --------------: | ------------------------------------------------------------------------------ |
+| `prefer-readonly-parameter-types`   |             691 | Would change mutable contracts and test fixtures across the libraries          |
+| `no-meaningless-void-operator`      |              71 | Explicit void operations are an established cleanup/fire-and-forget convention |
+| `promise-function-async`            |              58 | Direct promise forwarding is intentional                                       |
+| `require-await`                     |              42 | Uniform async contracts and promise-shaped test callbacks remain valid         |
+| `non-nullable-type-assertion-style` |               6 | Prefers non-null assertions that the existing strict policy forbids            |
+| `prefer-optional-chain`             |               1 | Nursery implementation; retained as a separate parity/style adoption           |
 
 The two remaining catalog counterparts use the existing core `consistent-return` and `dot-notation` policies.
 No rule is silently dropped to increase native counts.

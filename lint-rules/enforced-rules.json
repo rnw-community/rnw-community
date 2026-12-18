@@ -911,19 +911,19 @@
         "no-restricted-syntax": [
             {
                 "selector": "ImportDeclaration[source.value=/^\\.[^'\"]*\\.(js|jsx|mjs|cjs)$/]",
-                "message": "Relative import/export specifiers must stay extensionless in source — scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Jest resolves the bare specifier straight to the sibling .ts file with no moduleNameMapper to strip an extension back off."
+                "message": "Relative import/export specifiers must stay extensionless in source — scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Vite (Vitest) and Metro resolve the bare specifier to the sibling .ts or .tsx file, so source keeps a single extensionless convention."
             },
             {
                 "selector": "ExportNamedDeclaration[source.value=/^\\.[^'\"]*\\.(js|jsx|mjs|cjs)$/]",
-                "message": "Relative import/export specifiers must stay extensionless in source — scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Jest resolves the bare specifier straight to the sibling .ts file with no moduleNameMapper to strip an extension back off."
+                "message": "Relative import/export specifiers must stay extensionless in source — scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Vite (Vitest) and Metro resolve the bare specifier to the sibling .ts or .tsx file, so source keeps a single extensionless convention."
             },
             {
                 "selector": "ExportAllDeclaration[source.value=/^\\.[^'\"]*\\.(js|jsx|mjs|cjs)$/]",
-                "message": "Relative import/export specifiers must stay extensionless in source — scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Jest resolves the bare specifier straight to the sibling .ts file with no moduleNameMapper to strip an extension back off."
+                "message": "Relative import/export specifiers must stay extensionless in source — scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Vite (Vitest) and Metro resolve the bare specifier to the sibling .ts or .tsx file, so source keeps a single extensionless convention."
             },
             {
                 "selector": "ImportExpression[source.value=/^\\.[^'\"]*\\.(js|jsx|mjs|cjs)$/]",
-                "message": "Relative import/export specifiers must stay extensionless in source — scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Jest resolves the bare specifier straight to the sibling .ts file with no moduleNameMapper to strip an extension back off."
+                "message": "Relative import/export specifiers must stay extensionless in source — scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Vite (Vitest) and Metro resolve the bare specifier to the sibling .ts or .tsx file, so source keeps a single extensionless convention."
             }
         ],
         "no-return-assign": ["except-parens"],

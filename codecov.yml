@@ -19,7 +19,7 @@ coverage:
             eslint-plugin:
                 flags:
                     - eslint-plugin
-                target: &target-eslint-plugin 94.1
+                target: *target-default
                 threshold: *threshold-project-default
             fast-style:
                 flags:
@@ -126,7 +126,7 @@ coverage:
             eslint-plugin:
                 flags:
                     - eslint-plugin
-                target: *target-eslint-plugin
+                target: *target-default
                 threshold: *threshold-patch-default
             fast-style:
                 flags:
