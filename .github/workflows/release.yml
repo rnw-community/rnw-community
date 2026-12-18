@@ -19,6 +19,7 @@ on:
 permissions: {}
 
 env:
+    HUSKY: '0'
     TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
     TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
 
@@ -53,6 +54,9 @@ jobs:
               with:
                   node-version-file: .nvmrc
                   cache: 'pnpm'
+
+            - name: Key the Turbo cache by Node major version
+              run: echo "NODE_LINE=$(node -p 'process.versions.node.split(".")[0]')" >> "$GITHUB_ENV"
 
             - name: Setup Git user
               env:

@@ -372,6 +372,9 @@ jobs:
                   node-version: 22.x
                   cache: pnpm
 
+            - name: Key the Turbo cache by Node major version
+              run: echo "NODE_LINE=$(node -p 'process.versions.node.split(".")[0]')" >> "$GITHUB_ENV"
+
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
 
@@ -605,6 +608,9 @@ jobs:
                   node-version-file: .nvmrc
                   cache: pnpm
 
+            - name: Key the Turbo cache by Node major version
+              run: echo "NODE_LINE=$(node -p 'process.versions.node.split(".")[0]')" >> "$GITHUB_ENV"
+
             - name: Fill the shared pnpm store
               if: steps.setup-node.outputs.cache-hit != 'true'
               run: pnpm fetch
@@ -657,6 +663,9 @@ jobs:
                   node-version-file: .nvmrc
                   cache: pnpm
 
+            - name: Key the Turbo cache by Node major version
+              run: echo "NODE_LINE=$(node -p 'process.versions.node.split(".")[0]')" >> "$GITHUB_ENV"
+
             - name: Fill the shared pnpm store
               if: steps.setup-node.outputs.cache-hit != 'true'
               run: pnpm fetch
@@ -708,6 +717,9 @@ jobs:
               with:
                   node-version-file: .nvmrc
                   cache: pnpm
+
+            - name: Key the Turbo cache by Node major version
+              run: echo "NODE_LINE=$(node -p 'process.versions.node.split(".")[0]')" >> "$GITHUB_ENV"
 
             - name: Install dependencies
               run: pnpm install --frozen-lockfile

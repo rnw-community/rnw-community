@@ -17,6 +17,9 @@ pnpm install
 pnpm build
 ```
 
+`pnpm install` also activates the Husky git hooks through the root `prepare` script: the pre-commit hook runs
+lint-staged and `pnpm ts`, and the commit-msg hook runs commitlint. Set `HUSKY=0` to skip installing them.
+
 ## Commands
 
 Root commands run across every package through Turbo:

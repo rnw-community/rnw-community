@@ -635,6 +635,8 @@ All three must pass before creating a commit. Do not skip any of these checks.
 
 ## Pre-commit Hooks (Husky + lint-staged)
 
+- The root `prepare` script (`husky`) installs the hooks on every `pnpm install`; `HUSKY=0` skips them, and the
+  release workflow sets it so lerna's version commit runs no hooks
 - `.husky/pre-commit` builds the ESLint plugin, runs lint-staged, then `pnpm ts` (the consumer apps' hook order)
 - `.lintstagedrc.js`: staged `packages/*/src` `.ts/.tsx` files get type-aware oxlint `--fix`, then ESLint `--fix`;
   every staged file then goes through oxfmt, which also sorts `package.json` files
