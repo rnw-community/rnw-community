@@ -22,6 +22,7 @@ export const ScreenChromeFooter = ({
     contentStyle,
     edgeFadeProps,
     includeBottomSafeArea = true,
+    showEdgeFade = true,
     style,
     testID,
     ...viewProps
@@ -36,10 +37,11 @@ export const ScreenChromeFooter = ({
         style,
     ];
     const contentStyles = [screenChromeFooterStyles.content, contentStyle];
+    const bottomFade = showEdgeFade ? <EdgeFade position="bottom" {...edgeFadeProps} /> : null;
 
     return (
         <View {...viewProps} pointerEvents="box-none" style={containerStyle} testID={testID}>
-            <EdgeFade position="bottom" {...edgeFadeProps} />
+            {bottomFade}
             <View
                 {...contentPublisher}
                 collapsable={false}

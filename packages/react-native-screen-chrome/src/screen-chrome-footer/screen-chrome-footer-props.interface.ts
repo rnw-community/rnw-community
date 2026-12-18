@@ -17,4 +17,6 @@ export interface ScreenChromeFooterPropsInterface extends Omit<ViewProps, 'child
     readonly edgeFadeProps?: Omit<EdgeFadePropsInterface, 'position'>;
     /** Whether the container pads the safe-area bottom, `false` when stacked above chrome that already pads it. @defaultValue `true` */
     readonly includeBottomSafeArea?: boolean;
+    /** Whether to render the bottom `EdgeFade` behind the footer content, `false` for opaque-plate or in-flow footers. @defaultValue `true` */
+    readonly showEdgeFade?: boolean;
 }

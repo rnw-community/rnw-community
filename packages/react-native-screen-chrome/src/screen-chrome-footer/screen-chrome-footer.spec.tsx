@@ -36,12 +36,13 @@ const InsetProbe = (): ReactNode => {
     return <Text testID="inset-probe">{`${chromeHeight}/${inset}`}</Text>;
 };
 
-const renderInChrome = (ui: ReactElement) =>
-    render(
-        <SafeAreaProvider initialMetrics={INSETS}>
-            <ScreenChromeProvider>{ui}</ScreenChromeProvider>
-        </SafeAreaProvider>
-    );
+const wrapInChrome = (ui: ReactElement): ReactElement => (
+    <SafeAreaProvider initialMetrics={INSETS}>
+        <ScreenChromeProvider>{ui}</ScreenChromeProvider>
+    </SafeAreaProvider>
+);
+
+const renderInChrome = (ui: ReactElement) => render(wrapInChrome(ui));
 
 const layoutEvent = (height: number) => ({ nativeEvent: { layout: { x: 0, y: 0, width: INSETS.frame.width, height } } });
 
@@ -102,6 +103,28 @@ describe('ScreenChromeFooter', () => {
             zIndex: 2,
         });
         expect(screen.queryByTestId('undefined-content')).toBeNull();
+    });
+
+    it('omits the bottom edge fade when showEdgeFade is false while rendering children and publishing height', () => {
+        expect.hasAssertions();
+
+        const screen = renderInChrome(
+            <BottomChromeInsetProvider>
+                <InsetProbe />
+                <ScreenChromeFooter edgeFadeProps={FOOTER_FADE_PROPS} showEdgeFade={false} testID="footer">
+                    <Text>Total</Text>
+                </ScreenChromeFooter>
+            </BottomChromeInsetProvider>
+        );
+
+        expect(screen.queryByTestId('footer-fade', { includeHiddenElements: true })).toBeNull();
+        expect(screen.getByText('Total')).toBeDefined();
+
+        fireEvent(screen.getByTestId('footer-content'), 'layout', layoutEvent(MEASURED_HEIGHT));
+
+        expect(screen.getByTestId('inset-probe')).toHaveTextContent(
+            `${MEASURED_HEIGHT}/${MEASURED_HEIGHT + INSETS.insets.bottom}`
+        );
     });
 });
 
@@ -173,11 +196,7 @@ describe('ScreenChromeFooter bottom chrome inset publication', () => {
         fireEvent(screen.getByTestId('footer-content'), 'layout', layoutEvent(MEASURED_HEIGHT));
 
         act(() => {
-            screen.rerender(
-                <SafeAreaProvider initialMetrics={INSETS}>
-                    <ScreenChromeProvider>{renderScreen(false)}</ScreenChromeProvider>
-                </SafeAreaProvider>
-            );
+            screen.rerender(wrapInChrome(renderScreen(false)));
         });
 
         expect(screen.getByTestId('inset-probe')).toHaveTextContent(`0/${INSETS.insets.bottom}`);
@@ -211,11 +230,6 @@ describe('ScreenChromeFooter with several footers under one provider', () => {
                 </ScreenChromeFooter>
             ) : null}
         </BottomChromeInsetProvider>
-    );
-    const wrapInChrome = (ui: ReactElement): ReactElement => (
-        <SafeAreaProvider initialMetrics={INSETS}>
-            <ScreenChromeProvider>{ui}</ScreenChromeProvider>
-        </SafeAreaProvider>
     );
 
     it('publishes the tallest footer height because bottom-anchored footers overlap', () => {
