@@ -21,16 +21,6 @@
             "dependsOn": ["^build"],
             "outputs": ["node_modules/.cache/tsbuildinfo-nodenext.json"]
         },
-        "lint": {
-            "dependsOn": ["^build", "@rnw-community/eslint-plugin#build"],
-            "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/eslint.config.mjs", "$TURBO_ROOT$/.oxlintrc.json"],
-            "outputs": []
-        },
-        "lint:fix": {
-            "dependsOn": ["^build", "@rnw-community/eslint-plugin#build"],
-            "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/eslint.config.mjs", "$TURBO_ROOT$/.oxlintrc.json"],
-            "outputs": []
-        },
         "clear": {
             "outputs": []
         },

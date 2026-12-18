@@ -55,7 +55,7 @@ const print$Test =
         service = new NestJSRxJSLoggerService(loggerMock),
         logContext = '',
         expectAssertions = 1
-        // eslint-disable-next-line @typescript-eslint/max-params
+        // eslint-disable-next-line ts-eslint/max-params
     ) =>
     async (): Promise<unknown> => {
         if (expectAssertions > 0) {

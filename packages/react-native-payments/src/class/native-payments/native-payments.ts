@@ -24,7 +24,7 @@ const optionalNativeMethodNames = new Set<PropertyKey>([
 ]);
 
 // @ts-expect-error global.__turboModuleProxy is untyped
-// eslint-disable-next-line no-underscore-dangle
+// eslint-disable-next-line eslint-js/no-underscore-dangle
 const isTurboModuleEnabled = isDefined(global.__turboModuleProxy);
 
 const PaymentsModule = isTurboModuleEnabled

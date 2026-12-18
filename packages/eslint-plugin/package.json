@@ -46,8 +46,6 @@
         "build:esm": "tsrs --pretty -p tsconfig.build-esm.json",
         "build:cjs": "tsrs --pretty -p tsconfig.build-cjs.json",
         "build": "pnpm run build:esm && pnpm run build:cjs && rm -rf ./dist/*/*.tsbuildinfo",
-        "lint": "oxlint src && eslint src",
-        "lint:fix": "oxlint --fix src && eslint --fix src",
         "test": "jest",
         "test:coverage": "jest --coverage",
         "clear": "rm -rf coverage && rm -rf dist && rm -f *.tsbuildinfo",

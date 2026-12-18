@@ -38,19 +38,19 @@ describe('NativePayments', () => {
     beforeEach(() => {
         mockTurboModule.current = null;
         delete nativeModules.Payments;
-        // eslint-disable-next-line no-underscore-dangle
+        // eslint-disable-next-line eslint-js/no-underscore-dangle
         delete globalWithTurboModuleProxy.__turboModuleProxy;
     });
 
     afterEach(() => {
-        // eslint-disable-next-line no-underscore-dangle
+        // eslint-disable-next-line eslint-js/no-underscore-dangle
         delete globalWithTurboModuleProxy.__turboModuleProxy;
     });
 
     it('should expose the TurboModule when the turbo module proxy is installed', () => {
         expect.hasAssertions();
 
-        // eslint-disable-next-line no-underscore-dangle
+        // eslint-disable-next-line eslint-js/no-underscore-dangle
         globalWithTurboModuleProxy.__turboModuleProxy = () => null;
         mockTurboModule.current = { show: showMock };
 

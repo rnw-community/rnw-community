@@ -13,7 +13,7 @@ import type { Observable } from 'rxjs';
  */
 export const LockObservable =
     <
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // eslint-disable-next-line ts-eslint/no-explicit-any
         K extends (...args: readonly any[]) => Observable<unknown>,
         TArgs extends Parameters<K>,
     >(

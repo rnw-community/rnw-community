@@ -15,5 +15,5 @@ export type DataFn5<D, T1 extends Enum, T2 extends Enum, T3 extends Enum, T4 ext
     t3: keyof T3,
     t4: keyof T4,
     t5: keyof T5
-    // eslint-disable-next-line @typescript-eslint/max-params
+    // eslint-disable-next-line ts-eslint/max-params
 ) => D;

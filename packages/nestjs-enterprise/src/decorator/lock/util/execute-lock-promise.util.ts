@@ -13,9 +13,9 @@ export const executeLockPromise = <TArgs extends unknown[] = unknown[]>(
     originalMethod: (...fnArgs: TArgs) => unknown,
     methodName: string,
     catchErrorFn?: (error: unknown) => unknown
-    // eslint-disable-next-line @typescript-eslint/max-params
+    // eslint-disable-next-line ts-eslint/max-params
 ) =>
-    // eslint-disable-next-line max-statements, func-names
+    // eslint-disable-next-line eslint-js/max-statements, func-names
     async function (this: unknown, ...args: TArgs): Promise<unknown> {
         const lockService = getLockServiceFn(this);
         const lockKeys = runPreLock(preLock, ...args);

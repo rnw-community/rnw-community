@@ -86,17 +86,6 @@ def main():
                     warmup = measure(binary, flags, directory, output / f'{tool}-{directory.name}-warmup.log')
                     if warmup['exit']:
                         parser.error(f'Compiler warmup failed: {warmup["log"]}')
-        elif arguments.mode in ('lint', 'native') and 'lint' in package.get('scripts', {}):
-            flags = [str(directory / 'src'), '--format', 'json']
-            candidates = [
-                ('eslint', binaries / 'eslint', flags),
-                ('oxlint-package', binaries / 'oxlint', flags),
-            ]
-            if arguments.mode == 'native':
-                candidates = [candidate for candidate in candidates if candidate[0] == 'oxlint-package']
-            if arguments.mode == 'lint' and arguments.reference_eslint_config:
-                reference = str((root / arguments.reference_eslint_config).resolve())
-                candidates.insert(0, ('eslint-reference', binaries / 'eslint', ['--config', reference, *flags]))
         else:
             continue
         for round_index in range(arguments.runs):
@@ -109,14 +98,16 @@ def main():
                 records.append(record)
                 print(json.dumps(record), flush=True)
     if arguments.mode in ('lint', 'native'):
-        sources = [str(directory / 'src') for directory, package in packages if 'lint' in package.get('scripts', {})]
-        candidates = [('oxlint', []), ('oxlint-fast', ['--config', '.oxlintrc.fast.json'])]
+        sources = [str(directory / 'src') for directory, _ in packages if (directory / 'src').is_dir()]
+        candidates = [('oxlint', binaries / 'effect-tsgo', ['--tsrs-lint', 'oxlint', '--type-aware', *sources])]
+        if arguments.mode == 'lint':
+            candidates.append(('eslint', binaries / 'eslint', sources))
+            if arguments.reference_eslint_config:
+                reference = str((root / arguments.reference_eslint_config).resolve())
+                candidates.append(('eslint-reference', binaries / 'eslint', ['--config', reference, *sources]))
         for round_index in range(arguments.runs):
-            for tool, flags in candidates[::1 if round_index % 2 == 0 else -1]:
-                result = measure(
-                    binaries / 'oxlint', [*flags, *sources, '--format', 'json'], root,
-                    output / f'{tool}-{round_index}.log'
-                )
+            for tool, binary, flags in candidates[::1 if round_index % 2 == 0 else -1]:
+                result = measure(binary, [*flags, '--format', 'json'], root, output / f'{tool}-{round_index}.log')
                 record = {'tool': tool, 'package': 'workspace', 'round': round_index, **result}
                 records.append(record)
                 print(json.dumps(record), flush=True)
@@ -134,11 +125,10 @@ def main():
     if arguments.mode == 'lint' and 'eslint' in summary:
         summary['full-lint'] = {
             'sum_package_medians_seconds': round(
-                summary['eslint']['sum_package_medians_seconds']
-                + summary['oxlint-package']['sum_package_medians_seconds'], 4
+                summary['eslint']['sum_package_medians_seconds'] + summary['oxlint']['sum_package_medians_seconds'], 4
             ),
-            'largest_peak_rss_mib': max(summary[tool]['largest_peak_rss_mib'] for tool in ['eslint', 'oxlint-package']),
-            'failed_runs': sum(summary[tool]['failed_runs'] for tool in ['eslint', 'oxlint-package']),
+            'largest_peak_rss_mib': max(summary[tool]['largest_peak_rss_mib'] for tool in ['eslint', 'oxlint']),
+            'failed_runs': sum(summary[tool]['failed_runs'] for tool in ['eslint', 'oxlint']),
         }
     (output / 'results.json').write_text(json.dumps({'summary': summary, 'runs': records}, indent=2) + '\n')
     print(json.dumps(summary, indent=2))

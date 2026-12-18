@@ -65,10 +65,8 @@
         "build:esm": "tsrs --pretty -p tsconfig.build-esm.json",
         "clear": "rm -rf coverage && rm -rf dist && rm -f *.tsbuildinfo",
         "clear:deps": "rm -rf ./node_modules && rm -rf ./dist",
-        "lint": "oxlint src && eslint src",
         "test": "jest",
         "test:coverage": "jest --coverage",
-        "lint:fix": "oxlint --fix src && eslint --fix src",
         "ts": "tsrs --pretty -p tsconfig.json",
         "ts:nodenext": "tsrs --pretty -p tsconfig.nodenext-check.json"
     },

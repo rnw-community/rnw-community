@@ -479,7 +479,7 @@ describe('createObservableLockDecorators', () => {
                 await expect(lastValueFrom(instanceLocal.test$())).rejects.toThrow('Lock key is not defined');
                 expect(catchSpy).not.toHaveBeenCalled();
             } finally {
-                // eslint-disable-next-line require-atomic-updates
+                // eslint-disable-next-line eslint-js/require-atomic-updates
                 injectedSymbol = preservedInjectedSymbolForSubsequentTests;
             }
         });

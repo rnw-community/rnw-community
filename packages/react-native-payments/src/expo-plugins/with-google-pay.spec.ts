@@ -24,7 +24,7 @@ const createConfig = (metaData: MetaDataItem[] = []) => ({
         manifest: {
             application: [
                 {
-                    // eslint-disable-next-line id-length
+                    // eslint-disable-next-line eslint-js/id-length
                     $: { 'android:name': '.MainApplication' },
                     'meta-data': metaData,
                 },
@@ -103,7 +103,7 @@ describe('withGooglePay', () => {
     it('should not duplicate the wallet enabled meta-data when it already exists', () => {
         expect.assertions(1);
 
-        // eslint-disable-next-line id-length
+        // eslint-disable-next-line eslint-js/id-length
         const existing = [{ $: { 'android:name': ENABLED_META_DATA_NAME, 'android:value': 'true' } }];
 
         const metaData = runPlugin({ merchantIdentifier: 'merchant.com.example' }, existing);

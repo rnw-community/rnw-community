@@ -12,7 +12,7 @@ import type { PublicApiInterface } from './public-api.interface';
 const publicApiCache = new WeakMap<ts.Program, Map<string, PublicApiInterface>>();
 
 const resolveSymbol = (checker: ts.TypeChecker, symbol: ts.Symbol): ts.Symbol =>
-    // eslint-disable-next-line no-bitwise -- TypeScript exposes symbol kinds only as a bit field
+    // eslint-disable-next-line eslint-js/no-bitwise -- TypeScript exposes symbol kinds only as a bit field
     (symbol.flags & ts.SymbolFlags.Alias) === 0 ? symbol : checker.getAliasedSymbol(symbol);
 
 const isOverloadImplementation = (declaration: ts.Declaration, declarationCount: number): boolean =>

@@ -1,4 +1,3 @@
-/* eslint-disable no-implicit-globals */
 import { isDefined } from '@rnw-community/shared';
 
 import { getExtendedRootedComponent } from '../get-extended-rooted-component/get-extended-rooted-component';
@@ -22,7 +21,7 @@ export function getRootedComponent<T>(selectors: T): RootedComponentCtorWithoutD
  */
 export function getRootedComponent<T>(selectors: T, rootSelector: T[keyof T]): RootedComponentCtorWithDefaultRootSelector<T>;
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// eslint-disable-next-line ts-eslint/no-explicit-any
 export function getRootedComponent<T>(selectors: T, rootSelector?: T[keyof T]): any {
     if (isDefined(rootSelector)) {
         return getExtendedRootedComponent(selectors, RootedComponent, rootSelector);

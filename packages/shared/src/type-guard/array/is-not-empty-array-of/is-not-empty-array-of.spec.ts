@@ -89,7 +89,7 @@ describe('isNotEmptyArrayOf', () => {
     it('should handle any-typed values', () => {
         expect.hasAssertions();
 
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // eslint-disable-next-line ts-eslint/no-explicit-any
         const value: any = ['a', 'b'];
 
         expect(isNotEmptyArrayOf(value, isNotEmptyString)).toBe(true);
@@ -99,7 +99,7 @@ describe('isNotEmptyArrayOf', () => {
     it('should not narrow any-typed value to never in false branch', () => {
         expect.hasAssertions();
 
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // eslint-disable-next-line ts-eslint/no-explicit-any
         const getValue = (): any => 'not an array';
         // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
         const value = getValue();

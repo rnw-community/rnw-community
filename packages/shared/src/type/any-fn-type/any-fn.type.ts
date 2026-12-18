@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable ts-eslint/no-explicit-any */
 /**
  * A function type matching any signature, for constraining generic type parameters that must be callable.
  *

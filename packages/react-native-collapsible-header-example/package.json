@@ -23,8 +23,6 @@
         "clear:deps": "rm -rf ./node_modules && rm -rf ./dist",
         "ios:bare": "pnpm --filter @rnw-community/react-native-collapsible-header-example-bare ios",
         "ios:expo": "pnpm --filter @rnw-community/react-native-collapsible-header-example-expo ios",
-        "lint": "oxlint src && eslint src",
-        "lint:fix": "oxlint --fix src && eslint --fix src",
         "prebuild:expo": "pnpm --filter @rnw-community/react-native-collapsible-header-example-expo prebuild",
         "start:bare": "pnpm --filter @rnw-community/react-native-collapsible-header-example-bare start",
         "start:expo": "pnpm --filter @rnw-community/react-native-collapsible-header-example-expo start",

@@ -15,7 +15,7 @@ export const executeLockObservable = <TResult, TArgs extends unknown[] = unknown
     originalMethod: (...fnArgs: TArgs) => unknown,
     methodName: string,
     catchErrorFn$?: (error: unknown) => TResult
-    // eslint-disable-next-line @typescript-eslint/max-params
+    // eslint-disable-next-line ts-eslint/max-params
 ) =>
     // eslint-disable-next-line func-names
     function (this: unknown, ...args: TArgs): TResult {

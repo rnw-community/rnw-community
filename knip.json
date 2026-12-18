@@ -1,5 +1,5 @@
 {
-    "$schema": "https://unpkg.com/knip@5/schema.json",
+    "$schema": "https://unpkg.com/knip@6/schema.json",
     "workspaces": {
         ".": {
             "entry": ["scripts/*.mjs"]
@@ -120,6 +120,7 @@
         "run-script-webpack-plugin",
         "terser-webpack-plugin",
         "webpack",
-        "webpack-node-externals"
+        "webpack-node-externals",
+        "oxlint"
     ]
 }

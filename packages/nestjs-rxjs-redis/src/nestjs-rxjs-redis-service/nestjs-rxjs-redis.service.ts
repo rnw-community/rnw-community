@@ -141,7 +141,7 @@ export class NestJSRxJSRedisService {
      *
      * @see https://github.com/rnw-community/rnw-community/blob/master/packages/nestjs-rxjs-redis/readme.md#cache
      */
-    // eslint-disable-next-line @typescript-eslint/max-params
+    // eslint-disable-next-line ts-eslint/max-params
     cache<R, T = string>(
         ttlInSeconds: number,
         prepareFn$: (input: string) => Observable<R>,

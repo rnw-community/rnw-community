@@ -1,4 +1,4 @@
-/* eslint-disable no-console */
+/* eslint-disable eslint-js/no-console */
 import type { LogTransportInterface } from '../interface/log-transport.interface';
 
 /**

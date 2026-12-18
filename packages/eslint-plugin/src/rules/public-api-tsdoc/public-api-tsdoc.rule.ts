@@ -79,7 +79,7 @@ export const publicApiTsDocRule = createRule({
         schema: [],
     },
     defaultOptions: [],
-    // eslint-disable-next-line max-lines-per-function, max-statements
+    // eslint-disable-next-line eslint-js/max-lines-per-function, eslint-js/max-statements
     create(context) {
         const services = ESLintUtils.getParserServices(context);
         const { sourceCode } = context;
