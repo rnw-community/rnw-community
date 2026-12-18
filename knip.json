@@ -36,8 +36,7 @@
             ]
         },
         "packages/react-native-screen-chrome-example": {
-            "entry": ["e2e/harness/playground-metrics.mjs"],
-            "ignoreDependencies": ["react-native-worklets"]
+            "entry": ["e2e/harness/playground-metrics.mjs"]
         },
         "packages/react-native-screen-chrome-example/apps/bare": {
             "ignoreDependencies": [
@@ -52,7 +51,6 @@
             ]
         },
         "packages/react-native-collapsible-header-example/apps/expo": {
-            "ignore": ["metro.config.js"],
             "ignoreDependencies": [
                 "@rnw-community/react-native-collapsible-header",
                 "expo-updates",
@@ -63,7 +61,6 @@
             ]
         },
         "packages/react-native-screen-chrome-example/apps/expo": {
-            "ignore": ["metro.config.js"],
             "ignoreDependencies": [
                 "@rnw-community/react-native-collapsible-header",
                 "@rnw-community/react-native-screen-chrome",
@@ -76,32 +73,20 @@
             ]
         },
         "packages/react-native-payments": {
-            "entry": ["src/index.ts", "src/**/*.web.ts", "bin/rnw-payments.js"]
+            "entry": ["src/index.ts", "src/**/*.web.ts"]
         },
         "packages/wdio": {
             "entry": ["src/index.ts", "src/**/*.native.ts"]
         },
-        "packages/react-native-payments-example/apps/bare": {
-            "ignoreDependencies": ["@rnw-community/react-native-payments"]
-        },
         "packages/react-native-screen-chrome": {
-            "entry": [
-                "src/index.ts",
-                "web-e2e/build-harness.mjs",
-                "web-e2e/edge-fade-harness.tsx",
-                "web-e2e/edge-fade-matrix.tsx"
-            ],
+            "entry": ["src/index.ts", "web-e2e/edge-fade-harness.tsx", "web-e2e/edge-fade-matrix.tsx"],
             "ignore": ["babel.config.bob.js"],
-            "ignoreDependencies": ["react-compiler-runtime", "react-native-web"]
+            "ignoreDependencies": ["react-compiler-runtime"]
         }
     },
     "ignore": [
         ".agents/**",
-        ".claude/**",
-        "packages/fast-style/src/enum/**",
-        "packages/nestjs-webpack-swc/src/config/**",
         "packages/react-native-payments-example/apps/*/app.json",
-        "packages/react-native-payments-example/apps/*/metro.config.js",
         "packages/react-native-payments-example/apps/bare/payments.config.ts",
         "packages/react-native-payments/src/app.plugin.ts",
         "packages/wdio/src/component/mocks/**",
@@ -115,11 +100,6 @@
         "publint",
         "reflect-metadata",
         "rimraf",
-        "@types/hapi__joi",
-        "@types/webpack-node-externals",
-        "run-script-webpack-plugin",
-        "terser-webpack-plugin",
-        "webpack",
-        "webpack-node-externals"
+        "@types/hapi__joi"
     ]
 }
