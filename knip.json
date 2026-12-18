@@ -96,5 +96,5 @@
         "packages/wdio/src/component/mocks/**",
         "packages/wdio/src/rooted-component/mocks/**"
     ],
-    "ignoreDependencies": ["@arethetypeswrong/cli", "husky", "publint", "reflect-metadata", "rimraf", "@types/hapi__joi"]
+    "ignoreDependencies": ["@arethetypeswrong/cli", "publint", "reflect-metadata", "rimraf", "@types/hapi__joi"]
 }
