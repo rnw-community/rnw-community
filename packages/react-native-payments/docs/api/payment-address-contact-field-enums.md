@@ -8,10 +8,10 @@ banner.
 
 ## How
 
-| Type | Maps onto | Members |
-| --- | --- | --- |
+| Type                      | Maps onto                      | Members                                                                                                                                           |
+| ------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `PaymentAddressFieldEnum` | PassKit `CNPostalAddress` keys | `AddressLine` (street), `City`, `Country` (ISO code), `DependentLocality` (sub locality), `PostalCode`, `Region` (state), `SubAdministrativeArea` |
-| `PaymentContactFieldEnum` | PassKit `PKContactField` | `Email`, `Name`, `Phone`, `PostalAddress` |
+| `PaymentContactFieldEnum` | PassKit `PKContactField`       | `Email`, `Name`, `Phone`, `PostalAddress`                                                                                                         |
 
 ## Example
 

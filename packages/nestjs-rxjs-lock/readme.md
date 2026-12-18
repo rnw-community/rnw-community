@@ -52,8 +52,8 @@ export class LockModule {}
 Returns a `[module, service]` tuple: a NestJS module and an injectable `NestJSRxJSLockService` subclass typed with your
 lock-prefix enum.
 
--   `options` is a `Partial<NestJSRxJSLockModuleOptions>` (see [NestJSRxJSLockModuleOptions](#nestjsrxjslockmoduleoptions)),
-    merged over [defaultNestJSRxJSLockModuleOptions](#defaultnestjsrxjslockmoduleoptions)
+- `options` is a `Partial<NestJSRxJSLockModuleOptions>` (see [NestJSRxJSLockModuleOptions](#nestjsrxjslockmoduleoptions)),
+  merged over [defaultNestJSRxJSLockModuleOptions](#defaultnestjsrxjslockmoduleoptions)
 
 ##### Example (see the [Configuration](#configuration) section for more details)
 
@@ -66,7 +66,7 @@ const [BaseLockModule, BaseLockService] = NestJSRxJSLockModule.registerTypedAsyn
 Module options interface: extends the [Redlock `Settings`](https://www.npmjs.com/package/redlock) object
 (`retryCount`, `retryDelay`, `retryJitter`, `driftFactor`, `automaticExtensionThreshold`) with:
 
--   `defaultExpireMs` - default lock expiration time in milliseconds
+- `defaultExpireMs` - default lock expiration time in milliseconds
 
 ```typescript
 import type { NestJSRxJSLockModuleOptions } from '@rnw-community/nestjs-rxjs-lock';
@@ -91,10 +91,10 @@ const [LockModule, LockService] = NestJSRxJSLockModule.registerTypedAsync({
 
 #### Arguments
 
--   `name` - unique lock identifier like user id in our setup example
--   `prefix` - typesafe `LockCodesEnum` value from the setup, used as a prefix for the lock key
--   `handler$` - business logic wrapped in RxJS observable
--   `expireInMs` - lock expiration time in milliseconds, the module `defaultExpireMs` value is used if not provided
+- `name` - unique lock identifier like user id in our setup example
+- `prefix` - typesafe `LockCodesEnum` value from the setup, used as a prefix for the lock key
+- `handler$` - business logic wrapped in RxJS observable
+- `expireInMs` - lock expiration time in milliseconds, the module `defaultExpireMs` value is used if not provided
 
 > Redis lock key will be formed as `lock:[prefix]:[name]` and will be expired after `expireInMs` milliseconds and will
 > retry `retryCount` times.

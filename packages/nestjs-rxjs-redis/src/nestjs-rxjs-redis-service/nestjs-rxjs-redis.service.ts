@@ -1,5 +1,5 @@
-import { Injectable } from '@nestjs/common';
 import { InjectRedis } from '@nestjs-modules/ioredis';
+import { Injectable } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import { catchError, concatMap, from, map, of, throwError } from 'rxjs';
 
@@ -141,7 +141,7 @@ export class NestJSRxJSRedisService {
      *
      * @see https://github.com/rnw-community/rnw-community/blob/master/packages/nestjs-rxjs-redis/readme.md#cache
      */
-    // eslint-disable-next-line @typescript-eslint/max-params
+    // oxlint-disable-next-line max-params
     cache<R, T = string>(
         ttlInSeconds: number,
         prepareFn$: (input: string) => Observable<R>,

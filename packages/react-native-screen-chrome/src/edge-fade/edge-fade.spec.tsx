@@ -9,9 +9,9 @@ import { SCREEN_CHROME_DEFAULT_CONFIG } from '../constant/screen-chrome-default-
 
 import { EdgeFade } from './edge-fade';
 
+import type { ScreenChromeColorScheme } from '../type/screen-chrome-color-scheme.type';
 import type { EdgeFadeBandRenderer } from './edge-fade-band-renderer.type';
 import type { EdgeFadePosition } from './edge-fade-position.type';
-import type { ScreenChromeColorScheme } from '../type/screen-chrome-color-scheme.type';
 import type { RenderResult } from '@testing-library/react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import type { ReactTestInstance } from 'react-test-renderer';

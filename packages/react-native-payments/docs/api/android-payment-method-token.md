@@ -8,15 +8,15 @@ to your payment gateway.
 
 ## How
 
-| Member | Type | Notes |
-| --- | --- | --- |
-| `cardInfo.cardNetwork` | `string` | The card network of the tokenized card. |
-| `cardInfo.cardDetails` | `string` | The last four digits or similar display detail, as returned by Google Pay. |
-| `intermediateSigningKey` | `{ signatures: string[]; signedKey: AndroidSignedKey }` | The intermediate signing key used to verify the token signature. |
-| `protocolVersion` | `string` | The protocol version of the signed message (e.g. `ECv2`); `''` for a gateway-issued token. |
-| `signature` | `string` | The signature over `signedMessage`. |
-| `signedMessage` | `{ encryptedMessage: string; ephemeralPublicKey: string; tag: string }` | The encrypted message envelope — see [Google Pay payment data cryptography](https://developers.google.com/pay/api/android/guides/resources/payment-data-cryptography#signed-message). |
-| `rawToken` | `string` | The untouched `tokenizationData.token` string as returned by Google Pay — the value to send to your gateway. |
+| Member                   | Type                                                                    | Notes                                                                                                                                                                                 |
+| ------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cardInfo.cardNetwork`   | `string`                                                                | The card network of the tokenized card.                                                                                                                                               |
+| `cardInfo.cardDetails`   | `string`                                                                | The last four digits or similar display detail, as returned by Google Pay.                                                                                                            |
+| `intermediateSigningKey` | `{ signatures: string[]; signedKey: AndroidSignedKey }`                 | The intermediate signing key used to verify the token signature.                                                                                                                      |
+| `protocolVersion`        | `string`                                                                | The protocol version of the signed message (e.g. `ECv2`); `''` for a gateway-issued token.                                                                                            |
+| `signature`              | `string`                                                                | The signature over `signedMessage`.                                                                                                                                                   |
+| `signedMessage`          | `{ encryptedMessage: string; ephemeralPublicKey: string; tag: string }` | The encrypted message envelope — see [Google Pay payment data cryptography](https://developers.google.com/pay/api/android/guides/resources/payment-data-cryptography#signed-message). |
+| `rawToken`               | `string`                                                                | The untouched `tokenizationData.token` string as returned by Google Pay — the value to send to your gateway.                                                                          |
 
 ## Example
 

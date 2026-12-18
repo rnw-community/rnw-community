@@ -1,98 +1,39 @@
 {
-  "$schema": "https://turborepo.com/schema.json",
-  "globalDependencies": [
-    "tsconfig*.json",
-    "get-jest.config.js",
-    "scripts/typecheck.mjs"
-  ],
-  "tasks": {
-    "topo": {
-      "dependsOn": [
-        "^topo"
-      ]
+    "$schema": "https://turborepo.com/schema.json",
+    "globalDependencies": ["tsconfig*.json", "get-jest.config.js"],
+    "tasks": {
+        "build": {
+            "dependsOn": ["^build"],
+            "outputs": ["dist/**"]
+        },
+        "doctor": {
+            "dependsOn": ["^build"],
+            "outputs": []
+        },
+        "ts": {
+            "dependsOn": ["^build"],
+            "outputs": ["node_modules/.cache/tsbuildinfo.json"]
+        },
+        "ts:nodenext": {
+            "dependsOn": ["^build"],
+            "outputs": ["node_modules/.cache/tsbuildinfo-nodenext.json"]
+        },
+        "clear": {
+            "outputs": []
+        },
+        "clear:deps": {
+            "outputs": []
+        },
+        "test": {},
+        "test:coverage": {
+            "outputs": ["coverage/**"]
+        },
+        "//#cpd": {
+            "outputs": ["report/jscpd/**"]
+        }
     },
-    "build": {
-      "dependsOn": [
-        "^build"
-      ],
-      "outputs": [
-        "dist/**"
-      ]
-    },
-    "doctor": {
-      "dependsOn": [
-        "^build"
-      ],
-      "outputs": []
-    },
-    "ts": {
-      "dependsOn": [
-        "^build"
-      ],
-      "outputs": [
-        "node_modules/.cache/tsbuildinfo.json"
-      ]
-    },
-    "ts:nodenext": {
-      "dependsOn": [
-        "^build"
-      ],
-      "outputs": [
-        "node_modules/.cache/tsbuildinfo-nodenext.json"
-      ]
-    },
-    "lint": {
-      "dependsOn": [
-        "^build",
-        "@rnw-community/eslint-plugin#build"
-      ],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/eslint.config.mjs",
-        "$TURBO_ROOT$/.oxlintrc.json"
-      ],
-      "outputs": []
-    },
-    "lint:fix": {
-      "dependsOn": [
-        "^build",
-        "@rnw-community/eslint-plugin#build"
-      ],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/eslint.config.mjs",
-        "$TURBO_ROOT$/.oxlintrc.json"
-      ],
-      "outputs": []
-    },
-    "format": {
-      "outputs": []
-    },
-    "clear": {
-      "outputs": []
-    },
-    "clear:deps": {
-      "outputs": []
-    },
-    "test": {},
-    "test:coverage": {
-      "outputs": [
-        "coverage/**"
-      ]
-    },
-    "//#cpd": {
-      "outputs": [
-        "report/jscpd/**"
-      ]
-    },
-    "//#find-deadcode": {
-      "outputs": []
+    "globalEnv": ["TSRS_BINARY"],
+    "futureFlags": {
+        "affectedUsingTaskInputs": true
     }
-  },
-  "globalEnv": [
-    "TSRS_BINARY"
-  ],
-  "futureFlags": {
-    "affectedUsingTaskInputs": true
-  }
 }

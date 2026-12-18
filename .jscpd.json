@@ -1,9 +1,6 @@
 {
     "threshold": 6,
-    "reporters": [
-        "console",
-        "html"
-    ],
+    "reporters": ["console", "html"],
     "ignore": [
         "**/*.json",
         "**/dist/**",

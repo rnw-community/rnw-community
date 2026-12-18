@@ -1,8 +1,8 @@
-import type { ScreenChromeColorSetInterface } from './screen-chrome-color-set.interface';
-import type { ScreenChromeConfigInterface } from './screen-chrome-config.interface';
 import type { EdgeFadePosition } from '../edge-fade/edge-fade-position.type';
 import type { ScreenChromeMaskStopInterface } from '../edge-fade/screen-chrome-mask-stop.interface';
 import type { ScreenChromeColorScheme } from '../type/screen-chrome-color-scheme.type';
+import type { ScreenChromeColorSetInterface } from './screen-chrome-color-set.interface';
+import type { ScreenChromeConfigInterface } from './screen-chrome-config.interface';
 
 /**
  * Overrides selected screen chrome defaults while preserving nested color schemes and mask-stop records.

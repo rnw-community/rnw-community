@@ -6,7 +6,8 @@ snap-to-endpoint, overlay mode, overscroll stretch, and React Compiler precompil
 ## Package Commands
 
 ```bash
-pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext && pnpm lint
+pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext
+# lint and formatting run from the repository root: pnpm lint:fix && pnpm format
 ```
 
 ## Architecture
@@ -193,7 +194,7 @@ src/
 
 ## Publication pipeline (react-native-builder-bob)
 
-Declaration generation uses `scripts/typecheck.mjs` through bob's explicit `tsc` option: pinned tsrs where its binary is available, otherwise the native reference compiler. Babel owns JavaScript output.
+Declaration generation passes the pinned `tsrs` binary (`../../node_modules/.bin/tsrs`) as bob's explicit `tsc` option. Babel owns JavaScript output.
 
 The package builds with `react-native-builder-bob` — the React Native library standard — configured in
 `package.json` under `react-native-builder-bob`:

@@ -8,7 +8,6 @@ import { RootedExtendedComponentMock } from '../mocks/rooted-extended-component.
 import { RootedOverrideComponentMock } from '../mocks/rooted-override-component.mock';
 import { RootedParentComponentSelectorsMock } from '../mocks/rooted-parent-component-selectors.mock';
 
- 
 describe('getExtendedRootedComponent', () => {
     it('resolves RootEl to the root element found by the Root selector', async () => {
         expect.assertions(2);

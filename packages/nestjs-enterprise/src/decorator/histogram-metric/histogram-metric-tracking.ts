@@ -70,7 +70,7 @@ export const histogramMetricTracking: HistogramMetricTrackingApi = {
     },
     configsMatch: (previous, next) =>
         bucketsEqual(previous.buckets, next.buckets) && labelNamesEqual(previous.labelNames, next.labelNames),
-    reset: (registry) => {
+    reset: registry => {
         registryMap.delete(registry);
     },
 };

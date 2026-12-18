@@ -8,10 +8,10 @@ Universal method decorator with pre / post / error logging hooks and a pluggable
 
 ## When each hook fires
 
-| Return | `preLog` | `postLog` | `errorLog` |
-|---|---|---|---|
-| `T` (sync) | before call | after return | on sync throw |
-| `Promise<T>` | before call | on resolve | on reject |
+| Return          | `preLog`    | `postLog`        | `errorLog`      |
+| --------------- | ----------- | ---------------- | --------------- |
+| `T` (sync)      | before call | after return     | on sync throw   |
+| `Promise<T>`    | before call | on resolve       | on reject       |
 | `Observable<T>` | before call | on each emission | on stream error |
 
 The decorator is intentionally timing-free. For duration / latency / histogram metrics, use `@rnw-community/histogram-metric-decorator` — the two decorators compose via stacking (`@HistogramMetric() @Log(...) method(...)`) with no overlap of concerns.
@@ -156,7 +156,9 @@ class StreamService {
         (tick, symbol) => `${symbol} tick: ${tick}`,
         (error, symbol) => `${symbol} stream errored: ${String(error)}`
     )
-    subscribe$(symbol: string): Observable<number> { /* ... */ }
+    subscribe$(symbol: string): Observable<number> {
+        /* ... */
+    }
 }
 ```
 

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/naming-convention */
 /**
  * The log levels accepted by `NestJSRxJSLoggerService.print` and `create$`.
  *

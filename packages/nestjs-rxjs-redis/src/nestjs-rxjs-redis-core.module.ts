@@ -1,10 +1,10 @@
-import { Global, Module } from '@nestjs/common';
 import { RedisModule } from '@nestjs-modules/ioredis';
+import { Global, Module } from '@nestjs/common';
 
 import { NestJSRxJSRedisService } from './nestjs-rxjs-redis-service/nestjs-rxjs-redis.service';
 
-import type { DynamicModule } from '@nestjs/common';
 import type { RedisModuleAsyncOptions } from '@nestjs-modules/ioredis';
+import type { DynamicModule } from '@nestjs/common';
 
 @Global()
 @Module({

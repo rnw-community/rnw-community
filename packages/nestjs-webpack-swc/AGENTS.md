@@ -5,7 +5,8 @@ Pre-configured Webpack + SWC build configs for NestJS — dev (HMR) and prod (Te
 ## Package Commands
 
 ```bash
-pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm lint:fix
+pnpm test && pnpm test:coverage && pnpm build && pnpm ts
+# lint and formatting run from the repository root: pnpm lint:fix && pnpm format
 ```
 
 Specs are colocated per entity (`src/**/<entity>/<entity>.spec.ts`) and the package inherits the shared 99.9%

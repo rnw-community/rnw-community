@@ -6,4 +6,5 @@ import { isDefined } from '../../generic/is-defined/is-defined';
  *
  * @see https://github.com/rnw-community/rnw-community/blob/master/packages/shared/src/type-guard/generic/is-object/is-object.md
  */
-export const isObject = <T>(value: T): value is T & object => isDefined(value) && typeof value === 'object' && !isArray(value);
+export const isObject = <T>(value: T): value is T & object =>
+    isDefined(value) && typeof value === 'object' && !isArray(value);

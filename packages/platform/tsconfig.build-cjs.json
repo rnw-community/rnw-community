@@ -3,13 +3,6 @@
     "compilerOptions": {
         "outDir": "./dist/cjs"
     },
-    "include": [
-        "./src"
-    ],
-    "exclude": [
-        "node_modules",
-        "dist",
-        "**/*.spec.*",
-        "**/*.mock.*"
-    ]
+    "include": ["./src"],
+    "exclude": ["node_modules", "dist", "**/*.spec.*", "**/*.mock.*"]
 }

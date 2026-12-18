@@ -13,7 +13,7 @@ describe('resolveFallbackClassName', () => {
 
     it('falls back to the constructor name for an object target', () => {
         expect.hasAssertions();
-        // eslint-disable-next-line @typescript-eslint/no-extraneous-class -- shape-only target for the test
+        // oxlint-disable-next-line @typescript-eslint/no-extraneous-class -- shape-only target for the test
         class Thing {}
         expect(resolveFallbackClassName(Thing.prototype)).toBe('Thing');
     });
@@ -26,7 +26,13 @@ describe('resolveFallbackClassName', () => {
 
     it('skips an empty function name and falls through to constructor name', () => {
         expect.hasAssertions();
-        const anon = Object.defineProperty(() => { void 0; }, 'name', { value: '' });
+        const anon = Object.defineProperty(
+            () => {
+                void 0;
+            },
+            'name',
+            { value: '' }
+        );
         expect(resolveFallbackClassName(anon)).toBe('Function');
     });
 });

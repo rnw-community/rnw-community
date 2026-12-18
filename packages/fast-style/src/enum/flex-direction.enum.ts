@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/naming-convention */
 /**
  * The `flexDirection` values backing the first key level of `Flex`.
  *

@@ -10,5 +10,4 @@ export const isNotEmptyArray = <T>(
 ): array is T &
     (Extract<T, readonly unknown[]> extends readonly (infer E)[]
         ? readonly [E, ...E[]]
-        : readonly [unknown, ...unknown[]]) =>
-    isArray(array) && array.length > 0;
+        : readonly [unknown, ...unknown[]]) => isArray(array) && array.length > 0;

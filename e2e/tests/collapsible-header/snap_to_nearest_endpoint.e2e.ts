@@ -1,5 +1,5 @@
-import { expectId, expectNoId, snapDrag } from '../../support/core.ts';
 import { launchHeaderDemo } from '../../support/collapsible-header.ts';
+import { expectId, expectNoId, snapDrag } from '../../support/core.ts';
 import { test } from '../../support/test.ts';
 
 test('collapsible header snaps to the nearest endpoint', async ({ ctx }) => {

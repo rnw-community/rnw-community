@@ -14,7 +14,7 @@ import type { LockServiceInterface } from '../interface/lock-service.interface';
 import type { LockModeType } from '@rnw-community/lock-decorator';
 import type { AbstractConstructor, MethodDecoratorType } from '@rnw-community/shared';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- decorator generic must accept any-parameter method
+// oxlint-disable-next-line typescript/no-explicit-any -- decorator generic must accept any-parameter method
 type ObservableReturningFn = (...args: readonly any[]) => Observable<unknown>;
 
 type ObservableRecoveryType<TResult> = TResult extends Observable<infer TValue> ? TValue | Observable<TValue> : never;

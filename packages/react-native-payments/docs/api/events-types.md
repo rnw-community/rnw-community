@@ -8,12 +8,12 @@ before it reaches a listener.
 
 ## How
 
-| Type | Shape | Notes |
-| --- | --- | --- |
-| `PaymentRequestEventType` | `'shippingaddresschange' \| 'shippingoptionchange' \| 'paymentmethodchange' \| 'couponcodechange'` | Accepted by `addEventListener`/`removeEventListener`. |
-| `PaymentRequestEventListener` | `(event: PaymentRequestUpdateEvent) => Promise<void> \| void` | For `shippingaddresschange`, `shippingoptionchange` and `couponcodechange`. Both sync and async listeners are accepted — see [guides/change-events.md](../guides/change-events.md). |
-| `PaymentMethodChangeEventListener` | `(event: PaymentMethodChangeEvent) => Promise<void> \| void` | For `paymentmethodchange`. |
-| `PaymentRequestEventPayloadInterface` | `{ requestId: string; eventId?: number; … }` | The raw native payload carried by a change event, before it is applied to the request and dispatched to listeners. `requestId` always identifies the request; `eventId` identifies the native completion handler and is optional — the rest is event-type specific. |
+| Type                                  | Shape                                                                                              | Notes                                                                                                                                                                                                                                                               |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PaymentRequestEventType`             | `'shippingaddresschange' \| 'shippingoptionchange' \| 'paymentmethodchange' \| 'couponcodechange'` | Accepted by `addEventListener`/`removeEventListener`.                                                                                                                                                                                                               |
+| `PaymentRequestEventListener`         | `(event: PaymentRequestUpdateEvent) => Promise<void> \| void`                                      | For `shippingaddresschange`, `shippingoptionchange` and `couponcodechange`. Both sync and async listeners are accepted — see [guides/change-events.md](../guides/change-events.md).                                                                                 |
+| `PaymentMethodChangeEventListener`    | `(event: PaymentMethodChangeEvent) => Promise<void> \| void`                                       | For `paymentmethodchange`.                                                                                                                                                                                                                                          |
+| `PaymentRequestEventPayloadInterface` | `{ requestId: string; eventId?: number; … }`                                                       | The raw native payload carried by a change event, before it is applied to the request and dispatched to listeners. `requestId` always identifies the request; `eventId` identifies the native completion handler and is optional — the rest is event-type specific. |
 
 ## Example
 

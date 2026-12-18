@@ -269,9 +269,7 @@ const checkScreenBackground = (capture, background, geometry, name, sampleStep =
         });
         const distances = smooth(rawDistances, textLineWindow);
         const span = Math.max(...distances) - Math.min(...distances);
-        const dropMax = reference
-            ? THRESHOLDS.backgroundMonotonicDropMax
-            : THRESHOLDS.temporalBackgroundMonotonicDropMax;
+        const dropMax = reference ? THRESHOLDS.backgroundMonotonicDropMax : THRESHOLDS.temporalBackgroundMonotonicDropMax;
         const dropFraction = reference
             ? THRESHOLDS.backgroundMonotonicDropFraction
             : THRESHOLDS.temporalBackgroundMonotonicDropFraction;
@@ -280,7 +278,11 @@ const checkScreenBackground = (capture, background, geometry, name, sampleStep =
         let reversal = -1;
         let reversalDrop = 0;
 
-        if (!reference && rawDistances.length > 1 && rawDistances[0] - rawDistances[1] > THRESHOLDS.backgroundMonotonicDropMax) {
+        if (
+            !reference &&
+            rawDistances.length > 1 &&
+            rawDistances[0] - rawDistances[1] > THRESHOLDS.backgroundMonotonicDropMax
+        ) {
             reversal = 1;
             reversalDrop = rawDistances[0] - rawDistances[1];
         }
@@ -347,9 +349,7 @@ const checkBand = (name, chrome, ramp, scale, failures, safeAreaRows, isCompact)
     const stepAllowance = Math.max(1, BAND_HEIGHT / (rampRows / scale));
     const transitionStart = lowContrast.findIndex(value => value >= 0.2);
     const transitionEnd = lowContrast.findIndex(value => value >= 0.8);
-    const worstFineDetail = isCompact
-        ? 0
-        : Math.max(...chrome.slice(safeAreaRows).map(({ highContrast }) => highContrast));
+    const worstFineDetail = isCompact ? 0 : Math.max(...chrome.slice(safeAreaRows).map(({ highContrast }) => highContrast));
     const chromeEnergy = mean(chrome.map(({ energy: value }) => value));
     const chromeVisibility = mean(chrome.map(({ visibility }) => visibility));
     const chromeSharpness = chromeEnergy / Math.max(chromeVisibility ** 2, MINIMUM_VISIBILITY_SQUARED);

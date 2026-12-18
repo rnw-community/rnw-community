@@ -174,7 +174,7 @@ describe('getExtendedComponent', () => {
         const component = new ComponentMock();
 
         // @ts-expect-error property does not exist on selectors
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+        // oxlint-disable-next-line @typescript-eslint/no-unsafe-call
         expect(() => void component.Button.IDONOTEXISTS()).toThrow(TypeError);
     });
 

@@ -56,9 +56,9 @@ export class MyService {
 
 ```ts
 import { Injectable } from '@nestjs/common';
+import { of } from 'rxjs';
 
 import { NestJSRxJSLoggerService } from '@rnw-community/nestjs-rxjs-logger';
-import { of } from 'rxjs';
 
 import type { Observable } from 'rxjs';
 
@@ -76,9 +76,9 @@ export class MyService {
 
 ```ts
 import { Injectable } from '@nestjs/common';
+import { map } from 'rxjs';
 
 import { NestJSRxJSLoggerService } from '@rnw-community/nestjs-rxjs-logger';
-import { map } from 'rxjs';
 
 import type { Observable } from 'rxjs';
 
@@ -115,9 +115,9 @@ export class MyService {
 
 ```ts
 import { Injectable } from '@nestjs/common';
+import { map, of } from 'rxjs';
 
 import { NestJSRxJSLoggerService } from '@rnw-community/nestjs-rxjs-logger';
-import { map, of } from 'rxjs';
 
 import type { Observable } from 'rxjs';
 

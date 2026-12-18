@@ -1,5 +1,5 @@
-import { expectId, expectNoId } from '../../support/core.ts';
 import { launchHeaderDemo } from '../../support/collapsible-header.ts';
+import { expectId, expectNoId } from '../../support/core.ts';
 import { test } from '../../support/test.ts';
 
 test('collapsible header app launch', async ({ ctx }) => {

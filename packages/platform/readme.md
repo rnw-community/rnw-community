@@ -10,24 +10,25 @@ Platform specific helpers and utils for react native web.
 
 Global constants for simple identifying of the platform:
 
--   `isWeb`
--   `isIOS`
--   `isAndroid`
--   `isMobile` - IOS or Android
+- `isWeb`
+- `isIOS`
+- `isAndroid`
+- `isMobile` - IOS or Android
 
 ### Platform styling
 
 Simple platform-specific styling helpers:
 
--   `webStyles(style)`
--   `androidStyles(style)`
--   `iosStyles(style)`
--   `mobileStyles(style)`
+- `webStyles(style)`
+- `androidStyles(style)`
+- `iosStyles(style)`
+- `mobileStyles(style)`
 
 Example usage:
 
 ```ts
 import { StyleSheet } from 'react-native';
+
 import { webStyles, androidStyles } from '@rnw-community/platform';
 
 export const Styles = StyleSheet.create({

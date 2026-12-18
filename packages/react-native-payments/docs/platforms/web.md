@@ -8,7 +8,7 @@ there is no TurboModule, no native class and none of this package's own logic in
 implementation of the W3C Payment Request API, unmodified.
 
 > **Type visibility caveat:** a bundler that platform-resolves `.web.ts` files (Metro building for the web
-> target, `react-native-web` webpack configs) swaps in this passthrough at *runtime* regardless of what
+> target, `react-native-web` webpack configs) swaps in this passthrough at _runtime_ regardless of what
 > TypeScript shows you. `src/index.ts` re-exports the platform-agnostic `PaymentRequest` / `PaymentResponse`
 > specifiers without a build-time branch, so a plain `tsc`/IDE setup resolves
 > `import { PaymentRequest } from '@rnw-community/react-native-payments'` to the native class documented in

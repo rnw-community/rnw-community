@@ -1,4 +1,5 @@
 # `isNumber`
+
 Check if variable is a number type, including `NaN`.
 
 ## Example

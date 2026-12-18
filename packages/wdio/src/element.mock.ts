@@ -23,7 +23,7 @@ const mockElementMethods = {
     parentElement: jest.fn((): Promise<unknown> => Promise.resolve(mockElementMethods)),
     testID$: jest.fn((): unknown => MockElementPromise.resolve(mockElementMethods)),
     testID$$: jest.fn((): unknown => MockElementPromise.resolve([mockElementMethods])),
-    // eslint-disable-next-line id-length
+    // oxlint-disable-next-line id-length
     $: jest.fn((): unknown => MockElementPromise.resolve(mockElementMethods)),
     $$: jest.fn((): unknown => MockElementPromise.resolve([mockElementMethods])),
 };

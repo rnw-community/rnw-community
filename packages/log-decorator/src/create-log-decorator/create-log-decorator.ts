@@ -21,7 +21,7 @@ const buildLogMiddleware = <TArgs extends readonly unknown[], TResult>(
 ): InterceptorMiddleware<TArgs, TResult> => {
     const { transport } = options;
 
-    // eslint-disable-next-line max-statements -- single cohesive observe path: preLog + invoke + shape-aware postLog/errorLog
+    // oxlint-disable-next-line eslint-js/max-statements -- single cohesive observe path: preLog + invoke + shape-aware postLog/errorLog
     const middleware: InterceptorMiddleware<TArgs, TResult> = (context, next) => {
         if (preLog !== void 0) {
             const message = isString(preLog) ? preLog : preLog(...context.args);

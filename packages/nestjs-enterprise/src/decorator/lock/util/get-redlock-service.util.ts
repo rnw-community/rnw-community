@@ -13,7 +13,7 @@ export const getRedlockService = (instance: unknown): LockServiceInterface => {
         tryAcquire: (keys, dur) =>
             self.redlock
                 .acquire(keys, dur, { retryCount: 0 })
-                // eslint-disable-next-line no-undefined
+                // oxlint-disable-next-line no-undefined
                 .catch(() => undefined) as Promise<LockHandle | undefined>,
     };
 };

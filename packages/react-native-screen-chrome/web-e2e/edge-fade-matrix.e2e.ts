@@ -1,6 +1,7 @@
-import { expect, test } from '@playwright/test';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+
+import { expect, test } from '@playwright/test';
 
 const CACHE_DIR = join(__dirname, '..', 'node_modules', '.cache', 'web-e2e');
 const BASELINE_DIR = join(__dirname, '..', '..', 'react-native-screen-chrome-example', 'e2e', 'harness', 'baselines');

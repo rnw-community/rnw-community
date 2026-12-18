@@ -8,10 +8,10 @@ platform response type or read the Apple Pay token via `details.applePayToken` �
 
 ## How
 
-| Member | Signature | Notes |
-| --- | --- | --- |
-| `IosPaymentResponse` | `class extends PaymentResponse` | Parsed from the PassKit payment token. Consumers do not construct it directly — it comes back from `show()`. |
-| `IosPaymentResponse.details.applePayToken` | `IosPKToken` | The Apple Pay token exposed on the response, carrying the PassKit payment data — see [api/ios-pk-token.md](./ios-pk-token.md). |
+| Member                                     | Signature                       | Notes                                                                                                                          |
+| ------------------------------------------ | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `IosPaymentResponse`                       | `class extends PaymentResponse` | Parsed from the PassKit payment token. Consumers do not construct it directly — it comes back from `show()`.                   |
+| `IosPaymentResponse.details.applePayToken` | `IosPKToken`                    | The Apple Pay token exposed on the response, carrying the PassKit payment data — see [api/ios-pk-token.md](./ios-pk-token.md). |
 
 ## Example
 

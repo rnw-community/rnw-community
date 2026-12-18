@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitepress';
 
 import { githubSlug } from '../../../scripts/markdown-links.mjs';
+
 import { writeArtifacts } from './artifacts.mts';
 import { catalog } from './catalog.mts';
 import { links } from './links.mts';

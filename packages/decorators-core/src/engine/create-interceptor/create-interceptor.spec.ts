@@ -146,7 +146,7 @@ describe('createInterceptor — pure middleware engine', () => {
         expect.hasAssertions();
         const Dec = createInterceptor({ middleware: passthrough });
         const descriptor = { value: 42, writable: true, enumerable: false, configurable: true };
-        const result = (Dec as unknown as (t: object, p: string, d: typeof descriptor) => typeof descriptor)(
+        const result = (Dec as unknown as (target: object, key: string, value: typeof descriptor) => typeof descriptor)(
             {},
             'notAMethod',
             descriptor
@@ -159,10 +159,10 @@ describe('createInterceptor — pure middleware engine', () => {
         const release = jest.fn();
         const source = new Subject<number>();
         const mw: InterceptorMiddleware<readonly unknown[], Observable<number>> = (_ctx, next) =>
-            new Observable<number>((sub) => {
+            new Observable<number>(sub => {
                 const inner$ = next();
                 const subscription = inner$.subscribe({
-                    next: (v) => void sub.next(v),
+                    next: v => void sub.next(v),
                     error: (e: unknown) => void sub.error(e),
                     complete: () => void sub.complete(),
                 });

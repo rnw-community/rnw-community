@@ -91,11 +91,16 @@ class TestObservableClass extends LockableService {
         return this.field;
     }
 
-    @LockObservable(['test'], 1000, (err: unknown) => {
-        mockErrorFn(err);
+    @LockObservable(
+        ['test'],
+        1000,
+        (err: unknown) => {
+            mockErrorFn(err);
 
-        return of(0);
-    }, 0)
+            return of(0);
+        },
+        0
+    )
     testExclusiveLockNotAcquiredErrorFn$(): Observable<number> {
         return of(this.field);
     }
@@ -295,9 +300,7 @@ describe('LockObservableDecorator', () => {
             const instance = new TestObservableClass();
             mockAcquire.mockRejectedValueOnce(new Error('Lock already held'));
 
-            await expect(
-                lastValueFrom(instance.testExclusive$(), { defaultValue: undefined })
-            ).resolves.toBeUndefined();
+            await expect(lastValueFrom(instance.testExclusive$(), { defaultValue: undefined })).resolves.toBeUndefined();
             expect(mockAcquire).toHaveBeenCalledWith(['test'], 1000, { retryCount: 0 });
             expect(mockRelease).not.toHaveBeenCalled();
         });

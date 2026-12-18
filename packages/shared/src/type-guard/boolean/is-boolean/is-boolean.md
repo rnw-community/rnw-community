@@ -1,4 +1,5 @@
 # `isBoolean`
+
 Check if variable is a boolean type.
 
 ## Example

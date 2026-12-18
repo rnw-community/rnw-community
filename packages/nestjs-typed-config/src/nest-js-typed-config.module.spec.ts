@@ -46,7 +46,7 @@ const typedValidationSchema = Joi.object<EnvironmentVariablesInterface>({
 
 const clearEnvironment = (): void => {
     for (const name of [...Object.values(EnvironmentVariablesEnum), 'UNKNOWN_ENVIRONMENT_VARIABLE']) {
-        // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+        // oxlint-disable-next-line @typescript-eslint/no-dynamic-delete
         delete process.env[name];
     }
 };
@@ -82,7 +82,7 @@ describe('NestJSTypedConfigModule', () => {
 
         await expect((ConfigModule.imports ?? [])[0] as Promise<DynamicModule>).resolves.toBeDefined();
 
-        // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+        // oxlint-disable-next-line @typescript-eslint/no-dynamic-delete
         delete process.env[EnvironmentVariablesEnum.ENVIRONMENT_VARIABLE];
     });
 

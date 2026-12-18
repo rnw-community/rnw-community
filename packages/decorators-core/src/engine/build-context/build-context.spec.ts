@@ -20,7 +20,7 @@ describe('buildContext', () => {
     });
 
     it('preserves args and produces logContext as ClassName::methodName', () => {
-        // eslint-disable-next-line @typescript-eslint/no-extraneous-class
+        // oxlint-disable-next-line @typescript-eslint/no-extraneous-class
         class Svc {}
         const ctx = buildContext(new Svc(), 'Fallback', 'doStuff', [1, 'x'] as const);
         expect(ctx.className).toBe('Svc');
@@ -30,7 +30,7 @@ describe('buildContext', () => {
     });
 
     it('uses function name when self is a named function (static method context)', () => {
-        // eslint-disable-next-line @typescript-eslint/no-extraneous-class
+        // oxlint-disable-next-line @typescript-eslint/no-extraneous-class
         class StaticSvc {
             static doWork(): number {
                 return 0;

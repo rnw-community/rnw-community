@@ -6,7 +6,6 @@ import { ParentComponent$SelectorsMock } from '../mocks/parent-component$-select
 
 describe('getExtendedComponent$', () => {
     it('resolves testID selectors of the extended class through the parent component$ selector functions', async () => {
-         
         expect.assertions(6);
 
         const component = new ExtendedComponent$Mock();

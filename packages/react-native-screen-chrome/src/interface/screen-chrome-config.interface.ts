@@ -1,7 +1,7 @@
-import type { ScreenChromeColorSetInterface } from './screen-chrome-color-set.interface';
 import type { EdgeFadePosition } from '../edge-fade/edge-fade-position.type';
 import type { ScreenChromeMaskStopInterface } from '../edge-fade/screen-chrome-mask-stop.interface';
 import type { ScreenChromeColorScheme } from '../type/screen-chrome-color-scheme.type';
+import type { ScreenChromeColorSetInterface } from './screen-chrome-color-set.interface';
 
 /**
  * Configures screen chrome geometry, colors, fade masks, scroll throttling, and collapse thresholds.

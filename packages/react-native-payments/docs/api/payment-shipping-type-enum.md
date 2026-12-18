@@ -7,11 +7,11 @@ concept. Reach for it when you need PassKit to label the shipping picker as deli
 
 ## How
 
-| Member | iOS `PKShippingType` | Android |
-| --- | --- | --- |
-| `Shipping` | `PKShippingTypeShipping` | No-op |
-| `Delivery` | `PKShippingTypeDelivery` | No-op |
-| `Pickup` | `PKShippingTypeStorePickup` | No-op |
+| Member     | iOS `PKShippingType`        | Android |
+| ---------- | --------------------------- | ------- |
+| `Shipping` | `PKShippingTypeShipping`    | No-op   |
+| `Delivery` | `PKShippingTypeDelivery`    | No-op   |
+| `Pickup`   | `PKShippingTypeStorePickup` | No-op   |
 
 ## Example
 

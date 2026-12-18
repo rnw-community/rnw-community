@@ -2,7 +2,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { collectEsmOutputFiles, createEsmSpecifierRegex, hasKnownExtension, isRelativeSpecifier } from './esm-relative-specifier.mjs';
+import {
+    collectEsmOutputFiles,
+    createEsmSpecifierRegex,
+    hasKnownExtension,
+    isRelativeSpecifier,
+} from './esm-relative-specifier.mjs';
 
 const esmDistDir = process.argv[2];
 if (esmDistDir === undefined) {

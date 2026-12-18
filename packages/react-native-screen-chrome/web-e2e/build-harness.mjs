@@ -1,8 +1,9 @@
-import { transformAsync } from '@babel/core';
-import { build } from 'esbuild';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { transformAsync } from '@babel/core';
+import { build } from 'esbuild';
 
 const harnessDir = dirname(fileURLToPath(import.meta.url));
 const outDir = join(harnessDir, '..', 'node_modules', '.cache', 'web-e2e');

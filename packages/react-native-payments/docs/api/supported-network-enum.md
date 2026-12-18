@@ -10,14 +10,14 @@ on either platform.
 Accepts the standard networks (`Visa`, `Mastercard`, `Amex`, …) plus several Apple Pay introduced after the
 oldest supported iOS version.
 
-| Member | Minimum iOS version | Below minimum |
-| --- | --- | --- |
-| `Girocard` | iOS 14 | Reject request |
-| `Mir` | iOS 14.5 — **deprecated**, see Pitfalls | Reject request |
-| `Dankort` | iOS 15.1 | Reject request |
-| `Bancontact` | iOS 16 | Reject request |
-| `Himyan` | iOS 18.4 | Skip network |
-| `Jaywan` | iOS 18.4 | Skip network |
+| Member       | Minimum iOS version                     | Below minimum  |
+| ------------ | --------------------------------------- | -------------- |
+| `Girocard`   | iOS 14                                  | Reject request |
+| `Mir`        | iOS 14.5 — **deprecated**, see Pitfalls | Reject request |
+| `Dankort`    | iOS 15.1                                | Reject request |
+| `Bancontact` | iOS 16                                  | Reject request |
+| `Himyan`     | iOS 18.4                                | Skip network   |
+| `Jaywan`     | iOS 18.4                                | Skip network   |
 
 This package skips `Himyan` and `Jaywan` when the runtime or build SDK predates iOS 18.4. If that removes every
 requested network, `hasEnrolledInstrument()` returns `false` and `show()` rejects with `invalid_supported_network`.

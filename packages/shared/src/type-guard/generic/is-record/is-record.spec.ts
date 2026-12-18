@@ -35,5 +35,4 @@ describe('isRecord', () => {
 
         expect(narrowed).toBe('value');
     });
-
 });

@@ -1,6 +1,6 @@
+import type { PaymentDetailsUpdateError } from '../../type/payment-details-update-error.type';
 import type { PaymentDetailsBase } from './payment-details-base';
 import type { PaymentItem } from './payment-item';
-import type { PaymentDetailsUpdateError } from '../../type/payment-details-update-error.type';
 
 /**
  * The W3C `PaymentDetailsUpdate` dictionary.

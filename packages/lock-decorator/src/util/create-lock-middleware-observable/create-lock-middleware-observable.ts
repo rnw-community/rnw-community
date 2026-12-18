@@ -32,7 +32,7 @@ const acquireHandle$ = <TArgs extends readonly unknown[]>(
     arg: LockArgumentType<TArgs>,
     args: TArgs
 ): Observable<LockHandleInterface> =>
-    new Observable<LockHandleInterface>((subscriber) => {
+    new Observable<LockHandleInterface>(subscriber => {
         const { key, options } = resolveLockKey(arg, args);
         const controller = new AbortController();
         let acquired = false;
@@ -47,7 +47,7 @@ const acquireHandle$ = <TArgs extends readonly unknown[]>(
 
         void store
             .acquire(key, mode, { ...options, signal: controller.signal })
-            .then((handle) => {
+            .then(handle => {
                 if (subscriber.closed) {
                     void Promise.resolve(handle.release()).catch(emptyFn);
 
@@ -78,20 +78,22 @@ const acquireHandle$ = <TArgs extends readonly unknown[]>(
  *
  * @see https://github.com/rnw-community/rnw-community/blob/master/packages/lock-decorator/readme.md#createlockmiddleware-1
  */
-export const createLockMiddleware$ = <TArgs extends readonly unknown[]>(
-    store: LockStoreInterface,
-    mode: LockModeType,
-    arg: LockArgumentType<TArgs>
-): InterceptorMiddleware<TArgs, Observable<unknown>> => (context, next) =>
-    acquireHandle$(store, mode, arg, context.args).pipe(
-        concatMap((handle) =>
-            from(Promise.resolve(next())).pipe(
-                concatMap((inner$) => inner$),
-                finalize(() => {
-                    void Promise.resolve()
-                        .then(() => handle.release())
-                        .catch(emptyFn);
-                })
+export const createLockMiddleware$ =
+    <TArgs extends readonly unknown[]>(
+        store: LockStoreInterface,
+        mode: LockModeType,
+        arg: LockArgumentType<TArgs>
+    ): InterceptorMiddleware<TArgs, Observable<unknown>> =>
+    (context, next) =>
+        acquireHandle$(store, mode, arg, context.args).pipe(
+            concatMap(handle =>
+                from(Promise.resolve(next())).pipe(
+                    concatMap(inner$ => inner$),
+                    finalize(() => {
+                        void Promise.resolve()
+                            .then(() => handle.release())
+                            .catch(emptyFn);
+                    })
+                )
             )
-        )
-    );
+        );

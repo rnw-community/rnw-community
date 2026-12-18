@@ -1,6 +1,6 @@
-import type { CollapsibleHeaderMotionConfig } from './collapsible-header-motion-config.interface';
 import type { CollapsibleHeaderCollapsedTransition } from '../type/collapsible-header-collapsed-transition.type';
 import type { CollapsibleHeaderMode } from '../type/collapsible-header-mode.type';
+import type { CollapsibleHeaderMotionConfig } from './collapsible-header-motion-config.interface';
 import type { ReactNode } from 'react';
 import type { StyleProp, ViewProps, ViewStyle } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';

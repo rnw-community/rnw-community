@@ -1,6 +1,5 @@
 import type { HistogramTransportInterface } from './histogram-transport.interface';
 
-
 /**
  * The options accepted by `createHistogramMetricDecorator`.
  *

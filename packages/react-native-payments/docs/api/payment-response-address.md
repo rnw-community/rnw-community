@@ -12,12 +12,12 @@ a response or an in-progress shipping-address change.
 (`IosPaymentResponse`, `AndroidPaymentResponse`) — never absent — but every field is an empty string unless the
 matching request flag was set:
 
-| Platform | Populated when |
-| --- | --- |
-| iOS `billingAddress` | `requestBillingAddress` is `true`. |
-| iOS `shippingAddress` | `requestShipping` is `true`. |
-| Android `billingAddress` | `requestBillingAddress`, `requestPayerName` **or** `requestPayerPhone` is `true` — Google Pay returns the billing address whenever any of the three is requested, not only `requestBillingAddress`. |
-| Android `shippingAddress` | `requestShipping` is `true`. |
+| Platform                  | Populated when                                                                                                                                                                                      |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| iOS `billingAddress`      | `requestBillingAddress` is `true`.                                                                                                                                                                  |
+| iOS `shippingAddress`     | `requestShipping` is `true`.                                                                                                                                                                        |
+| Android `billingAddress`  | `requestBillingAddress`, `requestPayerName` **or** `requestPayerPhone` is `true` — Google Pay returns the billing address whenever any of the three is requested, not only `requestBillingAddress`. |
+| Android `shippingAddress` | `requestShipping` is `true`.                                                                                                                                                                        |
 
 `PaymentRequest.shippingAddress` (the in-progress change-event value, not the settled response) is
 `Maybe<PaymentResponseAddressInterface>` — `null` until the first `shippingaddresschange` event arrives.

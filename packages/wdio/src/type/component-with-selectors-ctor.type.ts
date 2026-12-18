@@ -1,5 +1,5 @@
-import type { ComponentWithSelectors } from './component-with-selectors.type';
 import type { Component } from '../component/component';
+import type { ComponentWithSelectors } from './component-with-selectors.type';
 
 /**
  * The constructor type of a component class returned by `getComponent` and `getExtendedComponent`.

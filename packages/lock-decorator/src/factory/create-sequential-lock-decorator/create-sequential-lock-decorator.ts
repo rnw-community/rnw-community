@@ -13,7 +13,7 @@ import type { MethodDecoratorType } from '@rnw-community/shared';
  */
 export const createSequentialLockDecorator =
     (options: CreateLockOptionsInterface) =>
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- decorator generic must accept any-parameter method
+    // oxlint-disable-next-line typescript/no-explicit-any -- decorator generic must accept any-parameter method
     <K extends (...args: readonly any[]) => Promise<unknown>, TArgs extends Parameters<K> = Parameters<K>>(
         arg: SequentialLockArgumentType<TArgs>
     ): MethodDecoratorType<K> =>

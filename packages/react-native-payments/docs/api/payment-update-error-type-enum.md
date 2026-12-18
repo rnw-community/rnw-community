@@ -7,11 +7,11 @@ building a field-level sheet error instead of a plain string.
 
 ## How
 
-| Member | Additional member | iOS `PKPaymentErrorDomain` error |
-| --- | --- | --- |
-| `ShippingAddressField` | `key: PaymentAddressFieldEnum` | `paymentShippingAddressInvalidErrorWithKey:` |
-| `ContactField` | `field: PaymentContactFieldEnum` | `paymentContactInvalidErrorWithContactField:` |
-| `CouponCode` | `expired?: boolean` | `paymentCouponCodeInvalidError` / `paymentCouponCodeExpiredError` (iOS 15+) |
+| Member                 | Additional member                | iOS `PKPaymentErrorDomain` error                                            |
+| ---------------------- | -------------------------------- | --------------------------------------------------------------------------- |
+| `ShippingAddressField` | `key: PaymentAddressFieldEnum`   | `paymentShippingAddressInvalidErrorWithKey:`                                |
+| `ContactField`         | `field: PaymentContactFieldEnum` | `paymentContactInvalidErrorWithContactField:`                               |
+| `CouponCode`           | `expired?: boolean`              | `paymentCouponCodeInvalidError` / `paymentCouponCodeExpiredError` (iOS 15+) |
 
 ## Example
 

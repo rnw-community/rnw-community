@@ -26,15 +26,15 @@ jobs:
             pull-requests: write # labels and closes stale pull requests
 
         steps:
-            -   name: Close Stale Issues
-                uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
-                with:
-                    exempt-issue-labels: epic,enhancement,bug,dependencies,react-native-payments
-                    exempt-pr-labels: dependencies
-                    close-issue-message: >-
-                        Closed automatically after 67 days without activity. Comment or reopen if this is still
-                        relevant; issues labelled epic, enhancement, bug, dependencies or react-native-payments are
-                        never closed automatically.
+            - name: Close Stale Issues
+              uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
+              with:
+                  exempt-issue-labels: epic,enhancement,bug,dependencies,react-native-payments
+                  exempt-pr-labels: dependencies
+                  close-issue-message: >-
+                      Closed automatically after 67 days without activity. Comment or reopen if this is still
+                      relevant; issues labelled epic, enhancement, bug, dependencies or react-native-payments are
+                      never closed automatically.
 
     code-quality:
         name: Build, lint and test (Node ${{ matrix.node-version }})
@@ -51,282 +51,279 @@ jobs:
             id-token: write # Codecov OIDC upload authentication
 
         steps:
-            -   name: Checkout repository
-                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                with:
-                    fetch-depth: 0
-                    filter: blob:none
-                    persist-credentials: false
+            - name: Checkout repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
+                  filter: blob:none
+                  persist-credentials: false
 
-            -   name: Setup pnpm
-                uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+            - name: Setup pnpm
+              uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
 
-            -   name: Setup Node
-                uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-                with:
-                    node-version: ${{ matrix.node-version }}
-                    cache: pnpm
+            - name: Setup Node
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version: ${{ matrix.node-version }}
+                  cache: pnpm
 
-            -   name: Install dependencies
-                run: pnpm install --frozen-lockfile
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
 
-            -   name: Lint the PR Title
-                run: echo "${PR_TITLE}" | node_modules/.bin/commitlint
+            - name: Lint the PR Title
+              run: echo "${PR_TITLE}" | node_modules/.bin/commitlint
 
-            -   name: Root docs link check (llms.txt, README, AGENTS, CONTRIBUTING, RELEASE, SECURITY)
-                run: pnpm assert:docs
+            - name: Formatting (oxfmt)
+              run: pnpm format:check
 
-            -   name: Build packages
-                run: pnpm exec turbo run build --affected
+            - name: Root docs link check (llms.txt, README, AGENTS, CONTRIBUTING, RELEASE, SECURITY)
+              run: pnpm assert:docs
 
-            -   name: Native payments setup matches payments.config (rnw-payments doctor)
-                run: pnpm exec turbo run doctor --affected
+            - name: Build packages
+              run: pnpm exec turbo run build
 
-            -   name: Typescript checks
-                run: pnpm exec turbo run ts --affected
+            - name: Native payments setup matches payments.config (rnw-payments doctor)
+              run: pnpm exec turbo run doctor --affected
 
-            -   name: Typescript checks (spec files, nodenext resolution)
-                run: pnpm exec turbo run ts:nodenext --affected
+            - name: Typescript checks
+              run: pnpm exec turbo run ts --affected
 
-            -   name: Oxlint config in sync with ESLint config
-                run: pnpm lint:oxlint:check
+            - name: Typescript checks (spec files, nodenext resolution)
+              run: pnpm exec turbo run ts:nodenext --affected
 
-            -   name: Oxlint checks (syntax)
-                run: pnpm lint:fast
+            - name: Lint (type-aware oxlint on tsrs, then the typed ESLint rules)
+              run: pnpm lint:oxlint && pnpm lint:eslint
 
-            -   name: Native tooling regression checks
-                run: pnpm test:tooling
+            - name: Lint and toolchain regression fixtures
+              run: node --test scripts/native-tooling.test.mjs
 
-            -   name: Oxlint type-aware and ESLint checks
-                run: pnpm exec turbo run lint --affected
+            - name: Publish hygiene checks (publint, attw)
+              run: pnpm publint
 
-            -   name: Publish hygiene checks (publint, attw)
-                run: pnpm publint
+            - name: Pack-content gate (llms.txt, no test/build artifacts, entry targets)
+              run: pnpm assert:pack
 
-            -   name: Pack-content gate (llms.txt, no test/build artifacts, entry targets)
-                run: pnpm assert:pack
+            - name: TSDoc @see links resolve to real files and readme headings
+              run: pnpm assert:see-anchors
 
-            -   name: TSDoc @see links resolve to real files and readme headings
-                run: pnpm assert:see-anchors
+            - name: Find dead code
+              run: pnpm deadcode
 
-            -   name: Find dead code
-                run: pnpm deadcode
+            - name: Find copy-paste
+              run: pnpm cpd
 
-            -   name: Find copy-paste
-                run: pnpm cpd
+            - name: Unit tests
+              run: pnpm exec turbo run test:coverage --affected --concurrency=2 -- --runInBand
 
-            -   name: Unit tests
-                run: pnpm exec turbo run test:coverage --affected --concurrency=2 -- --runInBand
+            - name: Upload coverage - decorators-core
+              if: hashFiles('packages/decorators-core/coverage/lcov.info') != ''
+              uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+              with:
+                  use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  disable_search: true
+                  files: packages/decorators-core/coverage/lcov.info
+                  flags: decorators-core
 
-            -   name: Upload coverage - decorators-core
-                if: hashFiles('packages/decorators-core/coverage/lcov.info') != ''
-                uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
-                with:
-                    use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    disable_search: true
-                    files: packages/decorators-core/coverage/lcov.info
-                    flags: decorators-core
+            - name: Upload coverage - eslint-plugin
+              if: hashFiles('packages/eslint-plugin/coverage/lcov.info') != ''
+              uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+              with:
+                  use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  disable_search: true
+                  files: packages/eslint-plugin/coverage/lcov.info
+                  flags: eslint-plugin
 
-            -   name: Upload coverage - eslint-plugin
-                if: hashFiles('packages/eslint-plugin/coverage/lcov.info') != ''
-                uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
-                with:
-                    use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    disable_search: true
-                    files: packages/eslint-plugin/coverage/lcov.info
-                    flags: eslint-plugin
+            - name: Upload coverage - fast-style
+              if: hashFiles('packages/fast-style/coverage/lcov.info') != ''
+              uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+              with:
+                  use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  disable_search: true
+                  files: packages/fast-style/coverage/lcov.info
+                  flags: fast-style
 
-            -   name: Upload coverage - fast-style
-                if: hashFiles('packages/fast-style/coverage/lcov.info') != ''
-                uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
-                with:
-                    use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    disable_search: true
-                    files: packages/fast-style/coverage/lcov.info
-                    flags: fast-style
+            - name: Upload coverage - histogram-metric-decorator
+              if: hashFiles('packages/histogram-metric-decorator/coverage/lcov.info') != ''
+              uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+              with:
+                  use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  disable_search: true
+                  files: packages/histogram-metric-decorator/coverage/lcov.info
+                  flags: histogram-metric-decorator
 
-            -   name: Upload coverage - histogram-metric-decorator
-                if: hashFiles('packages/histogram-metric-decorator/coverage/lcov.info') != ''
-                uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
-                with:
-                    use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    disable_search: true
-                    files: packages/histogram-metric-decorator/coverage/lcov.info
-                    flags: histogram-metric-decorator
+            - name: Upload coverage - lock-decorator
+              if: hashFiles('packages/lock-decorator/coverage/lcov.info') != ''
+              uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+              with:
+                  use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  disable_search: true
+                  files: packages/lock-decorator/coverage/lcov.info
+                  flags: lock-decorator
 
-            -   name: Upload coverage - lock-decorator
-                if: hashFiles('packages/lock-decorator/coverage/lcov.info') != ''
-                uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
-                with:
-                    use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    disable_search: true
-                    files: packages/lock-decorator/coverage/lcov.info
-                    flags: lock-decorator
+            - name: Upload coverage - log-decorator
+              if: hashFiles('packages/log-decorator/coverage/lcov.info') != ''
+              uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+              with:
+                  use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  disable_search: true
+                  files: packages/log-decorator/coverage/lcov.info
+                  flags: log-decorator
 
-            -   name: Upload coverage - log-decorator
-                if: hashFiles('packages/log-decorator/coverage/lcov.info') != ''
-                uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
-                with:
-                    use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    disable_search: true
-                    files: packages/log-decorator/coverage/lcov.info
-                    flags: log-decorator
+            - name: Upload coverage - nestjs-enterprise
+              if: hashFiles('packages/nestjs-enterprise/coverage/lcov.info') != ''
+              uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+              with:
+                  use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  disable_search: true
+                  files: packages/nestjs-enterprise/coverage/lcov.info
+                  flags: nestjs-enterprise
 
-            -   name: Upload coverage - nestjs-enterprise
-                if: hashFiles('packages/nestjs-enterprise/coverage/lcov.info') != ''
-                uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
-                with:
-                    use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    disable_search: true
-                    files: packages/nestjs-enterprise/coverage/lcov.info
-                    flags: nestjs-enterprise
+            - name: Upload coverage - nestjs-rxjs-lock
+              if: hashFiles('packages/nestjs-rxjs-lock/coverage/lcov.info') != ''
+              uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+              with:
+                  use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  disable_search: true
+                  files: packages/nestjs-rxjs-lock/coverage/lcov.info
+                  flags: nestjs-rxjs-lock
 
-            -   name: Upload coverage - nestjs-rxjs-lock
-                if: hashFiles('packages/nestjs-rxjs-lock/coverage/lcov.info') != ''
-                uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
-                with:
-                    use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    disable_search: true
-                    files: packages/nestjs-rxjs-lock/coverage/lcov.info
-                    flags: nestjs-rxjs-lock
+            - name: Upload coverage - nestjs-rxjs-logger
+              if: hashFiles('packages/nestjs-rxjs-logger/coverage/lcov.info') != ''
+              uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+              with:
+                  use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  disable_search: true
+                  files: packages/nestjs-rxjs-logger/coverage/lcov.info
+                  flags: nestjs-rxjs-logger
 
-            -   name: Upload coverage - nestjs-rxjs-logger
-                if: hashFiles('packages/nestjs-rxjs-logger/coverage/lcov.info') != ''
-                uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
-                with:
-                    use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    disable_search: true
-                    files: packages/nestjs-rxjs-logger/coverage/lcov.info
-                    flags: nestjs-rxjs-logger
+            - name: Upload coverage - nestjs-rxjs-metrics
+              if: hashFiles('packages/nestjs-rxjs-metrics/coverage/lcov.info') != ''
+              uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+              with:
+                  use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  disable_search: true
+                  files: packages/nestjs-rxjs-metrics/coverage/lcov.info
+                  flags: nestjs-rxjs-metrics
 
-            -   name: Upload coverage - nestjs-rxjs-metrics
-                if: hashFiles('packages/nestjs-rxjs-metrics/coverage/lcov.info') != ''
-                uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
-                with:
-                    use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    disable_search: true
-                    files: packages/nestjs-rxjs-metrics/coverage/lcov.info
-                    flags: nestjs-rxjs-metrics
+            - name: Upload coverage - nestjs-rxjs-redis
+              if: hashFiles('packages/nestjs-rxjs-redis/coverage/lcov.info') != ''
+              uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+              with:
+                  use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  disable_search: true
+                  files: packages/nestjs-rxjs-redis/coverage/lcov.info
+                  flags: nestjs-rxjs-redis
 
-            -   name: Upload coverage - nestjs-rxjs-redis
-                if: hashFiles('packages/nestjs-rxjs-redis/coverage/lcov.info') != ''
-                uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
-                with:
-                    use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    disable_search: true
-                    files: packages/nestjs-rxjs-redis/coverage/lcov.info
-                    flags: nestjs-rxjs-redis
+            - name: Upload coverage - nestjs-typed-config
+              if: hashFiles('packages/nestjs-typed-config/coverage/lcov.info') != ''
+              uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+              with:
+                  use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  disable_search: true
+                  files: packages/nestjs-typed-config/coverage/lcov.info
+                  flags: nestjs-typed-config
 
-            -   name: Upload coverage - nestjs-typed-config
-                if: hashFiles('packages/nestjs-typed-config/coverage/lcov.info') != ''
-                uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
-                with:
-                    use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    disable_search: true
-                    files: packages/nestjs-typed-config/coverage/lcov.info
-                    flags: nestjs-typed-config
+            - name: Upload coverage - object-field-tree
+              if: hashFiles('packages/object-field-tree/coverage/lcov.info') != ''
+              uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+              with:
+                  use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  disable_search: true
+                  files: packages/object-field-tree/coverage/lcov.info
+                  flags: object-field-tree
 
-            -   name: Upload coverage - object-field-tree
-                if: hashFiles('packages/object-field-tree/coverage/lcov.info') != ''
-                uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
-                with:
-                    use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    disable_search: true
-                    files: packages/object-field-tree/coverage/lcov.info
-                    flags: object-field-tree
+            - name: Upload coverage - platform
+              if: hashFiles('packages/platform/coverage/lcov.info') != ''
+              uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+              with:
+                  use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  disable_search: true
+                  files: packages/platform/coverage/lcov.info
+                  flags: platform
 
-            -   name: Upload coverage - platform
-                if: hashFiles('packages/platform/coverage/lcov.info') != ''
-                uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
-                with:
-                    use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    disable_search: true
-                    files: packages/platform/coverage/lcov.info
-                    flags: platform
+            - name: Upload coverage - react-native-collapsible-header
+              if: hashFiles('packages/react-native-collapsible-header/coverage/lcov.info') != ''
+              uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+              with:
+                  use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  disable_search: true
+                  files: packages/react-native-collapsible-header/coverage/lcov.info
+                  flags: react-native-collapsible-header
 
-            -   name: Upload coverage - react-native-collapsible-header
-                if: hashFiles('packages/react-native-collapsible-header/coverage/lcov.info') != ''
-                uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
-                with:
-                    use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    disable_search: true
-                    files: packages/react-native-collapsible-header/coverage/lcov.info
-                    flags: react-native-collapsible-header
+            - name: Upload coverage - react-native-screen-chrome
+              if: hashFiles('packages/react-native-screen-chrome/coverage/lcov.info') != ''
+              uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+              with:
+                  use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  disable_search: true
+                  files: packages/react-native-screen-chrome/coverage/lcov.info
+                  flags: react-native-screen-chrome
 
-            -   name: Upload coverage - react-native-screen-chrome
-                if: hashFiles('packages/react-native-screen-chrome/coverage/lcov.info') != ''
-                uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
-                with:
-                    use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    disable_search: true
-                    files: packages/react-native-screen-chrome/coverage/lcov.info
-                    flags: react-native-screen-chrome
+            - name: Upload coverage - react-native-payments
+              if: hashFiles('packages/react-native-payments/coverage/lcov.info') != ''
+              uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+              with:
+                  use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  disable_search: true
+                  files: packages/react-native-payments/coverage/lcov.info
+                  flags: react-native-payments
 
-            -   name: Upload coverage - react-native-payments
-                if: hashFiles('packages/react-native-payments/coverage/lcov.info') != ''
-                uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
-                with:
-                    use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    disable_search: true
-                    files: packages/react-native-payments/coverage/lcov.info
-                    flags: react-native-payments
+            - name: Upload coverage - redux-loadable
+              if: hashFiles('packages/redux-loadable/coverage/lcov.info') != ''
+              uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+              with:
+                  use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  disable_search: true
+                  files: packages/redux-loadable/coverage/lcov.info
+                  flags: redux-loadable
 
-            -   name: Upload coverage - redux-loadable
-                if: hashFiles('packages/redux-loadable/coverage/lcov.info') != ''
-                uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
-                with:
-                    use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    disable_search: true
-                    files: packages/redux-loadable/coverage/lcov.info
-                    flags: redux-loadable
+            - name: Upload coverage - rxjs-errors
+              if: hashFiles('packages/rxjs-errors/coverage/lcov.info') != ''
+              uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+              with:
+                  use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  disable_search: true
+                  files: packages/rxjs-errors/coverage/lcov.info
+                  flags: rxjs-errors
 
-            -   name: Upload coverage - rxjs-errors
-                if: hashFiles('packages/rxjs-errors/coverage/lcov.info') != ''
-                uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
-                with:
-                    use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    disable_search: true
-                    files: packages/rxjs-errors/coverage/lcov.info
-                    flags: rxjs-errors
+            - name: Upload coverage - shared
+              if: hashFiles('packages/shared/coverage/lcov.info') != ''
+              uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+              with:
+                  use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  disable_search: true
+                  files: packages/shared/coverage/lcov.info
+                  flags: shared
 
-            -   name: Upload coverage - shared
-                if: hashFiles('packages/shared/coverage/lcov.info') != ''
-                uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
-                with:
-                    use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    disable_search: true
-                    files: packages/shared/coverage/lcov.info
-                    flags: shared
-
-            -   name: Upload coverage - wdio
-                if: hashFiles('packages/wdio/coverage/lcov.info') != ''
-                uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
-                with:
-                    use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
-                    disable_search: true
-                    files: packages/wdio/coverage/lcov.info
-                    flags: wdio
+            - name: Upload coverage - wdio
+              if: hashFiles('packages/wdio/coverage/lcov.info') != ''
+              uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+              with:
+                  use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  disable_search: true
+                  files: packages/wdio/coverage/lcov.info
+                  flags: wdio
 
     package-manager-smoke:
         name: Package manager smoke (${{ matrix.package-manager }})
@@ -340,139 +337,135 @@ jobs:
                 package-manager: [npm, yarn, pnpm, bun]
 
         steps:
-            -   name: Checkout repository
-                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                with:
-                    persist-credentials: false
+            - name: Checkout repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
 
-            -   name: Setup pnpm
-                uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+            - name: Setup pnpm
+              uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
 
-            -   name: Setup Node
-                uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-                with:
-                    node-version: 22.x
-                    cache: pnpm
+            - name: Setup Node
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version: 22.x
+                  cache: pnpm
 
-            -   name: Install dependencies
-                run: pnpm install --frozen-lockfile
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
 
-            -   name: Build smoke packages
-                run: pnpm exec turbo run build --filter=@rnw-community/shared --filter=@rnw-community/react-native-collapsible-header --filter=@rnw-community/react-native-screen-chrome --filter=@rnw-community/react-native-payments
+            - name: Build smoke packages
+              run: pnpm exec turbo run build --filter=@rnw-community/shared --filter=@rnw-community/react-native-collapsible-header --filter=@rnw-community/react-native-screen-chrome --filter=@rnw-community/react-native-payments
 
-            -   name: Pack tarballs
-                run: |
-                    mkdir -p "$RUNNER_TEMP/tarballs"
-                    npm pack --silent --pack-destination "$RUNNER_TEMP/tarballs" ./packages/shared ./packages/react-native-collapsible-header ./packages/react-native-screen-chrome ./packages/react-native-payments
+            - name: Pack tarballs
+              run: |
+                  mkdir -p "$RUNNER_TEMP/tarballs"
+                  npm pack --silent --pack-destination "$RUNNER_TEMP/tarballs" ./packages/shared ./packages/react-native-collapsible-header ./packages/react-native-screen-chrome ./packages/react-native-payments
 
-            -   name: Scaffold smoke project
-                env:
-                    PACKAGE_MANAGER: ${{ matrix.package-manager }}
-                run: |
-                    mkdir -p "$RUNNER_TEMP/smoke"
-                    cat > "$RUNNER_TEMP/smoke/package.json" <<JSON
-                    {
-                      "name": "smoke-${PACKAGE_MANAGER}",
-                      "private": true,
-                      "version": "1.0.0",
-                      "dependencies": {
-                        "@rnw-community/react-native-collapsible-header": "file:$(ls "$RUNNER_TEMP"/tarballs/rnw-community-react-native-collapsible-header-*.tgz)",
-                        "@rnw-community/react-native-screen-chrome": "file:$(ls "$RUNNER_TEMP"/tarballs/rnw-community-react-native-screen-chrome-*.tgz)",
-                        "@rnw-community/react-native-payments": "file:$(ls "$RUNNER_TEMP"/tarballs/rnw-community-react-native-payments-*.tgz)",
-                        "@rnw-community/shared": "file:$(ls "$RUNNER_TEMP"/tarballs/rnw-community-shared-*.tgz)",
-                        "@react-native-masked-view/masked-view": "^0.3.2",
-                        "expo-blur": "~56.0.3",
-                        "expo-linear-gradient": "~56.0.4",
-                        "react": "^19.2.3",
-                        "react-native": "0.85.3",
-                        "react-native-reanimated": "4.3.1",
-                        "react-native-safe-area-context": "~5.7.0",
-                        "react-native-worklets": "0.8.3"
-                      },
-                      "devDependencies": {
-                        "@babel/core": "^7.29.7",
-                        "@react-native/metro-config": "0.85.3",
-                        "@types/react": "^19.2.0",
-                        "typescript": "^5.9.3",
-                        "@typescript/native": "$(jq -r '.devDependencies["@typescript/native"]' package.json)",
-                        "tsrs": "$(jq -r .devDependencies.tsrs package.json)"
-                      }
+            - name: Scaffold smoke project
+              env:
+                  PACKAGE_MANAGER: ${{ matrix.package-manager }}
+              run: |
+                  mkdir -p "$RUNNER_TEMP/smoke"
+                  cat > "$RUNNER_TEMP/smoke/package.json" <<JSON
+                  {
+                    "name": "smoke-${PACKAGE_MANAGER}",
+                    "private": true,
+                    "version": "1.0.0",
+                    "dependencies": {
+                      "@rnw-community/react-native-collapsible-header": "file:$(ls "$RUNNER_TEMP"/tarballs/rnw-community-react-native-collapsible-header-*.tgz)",
+                      "@rnw-community/react-native-screen-chrome": "file:$(ls "$RUNNER_TEMP"/tarballs/rnw-community-react-native-screen-chrome-*.tgz)",
+                      "@rnw-community/react-native-payments": "file:$(ls "$RUNNER_TEMP"/tarballs/rnw-community-react-native-payments-*.tgz)",
+                      "@rnw-community/shared": "file:$(ls "$RUNNER_TEMP"/tarballs/rnw-community-shared-*.tgz)",
+                      "@react-native-masked-view/masked-view": "^0.3.2",
+                      "expo-blur": "~56.0.3",
+                      "expo-linear-gradient": "~56.0.4",
+                      "react": "^19.2.3",
+                      "react-native": "0.85.3",
+                      "react-native-reanimated": "4.3.1",
+                      "react-native-safe-area-context": "~5.7.0",
+                      "react-native-worklets": "0.8.3"
+                    },
+                    "devDependencies": {
+                      "@babel/core": "^7.29.7",
+                      "@react-native/metro-config": "0.85.3",
+                      "@types/react": "^19.2.0",
+                      "typescript": "^5.9.3",
+                      "@typescript/native": "$(jq -r '.devDependencies["@typescript/native"]' package.json)",
+                      "tsrs": "$(jq -r .devDependencies.tsrs package.json)"
                     }
-                    JSON
-                    cat > "$RUNNER_TEMP/smoke/smoke.ts" <<'TS'
-                    import type { PaymentDetailsInit } from '@rnw-community/react-native-payments';
-                    import { PaymentRequest } from '@rnw-community/react-native-payments';
-                    import type { CollapsibleHeaderProps } from '@rnw-community/react-native-collapsible-header';
-                    import { CollapsibleHeader } from '@rnw-community/react-native-collapsible-header';
-                    import type { ScreenChromeConfigInterface } from '@rnw-community/react-native-screen-chrome';
-                    import { ScreenChromeProvider } from '@rnw-community/react-native-screen-chrome';
+                  }
+                  JSON
+                  cat > "$RUNNER_TEMP/smoke/smoke.ts" <<'TS'
+                  import type { PaymentDetailsInit } from '@rnw-community/react-native-payments';
+                  import { PaymentRequest } from '@rnw-community/react-native-payments';
+                  import type { CollapsibleHeaderProps } from '@rnw-community/react-native-collapsible-header';
+                  import { CollapsibleHeader } from '@rnw-community/react-native-collapsible-header';
+                  import type { ScreenChromeConfigInterface } from '@rnw-community/react-native-screen-chrome';
+                  import { ScreenChromeProvider } from '@rnw-community/react-native-screen-chrome';
 
-                    const details: PaymentDetailsInit | undefined = undefined;
-                    const collapsibleHeaderProps: CollapsibleHeaderProps | undefined = undefined;
-                    const screenChromeConfig: ScreenChromeConfigInterface | undefined = undefined;
+                  const details: PaymentDetailsInit | undefined = undefined;
+                  const collapsibleHeaderProps: CollapsibleHeaderProps | undefined = undefined;
+                  const screenChromeConfig: ScreenChromeConfigInterface | undefined = undefined;
 
-                    void PaymentRequest;
-                    void details;
-                    void CollapsibleHeader;
-                    void collapsibleHeaderProps;
-                    void ScreenChromeProvider;
-                    void screenChromeConfig;
-                    TS
+                  void PaymentRequest;
+                  void details;
+                  void CollapsibleHeader;
+                  void collapsibleHeaderProps;
+                  void ScreenChromeProvider;
+                  void screenChromeConfig;
+                  TS
 
-            -   name: Set up pnpm
-                if: matrix.package-manager == 'pnpm'
-                uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+            - name: Set up bun
+              if: matrix.package-manager == 'bun'
+              uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
 
-            -   name: Set up bun
-                if: matrix.package-manager == 'bun'
-                uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+            - name: Install tarball with npm
+              if: matrix.package-manager == 'npm'
+              working-directory: ${{ runner.temp }}/smoke
+              run: npm install --no-audit --no-fund
 
-            -   name: Install tarball with npm
-                if: matrix.package-manager == 'npm'
-                working-directory: ${{ runner.temp }}/smoke
-                run: npm install --no-audit --no-fund
+            - name: Install tarball with yarn
+              if: matrix.package-manager == 'yarn'
+              working-directory: ${{ runner.temp }}/smoke
+              env:
+                  COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+              # The fleet image's yarn is the corepack shim (Yarn 4); this leg tests Yarn classic.
+              run: corepack yarn@1.22.22 install --no-lockfile
 
-            -   name: Install tarball with yarn
-                if: matrix.package-manager == 'yarn'
-                working-directory: ${{ runner.temp }}/smoke
-                env:
-                    COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
-                # The fleet image's yarn is the corepack shim (Yarn 4); this leg tests Yarn classic.
-                run: corepack yarn@1.22.22 install --no-lockfile
+            - name: Install tarball with pnpm
+              if: matrix.package-manager == 'pnpm'
+              working-directory: ${{ runner.temp }}/smoke
+              run: pnpm install --no-frozen-lockfile
 
-            -   name: Install tarball with pnpm
-                if: matrix.package-manager == 'pnpm'
-                working-directory: ${{ runner.temp }}/smoke
-                run: pnpm install --no-frozen-lockfile
+            - name: Install tarball with bun
+              if: matrix.package-manager == 'bun'
+              working-directory: ${{ runner.temp }}/smoke
+              run: bun install
 
-            -   name: Install tarball with bun
-                if: matrix.package-manager == 'bun'
-                working-directory: ${{ runner.temp }}/smoke
-                run: bun install
+            - name: Resolve require (CJS) condition
+              working-directory: ${{ runner.temp }}/smoke
+              run: node -e "require.resolve('@rnw-community/react-native-collapsible-header'); require.resolve('@rnw-community/react-native-screen-chrome'); require.resolve('@rnw-community/react-native-payments')"
 
-            -   name: Resolve require (CJS) condition
-                working-directory: ${{ runner.temp }}/smoke
-                run: node -e "require.resolve('@rnw-community/react-native-collapsible-header'); require.resolve('@rnw-community/react-native-screen-chrome'); require.resolve('@rnw-community/react-native-payments')"
+            - name: Resolve import (ESM) condition
+              working-directory: ${{ runner.temp }}/smoke
+              run: node --input-type=module -e "import.meta.resolve('@rnw-community/react-native-collapsible-header'); import.meta.resolve('@rnw-community/react-native-screen-chrome'); import.meta.resolve('@rnw-community/react-native-payments')"
 
-            -   name: Resolve import (ESM) condition
-                working-directory: ${{ runner.temp }}/smoke
-                run: node --input-type=module -e "import.meta.resolve('@rnw-community/react-native-collapsible-header'); import.meta.resolve('@rnw-community/react-native-screen-chrome'); import.meta.resolve('@rnw-community/react-native-payments')"
+            - name: Typecheck shipped types with TypeScript 5.9
+              working-directory: ${{ runner.temp }}/smoke
+              run: node ./node_modules/typescript/bin/tsc --noEmit --strict --skipLibCheck --target es2021 --lib es2021,dom --module esnext --moduleResolution bundler --jsx react smoke.ts
 
-            -   name: Typecheck shipped types with TypeScript 5.9
-                working-directory: ${{ runner.temp }}/smoke
-                run: node ./node_modules/typescript/bin/tsc --noEmit --strict --skipLibCheck --target es2021 --lib es2021,dom --module esnext --moduleResolution bundler --jsx react smoke.ts
+            - name: Typecheck shipped types with TypeScript 7
+              working-directory: ${{ runner.temp }}/smoke
+              run: node ./node_modules/@typescript/native/bin/tsc --noEmit --strict --skipLibCheck --target es2021 --lib es2021,dom --module esnext --moduleResolution bundler --jsx react smoke.ts
 
-            -   name: Typecheck shipped types with TypeScript 7
-                working-directory: ${{ runner.temp }}/smoke
-                run: node ./node_modules/@typescript/native/bin/tsc --noEmit --strict --skipLibCheck --target es2021 --lib es2021,dom --module esnext --moduleResolution bundler --jsx react smoke.ts
+            - name: Typecheck shipped types with tsrs
+              working-directory: ${{ runner.temp }}/smoke
+              run: ./node_modules/.bin/tsrs --noEmit --strict --skipLibCheck --target es2021 --lib es2021,dom --module esnext --moduleResolution bundler --jsx react smoke.ts
 
-            -   name: Typecheck shipped types with tsrs
-                working-directory: ${{ runner.temp }}/smoke
-                run: ./node_modules/.bin/tsrs --noEmit --strict --skipLibCheck --target es2021 --lib es2021,dom --module esnext --moduleResolution bundler --jsx react smoke.ts
-
-            -   name: Comprehensive ESM/CJS require()/import() smoke (every publishable package, npm leg only)
-                if: matrix.package-manager == 'npm'
-                run: pnpm smoke:esm
+            - name: Comprehensive ESM/CJS require()/import() smoke (every publishable package, npm leg only)
+              if: matrix.package-manager == 'npm'
+              run: pnpm smoke:esm
 
     workflow-lint:
         name: Workflow lint (actionlint, zizmor)
@@ -487,41 +480,41 @@ jobs:
             ZIZMOR_VERSION: '1.31.0'
 
         steps:
-            -   name: Checkout repository
-                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                with:
-                    persist-credentials: false
+            - name: Checkout repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
 
-            -   name: Install shellcheck and pipx
-                run: |
-                    set -euo pipefail
-                    sudo apt-get update -qq
-                    sudo apt-get -o DPkg::Lock::Timeout=300 install -y -qq --no-install-recommends shellcheck pipx
+            - name: Install shellcheck and pipx
+              run: |
+                  set -euo pipefail
+                  sudo apt-get update -qq
+                  sudo apt-get -o DPkg::Lock::Timeout=300 install -y -qq --no-install-recommends shellcheck pipx
 
-            -   name: Install actionlint
-                run: |
-                    set -euo pipefail
-                    case "$(uname -m)" in
-                      x86_64) arch=amd64; sha256="${ACTIONLINT_SHA256_AMD64}" ;;
-                      aarch64|arm64) arch=arm64; sha256="${ACTIONLINT_SHA256_ARM64}" ;;
-                      *) echo "::error::No actionlint build for $(uname -m)"; exit 1 ;;
-                    esac
-                    archive="actionlint_${ACTIONLINT_VERSION}_linux_${arch}.tar.gz"
-                    curl -fsSL -o "$RUNNER_TEMP/$archive" "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/${archive}"
-                    echo "${sha256}  $RUNNER_TEMP/$archive" | sha256sum --check --strict
-                    mkdir -p "$RUNNER_TEMP/actionlint"
-                    tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/actionlint" actionlint
-                    echo "$RUNNER_TEMP/actionlint" >> "$GITHUB_PATH"
+            - name: Install actionlint
+              run: |
+                  set -euo pipefail
+                  case "$(uname -m)" in
+                    x86_64) arch=amd64; sha256="${ACTIONLINT_SHA256_AMD64}" ;;
+                    aarch64|arm64) arch=arm64; sha256="${ACTIONLINT_SHA256_ARM64}" ;;
+                    *) echo "::error::No actionlint build for $(uname -m)"; exit 1 ;;
+                  esac
+                  archive="actionlint_${ACTIONLINT_VERSION}_linux_${arch}.tar.gz"
+                  curl -fsSL -o "$RUNNER_TEMP/$archive" "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/${archive}"
+                  echo "${sha256}  $RUNNER_TEMP/$archive" | sha256sum --check --strict
+                  mkdir -p "$RUNNER_TEMP/actionlint"
+                  tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/actionlint" actionlint
+                  echo "$RUNNER_TEMP/actionlint" >> "$GITHUB_PATH"
 
-            -   name: actionlint (with shellcheck)
-                run: |
-                    shellcheck --version
-                    actionlint -color
+            - name: actionlint (with shellcheck)
+              run: |
+                  shellcheck --version
+                  actionlint -color
 
-            -   name: zizmor
-                env:
-                    GH_TOKEN: ${{ github.token }}
-                run: pipx run "zizmor==${ZIZMOR_VERSION}" --format=github .github/workflows
+            - name: zizmor
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: pipx run "zizmor==${ZIZMOR_VERSION}" --format=github .github/workflows
 
     e2e-suite:
         name: E2E suite (typecheck, unit tests)
@@ -534,31 +527,31 @@ jobs:
                 working-directory: e2e
 
         steps:
-            -   name: Checkout repository
-                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                with:
-                    persist-credentials: false
+            - name: Checkout repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
 
-            -   name: Setup Node
-                uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-                with:
-                    node-version: 24.x
-                    cache: npm
-                    cache-dependency-path: e2e/package-lock.json
+            - name: Setup Node
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version: 24.x
+                  cache: npm
+                  cache-dependency-path: e2e/package-lock.json
 
-            -   name: Install the e2e project
-                run: npm ci --no-audit --no-fund
+            - name: Install the e2e project
+              run: npm ci --no-audit --no-fund
 
-            -   name: Install the simlock device provider
-                uses: rnw-community/mobile-ci/actions/e2e-simlock-install@d5fdd5f7dc5e4cb6b352f310a2fa494638a9795f # v4.16.0
-                with:
-                    e2e-dir: e2e
+            - name: Install the simlock device provider
+              uses: rnw-community/mobile-ci/actions/e2e-simlock-install@d5fdd5f7dc5e4cb6b352f310a2fa494638a9795f # v4.16.0
+              with:
+                  e2e-dir: e2e
 
-            -   name: Typecheck
-                run: npx tsc -p .
+            - name: Typecheck
+              run: npx tsc -p .
 
-            -   name: Unit tests
-                run: node --test 'support/**/*.test.ts'
+            - name: Unit tests
+              run: node --test 'support/**/*.test.ts'
 
     nestjs-compatibility:
         name: NestJS compatibility (@nestjs/common ${{ matrix.nestjs }}, @nestjs/config ${{ matrix.nestjs-config }})
@@ -570,45 +563,45 @@ jobs:
             fail-fast: false
             matrix:
                 include:
-                    -   nestjs: 11.1.28
-                        nestjs-config: 4.0.4
-                    -   nestjs: 12.0.0
-                        nestjs-config: 12.0.1
+                    - nestjs: 11.1.28
+                      nestjs-config: 4.0.4
+                    - nestjs: 12.0.0
+                      nestjs-config: 12.0.1
 
         steps:
-            -   name: Checkout repository
-                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                with:
-                    persist-credentials: false
+            - name: Checkout repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
 
-            -   name: Setup pnpm
-                uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+            - name: Setup pnpm
+              uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
 
-            -   name: Setup Node
-                id: setup-node
-                uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-                with:
-                    node-version: 22.x
-                    cache: pnpm
+            - name: Setup Node
+              id: setup-node
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version: 22.x
+                  cache: pnpm
 
-            -   name: Fill the shared pnpm store
-                if: steps.setup-node.outputs.cache-hit != 'true'
-                run: pnpm fetch
+            - name: Fill the shared pnpm store
+              if: steps.setup-node.outputs.cache-hit != 'true'
+              run: pnpm fetch
 
-            -   name: Pin the NestJS stack under test
-                env:
-                    NESTJS_VERSION: ${{ matrix.nestjs }}
-                    NESTJS_CONFIG_VERSION: ${{ matrix.nestjs-config }}
-                run: |
-                    sed -i "s|^overrides:$|overrides:\n  \"@nestjs/common\": ${NESTJS_VERSION}\n  \"@nestjs/core\": ${NESTJS_VERSION}\n  \"@nestjs/config\": ${NESTJS_CONFIG_VERSION}|" pnpm-workspace.yaml
-                    pnpm install --no-frozen-lockfile
-                    pnpm why -r @nestjs/common @nestjs/core @nestjs/config | grep '^@nestjs/'
+            - name: Pin the NestJS stack under test
+              env:
+                  NESTJS_VERSION: ${{ matrix.nestjs }}
+                  NESTJS_CONFIG_VERSION: ${{ matrix.nestjs-config }}
+              run: |
+                  sed -i -E "/^overrides:\$/{n;s|^( +)|\1\"@nestjs/common\": ${NESTJS_VERSION}\n\1\"@nestjs/core\": ${NESTJS_VERSION}\n\1\"@nestjs/config\": ${NESTJS_CONFIG_VERSION}\n\1|}" pnpm-workspace.yaml
+                  pnpm install --no-frozen-lockfile
+                  pnpm why -r @nestjs/common @nestjs/core @nestjs/config | grep '^@nestjs/'
 
-            -   name: Build the NestJS packages and their workspace dependencies
-                run: pnpm exec turbo run build --filter='@rnw-community/nestjs-*'
+            - name: Build the NestJS packages and their workspace dependencies
+              run: pnpm exec turbo run build --filter='@rnw-community/nestjs-*'
 
-            -   name: Typecheck and test the NestJS packages
-                run: pnpm exec turbo run ts test:coverage --filter='@rnw-community/nestjs-*'
+            - name: Typecheck and test the NestJS packages
+              run: pnpm exec turbo run ts test:coverage --filter='@rnw-community/nestjs-*'
 
     reanimated-compatibility:
         name: Reanimated compatibility (react-native-reanimated ${{ matrix.reanimated }}, react-native-worklets ${{ matrix.worklets }}, ${{ matrix.tasks }})
@@ -620,58 +613,58 @@ jobs:
             fail-fast: false
             matrix:
                 include:
-                    -   reanimated: 4.1.7
-                        worklets: 0.8.3
-                        tasks: ts
-                    -   reanimated: 4.2.3
-                        worklets: 0.8.3
-                        tasks: ts test:coverage
+                    - reanimated: 4.1.7
+                      worklets: 0.8.3
+                      tasks: ts
+                    - reanimated: 4.2.3
+                      worklets: 0.8.3
+                      tasks: ts test:coverage
 
         steps:
-            -   name: Checkout repository
-                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                with:
-                    persist-credentials: false
+            - name: Checkout repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
 
-            -   name: Setup pnpm
-                uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+            - name: Setup pnpm
+              uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
 
-            -   name: Setup Node
-                id: setup-node
-                uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-                with:
-                    node-version: 22.x
-                    cache: pnpm
+            - name: Setup Node
+              id: setup-node
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version: 22.x
+                  cache: pnpm
 
-            -   name: Fill the shared pnpm store
-                if: steps.setup-node.outputs.cache-hit != 'true'
-                run: pnpm fetch
+            - name: Fill the shared pnpm store
+              if: steps.setup-node.outputs.cache-hit != 'true'
+              run: pnpm fetch
 
-            -   name: Pin the Reanimated stack under test
-                env:
-                    REANIMATED_VERSION: ${{ matrix.reanimated }}
-                    WORKLETS_VERSION: ${{ matrix.worklets }}
-                run: |
-                    set -euo pipefail
-                    sed -i "s|^overrides:$|overrides:\n  react-native-reanimated: ${REANIMATED_VERSION}\n  react-native-worklets: ${WORKLETS_VERSION}|" pnpm-workspace.yaml
-                    pnpm install --no-frozen-lockfile
-                    resolved="$(pnpm why -r react-native-reanimated react-native-worklets | grep '^react-native-' | sort -u)"
-                    expected="$(printf 'react-native-reanimated@%s\nreact-native-worklets@%s' "${REANIMATED_VERSION}" "${WORKLETS_VERSION}")"
-                    echo "${resolved}"
-                    if [ "${resolved}" != "${expected}" ]; then
-                      echo "::error::Resolved Reanimated stack does not match the pinned versions"
-                      exit 1
-                    fi
+            - name: Pin the Reanimated stack under test
+              env:
+                  REANIMATED_VERSION: ${{ matrix.reanimated }}
+                  WORKLETS_VERSION: ${{ matrix.worklets }}
+              run: |
+                  set -euo pipefail
+                  sed -i -E "/^overrides:\$/{n;s|^( +)|\1react-native-reanimated: ${REANIMATED_VERSION}\n\1react-native-worklets: ${WORKLETS_VERSION}\n\1|}" pnpm-workspace.yaml
+                  pnpm install --no-frozen-lockfile
+                  resolved="$(pnpm why -r react-native-reanimated react-native-worklets | grep '^react-native-' | sort -u)"
+                  expected="$(printf 'react-native-reanimated@%s\nreact-native-worklets@%s' "${REANIMATED_VERSION}" "${WORKLETS_VERSION}")"
+                  echo "${resolved}"
+                  if [ "${resolved}" != "${expected}" ]; then
+                    echo "::error::Resolved Reanimated stack does not match the pinned versions"
+                    exit 1
+                  fi
 
-            -   name: Build the Reanimated packages and their workspace dependencies
-                run: pnpm exec turbo run build --filter=@rnw-community/react-native-collapsible-header --filter=@rnw-community/react-native-screen-chrome
+            - name: Build the Reanimated packages and their workspace dependencies
+              run: pnpm exec turbo run build --filter=@rnw-community/react-native-collapsible-header --filter=@rnw-community/react-native-screen-chrome
 
-            -   name: Typecheck and test the Reanimated packages
-                env:
-                    TURBO_TASKS: ${{ matrix.tasks }}
-                run: |
-                    read -ra tasks <<< "${TURBO_TASKS}"
-                    pnpm exec turbo run "${tasks[@]}" --force --filter=@rnw-community/react-native-collapsible-header --filter=@rnw-community/react-native-screen-chrome
+            - name: Typecheck and test the Reanimated packages
+              env:
+                  TURBO_TASKS: ${{ matrix.tasks }}
+              run: |
+                  read -ra tasks <<< "${TURBO_TASKS}"
+                  pnpm exec turbo run "${tasks[@]}" --force --filter=@rnw-community/react-native-collapsible-header --filter=@rnw-community/react-native-screen-chrome
 
     screen-chrome-web-e2e:
         name: Screen chrome web edge fade (Playwright, Chromium)
@@ -681,42 +674,42 @@ jobs:
             contents: read
 
         steps:
-            -   name: Checkout repository
-                uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                with:
-                    persist-credentials: false
+            - name: Checkout repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
 
-            -   name: Setup pnpm
-                uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+            - name: Setup pnpm
+              uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
 
-            -   name: Setup Node
-                uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-                with:
-                    node-version: 24.x
-                    cache: pnpm
+            - name: Setup Node
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version: 24.x
+                  cache: pnpm
 
-            -   name: Install dependencies
-                run: pnpm install --frozen-lockfile
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
 
-            -   name: Build the screen chrome workspace dependencies
-                run: pnpm exec turbo run build --filter=@rnw-community/react-native-screen-chrome^...
+            - name: Build the screen chrome workspace dependencies
+              run: pnpm exec turbo run build --filter=@rnw-community/react-native-screen-chrome^...
 
-            -   name: Install Chromium and WebKit
-                run: pnpm --filter @rnw-community/react-native-screen-chrome exec playwright install --with-deps chromium webkit
+            - name: Install Chromium and WebKit
+              run: pnpm --filter @rnw-community/react-native-screen-chrome exec playwright install --with-deps chromium webkit
 
-            -   name: Edge-fade harness metrics catch every known blur regression
-                run: pnpm --filter @rnw-community/react-native-screen-chrome-example e2e:harness:check
+            - name: Edge-fade harness metrics catch every known blur regression
+              run: pnpm --filter @rnw-community/react-native-screen-chrome-example e2e:harness:check
 
-            -   name: Edge fade computed CSS, rendered blur and measured harness matrix
-                run: pnpm --filter @rnw-community/react-native-screen-chrome test:web
+            - name: Edge fade computed CSS, rendered blur and measured harness matrix
+              run: pnpm --filter @rnw-community/react-native-screen-chrome test:web
 
-            -   name: Upload web harness captures
-                if: always()
-                uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-                with:
-                    name: edge-fade-web-chromium
-                    path: packages/react-native-screen-chrome/node_modules/.cache/web-e2e/edge-fade-chromium
-                    if-no-files-found: error
+            - name: Upload web harness captures
+              if: always()
+              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+              with:
+                  name: edge-fade-web-chromium
+                  path: packages/react-native-screen-chrome/node_modules/.cache/web-e2e/edge-fade-chromium
+                  if-no-files-found: error
 
     edge-fade-ios:
         permissions:
@@ -817,12 +810,12 @@ jobs:
 
             - name: Setup pnpm
               if: env.HARNESS_RESULT == 'passed'
-              uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+              uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
 
             - name: Setup Node
               id: setup-node
               if: env.HARNESS_RESULT == 'passed'
-              uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
                   node-version: 24.x
                   cache: pnpm
@@ -871,32 +864,42 @@ jobs:
     required-checks:
         name: Required checks
         if: always()
-        needs: [code-quality, package-manager-smoke, workflow-lint, e2e-suite, nestjs-compatibility, reanimated-compatibility, screen-chrome-web-e2e, edge-fade-metrics]
+        needs:
+            [
+                code-quality,
+                package-manager-smoke,
+                workflow-lint,
+                e2e-suite,
+                nestjs-compatibility,
+                reanimated-compatibility,
+                screen-chrome-web-e2e,
+                edge-fade-metrics,
+            ]
         timeout-minutes: 5
         runs-on: [self-hosted, linux-portable-2x4]
         permissions: {}
 
         steps:
-            -   name: Verify required jobs succeeded
-                env:
-                    CODE_QUALITY_RESULT: ${{ needs.code-quality.result }}
-                    PACKAGE_MANAGER_SMOKE_RESULT: ${{ needs.package-manager-smoke.result }}
-                    WORKFLOW_LINT_RESULT: ${{ needs.workflow-lint.result }}
-                    E2E_SUITE_RESULT: ${{ needs.e2e-suite.result }}
-                    NESTJS_COMPATIBILITY_RESULT: ${{ needs.nestjs-compatibility.result }}
-                    REANIMATED_COMPATIBILITY_RESULT: ${{ needs.reanimated-compatibility.result }}
-                    EDGE_FADE_METRICS_RESULT: ${{ needs.edge-fade-metrics.result }}
-                    SCREEN_CHROME_WEB_E2E_RESULT: ${{ needs.screen-chrome-web-e2e.result }}
-                run: |
-                    echo "code-quality=${CODE_QUALITY_RESULT}"
-                    echo "package-manager-smoke=${PACKAGE_MANAGER_SMOKE_RESULT}"
-                    echo "workflow-lint=${WORKFLOW_LINT_RESULT}"
-                    echo "e2e-suite=${E2E_SUITE_RESULT}"
-                    echo "nestjs-compatibility=${NESTJS_COMPATIBILITY_RESULT}"
-                    echo "reanimated-compatibility=${REANIMATED_COMPATIBILITY_RESULT}"
-                    echo "edge-fade-metrics=${EDGE_FADE_METRICS_RESULT}"
-                    echo "screen-chrome-web-e2e=${SCREEN_CHROME_WEB_E2E_RESULT}"
-                    if [ "${CODE_QUALITY_RESULT}" != 'success' ] || [ "${PACKAGE_MANAGER_SMOKE_RESULT}" != 'success' ] || [ "${WORKFLOW_LINT_RESULT}" != 'success' ] || [ "${E2E_SUITE_RESULT}" != 'success' ] || [ "${NESTJS_COMPATIBILITY_RESULT}" != 'success' ] || [ "${REANIMATED_COMPATIBILITY_RESULT}" != 'success' ] || [ "${SCREEN_CHROME_WEB_E2E_RESULT}" != 'success' ] || [ "${EDGE_FADE_METRICS_RESULT}" != 'success' ]; then
-                      echo "::error::Required jobs did not succeed"
-                      exit 1
-                    fi
+            - name: Verify required jobs succeeded
+              env:
+                  CODE_QUALITY_RESULT: ${{ needs.code-quality.result }}
+                  PACKAGE_MANAGER_SMOKE_RESULT: ${{ needs.package-manager-smoke.result }}
+                  WORKFLOW_LINT_RESULT: ${{ needs.workflow-lint.result }}
+                  E2E_SUITE_RESULT: ${{ needs.e2e-suite.result }}
+                  NESTJS_COMPATIBILITY_RESULT: ${{ needs.nestjs-compatibility.result }}
+                  REANIMATED_COMPATIBILITY_RESULT: ${{ needs.reanimated-compatibility.result }}
+                  EDGE_FADE_METRICS_RESULT: ${{ needs.edge-fade-metrics.result }}
+                  SCREEN_CHROME_WEB_E2E_RESULT: ${{ needs.screen-chrome-web-e2e.result }}
+              run: |
+                  echo "code-quality=${CODE_QUALITY_RESULT}"
+                  echo "package-manager-smoke=${PACKAGE_MANAGER_SMOKE_RESULT}"
+                  echo "workflow-lint=${WORKFLOW_LINT_RESULT}"
+                  echo "e2e-suite=${E2E_SUITE_RESULT}"
+                  echo "nestjs-compatibility=${NESTJS_COMPATIBILITY_RESULT}"
+                  echo "reanimated-compatibility=${REANIMATED_COMPATIBILITY_RESULT}"
+                  echo "edge-fade-metrics=${EDGE_FADE_METRICS_RESULT}"
+                  echo "screen-chrome-web-e2e=${SCREEN_CHROME_WEB_E2E_RESULT}"
+                  if [ "${CODE_QUALITY_RESULT}" != 'success' ] || [ "${PACKAGE_MANAGER_SMOKE_RESULT}" != 'success' ] || [ "${WORKFLOW_LINT_RESULT}" != 'success' ] || [ "${E2E_SUITE_RESULT}" != 'success' ] || [ "${NESTJS_COMPATIBILITY_RESULT}" != 'success' ] || [ "${REANIMATED_COMPATIBILITY_RESULT}" != 'success' ] || [ "${SCREEN_CHROME_WEB_E2E_RESULT}" != 'success' ] || [ "${EDGE_FADE_METRICS_RESULT}" != 'success' ]; then
+                    echo "::error::Required jobs did not succeed"
+                    exit 1
+                  fi

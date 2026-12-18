@@ -479,7 +479,7 @@ describe('createObservableLockDecorators', () => {
                 await expect(lastValueFrom(instanceLocal.test$())).rejects.toThrow('Lock key is not defined');
                 expect(catchSpy).not.toHaveBeenCalled();
             } finally {
-                // eslint-disable-next-line require-atomic-updates
+                // oxlint-disable-next-line eslint-js/require-atomic-updates
                 injectedSymbol = preservedInjectedSymbolForSubsequentTests;
             }
         });
@@ -528,14 +528,11 @@ describe('createObservableLockDecorators', () => {
             const methodError = new Error('method-side failure');
 
             class MethodThrowsWithCatchClass {
-                @ExclusiveLockLocal$(
-                    ['outer-resource'],
-                    (err: unknown) => {
-                        seen.push(err);
+                @ExclusiveLockLocal$(['outer-resource'], (err: unknown) => {
+                    seen.push(err);
 
-                        return of(0);
-                    }
-                )
+                    return of(0);
+                })
                 test$(): Observable<number> {
                     return new Observable<number>(subscriber => void subscriber.error(methodError));
                 }
@@ -555,10 +552,7 @@ describe('createObservableLockDecorators', () => {
             const methodError = new Error('method-side failure');
 
             class MethodThrowsScalarCatchClass {
-                @ExclusiveLockLocal$(
-                    ['outer-resource'],
-                    (_err: unknown) => SCALAR_CATCH_RESULT
-                )
+                @ExclusiveLockLocal$(['outer-resource'], (_err: unknown) => SCALAR_CATCH_RESULT)
                 test$(): Observable<number> {
                     return new Observable<number>(subscriber => void subscriber.error(methodError));
                 }

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/naming-convention */
 /**
  * The `alignItems` values backing the third key level of `Flex`.
  *

@@ -5,7 +5,7 @@
 
 ## Setup
 
-Requirements: Node.js 22+ (see [.nvmrc](.nvmrc)) and pnpm 11 (pinned through `packageManager` in
+Requirements: Node.js 22+ (see [.nvmrc](.nvmrc)) and pnpm 12 (pinned through `packageManager` in
 [package.json](package.json); run `corepack enable` to use the pinned version).
 
 ```bash
@@ -22,8 +22,8 @@ Root commands run across every package through Turbo:
 ```bash
 pnpm build          # dual ESM + CJS build into each package's dist/
 pnpm ts             # tsrs type check
-pnpm lint           # type-aware oxlint + ESLint (pnpm lint:fix to auto-fix)
-pnpm lint:fast      # syntax-only oxlint
+pnpm lint           # type-aware oxlint on tsrs + the typed ESLint rules (pnpm lint:fix to auto-fix)
+pnpm format         # oxfmt (pnpm format:check is the CI gate)
 pnpm test:tooling   # native compiler/linter regression checks
 pnpm test           # Jest (pnpm test:coverage for the 99.9% coverage gate)
 pnpm ts:nodenext    # type check under nodenext resolution
@@ -34,12 +34,11 @@ pnpm deadcode       # knip
 pnpm cpd            # copy-paste detection
 ```
 
-The same scripts exist per package: `cd packages/<name> && pnpm test --watch`. Package-level lint and lint fixes run
-type-aware oxlint followed by ESLint. Build once after installing so workspace types resolve.
+Build, type check and test scripts also exist per package: `cd packages/<name> && pnpm test --watch`. Lint and
+formatting run from the root only. Build once after installing so workspace types resolve.
 
-Type checks, builds and declaration emit use pinned `tsrs` through `scripts/typecheck.mjs`; if the optional native
-binary is unavailable, the launcher uses native TypeScript 7. Compiler errors never trigger fallback. React Native
-libraries retain bob for Babel builds.
+Type checks, builds and declaration emit call the pinned `tsrs` binary directly. React Native libraries retain bob for
+Babel builds.
 Native TypeScript 7 remains a reference compiler, and CI checks shipped types independently with TypeScript 5.9, TypeScript 7 and tsrs. The TypeScript 6 JavaScript API
 shim remains for ESLint, knip and bob. See [Tooling performance](docs/tooling-performance.md) for benchmark commands,
 measurements and compiler upgrade checks.

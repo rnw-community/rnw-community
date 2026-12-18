@@ -179,7 +179,7 @@ const createInMemoryLockStore = (): LockStoreInterface => {
             try {
                 assertValidTimeoutMs(options?.timeoutMs);
             } catch (err: unknown) {
-                // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- assertValidTimeoutMs throws TypeError
+                // oxlint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- assertValidTimeoutMs throws TypeError
                 return Promise.reject(err);
             }
             if (mode === 'sequential') {

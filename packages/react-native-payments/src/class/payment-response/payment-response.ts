@@ -68,7 +68,7 @@ export class PaymentResponse {
             throw new PaymentsError(`Failed retrying PaymentRequest`);
         });
 
-        // eslint-disable-next-line no-undefined
+        // oxlint-disable-next-line no-undefined
         return undefined;
     }
 

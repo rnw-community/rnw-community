@@ -24,7 +24,6 @@ describe('getComponent$', () => {
     });
 
     it('resolves testID selectors through the component$ chainable selector functions', async () => {
-         
         expect.assertions(6);
 
         const component = new ParentComponent$Mock();

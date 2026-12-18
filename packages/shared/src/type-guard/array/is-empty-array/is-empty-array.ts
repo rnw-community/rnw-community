@@ -5,5 +5,4 @@ import { isArray } from '../is-array/is-array';
  *
  * @see https://github.com/rnw-community/rnw-community/blob/master/packages/shared/src/type-guard/array/is-empty-array/is-empty-array.md
  */
-export const isEmptyArray = <T>(array: T): array is T & readonly [] =>
-    isArray(array) && array.length === 0;
+export const isEmptyArray = <T>(array: T): array is T & readonly [] => isArray(array) && array.length === 0;

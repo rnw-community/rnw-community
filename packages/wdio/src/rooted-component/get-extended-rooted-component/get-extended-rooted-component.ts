@@ -1,4 +1,3 @@
-/* eslint-disable no-implicit-globals */
 import { defaultComponentConfig } from '../../config/default-component.config';
 import { RootedComponent } from '../rooted-component';
 
@@ -34,7 +33,7 @@ export function getExtendedRootedComponent<T, P extends RootedComponent>(
     selectors: T,
     ParentComponent: ClassType<P>,
     rootSelector?: string
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // oxlint-disable-next-line typescript/no-explicit-any
 ): any {
     return class extends RootedComponent {
         constructor(rootSelectorOrElement: ComponentInputArg | undefined = rootSelector) {

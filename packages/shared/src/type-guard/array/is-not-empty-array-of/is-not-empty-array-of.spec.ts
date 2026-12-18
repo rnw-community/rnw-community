@@ -60,8 +60,7 @@ describe('isNotEmptyArrayOf', () => {
             name: string;
         }
 
-        const isUser = (value: unknown): value is User =>
-            typeof value === 'object' && value !== null && 'name' in value;
+        const isUser = (value: unknown): value is User => typeof value === 'object' && value !== null && 'name' in value;
 
         const users: unknown[] = [{ name: 'Alice' }, { name: 'Bob' }];
         const first = isNotEmptyArrayOf(users, isUser) ? (users[0] satisfies User) : undefined;
@@ -90,7 +89,7 @@ describe('isNotEmptyArrayOf', () => {
     it('should handle any-typed values', () => {
         expect.hasAssertions();
 
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // oxlint-disable-next-line typescript/no-explicit-any
         const value: any = ['a', 'b'];
 
         expect(isNotEmptyArrayOf(value, isNotEmptyString)).toBe(true);
@@ -100,9 +99,9 @@ describe('isNotEmptyArrayOf', () => {
     it('should not narrow any-typed value to never in false branch', () => {
         expect.hasAssertions();
 
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // oxlint-disable-next-line typescript/no-explicit-any
         const getValue = (): any => 'not an array';
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+        // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
         const value = getValue();
 
         if (isNotEmptyArrayOf(value, isNotEmptyString)) {
@@ -119,7 +118,7 @@ describe('isNotEmptyArrayOf', () => {
 
         const isStringGuard = (value: unknown): value is string => typeof value === 'string';
 
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
+        // oxlint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
         const handleFields = <T extends object>(data: T): string | undefined => {
             const entries = Object.entries(data) as [keyof T, T[keyof T]][];
 
