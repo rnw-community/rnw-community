@@ -13,6 +13,7 @@ import {
 } from '@rnw-community/react-native-screen-chrome';
 
 import { CHROME_DEMO_STYLES as styles } from '../constant/chrome-demo-style';
+import { TOP_FADE_SCROLL_ANIMATION } from '../constant/chrome-demo-top-fade-scroll-animation';
 
 import { ChromeDemoList } from './chrome-demo-list';
 
@@ -58,7 +59,7 @@ export const FooterDemoScreen = () => (
         <BottomChromeInsetProvider>
             <ScreenChromeFrame>
                 <FooterDemoContent />
-                <EdgeFade position="top" testID="footer-demo-top-fade" />
+                <EdgeFade position="top" scrollAnimation={TOP_FADE_SCROLL_ANIMATION} testID="footer-demo-top-fade" />
                 <FooterDemoHeader />
             </ScreenChromeFrame>
         </BottomChromeInsetProvider>
