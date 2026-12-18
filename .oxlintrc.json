@@ -297,13 +297,13 @@
                 ],
                 "typescript/explicit-member-accessibility": ["error", { "accessibility": "no-public" }],
                 "sort-imports": [
-                    "error",
+                    0,
                     {
                         "allowSeparatedGroups": false,
                         "ignoreCase": false,
-                        "ignoreDeclarationSort": true,
+                        "ignoreDeclarationSort": false,
                         "ignoreMemberSort": false,
-                        "memberSyntaxSortOrder": ["all", "multiple", "none", "single"]
+                        "memberSyntaxSortOrder": ["none", "all", "multiple", "single"]
                     }
                 ]
             },
@@ -591,13 +591,13 @@
                 ],
                 "typescript/explicit-member-accessibility": ["error", { "accessibility": "no-public" }],
                 "sort-imports": [
-                    "error",
+                    0,
                     {
                         "allowSeparatedGroups": false,
                         "ignoreCase": false,
-                        "ignoreDeclarationSort": true,
+                        "ignoreDeclarationSort": false,
                         "ignoreMemberSort": false,
-                        "memberSyntaxSortOrder": ["all", "multiple", "none", "single"]
+                        "memberSyntaxSortOrder": ["none", "all", "multiple", "single"]
                     }
                 ]
             },
@@ -885,13 +885,13 @@
                 ],
                 "typescript/explicit-member-accessibility": ["error", { "accessibility": "no-public" }],
                 "sort-imports": [
-                    "error",
+                    0,
                     {
                         "allowSeparatedGroups": false,
                         "ignoreCase": false,
-                        "ignoreDeclarationSort": true,
+                        "ignoreDeclarationSort": false,
                         "ignoreMemberSort": false,
-                        "memberSyntaxSortOrder": ["all", "multiple", "none", "single"]
+                        "memberSyntaxSortOrder": ["none", "all", "multiple", "single"]
                     }
                 ]
             },
@@ -1178,13 +1178,13 @@
                 ],
                 "typescript/explicit-member-accessibility": ["error", { "accessibility": "no-public" }],
                 "sort-imports": [
-                    "error",
+                    0,
                     {
                         "allowSeparatedGroups": false,
                         "ignoreCase": false,
-                        "ignoreDeclarationSort": true,
+                        "ignoreDeclarationSort": false,
                         "ignoreMemberSort": false,
-                        "memberSyntaxSortOrder": ["all", "multiple", "none", "single"]
+                        "memberSyntaxSortOrder": ["none", "all", "multiple", "single"]
                     }
                 ]
             },

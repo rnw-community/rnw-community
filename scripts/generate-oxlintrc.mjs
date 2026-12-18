@@ -1,11 +1,11 @@
 #!/usr/bin/env node
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
 import migrate from '@oxlint/migrate';
 import { ESLint } from 'eslint';
 import oxlintPlugin from 'eslint-plugin-oxlint';
-import prettier from 'prettier';
 import tseslint from 'typescript-eslint';
 
 import { eslintConfigWithoutOxlint, oxlintConfigPath } from '../eslint.config.mjs';
@@ -172,8 +172,11 @@ for (const { files, eslintRules } of categories) {
     assertOxlintTakesOverWhatItDisables(eslintRules, override.rules);
 }
 
-const prettierConfig = await prettier.resolveConfig(oxlintConfigPath);
-const generated = await prettier.format(JSON.stringify(migrated), { ...prettierConfig, filepath: oxlintConfigPath });
+const generated = execFileSync(path.join(repoRoot, 'node_modules/.bin/oxfmt'), ['--stdin-filepath', oxlintConfigPath], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+    input: JSON.stringify(migrated),
+});
 
 if (process.argv.includes('--check')) {
     const committed = fs.existsSync(oxlintConfigPath) ? fs.readFileSync(oxlintConfigPath, 'utf8') : '';

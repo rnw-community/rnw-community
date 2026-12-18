@@ -56,16 +56,7 @@ export const eslintConfigWithoutOxlint = defineConfig(
             'no-undef': 'off',
             'no-magic-numbers': 'off',
             'no-unused-vars': 'off',
-            'sort-imports': [
-                'error',
-                {
-                    allowSeparatedGroups: false,
-                    ignoreCase: false,
-                    ignoreDeclarationSort: true,
-                    ignoreMemberSort: false,
-                    memberSyntaxSortOrder: ['all', 'multiple', 'none', 'single'],
-                },
-            ],
+            'sort-imports': 'off',
             'no-warning-comments': ['error', { terms: ['fixme', 'xxx'], location: 'start' }],
             'sort-keys': 'off',
             'no-shadow': 'off',
@@ -299,25 +290,7 @@ export const eslintConfigWithoutOxlint = defineConfig(
             'import-x/no-unused-modules': 'off',
             'import-x/no-deprecated': 'off',
             'import-x/extensions': 'off',
-            'import-x/order': [
-                'error',
-                {
-                    alphabetize: {
-                        caseInsensitive: true,
-                        order: 'asc',
-                    },
-                    groups: ['builtin', 'external', 'object', 'parent', 'sibling', 'index', 'type'],
-                    'newlines-between': 'always',
-                    pathGroups: [
-                        {
-                            group: 'external',
-                            pattern: '@rnw-community/*',
-                            position: 'after',
-                        },
-                    ],
-                    pathGroupsExcludedImportTypes: ['builtin', 'type'],
-                },
-            ],
+            'import-x/order': 'off',
         },
     },
     {

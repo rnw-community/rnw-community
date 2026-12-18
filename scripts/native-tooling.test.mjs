@@ -218,7 +218,6 @@ test('updated native syntax rules preserve baseline diagnostic positions and hav
     const baseline = new ESLint({ cwd: root, overrideConfigFile: true, overrideConfig: eslintConfigWithoutOxlint });
     const current = new ESLint({ cwd: root });
     const cases = [
-        ['sort-imports', "export const value = 1;\nimport { resolve, basename } from 'node:path';\n"],
         [
             'no-lonely-if',
             'declare const first: () => boolean, second: () => boolean, third: () => boolean;\nif (first()) { first(); } else if (second()) { second(); } else { if (third()) { third(); } }\n',
