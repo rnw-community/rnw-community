@@ -33,7 +33,7 @@ const turboModuleRegistryGet = (name: string): unknown => {
     return registeredTurboModule;
 };
 
-const nodeRequireCache = createRequire(import.meta.url).cache;
+const nodeRequireCache = createRequire(`${process.cwd()}/`).cache;
 
 const evictCodegenSpecFromRequireCache = (): void => {
     for (const cachedFilename of Object.keys(nodeRequireCache)) {
