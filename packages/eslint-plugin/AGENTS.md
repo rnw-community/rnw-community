@@ -84,4 +84,6 @@ Modernization Status for the full reasoning). `package.json` reflects this with 
 
 ### Coverage
 
-Uses the monorepo default from `get-jest.config.js`: 99.9% statements, branches, functions, and lines.
+Uses the monorepo default from `get-vitest.config.mts`: 99.9% statements, branches, functions, and lines. The specs
+turn `expect.requireAssertions` off in `vitest.config.mts`, because `RuleTester` asserts through `node:assert`, which
+Vitest does not count.

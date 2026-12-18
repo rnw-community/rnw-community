@@ -60,8 +60,8 @@
         "build:esm-extensions": "node ../../scripts/rewrite-esm-extensions.mjs ./dist/module && node ../../scripts/rewrite-esm-extensions.mjs ./dist/typescript/module && node ../../scripts/assert-esm-extensions.mjs ./dist/module && node ../../scripts/assert-esm-extensions.mjs ./dist/typescript/module",
         "clear": "rm -rf coverage && rm -rf dist && rm -f *.tsbuildinfo",
         "clear:deps": "rm -rf ./node_modules && rm -rf ./dist",
-        "test": "jest",
-        "test:coverage": "jest --coverage",
+        "test": "vitest run",
+        "test:coverage": "vitest run --coverage",
         "test:web": "node web-e2e/build-harness.mjs && playwright test",
         "ts": "tsrs --pretty -p tsconfig.json",
         "ts:nodenext": "tsrs --pretty -p tsconfig.nodenext-check.json"
@@ -72,9 +72,9 @@
     },
     "devDependencies": {
         "@babel/core": "^7.29.7",
+        "@babel/runtime": "^7.29.7",
         "@playwright/test": "1.64.1",
         "@react-native/babel-preset": "0.88.0",
-        "@react-native/jest-preset": "0.88.0",
         "@react-native/metro-config": "0.88.0",
         "@rnw-community/react-native-collapsible-header": "workspace:^",
         "@testing-library/react-native": "^13.3.3",
@@ -92,7 +92,8 @@
         "react-native-safe-area-context": "5.10.1",
         "react-native-web": "0.21.4",
         "react-native-worklets": "0.13.0",
-        "react-test-renderer": "19.3.0"
+        "react-test-renderer": "19.3.0",
+        "vitest-native": "0.16.1"
     },
     "peerDependencies": {
         "@rnw-community/react-native-collapsible-header": ">=2.18.0 <4",

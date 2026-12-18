@@ -1,6 +1,6 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
-jest.mock('react-native', () => ({
+vi.mock('react-native', () => ({
     Platform: {
         OS: 'no',
     },

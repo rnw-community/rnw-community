@@ -1,8 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 import { Text } from 'react-native';
 import Animated, { scrollTo } from 'react-native-reanimated';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CollapsibleHeader } from '../../collapsible-header/collapsible-header';
 import { useCollapsibleHeaderScroll } from '../../hooks/use-collapsible-header-scroll/use-collapsible-header-scroll.hook';
@@ -11,14 +11,15 @@ import { CollapsibleHeaderProvider } from './collapsible-header-provider';
 
 let mockReducedMotion = false;
 
-jest.mock('react-native-reanimated', () => {
-    const actual = jest.requireActual<Record<string, unknown>>('react-native-reanimated');
-    const overrides: Record<string, unknown> = { scrollTo: jest.fn(), useReducedMotion: () => mockReducedMotion };
+vi.mock('react-native-reanimated', () =>
+    vi.importActual<Record<string, unknown>>('react-native-reanimated').then(actual => {
+        const overrides: Record<string, unknown> = { scrollTo: vi.fn(), useReducedMotion: () => mockReducedMotion };
 
-    return new Proxy(actual, {
-        get: (target, property: string) => (property in overrides ? overrides[property] : target[property]),
-    });
-});
+        return new Proxy(actual, {
+            get: (target, property: string) => (property in overrides ? overrides[property] : target[property]),
+        });
+    })
+);
 
 type FrameCallback = (time: number) => void;
 
@@ -71,11 +72,11 @@ const settleScrollMidTransition = (): void => {
 describe('CollapsibleHeaderProvider reduced motion', () => {
     beforeEach(() => {
         pendingFrames = [];
-        jest.mocked(scrollTo).mockClear();
-        jest.spyOn(globalThis, 'requestAnimationFrame').mockImplementation(frame => pendingFrames.push(frame));
+        vi.mocked(scrollTo).mockClear();
+        vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation(frame => pendingFrames.push(frame));
     });
 
-    afterEach(() => void jest.restoreAllMocks());
+    afterEach(() => void vi.restoreAllMocks());
 
     it('snaps with animation while the system motion setting is untouched', () => {
         expect.hasAssertions();
@@ -83,7 +84,7 @@ describe('CollapsibleHeaderProvider reduced motion', () => {
 
         settleScrollMidTransition();
 
-        expect(jest.mocked(scrollTo)).toHaveBeenCalledWith(expect.anything(), 0, COLLAPSE_START, true);
+        expect(vi.mocked(scrollTo)).toHaveBeenCalledWith(expect.anything(), 0, COLLAPSE_START, true);
     });
 
     it('snaps instantly while the system reduces motion', () => {
@@ -92,6 +93,6 @@ describe('CollapsibleHeaderProvider reduced motion', () => {
 
         settleScrollMidTransition();
 
-        expect(jest.mocked(scrollTo)).toHaveBeenCalledWith(expect.anything(), 0, COLLAPSE_START, false);
+        expect(vi.mocked(scrollTo)).toHaveBeenCalledWith(expect.anything(), 0, COLLAPSE_START, false);
     });
 });

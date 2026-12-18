@@ -1,8 +1,8 @@
-import { describe, expect, it } from '@jest/globals';
 import { render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { getAnimatedStyle as getReanimatedAnimatedStyle, makeMutable, useSharedValue } from 'react-native-reanimated';
+import { describe, expect, it } from 'vitest';
 
 import { CollapsibleHeader } from './collapsible-header';
 
@@ -10,6 +10,7 @@ import type { CollapsibleHeaderMotionConfig } from '../interface/collapsible-hea
 import type { CollapsibleHeaderProps } from '../interface/collapsible-header-props.interface';
 import type { StyleProp, ViewProps, ViewStyle } from 'react-native';
 
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion, slop/no-chained-type-assertions -- reanimated's jest helper resolves to its web typing `() => void`, so the native signature has to be asserted
 const getAnimatedStyle = getReanimatedAnimatedStyle as unknown as (component: { readonly props: object }) => ViewStyle;
 
 const EXPANDED_HEIGHT = 156;
@@ -19,6 +20,7 @@ const DEFAULT_COLLAPSE_DISTANCE = EXPANDED_HEIGHT - COLLAPSED_HEIGHT;
 const NEGATIVE_SCROLL_OFFSET = -20;
 const STRETCHED_HEIGHT = EXPANDED_HEIGHT - NEGATIVE_SCROLL_OFFSET;
 const OUTER_PADDING = 24;
+const OUTER_STYLE: ViewStyle = { paddingTop: OUTER_PADDING };
 const INVALID_EXPANDED_HEIGHT = 39;
 const INVALID_LOW_PROGRESS = -0.1;
 const INVALID_HIGH_PROGRESS = 1.1;
@@ -66,7 +68,7 @@ const Subject = ({
         <CollapsibleHeader
             accessibilityLabel="Account summary"
             testID="header"
-            style={{ paddingTop: OUTER_PADDING }}
+            style={OUTER_STYLE}
             scrollY={scrollY}
             expandedHeight={expandedHeight}
             collapsedHeight={collapsedHeight}
@@ -83,6 +85,7 @@ const Subject = ({
     );
 };
 
+// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to own hooks, props or refs under render
 const ProviderlessSubject = () => (
     <CollapsibleHeader
         expandedHeight={EXPANDED_HEIGHT}
@@ -145,6 +148,7 @@ describe('CollapsibleHeader rendering', () => {
         expect.hasAssertions();
         render(<Subject />);
         const getContainerStyle = (): ViewStyle =>
+            // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- ReactTestInstance props are untyped; only the style prop is read
             StyleSheet.flatten((screen.getByTestId('header').props as { style: StyleProp<ViewStyle> }).style) ?? {};
 
         expect(getContainerStyle().position).toBeUndefined();
@@ -232,28 +236,34 @@ describe('CollapsibleHeader motion config', () => {
     )('rejects invalid $field progress $value', ({ field, value }) => {
         expect.hasAssertions();
 
-        expect(() => render(<Subject motion={{ [field]: value }} />)).toThrow(`${field} must be between zero and one`);
+        const motion = { [field]: value };
+
+        expect(() => render(<Subject motion={motion} />)).toThrow(`${field} must be between zero and one`);
     });
 
     it.each(['expandedTranslateY', 'collapsedTranslateY'] as const)('rejects non-finite %s motion', field => {
         expect.hasAssertions();
 
-        expect(() => render(<Subject motion={{ [field]: Infinity }} />)).toThrow(`${field} must be a finite number`);
+        const motion = { [field]: Infinity };
+
+        expect(() => render(<Subject motion={motion} />)).toThrow(`${field} must be a finite number`);
     });
 
     it.each([0, Infinity])('rejects invalid expandedScale motion %s', expandedScale => {
         expect.hasAssertions();
 
-        expect(() => render(<Subject motion={{ expandedScale }} />)).toThrow(
-            'expandedScale must be a finite number greater than zero'
-        );
+        const motion = { expandedScale };
+
+        expect(() => render(<Subject motion={motion} />)).toThrow('expandedScale must be a finite number greater than zero');
     });
 
     it('rejects collapsed opacity starting after expanded opacity ends', () => {
         expect.hasAssertions();
 
-        expect(() =>
-            render(<Subject motion={{ collapsedOpacityStartProgress: 0.7, expandedOpacityEndProgress: 0.6 }} />)
-        ).toThrow('collapsedOpacityStartProgress must be less than or equal to expandedOpacityEndProgress');
+        const motion = { collapsedOpacityStartProgress: 0.7, expandedOpacityEndProgress: 0.6 };
+
+        expect(() => render(<Subject motion={motion} />)).toThrow(
+            'collapsedOpacityStartProgress must be less than or equal to expandedOpacityEndProgress'
+        );
     });
 });

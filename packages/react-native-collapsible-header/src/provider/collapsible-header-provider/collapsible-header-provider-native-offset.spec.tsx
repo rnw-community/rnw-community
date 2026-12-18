@@ -1,7 +1,7 @@
-import { describe, expect, it, jest } from '@jest/globals';
 import { render } from '@testing-library/react-native';
 import React, { forwardRef, useImperativeHandle } from 'react';
 import Animated from 'react-native-reanimated';
+import { describe, expect, it, vi } from 'vitest';
 
 import { emptyFn } from '@rnw-community/shared';
 
@@ -23,12 +23,14 @@ const HandleList = forwardRef<ScrollableListHandle, { readonly onScroll: ScrollH
 });
 HandleList.displayName = 'HandleList';
 
+// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to own hooks, props or refs under render
 const HostScrollableProbe = () => {
     const { onScroll, scrollRef } = useCollapsibleHeaderScroll();
 
     return <Animated.ScrollView testID="scrollable" ref={scrollRef} onScroll={onScroll} scrollEventThrottle={16} />;
 };
 
+// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to own hooks, props or refs under render
 const HandleListProbe = () => {
     const { onScroll, scrollRef } = useCollapsibleHeaderScroll();
 
@@ -63,7 +65,7 @@ describe('CollapsibleHeaderProvider native offset sync', () => {
     it('documents why the sync is opt-in: an imperative-handle ref cannot resolve to a host instance', () => {
         expect.hasAssertions();
 
-        const spy = jest.spyOn(console, 'error').mockImplementation(emptyFn);
+        const spy = vi.spyOn(console, 'error').mockImplementation(emptyFn);
 
         expect(() =>
             render(

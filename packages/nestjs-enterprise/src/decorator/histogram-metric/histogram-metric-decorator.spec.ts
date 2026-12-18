@@ -1,24 +1,26 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { Histogram, register } from 'prom-client';
 import { EMPTY, Observable, lastValueFrom, of } from 'rxjs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { histogramMetricTracking } from './histogram-metric-tracking';
 import { HistogramMetric } from './histogram-metric.decorator';
+
+import type { Metric } from 'prom-client';
 
 const BUCKET_SMALL = 0.01;
 const BUCKET_MEDIUM = 0.1;
 const BUCKET_LARGE = 1;
 
-const mockObserve = jest.fn();
-jest.mock('prom-client', () => {
-    const HistogramMock = jest.fn().mockImplementation(function (this: { observe: unknown }) {
+const mockObserve = vi.fn();
+vi.mock('prom-client', () => {
+    const HistogramMock = vi.fn().mockImplementation(function (this: { observe: unknown }) {
         this.observe = mockObserve;
     });
 
     return {
         Histogram: HistogramMock,
         register: {
-            getSingleMetric: jest.fn().mockReturnValue(undefined),
+            getSingleMetric: vi.fn().mockReturnValue(undefined),
         },
     };
 });
@@ -92,13 +94,13 @@ describe(`HistogramMetric decorator`, () => {
     it('reuses an already-registered histogram without constructing a new one', () => {
         expect.assertions(2);
 
-        const existingObserve = jest.fn();
-        (Histogram as unknown as jest.Mock).mockImplementationOnce(function (this: { observe: unknown }) {
+        const existingObserve = vi.fn();
+        vi.mocked(Histogram).mockImplementationOnce(function (this: { observe: unknown }) {
             this.observe = existingObserve;
         });
         const existingHistogram = new Histogram({ name: 'reuse-metric', help: 'reuse-metric' });
-        (Histogram as unknown as jest.Mock).mockClear();
-        (register.getSingleMetric as jest.Mock).mockReturnValueOnce(existingHistogram);
+        vi.mocked(Histogram).mockClear();
+        vi.spyOn(register, 'getSingleMetric').mockReturnValueOnce(existingHistogram);
 
         class ReuseTestClass {
             @HistogramMetric('reuse-metric')
@@ -117,10 +119,11 @@ describe(`HistogramMetric decorator`, () => {
         expect.assertions(3);
 
         mockObserve.mockClear();
-        const counterObserve = jest.fn();
-        const imposter = { observe: counterObserve };
-        (Histogram as unknown as jest.Mock).mockClear();
-        (register.getSingleMetric as jest.Mock).mockReturnValueOnce(imposter);
+        const counterObserve = vi.fn();
+        // oxlint-disable-next-line slop/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- non-Histogram metric double exposing only observe
+        const imposter = { observe: counterObserve } as unknown as Metric;
+        vi.mocked(Histogram).mockClear();
+        vi.spyOn(register, 'getSingleMetric').mockReturnValueOnce(imposter);
 
         class CounterImposterClass {
             @HistogramMetric('imposter-metric')
@@ -139,14 +142,15 @@ describe(`HistogramMetric decorator`, () => {
     it('looks up an existing histogram in the supplied custom registry instead of the global register', () => {
         expect.assertions(3);
 
-        const customObserve = jest.fn();
-        (Histogram as unknown as jest.Mock).mockImplementationOnce(function (this: { observe: unknown }) {
+        const customObserve = vi.fn();
+        vi.mocked(Histogram).mockImplementationOnce(function (this: { observe: unknown }) {
             this.observe = customObserve;
         });
         const existingInCustom = new Histogram({ name: 'custom-reg-metric', help: 'custom-reg-metric' });
-        const getSingleMetricSpy = jest.fn((_name: string) => existingInCustom as unknown);
+        const getSingleMetricSpy = vi.fn((_name: string) => existingInCustom as unknown);
+        // oxlint-disable-next-line slop/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- partial registry double exposing only getSingleMetric
         const customRegistry = { getSingleMetric: getSingleMetricSpy } as unknown as typeof register;
-        (Histogram as unknown as jest.Mock).mockClear();
+        vi.mocked(Histogram).mockClear();
 
         class CustomRegistryClass {
             @HistogramMetric('custom-reg-metric', { help: 'custom-reg-metric', registers: [customRegistry] })
@@ -165,16 +169,18 @@ describe(`HistogramMetric decorator`, () => {
     it('reuses an existing histogram from later custom registries before constructing a new one', () => {
         expect.assertions(4);
 
-        const laterObserve = jest.fn();
-        (Histogram as unknown as jest.Mock).mockImplementationOnce(function (this: { observe: unknown }) {
+        const laterObserve = vi.fn();
+        vi.mocked(Histogram).mockImplementationOnce(function (this: { observe: unknown }) {
             this.observe = laterObserve;
         });
         const laterHistogram = new Histogram({ name: 'multi-reg-metric', help: 'multi-reg-metric' });
-        const firstRegistryGetSingleMetric = jest.fn().mockReturnValue(undefined);
-        const secondRegistryGetSingleMetric = jest.fn().mockReturnValue(laterHistogram);
+        const firstRegistryGetSingleMetric = vi.fn().mockReturnValue(undefined);
+        const secondRegistryGetSingleMetric = vi.fn().mockReturnValue(laterHistogram);
+        // oxlint-disable-next-line slop/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- partial registry double exposing only getSingleMetric
         const firstRegistry = { getSingleMetric: firstRegistryGetSingleMetric } as unknown as typeof register;
+        // oxlint-disable-next-line slop/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- partial registry double exposing only getSingleMetric
         const secondRegistry = { getSingleMetric: secondRegistryGetSingleMetric } as unknown as typeof register;
-        (Histogram as unknown as jest.Mock).mockClear();
+        vi.mocked(Histogram).mockClear();
 
         class MultiRegistryClass {
             @HistogramMetric('multi-reg-metric', {
@@ -534,13 +540,13 @@ describe(`HistogramMetric decorator`, () => {
             }
             new First().run();
 
-            const preExisting = jest.fn();
-            (Histogram as unknown as jest.Mock).mockImplementationOnce(function (this: { observe: unknown }) {
+            const preExisting = vi.fn();
+            vi.mocked(Histogram).mockImplementationOnce(function (this: { observe: unknown }) {
                 this.observe = preExisting;
             });
             const recognizedInstance = new Histogram({ name: 'reuse-tracked-metric', help: 'h' });
-            (Histogram as unknown as jest.Mock).mockClear();
-            (register.getSingleMetric as jest.Mock).mockReturnValueOnce(recognizedInstance);
+            vi.mocked(Histogram).mockClear();
+            vi.spyOn(register, 'getSingleMetric').mockReturnValueOnce(recognizedInstance);
 
             class Second {
                 @HistogramMetric('reuse-tracked-metric', { help: 'h', buckets: [0.5] })
@@ -557,13 +563,13 @@ describe(`HistogramMetric decorator`, () => {
         it('adopts a pre-registered Histogram on first sight and records its config in tracking', () => {
             expect.hasAssertions();
 
-            const preExisting = jest.fn();
-            (Histogram as unknown as jest.Mock).mockImplementationOnce(function (this: { observe: unknown }) {
+            const preExisting = vi.fn();
+            vi.mocked(Histogram).mockImplementationOnce(function (this: { observe: unknown }) {
                 this.observe = preExisting;
             });
             const preRegistered = new Histogram({ name: 'adopt-metric', help: 'pre' });
-            (Histogram as unknown as jest.Mock).mockClear();
-            (register.getSingleMetric as jest.Mock).mockReturnValueOnce(preRegistered);
+            vi.mocked(Histogram).mockClear();
+            vi.spyOn(register, 'getSingleMetric').mockReturnValueOnce(preRegistered);
 
             class Adopter {
                 @HistogramMetric('adopt-metric', { help: 'h', buckets: [1] })

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, jest } from '@jest/globals';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SCREEN_CHROME_DEFAULT_CONFIG } from '../../constant/screen-chrome-default-config.constant';
 
@@ -8,7 +8,7 @@ const OVERRIDDEN_HEADER_HEIGHT = 72;
 const COLLAPSED_HEADER_HEIGHT = 44;
 
 afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
 });
 
 describe('mergeScreenChromeConfig', () => {
@@ -138,7 +138,7 @@ describe('mergeScreenChromeConfig', () => {
     it('omits fallback colors when the defaults declare none', () => {
         expect.hasAssertions();
 
-        jest.replaceProperty(SCREEN_CHROME_DEFAULT_CONFIG, 'fallbackColors', void 0);
+        vi.spyOn(SCREEN_CHROME_DEFAULT_CONFIG, 'fallbackColors', 'get').mockReturnValue(void 0);
 
         expect(mergeScreenChromeConfig().fallbackColors).toBeUndefined();
     });

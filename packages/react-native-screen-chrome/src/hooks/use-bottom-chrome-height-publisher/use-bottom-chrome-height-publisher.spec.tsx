@@ -1,7 +1,7 @@
-import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 import { Text, View } from 'react-native';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { isDefined } from '@rnw-community/shared';
 
@@ -17,7 +17,7 @@ interface MeasurableInterface {
     measure: (callback: MeasureOnSuccessCallback) => void;
 }
 
-jest.mock('react-native-safe-area-context', () => ({
+vi.mock('react-native-safe-area-context', () => ({
     useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 34, left: 0 }),
 }));
 
@@ -27,8 +27,10 @@ const SCREEN_WIDTH = 390;
 
 const InsetProbe = (): ReactNode => <Text testID="inset-probe">{useBottomChromeInset().chromeHeight}</Text>;
 
+// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to call the hook under render
 const MeasuredChrome = (): ReactNode => <View testID="measured" collapsable={false} {...useBottomChromeHeightPublisher()} />;
 
+// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to call the hook under render
 const DeclaredChrome = ({ height, visible }: { readonly height?: number; readonly visible: boolean }): ReactNode => {
     const { ref, onLayout } = useBottomChromeHeightPublisher({ height });
 
@@ -38,14 +40,15 @@ const DeclaredChrome = ({ height, visible }: { readonly height?: number; readonl
 const layoutEvent = (height: number) => ({ nativeEvent: { layout: { x: 0, y: 0, width: SCREEN_WIDTH, height } } });
 
 afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
 });
 
 describe('useBottomChromeHeightPublisher', () => {
     it('publishes the height measured on mount and on every layout of the node it is spread on', () => {
         expect.hasAssertions();
 
-        jest.spyOn(View.prototype as MeasurableInterface, 'measure').mockImplementation(callback => {
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- View.prototype is untyped; measure is the only member the hook calls
+        vi.spyOn(View.prototype as MeasurableInterface, 'measure').mockImplementation(callback => {
             callback(0, 0, SCREEN_WIDTH, MEASURED_HEIGHT, 0, 0);
         });
 
@@ -88,6 +91,7 @@ describe('useBottomChromeHeightPublisher', () => {
     it('adds the offset of chrome stacked above other bottom chrome to the declared height', () => {
         expect.hasAssertions();
 
+        // oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to call the hook under render
         const OffsetChrome = (): ReactNode => {
             useBottomChromeHeightPublisher({ height: MEASURED_HEIGHT, offset: TAB_BAR_HEIGHT });
 

@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { Platform } from 'react-native';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SCREEN_CHROME_DEFAULT_CONFIG } from '../../../constant/screen-chrome-default-config.constant';
 import { getEdgeFadeVisuals } from '../get-edge-fade-visuals/get-edge-fade-visuals.util';
@@ -54,7 +54,7 @@ const parseStops = (image: string) =>
     }));
 
 afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
 });
 
 describe('buildNativeWashImage', () => {
@@ -63,7 +63,7 @@ describe('buildNativeWashImage', () => {
         platform => {
             expect.hasAssertions();
 
-            jest.replaceProperty(Platform, 'OS', platform);
+            vi.spyOn(Platform, 'OS', 'get').mockReturnValue(platform);
 
             expect(
                 buildNativeWashImage({

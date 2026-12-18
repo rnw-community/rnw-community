@@ -1,6 +1,6 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { describe, expect, it, vi } from 'vitest';
 
-import { MockElementPromise, mockDefaultConfig, mockElement } from '../element.mock';
+import { MockElementPromise, castMock, mockDefaultConfig, mockElement } from '../element.mock';
 import { SelectorElement } from '../selector-element/selector-element';
 
 import { RootedComponentSelectorsMock } from './mocks/rooted-component-selectors.mock';
@@ -104,10 +104,10 @@ describe('RootedComponent', () => {
             RootedComponentSelectorsMock.Root
         );
 
-        const el = MockElementPromise.resolve(mockElement) as unknown as ChainablePromiseElement;
-        const elementMethodSpy = jest.spyOn(el, 'click');
+        const el = castMock<ChainablePromiseElement>(MockElementPromise.resolve(mockElement));
+        const elementMethodSpy = vi.spyOn(el, 'click');
 
-        const getRootElSpy = jest.spyOn(rootedComponent, 'RootEl', 'get');
+        const getRootElSpy = vi.spyOn(rootedComponent, 'RootEl', 'get');
         getRootElSpy.mockImplementation(() => el);
 
         const args = [{ button: 1 }];

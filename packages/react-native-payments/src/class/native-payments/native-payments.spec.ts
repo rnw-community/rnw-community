@@ -1,10 +1,14 @@
-import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { NativeModules } from 'react-native';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mockTurboModule: { current: unknown } = { current: null };
+const { mockNativeModules, mockTurboModule } = vi.hoisted(() => {
+    const nativeModulesFake: { Payments?: unknown } = {};
+    const turboModuleFake: { current: unknown } = { current: null };
 
-jest.mock('react-native', () => ({
-    NativeModules: {},
+    return { mockNativeModules: nativeModulesFake, mockTurboModule: turboModuleFake };
+});
+
+vi.mock('react-native', () => ({
+    NativeModules: mockNativeModules,
     Platform: { select: (specifics: { default: string }) => specifics.default },
     TurboModuleRegistry: { get: () => mockTurboModule.current },
 }));
@@ -18,57 +22,57 @@ interface LoadedNativePaymentsInterface {
     updatePaymentDetails?: unknown;
 }
 
-const nativeModules = NativeModules as unknown as { Payments?: unknown };
-const globalWithTurboModuleProxy = global as unknown as { __turboModuleProxy?: unknown };
+const nativeModules = mockNativeModules;
+const turboModuleProxyKey = '__turboModuleProxy';
 
-const loadNativePayments = (): LoadedNativePaymentsInterface => {
-    let nativePayments = {} as LoadedNativePaymentsInterface;
+const loadNativePayments = async (): Promise<{ nativePayments: LoadedNativePaymentsInterface }> => {
+    vi.resetModules();
 
-    jest.isolateModules(() => {
-        // oxlint-disable-next-line @typescript-eslint/no-require-imports, n/no-missing-require
-        nativePayments = (require('./native-payments') as { NativePayments: LoadedNativePaymentsInterface }).NativePayments;
-    });
+    const { NativePayments } = await vi.importActual<typeof import('./native-payments')>('./native-payments');
 
-    return nativePayments;
+    const nativePayments: LoadedNativePaymentsInterface = NativePayments;
+
+    return { nativePayments };
 };
 
 describe('NativePayments', () => {
-    const showMock = jest.fn();
+    const showMock = vi.fn();
 
     beforeEach(() => {
         mockTurboModule.current = null;
         delete nativeModules.Payments;
-        // oxlint-disable-next-line no-underscore-dangle
-        delete globalWithTurboModuleProxy.__turboModuleProxy;
+        Reflect.deleteProperty(globalThis, turboModuleProxyKey);
     });
 
     afterEach(() => {
-        // oxlint-disable-next-line no-underscore-dangle
-        delete globalWithTurboModuleProxy.__turboModuleProxy;
+        Reflect.deleteProperty(globalThis, turboModuleProxyKey);
     });
 
-    it('should expose the TurboModule when the turbo module proxy is installed', () => {
+    it('should expose the TurboModule when the turbo module proxy is installed', async () => {
         expect.hasAssertions();
 
-        // oxlint-disable-next-line no-underscore-dangle
-        globalWithTurboModuleProxy.__turboModuleProxy = () => null;
+        Reflect.set(globalThis, turboModuleProxyKey, () => null);
         mockTurboModule.current = { show: showMock };
 
-        expect(loadNativePayments().show).toBe(showMock);
+        const { nativePayments } = await loadNativePayments();
+
+        expect(nativePayments.show).toBe(showMock);
     });
 
-    it('should expose the legacy native module when the turbo module proxy is not installed', () => {
+    it('should expose the legacy native module when the turbo module proxy is not installed', async () => {
         expect.hasAssertions();
 
         nativeModules.Payments = { show: showMock };
 
-        expect(loadNativePayments().show).toBe(showMock);
+        const { nativePayments } = await loadNativePayments();
+
+        expect(nativePayments.show).toBe(showMock);
     });
 
-    it('should leave the change event methods undefined when the native module is not linked', () => {
+    it('should leave the change event methods undefined when the native module is not linked', async () => {
         expect.hasAssertions();
 
-        const nativePayments = loadNativePayments();
+        const { nativePayments } = await loadNativePayments();
 
         expect(nativePayments.addListener).toBeUndefined();
         expect(nativePayments.removeListeners).toBeUndefined();
@@ -76,18 +80,18 @@ describe('NativePayments', () => {
         expect(nativePayments.updatePaymentDetails).toBeUndefined();
     });
 
-    it('should leave retry undefined when the native module is not linked', () => {
+    it('should leave retry undefined when the native module is not linked', async () => {
         expect.hasAssertions();
 
-        const nativePayments = loadNativePayments();
+        const { nativePayments } = await loadNativePayments();
 
         expect(nativePayments.retry).toBeUndefined();
     });
 
-    it('should throw a linking error for the other methods when the native module is not linked', () => {
+    it('should throw a linking error for the other methods when the native module is not linked', async () => {
         expect.hasAssertions();
 
-        const nativePayments = loadNativePayments();
+        const { nativePayments } = await loadNativePayments();
 
         expect(() => nativePayments.show).toThrow(`The package 'react-native-payments' doesn't seem to be linked.`);
     });

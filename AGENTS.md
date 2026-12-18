@@ -13,7 +13,8 @@ TypeScript monorepo with 22 packages providing NestJS, React, React Native, and 
 **Node versions.** Development runs on the consumer apps' Node line, pinned in `.nvmrc` (26.13.0) and the root
 `engines.node`. The published packages keep `engines.node >=22.0.0`, so `pr.yml`'s `code-quality` job runs twice: on
 `.nvmrc`, and on Node 22.x as the compatibility leg that proves the consumer floor. `package-manager-smoke` installs
-the packed tarballs on Node 22.x for the same reason. Every other job reads `.nvmrc`. The example app targets keep
+the packed tarballs on Node 22.x for the same reason. `vitest-native` needs Node 22.22.3 or later on the 22 line; `22.x` in CI resolves to the
+newest 22 release. Every other job reads `.nvmrc`. The example app targets keep
 their `engines`, because mobile-ci picks the Node line their native builds run on.
 
 ## Common Commands
@@ -43,7 +44,7 @@ pnpm --filter @rnw-community/docs-site docs:build # Build the site and check lin
 # Single package (cd into package first)
 cd packages/shared
 pnpm test               # Run tests for this package only
-pnpm test --watch       # Watch mode
+pnpm exec vitest        # Watch mode
 pnpm test:coverage      # Tests with coverage
 pnpm build              # Build this package only
 pnpm ts                 # Type check this package only
@@ -212,7 +213,7 @@ No JSDoc usage examples in source. Examples live in the docs tree and per-entity
 
 ### Decorator factories — `experimentalDecorators` only
 
-This codebase ships method decorators built on TypeScript's `experimentalDecorators` mode. TC39 stage-3 decorators are NOT supported. The decision is driven by test-runtime ergonomics: the project's Jest+Babel pipeline uses `@babel/plugin-proposal-decorators` with `{ legacy: true }`, which silently no-ops stage-3 decorators when applied via `@` syntax. Consumers must enable `experimentalDecorators: true` in their tsconfig. Decorator factories carry NO `createLegacy*` / `Legacy*` prefix — the `experimentalDecorators` runtime is a package-wide invariant, not a per-factory variant.
+This codebase ships method decorators built on TypeScript's `experimentalDecorators` mode. TC39 stage-3 decorators are NOT supported. The decision is driven by test-runtime ergonomics: the project's Vitest pipeline transforms specs with Oxc's `decorator: { legacy: true, emitDecoratorMetadata: true }` (`get-vitest.config.mts`), which has no stage-3 decorator transform. Consumers must enable `experimentalDecorators: true` in their tsconfig. Decorator factories carry NO `createLegacy*` / `Legacy*` prefix — the `experimentalDecorators` runtime is a package-wide invariant, not a per-factory variant.
 
 ### Decorator application — no paren wrapping
 
@@ -364,8 +365,24 @@ groups. oxfmt applies the order on format, so no lint rule checks it
     - `ts-eslint` (`@typescript-eslint/eslint-plugin`, `member-ordering` only), `import-x-js` (`export` and
       `no-duplicates`, with the TypeScript parser and resolver in `settings`), `react-js`, `n` and `rxjs`
       (`@smarttools/eslint-plugin-rxjs`)
+    - The consumer apps' plugins run as JS plugins with the apps' rule selection: `regexp`, `eslint-react`
+      (`@eslint-react/eslint-plugin`), `react-effect` (`eslint-plugin-react-you-might-not-need-an-effect`),
+      `react-native`, `@react-native`, `slop`, `no-comment-slop`, `@stylistic` and this repo's own `@rnw-community`
+      (`no-complex-jsx-logic`); the apps' native `unicorn`, `oxc` and extra `react`/`typescript` rules run natively
+    - Skipped from the apps, by design: the `lingui`, Next.js and Effect (`effecttsgo`) rules and the apps' own
+      plugins (no translations, Next.js or Effect code here); `jsx-a11y` and the DOM-only `react` rules
+      (`button-has-type`, `checked-requires-onchange-or-readonly`, `iframe-missing-sandbox`, `jsx-no-script-url`),
+      because the libraries render React Native, not DOM, JSX; `react/todo`; `eslint-react`'s `no-context-provider`,
+      `no-use-context` and `no-forward-ref`, which require React 19 APIs while the peers allow `react >=18`;
+      `grouped-accessor-pairs`, which contradicts `ts-eslint/member-ordering` (every getter before every setter);
+      the native `react/jsx-max-depth`, `import/export`, `import/no-duplicates`, `max-statements`,
+      `typescript/dot-notation` and `typescript/consistent-return`, which already run through `react-js`,
+      `import-x-js` and `eslint-js` with the options native rules lack; and `typescript/strict-boolean-expressions`,
+      which the typed ESLint pass owns
     - One override for `**/*.ts` and `**/*.tsx` holds the common rules, a `**/*.ts` override adds the Node globals and
-      the `n`, `node` and `rxjs` rules, and a `**/*.spec.ts` override adds the Jest rules and the test exceptions
+      the `n`, `node` and `rxjs` rules, and a `**/*.spec.ts`/`**/*.spec.tsx` override adds the native `vitest` rules (suuudokuuu's selection plus
+      `consistent-test-it` and `hoisted-apis-on-top`) and the test exceptions. The Jest-only `no-deprecated-functions`,
+      `no-jasmine-globals` and `no-export` have no Vitest counterpart
     - Every type-aware rule oxlint supports is listed, as `off` when it is not enforced
 - **`pnpm lint:eslint`** — `eslint.config.mjs` runs only the typed rules that cannot run as an oxlint JS plugin,
   because oxlint passes JS plugins no TypeScript program: `@rnw-community/public-api-tsdoc`,
@@ -410,22 +427,32 @@ Describe **what changed and why** in code-intrinsic terms. A regression fix is d
 
 ### Testing
 
-- Jest 29, test files colocated next to the source they cover: `src/**/<entity>/<entity>.spec.ts`
-- Imports from `@jest/globals` (not global Jest)
-- **Coverage threshold: 99.9%** for statements, branches, functions, and lines
-- NestJS integration packages support NestJS 11 and 12 (`^11.1.28 || ^12.0.0` peers) and test against 12. `@nestjs/*`
-  12 ships ESM-only, so their `jest.config.js` passes `['@nestjs']` as `get-jest.config.js`'s `transformablePackageNames`
-  and Babel transforms those modules to CommonJS for Jest 29; `packages/shared/babel.config.js` carries
-  `babel-plugin-transform-import-meta` (`module: 'ES6'`) for their `import.meta.url` usages. The `nestjs-compatibility`
-  PR job re-runs their `ts` + `test:coverage` with `pnpm-workspace.yaml` overrides pinning the minimum supported stacks
+- Vitest 5.1, test files colocated next to the source they cover: `src/**/<entity>/<entity>.spec.ts`. The consumer
+  apps keep their tests under `test/`; this repo keeps the colocated layout every package's docs and `exports` assume
+- Imports from `vitest` (`describe`, `it`, `expect`, `vi`); globals are off
+- Every package's `vitest.config.mts` calls `createVitestConfig(overrides)` from the root `get-vitest.config.mts`, which
+  merges the overrides over the shared base: specs under `src`, the `node` environment, at most 4 workers, Oxc legacy
+  decorators with metadata and assignment-semantics class fields (decorated fields keep their `this`),
+  `expect.requireAssertions` (a test without an assertion fails, on top of the `expect.hasAssertions()` lint rule), v8
+  coverage with `text-summary` + `lcov` into `coverage/` for the codecov uploads
+- **Coverage threshold: 99.9%** for statements, branches, functions, and lines. Coverage counts
+  the files the specs load; packages that need every file counted set `coverage.include` (react-native-payments,
+  platform, and the Reanimated packages). `vitest-ignore-generated-coverage-node.mts` drops branches the source does not
+  contain from the v8 report: the `typeof X === "undefined" ? Object : X` guards of emitted decorator metadata and the
+  React Compiler's cache-slot checks
+- `clearMocks` stays off: specs that need fresh mocks reset them themselves
+- A mock that code under test calls with `new` must be a `function` (`vi.fn(function redlockMock() { … })`); arrow
+  mocks cannot be constructed. `vi.mock` factories are hoisted, so values they use eagerly come from `vi.hoisted`
+- NestJS integration packages support NestJS 11 and 12 (`^11.1.28 || ^12.0.0` peers) and test against 12. Vitest loads
+  the ESM-only `@nestjs/*` 12 modules natively, so no transform allowlist is needed. The `nestjs-compatibility` PR job
+  re-runs their `ts` + `test:coverage` with `pnpm-workspace.yaml` overrides pinning the minimum supported stacks
   (`@nestjs/*` 11.1.28 + `@nestjs/config` 4.0.4, and 12.0.0 + 12.0.1)
-- The Reanimated packages (`react-native-collapsible-header`, `react-native-screen-chrome`) run Jest through
-  `react-native-reanimated/jest/resolver` (Reanimated 4.7+, falling back to `react-native-worklets/jest/resolver` for the
-  older versions the `reanimated-compatibility` job pins). `patches/react-native-worklets.patch` makes the worklets
-  resolver decide by the package that owns the requesting file instead of a substring match on its path: pnpm's
-  virtual-store directory for Reanimated (`react-native-reanimated@x_react-native-worklets@y…`) contains the worklets
-  name, which made every Reanimated module resolve its web build and broke `setUpTests` (`window.matchMedia`)
-- Mock files matching `*.mock.ts` are excluded from coverage (`coveragePathIgnorePatterns`) — legacy `wdio` scaffolding only; see the next subsection
+- The React Native packages (`platform`, `react-native-collapsible-header`, `react-native-screen-chrome`) run through the
+  [`vitest-native`](https://www.npmjs.com/package/vitest-native) plugin, which resolves React Native's platform files
+  and mocks its native modules. The Reanimated packages transform their sources with their own `babel.config.js`
+  (`projectBabel: 'always'`), so specs exercise the same React Compiler and worklets output that bob publishes, and
+  call Reanimated's `setUpTests()` from `vitest-setup.ts`
+- Mock files matching `*.mock.ts` are excluded from coverage — legacy `wdio` scaffolding only; see the next subsection
 - Test the BEHAVIOR, not the comments — behavior is self-documenting when a comment would otherwise be needed
 
 ### Test-only code lives inside the spec that needs it — never as a separate file in `src/`
@@ -472,7 +499,7 @@ The monorepo uses dual ESM + CJS output. Rules:
   resolves the wrong module kind for one of the two conditions, which attw reports
 - The `build` script of every dual-format package writes `dist/esm/package.json` (`{"type":"module"}`) and
   `dist/cjs/package.json` (`{"type":"commonjs"}`). Package roots carry no `"type"` field, so `babel.config.js` /
-  `jest.config.js` stay CommonJS (`eslint-plugin` is the exception, see below)
+  `babel.config.bob.js` stay CommonJS and the Vitest configs use the `.mts` extension (`eslint-plugin` is the exception, see below)
 - `moduleResolution: "bundler"` in the root type-check tsconfig (it matches Metro); the ESM build uses
   `"module": "esnext"`, the CJS build `"module": "commonjs"` (TypeScript 6+ removed `node`/`node10` resolution)
 - `verbatimModuleSyntax: true` (explicit `import type`), `lib: ["es2021"]` to match the build target
@@ -480,7 +507,7 @@ The monorepo uses dual ESM + CJS output. Rules:
   and packages declare their Node floor in `engines.node`
 - **Invariant: no extensionless relative specifier in published output.** Source stays extensionless
   (`import { x } from './x'`). ESLint rejects a `.js`/`.jsx`/`.mjs`/`.cjs` extension on relative source specifiers
-  (`.json` is allowed), because Jest resolves `./x` straight to `x.ts` and has no `moduleNameMapper` to strip one.
+  (`.json` is allowed), because the build adds the extension, so source keeps a single spelling.
   After `build:esm`/`build:cjs`, each `build` script runs `scripts/rewrite-esm-extensions.mjs ./dist/esm`. It appends
   `.js` or `/index.js` to every relative static/dynamic import and export specifier in the emitted `.js` **and**
   `.d.ts` files, resolved against the files on disk, and leaves `require(...)` and bare specifiers alone. Then

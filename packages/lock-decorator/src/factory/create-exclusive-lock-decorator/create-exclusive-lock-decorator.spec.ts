@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { describe, expect, it, vi } from 'vitest';
 
 import { type EmptyFn, emptyFn, isDefined } from '@rnw-community/shared';
 
@@ -231,7 +231,7 @@ describe('createExclusiveLockDecorator', () => {
         expect.hasAssertions();
 
         const localStore = createInMemoryLockStore();
-        const spy = jest.spyOn(localStore, 'acquire');
+        const spy = vi.spyOn(localStore, 'acquire');
         const LocalExLock = createExclusiveLockDecorator({ store: localStore });
 
         class ChargeService {
@@ -280,7 +280,7 @@ describe('createExclusiveLockDecorator', () => {
         expect.hasAssertions();
 
         const localStore = createInMemoryLockStore();
-        const spy = jest.spyOn(localStore, 'acquire');
+        const spy = vi.spyOn(localStore, 'acquire');
         const LocalExLock = createExclusiveLockDecorator({ store: localStore });
 
         class SettlementService {
@@ -300,7 +300,7 @@ describe('createExclusiveLockDecorator', () => {
         expect.hasAssertions();
 
         const localStore = createInMemoryLockStore();
-        const spy = jest.spyOn(localStore, 'acquire');
+        const spy = vi.spyOn(localStore, 'acquire');
         const LocalExLock = createExclusiveLockDecorator({ store: localStore });
 
         class AuthorizationService {
@@ -343,11 +343,11 @@ describe('createExclusiveLockDecorator', () => {
         const failingHandle = {
             key: 'payment-release',
             mode: 'exclusive' as const,
-            release: jest.fn<() => Promise<void>>().mockRejectedValue(new Error('release failure')),
+            release: vi.fn<() => Promise<void>>().mockRejectedValue(new Error('release failure')),
         };
         const mockStore = {
-            acquire: jest.fn<() => Promise<typeof failingHandle>>().mockResolvedValue(failingHandle),
-        } as unknown as LockStoreInterface;
+            acquire: vi.fn<() => Promise<typeof failingHandle>>().mockResolvedValue(failingHandle),
+        } satisfies Partial<LockStoreInterface>;
 
         const LocalExLock = createExclusiveLockDecorator({ store: mockStore });
 

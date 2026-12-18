@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from 'vitest';
 
 import { isObject } from './is-object';
 
@@ -15,6 +15,6 @@ describe('isObject', () => {
         expect(isObject([])).toBe(false);
         expect(isObject('')).toBe(false);
         expect(isObject(null)).toBe(false);
-        expect(isObject(1 as unknown as unknown[])).toBe(false);
+        expect(isObject(1)).toBe(false);
     });
 });

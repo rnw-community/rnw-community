@@ -1,21 +1,21 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { NativeEventEmitter } from 'react-native';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NativePayments } from '../../class/native-payments/native-payments';
 
 import { getNativePaymentsEventEmitter } from './get-native-payments-event-emitter.util';
 
-jest.mock('react-native', () => ({ NativeEventEmitter: jest.fn() }));
+vi.mock('react-native', () => ({ NativeEventEmitter: vi.fn() }));
 
-jest.mock('../../class/native-payments/native-payments', () => ({
-    NativePayments: { addListener: jest.fn(), removeListeners: jest.fn() },
+vi.mock('../../class/native-payments/native-payments', () => ({
+    NativePayments: { addListener: vi.fn(), removeListeners: vi.fn() },
 }));
 
 const mutableNativePayments = NativePayments as { addListener?: unknown; removeListeners?: unknown };
 
 describe('getNativePaymentsEventEmitter', () => {
     beforeEach(() => {
-        jest.mocked(NativeEventEmitter).mockClear();
+        vi.mocked(NativeEventEmitter).mockClear();
     });
 
     it('should build the emitter from the same native module handle used for method calls', () => {
@@ -23,7 +23,7 @@ describe('getNativePaymentsEventEmitter', () => {
 
         const emitter = getNativePaymentsEventEmitter();
 
-        expect(jest.mocked(NativeEventEmitter)).toHaveBeenCalledWith(NativePayments);
+        expect(vi.mocked(NativeEventEmitter)).toHaveBeenCalledWith(NativePayments);
         expect(emitter).toBeInstanceOf(NativeEventEmitter);
     });
 
@@ -33,7 +33,7 @@ describe('getNativePaymentsEventEmitter', () => {
         const emitter = getNativePaymentsEventEmitter();
 
         expect(getNativePaymentsEventEmitter()).toBe(emitter);
-        expect(jest.mocked(NativeEventEmitter)).not.toHaveBeenCalled();
+        expect(vi.mocked(NativeEventEmitter)).not.toHaveBeenCalled();
     });
 
     it('should return null when the native module cannot emit events', () => {
@@ -43,7 +43,7 @@ describe('getNativePaymentsEventEmitter', () => {
         delete mutableNativePayments.addListener;
 
         expect(getNativePaymentsEventEmitter()).toBeNull();
-        expect(jest.mocked(NativeEventEmitter)).not.toHaveBeenCalled();
+        expect(vi.mocked(NativeEventEmitter)).not.toHaveBeenCalled();
 
         mutableNativePayments.addListener = addListener;
     });

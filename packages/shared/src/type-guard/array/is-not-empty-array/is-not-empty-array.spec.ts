@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from 'vitest';
 
 import { isNotEmptyArray } from './is-not-empty-array';
 
@@ -20,7 +20,7 @@ describe('isNotEmptyArray', () => {
 
         expect(isNotEmptyArray(undefined)).toBe(false);
 
-        expect(isNotEmptyArray(1 as unknown as unknown[])).toBe(false);
+        expect(isNotEmptyArray(1)).toBe(false);
     });
 
     it('should return true if variable is a non-empty readonly array', () => {
@@ -96,11 +96,13 @@ describe('isNotEmptyArray', () => {
 
         // oxlint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
         const handleFields = <T extends object>(data: T): string | undefined => {
-            const entries = Object.entries(data) as [keyof T, T[keyof T]][];
+            for (const key in data) {
+                if (Object.keys(data).includes(key)) {
+                    const value = data[key];
 
-            for (const [, value] of entries) {
-                if (isNotEmptyArray(value) && value[0] instanceof AssetDto) {
-                    return value[0].url;
+                    if (isNotEmptyArray(value) && value[0] instanceof AssetDto) {
+                        return value[0].url;
+                    }
                 }
             }
 

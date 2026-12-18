@@ -64,5 +64,5 @@ other package in the monorepo builds on, so it must not itself depend on anythin
 
 ### Coverage
 
-Default monorepo threshold: **99.9%** for statements, branches, functions, and lines (`get-jest.config.js`, no
-per-package override in `packages/shared/jest.config.js`).
+Default monorepo threshold: **99.9%** for statements, branches, functions, and lines (`get-vitest.config.mts`, no
+per-package override in `packages/shared/vitest.config.mts`).

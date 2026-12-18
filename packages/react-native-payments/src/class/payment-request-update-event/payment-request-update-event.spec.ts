@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { describe, expect, it, vi } from 'vitest';
 
 import { PaymentsErrorEnum } from '../../enum/payments-error.enum';
 import { DOMException } from '../../error/dom.exception';
@@ -6,13 +6,14 @@ import { DOMException } from '../../error/dom.exception';
 import { PaymentRequestUpdateEvent } from './payment-request-update-event';
 
 import type { PaymentDetailsUpdate } from '../../@standard/w3c/payment-details-update';
+import type { Mock } from 'vitest';
 
 const detailsUpdate: PaymentDetailsUpdate = {
     total: { label: 'Total', amount: { currency: 'USD', value: '15.00' } },
 };
 
-const createUpdateHandler = (): jest.Mock<(update: Promise<PaymentDetailsUpdate>) => void> =>
-    jest.fn<(update: Promise<PaymentDetailsUpdate>) => void>();
+const createUpdateHandler = (): Mock<(update: Promise<PaymentDetailsUpdate>) => void> =>
+    vi.fn<(update: Promise<PaymentDetailsUpdate>) => void>();
 
 describe('PaymentRequestUpdateEvent', () => {
     it('should expose the event type it was created for', () => {

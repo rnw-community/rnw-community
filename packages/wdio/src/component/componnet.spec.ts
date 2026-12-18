@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { describe, expect, it, vi } from 'vitest';
 
 import { mockDefaultConfig } from '../element.mock';
 
@@ -31,8 +31,8 @@ describe('Component', () => {
 
         const component = new Component(mockDefaultConfig, ComponentSelectorsMock);
 
-        const componentFn = jest.fn<(el: WebdriverIO.Element) => Promise<Component>>();
-        const predicateFn = jest.fn<(component: Component) => Promise<boolean>>();
+        const componentFn = vi.fn<(el: WebdriverIO.Element) => Promise<Component>>();
+        const predicateFn = vi.fn<(component: Component) => Promise<boolean>>();
 
         componentFn.mockResolvedValue(component);
         predicateFn.mockResolvedValue(true);
@@ -47,8 +47,8 @@ describe('Component', () => {
 
         const component = new Component(mockDefaultConfig, ComponentSelectorsMock);
 
-        const componentFn = jest.fn<(el: WebdriverIO.Element) => Promise<Component>>();
-        const predicateFn = jest.fn<(component: Component, idx: number) => Promise<boolean>>();
+        const componentFn = vi.fn<(el: WebdriverIO.Element) => Promise<Component>>();
+        const predicateFn = vi.fn<(component: Component, idx: number) => Promise<boolean>>();
 
         componentFn.mockResolvedValue(component);
         predicateFn.mockResolvedValue(true);
@@ -63,8 +63,8 @@ describe('Component', () => {
 
         const component = new Component(mockDefaultConfig, ComponentSelectorsMock);
 
-        const componentFn = jest.fn<(el: WebdriverIO.Element) => Promise<Component>>();
-        const predicateFn = jest.fn<(component: Component) => Promise<boolean>>();
+        const componentFn = vi.fn<(el: WebdriverIO.Element) => Promise<Component>>();
+        const predicateFn = vi.fn<(component: Component) => Promise<boolean>>();
 
         componentFn.mockResolvedValue(component);
         predicateFn.mockResolvedValue(false);

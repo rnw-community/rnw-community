@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { render } from '@testing-library/react-native';
 import React from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SCREEN_CHROME_DEFAULT_CONFIG } from '../constant/screen-chrome-default-config.constant';
 import { EdgeFade } from '../edge-fade/edge-fade';
@@ -9,15 +9,17 @@ import { CollapsibleHeaderBackdrop } from './collapsible-header-backdrop';
 
 let mockConfig = SCREEN_CHROME_DEFAULT_CONFIG;
 
-jest.mock('../edge-fade/edge-fade', () => ({ EdgeFade: jest.fn(() => null) }));
-jest.mock('../hooks/use-screen-chrome/use-screen-chrome.hook', () => ({
+vi.mock('../edge-fade/edge-fade', () => ({ EdgeFade: vi.fn(() => null) }));
+vi.mock('../hooks/use-screen-chrome/use-screen-chrome.hook', () => ({
     useScreenChrome: () => ({ config: mockConfig }),
 }));
 
 beforeEach(() => {
     mockConfig = SCREEN_CHROME_DEFAULT_CONFIG;
-    jest.mocked(EdgeFade).mockClear();
+    vi.mocked(EdgeFade).mockClear();
 });
+
+const BACKDROP_STYLE = { zIndex: 5 };
 
 describe('CollapsibleHeaderBackdrop', () => {
     it('maps header collapse thresholds to a top edge fade', () => {
@@ -25,7 +27,7 @@ describe('CollapsibleHeaderBackdrop', () => {
 
         render(<CollapsibleHeaderBackdrop />);
 
-        expect(jest.mocked(EdgeFade).mock.calls[0][0]).toEqual({
+        expect(vi.mocked(EdgeFade).mock.calls[0][0]).toEqual({
             position: 'top',
             height: mockConfig.headerBackdropHeight,
             intensity: mockConfig.maxBlurIntensity,
@@ -40,7 +42,7 @@ describe('CollapsibleHeaderBackdrop', () => {
 
         render(<CollapsibleHeaderBackdrop />);
 
-        expect(jest.mocked(EdgeFade).mock.calls[0][0]).toEqual({
+        expect(vi.mocked(EdgeFade).mock.calls[0][0]).toEqual({
             position: 'top',
             height: mockConfig.headerBackdropHeight,
             intensity: 45,
@@ -51,7 +53,7 @@ describe('CollapsibleHeaderBackdrop', () => {
     it('forwards edge-fade props and lets explicit geometry and animation override the header defaults', () => {
         expect.hasAssertions();
 
-        const renderBand = jest.fn(() => null);
+        const renderBand = vi.fn(() => null);
         const scrollAnimation = { opacityInputRange: [0, 10] as const };
         const unsafeProps = { position: 'bottom' } as object;
 
@@ -59,7 +61,7 @@ describe('CollapsibleHeaderBackdrop', () => {
             <CollapsibleHeaderBackdrop
                 {...unsafeProps}
                 testID="backdrop"
-                style={{ zIndex: 5 }}
+                style={BACKDROP_STYLE}
                 height={64}
                 chromeHeight={40}
                 intensity={12}
@@ -68,7 +70,7 @@ describe('CollapsibleHeaderBackdrop', () => {
             />
         );
 
-        expect(jest.mocked(EdgeFade).mock.calls[0][0]).toEqual({
+        expect(vi.mocked(EdgeFade).mock.calls[0][0]).toEqual({
             testID: 'backdrop',
             style: { zIndex: 5 },
             position: 'top',

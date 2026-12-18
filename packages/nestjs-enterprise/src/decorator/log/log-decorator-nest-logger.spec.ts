@@ -1,9 +1,10 @@
-import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { ConsoleLogger, Logger } from '@nestjs/common';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Log } from './log.decorator';
 
 import type { LoggerService } from '@nestjs/common';
+import type { Mock } from 'vitest';
 
 const thrownErrorMessage = 'original failure';
 const errorLogText = 'failed to process';
@@ -21,17 +22,22 @@ class NestLoggerTestClass {
     }
 }
 
-const createLoggerService = (): { log: jest.Mock; error: jest.Mock; service: LoggerService } => {
-    const log = jest.fn();
-    const error = jest.fn();
+type LogFn = (message: string, context: string) => void;
+type ErrorFn = (message: string, params: { err: Error }, context: string) => void;
 
-    return { log, error, service: { log, error, warn: jest.fn(), debug: jest.fn() } };
+const createLoggerService = (): { log: Mock<LogFn>; error: Mock<ErrorFn>; service: LoggerService } => {
+    const log = vi.fn<LogFn>();
+    const error = vi.fn<ErrorFn>();
+
+    return { log, error, service: { log, error, warn: vi.fn(), debug: vi.fn() } };
 };
+
+const errorWithMessage = (message: string): unknown => expect.objectContaining({ message });
 
 describe('Log decorator with the real Nest Logger', () => {
     afterEach(() => {
         Logger.overrideLogger(new ConsoleLogger());
-        jest.restoreAllMocks();
+        vi.restoreAllMocks();
     });
 
     it('should forward the message, the original error and the context to a custom LoggerService', () => {
@@ -43,7 +49,7 @@ describe('Log decorator with the real Nest Logger', () => {
         expect(() => new NestLoggerTestClass().process()).toThrow(thrownErrorMessage);
         expect(loggerService.log).toHaveBeenCalledWith('processing', logContext);
 
-        const [message, params, context] = loggerService.error.mock.calls[0] as [string, { err: Error }, string];
+        const [message, params, context] = loggerService.error.mock.calls[0] ?? [];
 
         expect(message).toBe(errorLogText);
         expect(params.err).toBeInstanceOf(Error);
@@ -60,7 +66,7 @@ describe('Log decorator with the real Nest Logger', () => {
         await expect(new NestLoggerTestClass().processAsync()).rejects.toThrow(thrownErrorMessage);
         expect(loggerService.error).toHaveBeenCalledWith(
             errorLogText,
-            { err: expect.objectContaining({ message: thrownErrorMessage }) },
+            { err: errorWithMessage(thrownErrorMessage) },
             'NestLoggerTestClass::processAsync'
         );
     });
@@ -70,8 +76,8 @@ describe('Log decorator with the real Nest Logger', () => {
 
         const written: string[] = [];
         const captureWrite = (chunk: string | Uint8Array): boolean => written.push(String(chunk)) > 0;
-        jest.spyOn(process.stdout, 'write').mockImplementation(captureWrite);
-        jest.spyOn(process.stderr, 'write').mockImplementation(captureWrite);
+        vi.spyOn(process.stdout, 'write').mockImplementation(captureWrite);
+        vi.spyOn(process.stderr, 'write').mockImplementation(captureWrite);
         Logger.overrideLogger(new ConsoleLogger({ colors: false }));
 
         expect(() => new NestLoggerTestClass().process()).toThrow(thrownErrorMessage);

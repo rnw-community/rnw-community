@@ -98,7 +98,7 @@ pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext
 - `ScreenChromeProvider` `colorScheme` accepts `'system'`, resolved during render by `resolveScreenChromeColorScheme`
   from `useColorScheme()` — never mirrored into state — so the context value stays `'light' | 'dark'`. The hook is
   read unconditionally (rules of hooks) and ignored for fixed schemes.
-- `collapsible-header.freeze.spec.tsx` pins `react-freeze` and React `<Activity>` survival. Reanimated's jest
+- `collapsible-header.freeze.spec.tsx` pins `react-freeze` and React `<Activity>` survival. Reanimated's test-mode
   `AnimatedComponent` re-copies `style.initial.value` into `jestAnimatedStyle` when a hidden view re-attaches, so the
   spec asserts the title layers only after a scroll that follows the cycle, never the snapshot read right after it.
   On device the forced reveal update is the last write; the plain build hid the re-copy only because a fresh `motion`
@@ -200,6 +200,10 @@ pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext
   control that must leak above 0.4, plus the Reduce Transparency fallback through CDP `Emulation.setEmulatedMedia`.
 - Public exports carry repository-standard scoped TSDoc and package readme links.
 - Tests retain at least 99.9% statements, branches, functions, and lines coverage.
+- The specs load `react-native-collapsible-header` from its built `dist`, so build it first. `workspace-babel.mts`
+  transforms that `dist` with the React Native Babel preset and this package's Babel plugins, because
+  `vitest-native` only runs the project's Babel config on files inside the package. `vitest-setup.ts` stubs the
+  `expo` native view and calls Reanimated's `setUpTests()`
 
 ## 3.0 migration contract
 
@@ -226,7 +230,7 @@ The package builds with `react-native-builder-bob`, configured in `package.json`
 - React Compiler ships in both dist trees via `babel.config.bob.js` (bob's babel preset plus
   `babel-plugin-react-compiler` with `panicThreshold: 'all_errors'` and `target: '18'`); `react-compiler-runtime`
   is a runtime dependency, and `scripts/assert-react-compiler-output.mjs` fails the build if either tree lacks
-  compiler output. Jest (`babel.config.js`) and the web e2e harness (`web-e2e/build-harness.mjs`, `src` files only)
+  compiler output. Vitest (`babel.config.js`, through `vitest-native`'s `projectBabel: 'always'`) and the web e2e harness (`web-e2e/build-harness.mjs`, `src` files only)
   run the same plugin, so every suite tests compiled code.
 - The compiler leaves the Reanimated hook callbacks (`useAnimatedStyle`, `useDerivedValue`) inline and unmemoized,
   so the consumer's worklets plugin still workletizes them.

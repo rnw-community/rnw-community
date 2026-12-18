@@ -1,6 +1,6 @@
-import { describe, expect, it, jest } from '@jest/globals';
 import { renderHook } from '@testing-library/react-native';
 import React from 'react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { SCREEN_CHROME_DEFAULT_CONFIG } from '../../constant/screen-chrome-default-config.constant';
 import { ScreenChromeContext } from '../../context/screen-chrome.context';
@@ -12,7 +12,7 @@ import type { PropsWithChildren } from 'react';
 
 const INSETS_TOP = 59;
 
-jest.mock('react-native-safe-area-context', () => ({
+vi.mock('react-native-safe-area-context', () => ({
     useSafeAreaInsets: () => ({ top: INSETS_TOP, right: 0, bottom: 0, left: 0 }),
 }));
 

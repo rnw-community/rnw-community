@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from 'vitest';
 
 import { isPositiveNumber } from '../../number/is-positive-number/is-positive-number';
 import { isNotEmptyString } from '../../string/is-not-empty-string/is-not-empty-string';
@@ -120,11 +120,13 @@ describe('isNotEmptyArrayOf', () => {
 
         // oxlint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
         const handleFields = <T extends object>(data: T): string | undefined => {
-            const entries = Object.entries(data) as [keyof T, T[keyof T]][];
+            for (const key in data) {
+                if (Object.keys(data).includes(key)) {
+                    const value = data[key];
 
-            for (const [, value] of entries) {
-                if (isNotEmptyArrayOf(value, isStringGuard)) {
-                    return value[0];
+                    if (isNotEmptyArrayOf(value, isStringGuard)) {
+                        return value[0];
+                    }
                 }
             }
 

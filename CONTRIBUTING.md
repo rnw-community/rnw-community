@@ -26,7 +26,7 @@ pnpm ts             # tsrs type check
 pnpm lint           # type-aware oxlint on tsrs + the typed ESLint rules (pnpm lint:fix to auto-fix)
 pnpm format         # oxfmt (pnpm format:check is the CI gate)
 pnpm test:tooling   # native compiler/linter regression checks
-pnpm test           # Jest (pnpm test:coverage for the 99.9% coverage gate)
+pnpm test           # Vitest (pnpm test:coverage for the 99.9% coverage gate)
 pnpm ts:nodenext    # type check under nodenext resolution
 pnpm publint        # publint + @arethetypeswrong/cli on built packages
 pnpm smoke:esm      # pack and import every publishable package under ESM and CommonJS
@@ -35,7 +35,7 @@ pnpm deadcode       # knip
 pnpm cpd            # copy-paste detection
 ```
 
-Build, type check and test scripts also exist per package: `cd packages/<name> && pnpm test --watch`. Lint and
+Build, type check and test scripts also exist per package: `cd packages/<name> && pnpm exec vitest` (watch mode). Lint and
 formatting run from the root only. Build once after installing so workspace types resolve.
 
 Type checks, builds and declaration emit call the pinned `tsrs` binary directly. React Native libraries retain bob for

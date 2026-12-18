@@ -1,7 +1,7 @@
-/* oxlint-disable @typescript-eslint/unbound-method */
-import { describe, expect, it, jest } from '@jest/globals';
 import { Logger } from '@nestjs/common';
 import { Observable, of, throwError } from 'rxjs';
+/* oxlint-disable @typescript-eslint/unbound-method */
+import { describe, expect, it, vi } from 'vitest';
 
 import { Log } from './log.decorator';
 
@@ -101,13 +101,15 @@ class TestClass {
     }
 }
 
-jest.mock('@nestjs/common', () => ({
+vi.mock('@nestjs/common', () => ({
     Logger: {
-        log: jest.fn(),
-        debug: jest.fn(),
-        error: jest.fn(),
+        log: vi.fn(),
+        debug: vi.fn(),
+        error: vi.fn(),
     },
 }));
+
+const anyError = (): unknown => expect.any(Error);
 
 describe('LogDecorator', () => {
     it('should output pre/post logs as strings with Plain value returned', () => {
@@ -136,11 +138,7 @@ describe('LogDecorator', () => {
         const instance = new TestClass();
 
         expect(() => instance.testErrorString(2)).toThrow(errorLogText);
-        expect(Logger.error).toHaveBeenCalledWith(
-            errorLogText,
-            { err: expect.any(Error) },
-            `${TestClass.name}::testErrorString`
-        );
+        expect(Logger.error).toHaveBeenCalledWith(errorLogText, { err: anyError() }, `${TestClass.name}::testErrorString`);
     });
 
     it('should output error log with functions', () => {
@@ -151,7 +149,7 @@ describe('LogDecorator', () => {
         expect(() => instance.testErrorFunction(2)).toThrow(errorLogText);
         expect(Logger.error).toHaveBeenCalledWith(
             `Error: ${errorLogText}-${errorLogText}-2`,
-            { err: expect.any(Error) },
+            { err: anyError() },
             `${TestClass.name}::testErrorFunction`
         );
     });
@@ -167,7 +165,7 @@ describe('LogDecorator', () => {
     it('should NOT output post log with no post log arg', () => {
         expect.assertions(1);
 
-        jest.resetAllMocks();
+        vi.resetAllMocks();
 
         const instance = new TestClass();
         instance.testNoPostLogArg();
@@ -212,7 +210,7 @@ describe('LogDecorator', () => {
             await expect(instance.testPromiseError).rejects.toThrow(errorLogText);
             expect(Logger.error).toHaveBeenCalledWith(
                 errorLogText,
-                { err: expect.any(Error) },
+                { err: anyError() },
                 `${TestClass.name}::testPromiseError`
             );
         });
@@ -225,7 +223,7 @@ describe('LogDecorator', () => {
             await expect(() => instance.testPromiseErrorFunction(1)).rejects.toThrow(errorLogText);
             expect(Logger.error).toHaveBeenCalledWith(
                 `Error: ${errorLogText}-1`,
-                { err: expect.any(Error) },
+                { err: anyError() },
                 `${TestClass.name}::testPromiseErrorFunction`
             );
         });
@@ -264,7 +262,7 @@ describe('LogDecorator', () => {
         it('should output error log', () => {
             expect.assertions(2);
 
-            jest.resetAllMocks();
+            vi.resetAllMocks();
 
             const instance = new TestClass();
             instance.testObservableError().subscribe({
@@ -279,7 +277,7 @@ describe('LogDecorator', () => {
         it('should output error log function with argument', () => {
             expect.assertions(2);
 
-            jest.resetAllMocks();
+            vi.resetAllMocks();
 
             const instance = new TestClass();
             instance.testObservableErrorArg(2).subscribe({

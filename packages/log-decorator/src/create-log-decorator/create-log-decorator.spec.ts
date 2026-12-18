@@ -1,15 +1,15 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { Observable, lastValueFrom, of, throwError } from 'rxjs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createLogDecorator } from './create-log-decorator';
 
 import type { LogTransportInterface } from '../interface/log-transport.interface';
 
-const transportLog = jest.fn<LogTransportInterface['log']>();
-const transportDebug = jest.fn<LogTransportInterface['debug']>();
-const transportError = jest.fn<LogTransportInterface['error']>();
+const transportLog = vi.fn<LogTransportInterface['log']>();
+const transportDebug = vi.fn<LogTransportInterface['debug']>();
+const transportError = vi.fn<LogTransportInterface['error']>();
 const transport: LogTransportInterface = { log: transportLog, debug: transportDebug, error: transportError };
-const PI = 3.14159;
+const SAMPLE_QTY = 3.7;
 const FIXED_EPOCH_MS = 1_700_000_000_000;
 
 const Log = createLogDecorator({ transport });
@@ -235,8 +235,8 @@ describe('createLogDecorator (experimentalDecorators)', () => {
                 }
             }
 
-            new NumberNarrow().run(PI);
-            expect(transportLog).toHaveBeenCalledWith('qty=3.14 doubled=6.28318', 'NumberNarrow::run');
+            new NumberNarrow().run(SAMPLE_QTY);
+            expect(transportLog).toHaveBeenCalledWith('qty=3.70 doubled=7.4', 'NumberNarrow::run');
         });
 
         it('narrows a boolean arg without annotation', () => {
@@ -388,12 +388,12 @@ describe('createLogDecorator (experimentalDecorators)', () => {
                     return asNumber.toFixed(1);
                 })
                 compute(): number {
-                    return PI;
+                    return SAMPLE_QTY;
                 }
             }
 
             new ResultNarrowingActive().compute();
-            expect(transportDebug).toHaveBeenCalledWith('3.1', 'ResultNarrowingActive::compute');
+            expect(transportDebug).toHaveBeenCalledWith('3.7', 'ResultNarrowingActive::compute');
         });
     });
 

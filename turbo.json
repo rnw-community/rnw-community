@@ -1,6 +1,6 @@
 {
     "$schema": "https://turborepo.com/schema.json",
-    "globalDependencies": ["tsconfig*.json", "get-jest.config.js"],
+    "globalDependencies": ["tsconfig*.json", "get-vitest.config.mts", "vitest-ignore-generated-coverage-node.mts"],
     "tasks": {
         "build": {
             "dependsOn": ["^build"],
@@ -24,8 +24,11 @@
         "clear:deps": {
             "outputs": []
         },
-        "test": {},
+        "test": {
+            "dependsOn": ["^build"]
+        },
         "test:coverage": {
+            "dependsOn": ["^build"],
             "outputs": ["coverage/**"]
         },
         "//#cpd": {

@@ -317,9 +317,9 @@ test('native rules that replaced ESLint plugin rules keep reporting', async () =
             'export const done = Promise.resolve(1).then(value => { void value; });\n',
         ],
         [
-            'jest(no-identical-title)',
+            'vitest(no-identical-title)',
             'no-identical-title.spec.ts',
-            "import { describe, expect, it } from '@jest/globals';\n\ndescribe('probe', () => {\n    it('works', () => {\n        expect.hasAssertions();\n        expect(1).toBe(1);\n    });\n    it('works', () => {\n        expect.hasAssertions();\n        expect(1).toBe(1);\n    });\n});\n",
+            "import { describe, expect, it } from 'vitest';\n\ndescribe('probe', () => {\n    it('works', () => {\n        expect.hasAssertions();\n        expect(1).toBe(1);\n    });\n    it('works', () => {\n        expect.hasAssertions();\n        expect(1).toBe(1);\n    });\n});\n",
         ],
         [
             'react-hooks(rules-of-hooks)',
@@ -377,7 +377,11 @@ test('every oxlint JS plugin runs with its original ESLint implementation', asyn
             'no-deep-imports.ts',
             "import Platform from 'react-native/Libraries/Utilities/Platform';\n\nexport const os = Platform;\n",
         ],
-        ['slop(no-chained-type-assertions)', 'no-chained-type-assertions.ts', 'export const value = 1 as unknown as string;\n'],
+        [
+            'slop(no-chained-type-assertions)',
+            'no-chained-type-assertions.ts',
+            'export const value = 1 as unknown as string;\n',
+        ],
         ['no-comment-slop(no-em-dash)', 'no-em-dash.ts', '// first \u2014 second\nexport const value = 1;\n'],
         [
             '@stylistic(lines-between-class-members)',

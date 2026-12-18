@@ -1,9 +1,9 @@
-import { describe, expect, it } from '@jest/globals';
 import { render, screen } from '@testing-library/react-native';
 import React, { useContext, useEffect } from 'react';
 import { Freeze } from 'react-freeze';
 import { Text } from 'react-native';
 import { getAnimatedStyle as getReanimatedAnimatedStyle, makeMutable } from 'react-native-reanimated';
+import { describe, expect, it } from 'vitest';
 
 import { getDefined } from '@rnw-community/shared';
 
@@ -17,6 +17,7 @@ import type { Maybe, OnEventFn } from '@rnw-community/shared';
 import type { ViewProps, ViewStyle } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion, slop/no-chained-type-assertions -- reanimated's jest helper resolves to its web typing `() => void`, so the native signature has to be asserted
 const getAnimatedStyle = getReanimatedAnimatedStyle as unknown as (component: { readonly props: object }) => ViewStyle;
 
 const EXPANDED_HEIGHT = 156;
@@ -37,6 +38,7 @@ const Subject = ({ frozen, scrollY }: { readonly frozen: boolean; readonly scrol
     </Freeze>
 );
 
+// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to own hooks, props or refs under render
 const ContextProbe = ({ onCapture }: { readonly onCapture: OnEventFn<Maybe<CollapsibleHeaderScrollContextValue>> }) => {
     const scrollContext = useContext(CollapsibleHeaderScrollContext);
 
@@ -45,6 +47,7 @@ const ContextProbe = ({ onCapture }: { readonly onCapture: OnEventFn<Maybe<Colla
     return <Text>Probe</Text>;
 };
 
+// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to own hooks, props or refs under render
 const SnapSubject = ({ frozen }: { readonly frozen: boolean }) => (
     <Freeze freeze={frozen}>
         <CollapsibleHeader

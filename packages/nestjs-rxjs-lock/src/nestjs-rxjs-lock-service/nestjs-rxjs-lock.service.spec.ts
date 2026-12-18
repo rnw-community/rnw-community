@@ -1,5 +1,5 @@
-import { describe, expect, it, jest } from '@jest/globals';
 import { of } from 'rxjs';
+import { describe, expect, it, vi } from 'vitest';
 
 import { emptyFn, getErrorMessage } from '@rnw-community/shared';
 
@@ -9,17 +9,15 @@ import { NestJSRxJSLockService } from './nestjs-rxjs-lock.service';
 
 import type { Redis } from 'ioredis';
 
-const mockRelease = jest.fn<() => Promise<boolean>>().mockResolvedValue(true);
-const mockAcquire = jest
-    .fn<() => Promise<{ release: () => Promise<boolean> }>>()
-    .mockResolvedValue({ release: mockRelease });
+const mockRelease = vi.fn<() => Promise<boolean>>().mockResolvedValue(true);
+const mockAcquire = vi.fn<() => Promise<{ release: () => Promise<boolean> }>>().mockResolvedValue({ release: mockRelease });
 
-jest.mock('redlock', () =>
-    jest.fn().mockImplementation(() => ({
-        acquire: mockAcquire,
-        release: mockRelease,
-    }))
-);
+vi.mock('redlock', () => ({
+    // oxlint-disable-next-line eslint/prefer-arrow-callback -- constructor mock invoked with new needs a function expression
+    default: vi.fn(function redlockMock() {
+        return { acquire: mockAcquire, release: mockRelease };
+    }),
+}));
 enum LockCodesEnum {
     DB_CREATE_USER = 'DB_CREATE_USER',
 }
@@ -31,76 +29,83 @@ class LockService extends NestJSRxJSLockService<LockCodesEnum> {
     }
 }
 
-const getRedisService = (): Redis => jest.fn() as unknown as Redis;
+// oxlint-disable-next-line slop/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- the mocked redlock never touches the Redis client
+const getRedisService = (): Redis => vi.fn() as unknown as Redis;
 
 describe('nestJSRxJSLockService', () => {
     describe('lock$', () => {
-        it('should acquire and release a lock with correct key', done => {
-            expect.assertions(3);
+        it('should acquire and release a lock with correct key', async () => {
+            await new Promise<void>(resolve => {
+                expect.assertions(3);
 
-            const nestJSRxJSLockService = new LockService(getRedisService(), defaultNestJSRxJSLockModuleOptions);
-            const handler$ = jest.fn(() => of(true));
+                const nestJSRxJSLockService = new LockService(getRedisService(), defaultNestJSRxJSLockModuleOptions);
+                const handler$ = vi.fn(() => of(true));
 
-            nestJSRxJSLockService.lock$('test', LockCodesEnum.DB_CREATE_USER, handler$).subscribe({
-                next: emptyFn,
-                error: emptyFn,
-                complete: () => {
-                    expect(mockAcquire).toHaveBeenCalledWith(
-                        [`lock:${LockCodesEnum.DB_CREATE_USER}:test`],
-                        defaultNestJSRxJSLockModuleOptions.defaultExpireMs
-                    );
-                    expect(handler$).toHaveBeenCalledWith();
-                    expect(mockRelease).toHaveBeenCalledWith();
+                nestJSRxJSLockService.lock$('test', LockCodesEnum.DB_CREATE_USER, handler$).subscribe({
+                    next: emptyFn,
+                    error: emptyFn,
+                    complete: () => {
+                        expect(mockAcquire).toHaveBeenCalledWith(
+                            [`lock:${LockCodesEnum.DB_CREATE_USER}:test`],
+                            defaultNestJSRxJSLockModuleOptions.defaultExpireMs
+                        );
+                        expect(handler$).toHaveBeenCalledWith();
+                        expect(mockRelease).toHaveBeenCalledWith();
 
-                    done();
-                },
+                        resolve();
+                    },
+                });
             });
         });
 
-        it('should re-throw an error thrown by the lock acquiring', done => {
-            expect.assertions(3);
+        it('should re-throw an error thrown by the lock acquiring', async () => {
+            await new Promise<void>(resolve => {
+                expect.assertions(3);
 
-            jest.clearAllMocks();
+                vi.clearAllMocks();
 
-            const nestJSRxJSLockService = new LockService(getRedisService(), defaultNestJSRxJSLockModuleOptions);
-            const handler$ = jest.fn(() => of(true));
+                const nestJSRxJSLockService = new LockService(getRedisService(), defaultNestJSRxJSLockModuleOptions);
+                const handler$ = vi.fn(() => of(true));
 
-            const acquireErrorText = 'Lock failed';
-            mockAcquire.mockRejectedValueOnce(new Error(acquireErrorText));
+                const acquireErrorText = 'Lock failed';
+                mockAcquire.mockRejectedValueOnce(new Error(acquireErrorText));
 
-            nestJSRxJSLockService.lock$('test', LockCodesEnum.DB_CREATE_USER, handler$).subscribe({
-                next: () => void done(),
-                error: (e: unknown) => {
-                    expect(getErrorMessage(e)).toBe(acquireErrorText);
-                    expect(handler$).toHaveBeenCalledTimes(0);
-                    expect(mockRelease).toHaveBeenCalledTimes(0);
+                nestJSRxJSLockService.lock$('test', LockCodesEnum.DB_CREATE_USER, handler$).subscribe({
+                    next: () => void resolve(),
+                    error: (e: unknown) => {
+                        expect(getErrorMessage(e)).toBe(acquireErrorText);
+                        expect(handler$).toHaveBeenCalledTimes(0);
+                        expect(mockRelease).toHaveBeenCalledTimes(0);
 
-                    done();
-                },
-                complete: done,
+                        resolve();
+                    },
+                    complete: resolve,
+                });
             });
         });
 
-        it('should silence lock release error', done => {
-            expect.assertions(2);
+        it('should silence lock release error', async () => {
+            await new Promise<void>(resolve => {
+                expect.assertions(2);
 
-            jest.clearAllMocks();
+                vi.clearAllMocks();
 
-            const nestJSRxJSLockService = new LockService(getRedisService(), defaultNestJSRxJSLockModuleOptions);
-            const handler$ = jest.fn(() => of(true));
+                const nestJSRxJSLockService = new LockService(getRedisService(), defaultNestJSRxJSLockModuleOptions);
+                const handler$ = vi.fn(() => of(true));
 
-            const releaseErrorText = 'Lock failed';
-            mockRelease.mockRejectedValue(new Error(releaseErrorText));
+                const releaseErrorText = 'Lock failed';
+                mockRelease.mockRejectedValue(new Error(releaseErrorText));
 
-            nestJSRxJSLockService.lock$('test', LockCodesEnum.DB_CREATE_USER, handler$).subscribe({
-                next: emptyFn,
-                error: emptyFn,
-                complete: () => {
-                    expect(handler$).toHaveBeenCalledWith();
-                    expect(mockRelease).toHaveBeenCalledWith();
+                nestJSRxJSLockService.lock$('test', LockCodesEnum.DB_CREATE_USER, handler$).subscribe({
+                    next: emptyFn,
+                    error: emptyFn,
+                    complete: () => {
+                        expect(handler$).toHaveBeenCalledWith();
+                        expect(mockRelease).toHaveBeenCalledWith();
 
-                    done();
-                },
+                        resolve();
+                    },
+                });
             });
         });
     });

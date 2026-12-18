@@ -1,15 +1,15 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { describe, expect, it, vi } from 'vitest';
 
 import { mergeRefs } from './merge-refs.util';
 
-import type { MutableRefObject, Ref } from 'react';
+import type { RefObject, Ref } from 'react';
 
 describe('mergeRefs', () => {
     it('assigns the instance to every object ref it is given', () => {
         expect.hasAssertions();
 
-        const first: MutableRefObject<string | null> = { current: null };
-        const second: MutableRefObject<string | null> = { current: null };
+        const first: RefObject<string | null> = { current: null };
+        const second: RefObject<string | null> = { current: null };
 
         mergeRefs(first, second)('instance');
 
@@ -20,8 +20,8 @@ describe('mergeRefs', () => {
     it('calls every function ref it is given with the instance', () => {
         expect.hasAssertions();
 
-        const first = jest.fn<(instance: string | null) => void>();
-        const second = jest.fn<(instance: string | null) => void>();
+        const first = vi.fn<(instance: string | null) => void>();
+        const second = vi.fn<(instance: string | null) => void>();
 
         mergeRefs<string>(first, second)('instance');
 
@@ -32,8 +32,8 @@ describe('mergeRefs', () => {
     it('fans a single instance out to mixed function and object refs together', () => {
         expect.hasAssertions();
 
-        const callback = jest.fn<(instance: string | null) => void>();
-        const object: MutableRefObject<string | null> = { current: null };
+        const callback = vi.fn<(instance: string | null) => void>();
+        const object: RefObject<string | null> = { current: null };
 
         mergeRefs<string>(callback, object)('instance');
 
@@ -44,7 +44,7 @@ describe('mergeRefs', () => {
     it('skips null and undefined refs instead of throwing', () => {
         expect.hasAssertions();
 
-        const object: MutableRefObject<string | null> = { current: null };
+        const object: RefObject<string | null> = { current: null };
         const refs: (Ref<string> | undefined)[] = [null, void 0, object];
         const cleanup = mergeRefs<string>(...refs)('instance');
 
@@ -56,8 +56,8 @@ describe('mergeRefs', () => {
     it('detaches refs that returned no cleanup by clearing them from the returned cleanup', () => {
         expect.hasAssertions();
 
-        const callback = jest.fn<(instance: string | null) => void>();
-        const object: MutableRefObject<string | null> = { current: null };
+        const callback = vi.fn<(instance: string | null) => void>();
+        const object: RefObject<string | null> = { current: null };
 
         mergeRefs<string>(callback, object)('instance')?.();
 
@@ -68,8 +68,8 @@ describe('mergeRefs', () => {
     it('runs a child ref cleanup instead of detaching that ref with null', () => {
         expect.hasAssertions();
 
-        const cleanup = jest.fn();
-        const callback = jest.fn<(instance: string | null) => () => void>(() => cleanup);
+        const cleanup = vi.fn<() => void>();
+        const callback = vi.fn<(instance: string | null) => () => void>(() => cleanup);
 
         mergeRefs<string>(callback)('instance')?.();
 
@@ -81,8 +81,8 @@ describe('mergeRefs', () => {
     it('propagates the detach null to every ref when React clears the callback directly', () => {
         expect.hasAssertions();
 
-        const callback = jest.fn<(instance: string | null) => void>();
-        const object: MutableRefObject<string | null> = { current: 'instance' };
+        const callback = vi.fn<(instance: string | null) => void>();
+        const object: RefObject<string | null> = { current: 'instance' };
 
         mergeRefs<string>(callback, object)(null);
 

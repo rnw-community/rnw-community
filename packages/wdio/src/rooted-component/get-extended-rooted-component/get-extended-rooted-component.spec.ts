@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { describe, expect, it, vi } from 'vitest';
 
 import { mockDefaultConfig, mockElement } from '../../element.mock';
 import { DefaultRootRootedExtendedComponentMock } from '../mocks/default-root-rooted-extended-component.mock';
@@ -17,7 +17,7 @@ describe('getExtendedRootedComponent', () => {
         await expect(component.RootEl).resolves.toBe(mockElement);
         expect(mockDefaultConfig.elSelectorFn).toHaveBeenNthCalledWith(1, RootedComponentSelectorsMock.Root);
 
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('exposes inherited RootedComponent element methods on extended class instances', async () => {

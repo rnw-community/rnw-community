@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from 'vitest';
 
 import { mockElement } from '../../element.mock';
 import { Component$SelectorsMock } from '../mocks/component$-selectors.mock';

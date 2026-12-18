@@ -1,8 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render } from '@testing-library/react-native';
 import React, { forwardRef, useImperativeHandle } from 'react';
 import { SectionList, Text } from 'react-native';
 import Animated, { scrollTo } from 'react-native-reanimated';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { emptyFn } from '@rnw-community/shared';
 
@@ -14,14 +14,15 @@ import { CollapsibleHeaderProvider } from './collapsible-header-provider';
 import type { ComponentRef, ReactElement, Ref } from 'react';
 import type { ScrollHandlerProcessed } from 'react-native-reanimated';
 
-jest.mock('react-native-reanimated', () => {
-    const actual = jest.requireActual<Record<string, unknown>>('react-native-reanimated');
-    const overrides: Record<string, unknown> = { scrollTo: jest.fn() };
+vi.mock('react-native-reanimated', () =>
+    vi.importActual<Record<string, unknown>>('react-native-reanimated').then(actual => {
+        const overrides: Record<string, unknown> = { scrollTo: vi.fn() };
 
-    return new Proxy(actual, {
-        get: (target, property: string) => (property in overrides ? overrides[property] : target[property]),
-    });
-});
+        return new Proxy(actual, {
+            get: (target, property: string) => (property in overrides ? overrides[property] : target[property]),
+        });
+    })
+);
 
 type FrameCallback = (time: number) => void;
 
@@ -55,6 +56,7 @@ const HandleList = forwardRef<ScrollableListHandle, { readonly onScroll: ScrollH
 });
 HandleList.displayName = 'HandleList';
 
+// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to own hooks, props or refs under render
 const ScrollViewRefList = ({
     onScroll,
     refScrollView,
@@ -63,12 +65,14 @@ const ScrollViewRefList = ({
     readonly refScrollView: Ref<ComponentRef<typeof Animated.ScrollView>>;
 }) => <Animated.ScrollView testID={SCROLLABLE_TEST_ID} ref={refScrollView} onScroll={onScroll} scrollEventThrottle={16} />;
 
+// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to own hooks, props or refs under render
 const ScrollViewProbe = () => {
     const { onScroll, scrollRef } = useCollapsibleHeaderScroll();
 
     return <Animated.ScrollView testID={SCROLLABLE_TEST_ID} ref={scrollRef} onScroll={onScroll} scrollEventThrottle={16} />;
 };
 
+// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to own hooks, props or refs under render
 const FlatListProbe = () => {
     const { onScroll, scrollRef } = useCollapsibleHeaderScroll();
 
@@ -84,6 +88,7 @@ const FlatListProbe = () => {
     );
 };
 
+// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to own hooks, props or refs under render
 const SectionListProbe = () => {
     const { onScroll, scrollRef } = useCollapsibleHeaderScroll();
 
@@ -99,12 +104,14 @@ const SectionListProbe = () => {
     );
 };
 
+// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to own hooks, props or refs under render
 const HandleListProbe = () => {
     const { onScroll, scrollRef } = useCollapsibleHeaderScroll();
 
     return <HandleList ref={scrollRef} onScroll={onScroll} />;
 };
 
+// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to own hooks, props or refs under render
 const ScrollViewRefListProbe = () => {
     const { onScroll, scrollRef } = useCollapsibleHeaderScroll();
 
@@ -153,11 +160,11 @@ const renderSnappingScreen = (scrollable: ReactElement): void => {
 describe('CollapsibleHeaderProvider scrollables', () => {
     beforeEach(() => {
         pendingFrames = [];
-        jest.mocked(scrollTo).mockClear();
-        jest.spyOn(globalThis, 'requestAnimationFrame').mockImplementation(frame => pendingFrames.push(frame));
+        vi.mocked(scrollTo).mockClear();
+        vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation(frame => pendingFrames.push(frame));
     });
 
-    afterEach(() => void jest.restoreAllMocks());
+    afterEach(() => void vi.restoreAllMocks());
 
     it.each([
         { name: 'an animated ScrollView', scrollable: <ScrollViewProbe /> },
@@ -170,6 +177,6 @@ describe('CollapsibleHeaderProvider scrollables', () => {
 
         renderSnappingScreen(scrollable);
 
-        expect(jest.mocked(scrollTo)).toHaveBeenCalledWith(expect.anything(), 0, SNAP_END, true);
+        expect(vi.mocked(scrollTo)).toHaveBeenCalledWith(expect.anything(), 0, SNAP_END, true);
     });
 });

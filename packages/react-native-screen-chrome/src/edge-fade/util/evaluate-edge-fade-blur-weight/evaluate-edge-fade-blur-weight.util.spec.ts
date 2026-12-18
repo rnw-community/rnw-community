@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from 'vitest';
 
 import { evaluateEdgeFadeBlurWeight } from './evaluate-edge-fade-blur-weight.util';
 

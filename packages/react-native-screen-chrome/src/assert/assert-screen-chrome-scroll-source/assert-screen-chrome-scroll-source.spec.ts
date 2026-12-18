@@ -1,5 +1,5 @@
-import { describe, expect, it } from '@jest/globals';
 import { makeMutable } from 'react-native-reanimated';
+import { describe, expect, it } from 'vitest';
 
 import { assertScreenChromeScrollSource } from './assert-screen-chrome-scroll-source.assert';
 

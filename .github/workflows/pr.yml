@@ -124,7 +124,7 @@ jobs:
               run: pnpm cpd
 
             - name: Unit tests
-              run: pnpm exec turbo run test:coverage --affected --concurrency=2 -- --runInBand
+              run: pnpm exec turbo run test:coverage --affected --concurrency=2 -- --maxWorkers=2
 
             - name: Upload coverage - decorators-core
               if: hashFiles('packages/decorators-core/coverage/lcov.info') != ''

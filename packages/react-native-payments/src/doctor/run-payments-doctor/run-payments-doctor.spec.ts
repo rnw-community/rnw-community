@@ -2,14 +2,16 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { runPaymentsDoctor } from './run-payments-doctor';
 
-jest.mock('@expo/config-plugins', () => {
-    const actual = jest.requireActual<typeof import('@expo/config-plugins')>('@expo/config-plugins');
-    const fs = jest.requireActual<typeof import('node:fs')>('node:fs');
-    const path = jest.requireActual<typeof import('node:path')>('node:path');
+const { getEntitlementsPath } = vi.hoisted(() => ({ getEntitlementsPath: vi.fn() }));
+
+vi.mock('@expo/config-plugins', async () => {
+    const actual = await vi.importActual<typeof import('@expo/config-plugins')>('@expo/config-plugins');
+    const fs = await vi.importActual<typeof import('node:fs')>('node:fs');
+    const path = await vi.importActual<typeof import('node:path')>('node:path');
     const readEntitlements = (filePath: string): unknown =>
         fs.existsSync(filePath) ? JSON.parse(fs.readFileSync(filePath, 'utf8')) : {};
 
@@ -17,7 +19,7 @@ jest.mock('@expo/config-plugins', () => {
         ...actual,
         IOSConfig: {
             ...actual.IOSConfig,
-            Entitlements: { ...actual.IOSConfig.Entitlements, getEntitlementsPath: jest.fn() },
+            Entitlements: { ...actual.IOSConfig.Entitlements, getEntitlementsPath },
         },
         BaseMods: {
             ...actual.BaseMods,
@@ -64,11 +66,6 @@ const createProjectRoot = (withIos: boolean): string => {
 
     return projectRoot;
 };
-
-const getEntitlementsPath = jest.mocked(
-    jest.requireMock<typeof import('@expo/config-plugins')>('@expo/config-plugins').IOSConfig.Entitlements
-        .getEntitlementsPath
-);
 
 describe('runPaymentsDoctor', () => {
     beforeEach(() => {

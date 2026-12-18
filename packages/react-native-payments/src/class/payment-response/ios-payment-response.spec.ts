@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { describe, expect, it, vi } from 'vitest';
 
 import { IosPKPaymentMethodType } from '../../@standard/ios/enum/ios-pk-payment-method-type.enum';
 import { PaymentMethodNameEnum } from '../../enum/payment-method-name.enum';
@@ -8,13 +8,13 @@ import { IosPaymentResponse } from './ios-payment-response';
 
 import type { IosPKPayment } from '../../@standard/ios/response/ios-pk-payment';
 
-jest.mock('../native-payments/native-payments', () => ({
+vi.mock('../native-payments/native-payments', () => ({
     NativePayments: {
-        complete: jest.fn(),
+        complete: vi.fn(),
     },
 }));
 
-jest.mock('react-native', () => ({
+vi.mock('react-native', () => ({
     Platform: {
         OS: 'ios',
     },

@@ -1,7 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { render } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
+import { makeMutable } from 'react-native-reanimated';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { isDefined } from '@rnw-community/shared';
 
@@ -11,12 +12,23 @@ import { EdgeFade } from './edge-fade.web';
 import { getWebEdgeFadeBlurLayers } from './util/get-web-edge-fade-blur-layers/get-web-edge-fade-blur-layers.util';
 
 import type { EdgeFadeBandRenderer } from './edge-fade-band-renderer.type';
+import type { EdgeFadeScrollAnimationInterface } from './edge-fade-scroll-animation.interface';
 import type { WebEdgeFadeStyleInterface } from './web-edge-fade-style.interface';
 import type { StyleProp } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 
+type HostInstance = ReturnType<ReturnType<typeof render>['getByTestId']>;
+
+const stringContaining = (value: string): unknown => expect.stringContaining(value);
+const stringMatching = (pattern: RegExp): unknown => expect.stringMatching(pattern);
+const TOP_SCROLL_ANIMATION: EdgeFadeScrollAnimationInterface = { opacityInputRange: [0, 20] };
+const renderInstanceBand = () => <View testID="instance-band" />;
+
+const findAncestorOfType = (node: HostInstance | null, type: unknown): HostInstance | null =>
+    node === null || node.type === type ? node : findAncestorOfType(node.parent, type);
+
 let mockReducedTransparency = false;
-const mockScrollY = { get: jest.fn(() => 0) };
+const mockScrollY = { get: vi.fn(() => 0) };
 const mockContext: {
     colorScheme: 'light';
     config: typeof SCREEN_CHROME_DEFAULT_CONFIG;
@@ -27,14 +39,14 @@ const mockContext: {
     config: SCREEN_CHROME_DEFAULT_CONFIG,
 };
 
-jest.mock('react-native-safe-area-context', () => ({
+vi.mock('react-native-safe-area-context', () => ({
     useSafeAreaInsets: () => ({ top: 10, right: 20, bottom: 30, left: 40 }),
 }));
-jest.mock('./hooks/use-edge-fade-reduced-transparency.hook', () => ({
+vi.mock('./hooks/use-edge-fade-reduced-transparency.hook', () => ({
     useEdgeFadeReducedTransparency: () => mockReducedTransparency,
 }));
-jest.mock('../hooks/use-screen-chrome/use-screen-chrome.hook', () => ({ useScreenChrome: () => mockContext }));
-jest.mock('@rnw-community/react-native-collapsible-header', () => ({
+vi.mock('../hooks/use-screen-chrome/use-screen-chrome.hook', () => ({ useScreenChrome: () => mockContext }));
+vi.mock('@rnw-community/react-native-collapsible-header', () => ({
     useCollapsibleHeaderScroll: () => ({ scrollY: mockScrollY }),
 }));
 
@@ -67,12 +79,11 @@ const WEB_TOP_BLUR_LAYERS = getWebEdgeFadeBlurLayers('top', WEB_TOP_RADIUS, WEB_
 const SAFARI_IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1';
 const CHROMIUM_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36';
 
-type HostInstance = ReturnType<ReturnType<typeof render>['getByTestId']>;
-
 const renderFade = (props: React.ComponentProps<typeof EdgeFade>): HostInstance =>
     render(<EdgeFade testID="fade" {...props} />).getByTestId(props.testID ?? 'fade', { includeHiddenElements: true });
 
 const flattenStyle = ({ props: { style } }: HostInstance): WebEdgeFadeStyleInterface =>
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- ReactTestInstance props are untyped; only the style prop is read
     StyleSheet.flatten(style as StyleProp<WebEdgeFadeStyleInterface>) ?? {};
 
 const getLayerNodes = (root: HostInstance): HostInstance[] =>
@@ -97,7 +108,7 @@ describe('EdgeFade web', () => {
         const wash = getWashStyle(fade);
 
         expect(fade).toHaveProp('pointerEvents', 'none');
-        expect(fade).toHaveProp('aria-hidden', true);
+        expect(findAncestorOfType(fade, View)?.props).toHaveProperty('aria-hidden', true);
         expect(flattenStyle(fade)).toEqual({
             position: 'absolute',
             left: 0,
@@ -115,7 +126,7 @@ describe('EdgeFade web', () => {
             position: 'absolute',
             top: 0,
             bottom: 0,
-            backgroundImage: expect.stringMatching(
+            backgroundImage: stringMatching(
                 /^linear-gradient\(to bottom, rgba\(255,255,255,0\.52\) 0%, rgba\(255,255,255,0\.52\) 11\.6279%, rgba\(255,255,255,0\.08\) 100%\)$/u
             ),
         });
@@ -152,7 +163,7 @@ describe('EdgeFade web', () => {
         expect(layers.map(({ opacity }) => opacity)).toEqual(layers.map(() => 0.5));
         expect(getBlurLayerStyles(fade)[0].backdropFilter).toMatch(/^blur\(/u);
         expect(getWashStyle(fade)).toMatchObject({
-            backgroundImage: expect.stringContaining('rgba(255,255,255,0.08) 0%'),
+            backgroundImage: stringContaining('rgba(255,255,255,0.08) 0%'),
         });
     });
 
@@ -192,19 +203,14 @@ describe('EdgeFade web band renderer', () => {
 
         mockScrollY.get.mockReturnValue(10);
 
-        const renderBand = jest.fn<EdgeFadeBandRenderer>(({ blur, defaultBand }) => (
+        const renderBand = vi.fn<EdgeFadeBandRenderer>(({ blur, defaultBand }) => (
             <View testID="custom-band">
                 {blur}
                 {defaultBand}
             </View>
         ));
         const screen = render(
-            <EdgeFade
-                testID="top-fade"
-                position="top"
-                renderBand={renderBand}
-                scrollAnimation={{ opacityInputRange: [0, 20] }}
-            />
+            <EdgeFade testID="top-fade" position="top" renderBand={renderBand} scrollAnimation={TOP_SCROLL_ANIMATION} />
         );
         const fade = screen.getByTestId('top-fade', { includeHiddenElements: true });
 
@@ -218,19 +224,19 @@ describe('EdgeFade web band renderer', () => {
                 maskLocations: MASK_STOP_FRACTIONS.map(fraction => WEB_TOP_PLATEAU + (1 - WEB_TOP_PLATEAU) * fraction),
             })
         );
-        expect(fade).toHaveProp('aria-hidden', true);
+        expect(findAncestorOfType(fade, View)?.props).toHaveProperty('aria-hidden', true);
         expect(fade).toHaveStyle({ height: 86, top: 0, opacity: 0.5 });
-        expect(fade).not.toHaveProp(
-            'style',
-            expect.arrayContaining([expect.objectContaining({ backdropFilter: expect.any(String) })])
-        );
+        const anyString: unknown = expect.any(String);
+        const blurLayerStyleMatcher: unknown = expect.objectContaining({ backdropFilter: anyString });
+
+        expect(fade).not.toHaveProp('style', expect.arrayContaining([blurLayerStyleMatcher]));
         expect(screen.getByTestId('custom-band', { includeHiddenElements: true }).children).toHaveLength(2);
     });
 
     it('builds a blur-layers-only element and a complete default band for the renderer', () => {
         expect.hasAssertions();
 
-        const renderBand = jest.fn<EdgeFadeBandRenderer>(() => null);
+        const renderBand = vi.fn<EdgeFadeBandRenderer>(() => null);
 
         render(<EdgeFade position="top" renderBand={renderBand} />);
 
@@ -244,8 +250,8 @@ describe('EdgeFade web band renderer', () => {
         expect(defaultBandLayers).toHaveLength(WEB_TOP_BLUR_LAYERS.length + 2);
         expect(defaultBandLayers[1]).toHaveProperty('backdropFilter', WEB_TOP_BLUR_LAYERS[0].backdropFilter);
         expect(defaultBandLayers[defaultBandLayers.length - 1]).toMatchObject({
-            maskImage: expect.stringMatching(/^linear-gradient\(to bottom, #000000 11\.6279%, /u),
-            backgroundImage: expect.stringContaining('rgba(255,255,255,0.52) 11.6279%'),
+            maskImage: stringMatching(/^linear-gradient\(to bottom, #000000 11\.6279%, /u),
+            backgroundImage: stringContaining('rgba(255,255,255,0.52) 11.6279%'),
         });
     });
 
@@ -254,7 +260,7 @@ describe('EdgeFade web band renderer', () => {
 
         mockReducedTransparency = true;
 
-        const renderBand = jest.fn<EdgeFadeBandRenderer>(() => null);
+        const renderBand = vi.fn<EdgeFadeBandRenderer>(() => null);
 
         render(<EdgeFade position="top" renderBand={renderBand} />);
 
@@ -275,7 +281,7 @@ describe('EdgeFade web band renderer provider integration', () => {
             render(<EdgeFade position="bottom" />).getByTestId('provider-band', { includeHiddenElements: true })
         ).toBeTruthy();
 
-        const overridden = render(<EdgeFade position="bottom" renderBand={() => <View testID="instance-band" />} />);
+        const overridden = render(<EdgeFade position="bottom" renderBand={renderInstanceBand} />);
 
         expect(overridden.getByTestId('instance-band', { includeHiddenElements: true })).toBeTruthy();
         expect(overridden.queryByTestId('provider-band', { includeHiddenElements: true })).toBeNull();
@@ -285,7 +291,7 @@ describe('EdgeFade web band renderer provider integration', () => {
         expect.hasAssertions();
 
         mockScrollY.get.mockReturnValue(0);
-        mockContext.externalScrollY = { get: () => 10 } as unknown as SharedValue<number>;
+        mockContext.externalScrollY = makeMutable(10);
 
         const fade = renderFade({ position: 'top', scrollAnimation: { opacityInputRange: [0, 20] } });
 

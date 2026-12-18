@@ -1,7 +1,7 @@
-import { describe, expect, it } from '@jest/globals';
 import { render } from '@testing-library/react-native';
 import React from 'react';
 import { Text } from 'react-native';
+import { describe, expect, it } from 'vitest';
 
 import { CollapsibleHeaderTitleSlot } from './collapsible-header-title-slot';
 

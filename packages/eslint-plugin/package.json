@@ -46,8 +46,8 @@
         "build:esm": "tsrs --pretty -p tsconfig.build-esm.json",
         "build:cjs": "tsrs --pretty -p tsconfig.build-cjs.json",
         "build": "pnpm run build:esm && pnpm run build:cjs && rm -rf ./dist/*/*.tsbuildinfo",
-        "test": "jest",
-        "test:coverage": "jest --coverage",
+        "test": "vitest run",
+        "test:coverage": "vitest run --coverage",
         "clear": "rm -rf coverage && rm -rf dist && rm -f *.tsbuildinfo",
         "clear:deps": "rm -rf ./node_modules && rm -rf ./dist"
     },

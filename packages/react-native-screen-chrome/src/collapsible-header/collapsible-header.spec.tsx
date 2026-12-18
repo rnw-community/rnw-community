@@ -1,8 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { render } from '@testing-library/react-native';
 import React from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { makeMutable } from 'react-native-reanimated';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CollapsibleHeader as GenericCollapsibleHeader } from '@rnw-community/react-native-collapsible-header';
 import { isDefined } from '@rnw-community/shared';
@@ -23,11 +23,11 @@ const NO_TOP_INSET = 0;
 let mockTopInset = DEVICE_TOP_INSET;
 let mockExternalScrollY: SharedValue<number> | undefined = void 0;
 
-jest.mock('@rnw-community/react-native-collapsible-header', () => ({ CollapsibleHeader: jest.fn(() => null) }));
-jest.mock('react-native-safe-area-context', () => ({
+vi.mock('@rnw-community/react-native-collapsible-header', () => ({ CollapsibleHeader: vi.fn(() => null) }));
+vi.mock('react-native-safe-area-context', () => ({
     useSafeAreaInsets: () => ({ top: mockTopInset, right: 0, bottom: 0, left: 0 }),
 }));
-jest.mock('../hooks/use-screen-chrome/use-screen-chrome.hook', () => ({
+vi.mock('../hooks/use-screen-chrome/use-screen-chrome.hook', () => ({
     useScreenChrome: () => ({ config: mockConfig, externalScrollY: mockExternalScrollY }),
 }));
 
@@ -50,7 +50,7 @@ const renderDelegatedProps = (motion?: {
         </CollapsibleHeader>
     );
 
-    const [props] = jest.mocked(GenericCollapsibleHeader).mock.calls[0] ?? [];
+    const [props] = vi.mocked(GenericCollapsibleHeader).mock.calls[0] ?? [];
 
     if (!isDefined(props)) {
         throw new Error('Generic collapsible header was not rendered');
@@ -80,7 +80,7 @@ const renderWithContainerStyles = (containerStyles: {
         </CollapsibleHeader>
     );
 
-    const [props] = jest.mocked(GenericCollapsibleHeader).mock.calls[0] ?? [];
+    const [props] = vi.mocked(GenericCollapsibleHeader).mock.calls[0] ?? [];
 
     if (!isDefined(props)) {
         throw new Error('Generic collapsible header was not rendered');
@@ -91,14 +91,14 @@ const renderWithContainerStyles = (containerStyles: {
 
 describe('CollapsibleHeader', () => {
     beforeEach(() => {
-        jest.mocked(GenericCollapsibleHeader).mockClear();
+        vi.mocked(GenericCollapsibleHeader).mockClear();
     });
 
     it('delegates geometry, title layers, and one persistent control row', () => {
         expect.hasAssertions();
 
         const props = renderDelegatedProps();
-        const controls = render(<>{props.persistentContent}</>);
+        const controls = render(<View>{props.persistentContent}</View>);
 
         expect(GenericCollapsibleHeader).toHaveBeenCalledTimes(1);
         expect(props.scrollY).toBeUndefined();
@@ -182,7 +182,7 @@ describe('CollapsibleHeader', () => {
 
 describe('CollapsibleHeader scroll source', () => {
     beforeEach(() => {
-        jest.mocked(GenericCollapsibleHeader).mockClear();
+        vi.mocked(GenericCollapsibleHeader).mockClear();
     });
 
     afterEach(() => {
@@ -202,7 +202,7 @@ describe('CollapsibleHeader scroll source', () => {
 
 describe('CollapsibleHeader content container styles', () => {
     beforeEach(() => {
-        jest.mocked(GenericCollapsibleHeader).mockClear();
+        vi.mocked(GenericCollapsibleHeader).mockClear();
     });
 
     it('centers both title layers behind the control gutter when no container style is given', () => {
@@ -271,7 +271,7 @@ describe('CollapsibleHeader content container styles', () => {
 
 describe('CollapsibleHeader without a safe-area top inset', () => {
     beforeEach(() => {
-        jest.mocked(GenericCollapsibleHeader).mockClear();
+        vi.mocked(GenericCollapsibleHeader).mockClear();
         mockTopInset = NO_TOP_INSET;
     });
 

@@ -1,5 +1,5 @@
-import { describe, expect, it, jest } from '@jest/globals';
 import { Observable, concatMap, of, throwError } from 'rxjs';
+import { describe, expect, it, vi } from 'vitest';
 
 import { getErrorMessage, isNotEmptyString } from '@rnw-community/shared';
 
@@ -26,7 +26,7 @@ const create$Test =
         expect.assertions(2);
 
         return new Promise((resolve, reject) => {
-            const loggerMethod = jest.spyOn(loggerMock, method);
+            const loggerMethod = vi.spyOn(loggerMock, method);
 
             const service = new NestJSRxJSLoggerService(loggerMock);
             const logMessage = 'logMessage';
@@ -63,7 +63,7 @@ const print$Test =
             }
 
             return new Promise((resolve, reject) => {
-                const loggerMethod = jest.spyOn(loggerMock, method);
+                const loggerMethod = vi.spyOn(loggerMock, method);
 
                 const getOperator = (
                     messageInput: string | ((input: unknown) => string)
@@ -158,7 +158,7 @@ describe('nestJsRxJSLoggerService', () => {
         expect.assertions(1);
 
         await new Promise((resolve, reject) => {
-            const loggerMethod = jest.spyOn(loggerMock, 'error');
+            const loggerMethod = vi.spyOn(loggerMock, 'error');
             const service = new NestJSRxJSLoggerService(loggerMock);
 
             const initialMessage = 'initial error';
@@ -185,7 +185,7 @@ describe('nestJsRxJSLoggerService', () => {
 
         const service = new NestJSRxJSLoggerService(loggerMock);
 
-        const loggerMethod = jest.spyOn(loggerMock, 'log');
+        const loggerMethod = vi.spyOn(loggerMock, 'log');
         const testMessage = 'test';
 
         service.print(testMessage);
@@ -196,9 +196,9 @@ describe('nestJsRxJSLoggerService', () => {
     it('should skip debug and verbose output when the logger does not implement them', () => {
         expect.hasAssertions();
 
-        const log = jest.fn();
-        const warn = jest.fn();
-        const service = new NestJSRxJSLoggerService({ log, error: jest.fn(), warn });
+        const log = vi.fn();
+        const warn = vi.fn();
+        const service = new NestJSRxJSLoggerService({ log, error: vi.fn(), warn });
 
         service.print('debug message', 'ctx', AppLogLevelEnum.debug);
         service.print('verbose message', 'ctx', AppLogLevelEnum.verbose);

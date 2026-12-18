@@ -118,7 +118,7 @@ pnpm build
 | `pnpm ts:nodenext` | Type-checks sources and specs with `nodenext` resolution                                                       |
 | `pnpm lint`        | Runs type-aware oxlint, then the typed ESLint rules (`pnpm lint:fix` fixes what it can)                        |
 | `pnpm format`      | Formats with oxfmt (`pnpm format:check` only checks)                                                           |
-| `pnpm test`        | Runs the Jest unit tests (`pnpm test:coverage` also enforces the coverage threshold)                           |
+| `pnpm test`        | Runs the Vitest unit tests (`pnpm test:coverage` also enforces the coverage threshold)                         |
 | `pnpm publint`     | Runs publint and `@arethetypeswrong/cli` on the built packages                                                 |
 | `pnpm assert:pack` | Checks each npm tarball: required files present, `llms.txt` links resolve, no test or build artifacts          |
 | `pnpm assert:docs` | Checks that every relative link and anchor in the root docs (`llms.txt`, `README.md`, `AGENTS.md`, …) resolves |

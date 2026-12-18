@@ -8,8 +8,23 @@ profiling. The TypeScript 6 JavaScript API shim remains available to ESLint, kni
 Lint follows the consumer apps: one root `oxlint --type-aware` pass runs native oxlint rules first and the ESLint
 rules oxlint has no matching native rule for as JS plugins, and a narrow ESLint run keeps only the typed rules oxlint
 cannot host.
-Sections after [Toolchain parity with the consumer apps](#toolchain-parity-with-the-consumer-apps) record earlier
+Sections after [Node 26, the consumer apps' lint plugins and Vitest](#node-26-the-consumer-apps-lint-plugins-and-vitest) record earlier
 migrations; their commands and configuration names are historical.
+
+## Node 26, the consumer apps' lint plugins and Vitest
+
+Measured on 2026-12-18 on the same machine under the same load, Node 26.13.0. Development moved to Node 26.13 (Node 22
+stays as the CI compatibility leg), the lint configuration gained the consumer apps' plugins and rules, and every
+package moved from Jest 29 with Babel to Vitest 5.1 (`vitest-native` for the React Native packages).
+
+| Wall time                                    | Before (Jest, previous rules) | After (Vitest, apps' rules) |
+| -------------------------------------------- | ----------------------------- | --------------------------- |
+| `pnpm test --force --concurrency=4`          | 193.1 s                       | 19.8 s                      |
+| `pnpm test:coverage --force --concurrency=4` | not measured                  | 19.9 s                      |
+| `pnpm lint` (dependencies already built)     | 25.5 s                        | 16.8 s                      |
+
+Vitest transforms TypeScript with Oxc, so the Babel transform of every spec and of the ESM-only `@nestjs/*` modules is
+gone; the React Native packages still run their own Babel config so specs exercise the React Compiler output.
 
 ## Toolchain parity with the consumer apps
 

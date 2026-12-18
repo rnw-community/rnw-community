@@ -10,7 +10,7 @@ pnpm test && pnpm test:coverage && pnpm build && pnpm ts
 ```
 
 Specs are colocated per entity (`src/**/<entity>/<entity>.spec.ts`) and the package inherits the shared 99.9%
-coverage gate from `get-jest.config.js` like every other package.
+coverage gate from `get-vitest.config.mts` like every other package.
 
 ## Architecture
 

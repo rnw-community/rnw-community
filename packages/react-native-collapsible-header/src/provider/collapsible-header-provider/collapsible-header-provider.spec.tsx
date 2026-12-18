@@ -1,8 +1,8 @@
-import { describe, expect, it } from '@jest/globals';
 import { fireEvent, render } from '@testing-library/react-native';
 import React, { useContext, useEffect } from 'react';
 import { Text } from 'react-native';
 import Animated from 'react-native-reanimated';
+import { describe, expect, it } from 'vitest';
 
 import { getDefined } from '@rnw-community/shared';
 
@@ -29,6 +29,7 @@ const ContextProbe = ({ onCapture }: { readonly onCapture: OnEventFn<Maybe<Colla
     return <Text>Probe</Text>;
 };
 
+// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to own hooks, props or refs under render
 const ScrollableProbe = () => {
     const scrollContext = useContext(CollapsibleHeaderScrollContext);
 
@@ -55,6 +56,7 @@ const getCapturedContext = (captured: { readonly value: Maybe<CollapsibleHeaderS
         throw new Error('Scroll context was not provided');
     });
 
+// oxlint-disable-next-line react/no-multi-comp -- spec fixture must be its own component to own hooks, props or refs under render
 const Header = ({
     snap = false,
     collapseDistance = COLLAPSE_DISTANCE,

@@ -1,8 +1,6 @@
-import path from 'path';
+import path from 'node:path';
 
-import { describe, expect, it } from '@jest/globals';
-
-import { isNotEmptyArray } from '@rnw-community/shared';
+import { describe, expect, it } from 'vitest';
 
 import { swcConfig } from '../swc.config';
 
@@ -11,9 +9,9 @@ import { getNestJSWebpackGenericConfig } from './get-nestjs-webpack-generic.conf
 import type { RuleSetRule } from 'webpack';
 
 const getSwcRule = (config: ReturnType<typeof getNestJSWebpackGenericConfig>): RuleSetRule | undefined => {
-    const rules = (config.module?.rules ?? []) as RuleSetRule[];
+    const [rule] = config.module?.rules ?? [];
 
-    return isNotEmptyArray(rules) ? rules[0] : void 0;
+    return typeof rule === 'object' && rule !== null ? rule : void 0;
 };
 
 describe('getNestJSWebpackGenericConfig', () => {

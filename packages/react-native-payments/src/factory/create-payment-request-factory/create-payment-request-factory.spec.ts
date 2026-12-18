@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { describe, expect, it, vi } from 'vitest';
 
 import { PaymentRequest } from '../../class/payment-request/payment-request';
 import { ConstructorError } from '../../error/constructor.error';
@@ -8,11 +8,11 @@ import { createPaymentRequestFactory } from './create-payment-request-factory';
 
 import type { PaymentRequestFactoryConfig } from '../../interface/payment-request-factory-config.interface';
 
-jest.mock('../../class/native-payments/native-payments', () => ({
+vi.mock('../../class/native-payments/native-payments', () => ({
     NativePayments: {},
 }));
 
-jest.mock('react-native', () => ({
+vi.mock('react-native', () => ({
     Platform: {
         OS: 'android',
     },

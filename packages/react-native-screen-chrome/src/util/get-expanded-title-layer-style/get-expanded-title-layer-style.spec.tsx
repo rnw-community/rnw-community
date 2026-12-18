@@ -1,6 +1,6 @@
-import { describe, expect, it } from '@jest/globals';
 import React from 'react';
 import { Text } from 'react-native';
+import { describe, expect, it } from 'vitest';
 
 import { CollapsibleHeaderSlot } from '../../collapsible-header-slot/collapsible-header-slot';
 import { SCREEN_CHROME_HEADER_LAYOUT_METRICS } from '../../constant/screen-chrome-header-layout-metrics.constant';
