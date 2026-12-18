@@ -2,9 +2,6 @@
     "$schema": "https://turborepo.com/schema.json",
     "globalDependencies": ["tsconfig*.json", "get-jest.config.js"],
     "tasks": {
-        "topo": {
-            "dependsOn": ["^topo"]
-        },
         "build": {
             "dependsOn": ["^build"],
             "outputs": ["dist/**"]
@@ -33,9 +30,6 @@
         },
         "//#cpd": {
             "outputs": ["report/jscpd/**"]
-        },
-        "//#find-deadcode": {
-            "outputs": []
         }
     },
     "globalEnv": ["TSRS_BINARY"],
