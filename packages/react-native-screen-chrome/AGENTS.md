@@ -200,10 +200,10 @@ pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext
   control that must leak above 0.4, plus the Reduce Transparency fallback through CDP `Emulation.setEmulatedMedia`.
 - Public exports carry repository-standard scoped TSDoc and package readme links.
 - Tests retain at least 99.9% statements, branches, functions, and lines coverage.
-- The specs load `react-native-collapsible-header` from its built `dist`, so build it first. `workspace-babel.mts`
-  transforms that `dist` with the React Native Babel preset and this package's Babel plugins, because
-  `vitest-native` only runs the project's Babel config on files inside the package. `vitest-setup.ts` stubs the
-  `expo` native view and calls Reanimated's `setUpTests()`
+- The specs load `react-native-collapsible-header` from its built `dist`, so build it first. `vitest.config.mts` runs
+  only `react-native-worklets/plugin` over that `dist`, because `vitest-native` only runs the project's Babel config on
+  files inside the package and the published `dist` already carries the React Compiler output. `vitest-setup.ts` stubs
+  the `expo` native view and calls Reanimated's `setUpTests()`
 
 ## 3.0 migration contract
 

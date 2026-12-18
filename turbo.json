@@ -1,6 +1,12 @@
 {
     "$schema": "https://turborepo.com/schema.json",
-    "globalDependencies": ["tsconfig*.json", "get-vitest.config.mts", "vitest-ignore-generated-coverage-node.mts"],
+    "globalDependencies": [
+        "tsconfig*.json",
+        "get-vitest.config.mts",
+        "vitest-ignore-generated-coverage-node.mts",
+        "vitest-ignore-react-compiler-coverage-node.mts",
+        "vitest-react-native-find-node-handle.mts"
+    ],
     "tasks": {
         "build": {
             "dependsOn": ["^build"],
