@@ -43,12 +43,6 @@ Native TypeScript 7 remains a reference compiler, and CI checks shipped types in
 shim remains for ESLint, knip and bob. See [Tooling performance](docs/tooling-performance.md) for benchmark commands,
 measurements and compiler upgrade checks.
 
-The repository-wide oxfmt reformat is listed in `.git-blame-ignore-revs`. To skip it in `git blame`, run once:
-
-```bash
-git config blame.ignoreRevsFile .git-blame-ignore-revs
-```
-
 ## Where things live
 
 - [packages/](packages) — one directory per package; each has a `readme.md` (public API, one example per export) and an

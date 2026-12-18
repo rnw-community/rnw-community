@@ -319,8 +319,7 @@ A package MUST NOT re-export (`export type { X } from '@rnw-community/other'`) a
 
 - `.oxfmtrc.json`: single quotes, 125 char width, 4-space indent, semicolons required, trailing commas ES5, no parens on
   single arrow params; it also sorts every `package.json` (`sortPackageJson`)
-- `pnpm format` writes, `pnpm format:check` is the CI gate. The one-off repository reformat is listed in
-  `.git-blame-ignore-revs`; run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once to skip it in `git blame`
+- `pnpm format` writes, `pnpm format:check` is the CI gate
 
 ### Import Order (oxfmt `sortImports`)
 
