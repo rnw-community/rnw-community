@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFile, mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -350,60 +350,6 @@ test('type-aware catalog upgrades require a policy for every newly supported rul
             '@typescript-eslint/dot-notation',
         ])
     );
-});
-
-test('compiler launcher falls back only when native binary resolution fails', async () => {
-    for (const [available, status, compiler] of [
-        [true, 0, 'tsrs'],
-        [false, 0, 'tsc'],
-        [true, 2, 'tsrs'],
-    ]) {
-        await withProject('', async directory => {
-            await mkdir(path.join(directory, 'scripts'));
-            await copyFile(path.join(root, 'scripts/typecheck.mjs'), path.join(directory, 'scripts/typecheck.mjs'));
-            for (const [name, binary] of [
-                ['tsrs', 'tsrs'],
-                ['@typescript/native', 'tsc'],
-            ]) {
-                const packageRoot = path.join(directory, 'node_modules', name);
-                await mkdir(path.join(packageRoot, 'lib'), { recursive: true });
-                await mkdir(path.join(packageRoot, 'bin'));
-                await writeFile(
-                    path.join(packageRoot, 'package.json'),
-                    JSON.stringify({ type: 'module', exports: { './package.json': './package.json' } })
-                );
-                await writeFile(
-                    path.join(packageRoot, 'lib/getExePath.js'),
-                    available
-                        ? 'export default () => "binary";'
-                        : 'export default () => { throw new Error("missing optional binary"); };'
-                );
-                await writeFile(
-                    path.join(packageRoot, 'bin', binary),
-                    `console.log(JSON.stringify({compiler: '${binary}', args: process.argv.slice(2)})); process.exit(${binary === 'tsrs' ? status : 0});`
-                );
-            }
-            const result = spawnSync(
-                process.execPath,
-                [path.join(directory, 'scripts/typecheck.mjs'), '--noEmit', '-p', 'project with spaces'],
-                { encoding: 'utf8', timeout: 10000, env: { ...process.env, TSRS_BINARY: '' } }
-            );
-            assert.equal(result.status, status, result.stderr);
-            assert.deepEqual(JSON.parse(result.stdout), { compiler, args: ['--noEmit', '-p', 'project with spaces'] });
-            assert.equal(result.stderr.includes('falling back'), !available);
-        });
-    }
-});
-
-test('compiler launcher rejects invalid explicit binary overrides', () => {
-    const result = spawnSync(process.execPath, [path.join(root, 'scripts/typecheck.mjs'), '--version'], {
-        encoding: 'utf8',
-        timeout: 10000,
-        env: { ...process.env, TSRS_BINARY: path.join(root, '.scratch/missing-compiler') },
-    });
-    assert.equal(result.status, 1);
-    assert.match(result.stderr, /TSRS_BINARY/u);
-    assert.doesNotMatch(result.stderr, /falling back/u);
 });
 
 test('Turbo includes explicit compiler overrides in task hashes', () => {

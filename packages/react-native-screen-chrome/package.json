@@ -63,8 +63,8 @@
         "test": "jest",
         "test:coverage": "jest --coverage",
         "test:web": "node web-e2e/build-harness.mjs && playwright test",
-        "ts": "node ../../scripts/typecheck.mjs --pretty -p tsconfig.json",
-        "ts:nodenext": "node ../../scripts/typecheck.mjs --pretty -p tsconfig.nodenext-check.json"
+        "ts": "tsrs --pretty -p tsconfig.json",
+        "ts:nodenext": "tsrs --pretty -p tsconfig.nodenext-check.json"
     },
     "dependencies": {
         "@rnw-community/shared": "^3.0.5",
@@ -131,7 +131,7 @@
                 "typescript",
                 {
                     "project": "tsconfig.build.json",
-                    "tsc": "../../scripts/typecheck.mjs"
+                    "tsc": "../../node_modules/.bin/tsrs"
                 }
             ]
         ]

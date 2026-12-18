@@ -2,8 +2,7 @@
   "$schema": "https://turborepo.com/schema.json",
   "globalDependencies": [
     "tsconfig*.json",
-    "get-jest.config.js",
-    "scripts/typecheck.mjs"
+    "get-jest.config.js"
   ],
   "tasks": {
     "topo": {
