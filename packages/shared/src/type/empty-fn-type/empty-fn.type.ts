@@ -1,4 +1,4 @@
-/* eslint-disable ts-eslint/no-explicit-any */
+/* oxlint-disable typescript/no-explicit-any */
 /**
  * A function type accepting any arguments and returning `void`, for callbacks whose result is ignored.
  *

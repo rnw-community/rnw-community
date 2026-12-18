@@ -21,7 +21,7 @@ export function getRootedComponent<T>(selectors: T): RootedComponentCtorWithoutD
  */
 export function getRootedComponent<T>(selectors: T, rootSelector: T[keyof T]): RootedComponentCtorWithDefaultRootSelector<T>;
 
-// eslint-disable-next-line ts-eslint/no-explicit-any
+// oxlint-disable-next-line typescript/no-explicit-any
 export function getRootedComponent<T>(selectors: T, rootSelector?: T[keyof T]): any {
     if (isDefined(rootSelector)) {
         return getExtendedRootedComponent(selectors, RootedComponent, rootSelector);

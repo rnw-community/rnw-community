@@ -13,7 +13,7 @@ describe('resolveFallbackClassName', () => {
 
     it('falls back to the constructor name for an object target', () => {
         expect.hasAssertions();
-        // eslint-disable-next-line @typescript-eslint/no-extraneous-class -- shape-only target for the test
+        // oxlint-disable-next-line @typescript-eslint/no-extraneous-class -- shape-only target for the test
         class Thing {}
         expect(resolveFallbackClassName(Thing.prototype)).toBe('Thing');
     });

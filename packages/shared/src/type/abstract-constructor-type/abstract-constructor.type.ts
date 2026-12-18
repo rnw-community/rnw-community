@@ -1,4 +1,4 @@
-/* eslint-disable ts-eslint/no-explicit-any */
+/* oxlint-disable typescript/no-explicit-any */
 /**
  * An abstract class constructor producing instances of `T`, for referencing abstract classes as values such as DI tokens.
  *

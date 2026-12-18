@@ -1,4 +1,4 @@
-/* eslint-disable */
+/* oxlint-disable */
 import { isDefined } from '@rnw-community/shared';
 
 import { SelectorElement } from '../selector-element/selector-element';

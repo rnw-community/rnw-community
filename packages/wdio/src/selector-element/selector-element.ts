@@ -6,14 +6,14 @@ export class SelectorElement {
         private readonly component: Component,
         private readonly enumSelector: string
     ) {
-        // eslint-disable-next-line no-constructor-return
+        // oxlint-disable-next-line no-constructor-return
         return new Proxy(this, {
             get(client, field: string, receiver) {
                 if (Reflect.has(client, field)) {
                     return Reflect.get(client, field, receiver);
                 }
 
-                // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+                // oxlint-disable-next-line @typescript-eslint/no-unsafe-return
                 return Reflect.get(component.getChildEl(enumSelector), field, receiver);
             },
         });

@@ -24,11 +24,11 @@ const optionalNativeMethodNames = new Set<PropertyKey>([
 ]);
 
 // @ts-expect-error global.__turboModuleProxy is untyped
-// eslint-disable-next-line eslint-js/no-underscore-dangle
+// oxlint-disable-next-line no-underscore-dangle
 const isTurboModuleEnabled = isDefined(global.__turboModuleProxy);
 
 const PaymentsModule = isTurboModuleEnabled
-    ? // eslint-disable-next-line @typescript-eslint/no-require-imports,n/no-missing-require,@typescript-eslint/no-unsafe-member-access
+    ? // oxlint-disable-next-line @typescript-eslint/no-require-imports, n/no-missing-require, @typescript-eslint/no-unsafe-member-access
       (require('../../NativePayments').default as NativePaymentsType)
     : (NativeModules as { Payments: NativePaymentsType }).Payments;
 

@@ -112,7 +112,7 @@ describe('RootedComponent', () => {
 
         const args = [{ button: 1 }];
         // @ts-expect-error proxy resolves fields dynamically
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+        // oxlint-disable-next-line @typescript-eslint/no-unsafe-call
         await rootedComponent.click(...args);
 
         expect(getRootElSpy).toHaveBeenCalledWith();
@@ -141,7 +141,7 @@ describe('RootedComponent', () => {
         );
 
         // @ts-expect-error property does not exist on selectors
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+        // oxlint-disable-next-line @typescript-eslint/no-unsafe-call
         expect(() => void component.IDONOTEXISTS()).toThrow(TypeError);
     });
 });

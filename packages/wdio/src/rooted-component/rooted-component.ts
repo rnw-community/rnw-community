@@ -10,7 +10,7 @@ import type { ChainablePromiseArray, ChainablePromiseElement } from 'webdriverio
  *
  * @see https://github.com/rnw-community/rnw-community/blob/master/packages/wdio/readme.md#createrootedcomponent
  */
-// eslint-disable-next-line ts-eslint/no-explicit-any
+// oxlint-disable-next-line typescript/no-explicit-any
 export class RootedComponent<T = any> extends Component<T> {
     protected readonly parentElInput: ComponentInputArg;
 
@@ -31,7 +31,7 @@ export class RootedComponent<T = any> extends Component<T> {
 
         this.parentElInput = parentElInput;
 
-        // eslint-disable-next-line no-constructor-return
+        // oxlint-disable-next-line no-constructor-return
         return new Proxy(this, {
             get(client, field: string, receiver) {
                 return client.proxyGet(field, receiver, () => {

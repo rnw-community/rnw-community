@@ -48,6 +48,7 @@ const create$Test =
     };
 
 const print$Test =
+    // oxlint-disable-next-line max-params
     (
         rxjsMethod: RxJSMethod,
         method: LoggerMethod,
@@ -55,40 +56,39 @@ const print$Test =
         service = new NestJSRxJSLoggerService(loggerMock),
         logContext = '',
         expectAssertions = 1
-        // eslint-disable-next-line ts-eslint/max-params
     ) =>
-    async (): Promise<unknown> => {
-        if (expectAssertions > 0) {
-            expect.assertions(1);
-        }
+        async (): Promise<unknown> => {
+            if (expectAssertions > 0) {
+                expect.assertions(1);
+            }
 
-        return new Promise((resolve, reject) => {
-            const loggerMethod = jest.spyOn(loggerMock, method);
+            return new Promise((resolve, reject) => {
+                const loggerMethod = jest.spyOn(loggerMock, method);
 
-            const getOperator = (
-                messageInput: string | ((input: unknown) => string)
-            ): ReturnType<NestJSRxJSLoggerService['info']> => {
-                if (isNotEmptyString(logContext)) {
-                    return service[rxjsMethod](messageInput, logContext);
-                }
+                const getOperator = (
+                    messageInput: string | ((input: unknown) => string)
+                ): ReturnType<NestJSRxJSLoggerService['info']> => {
+                    if (isNotEmptyString(logContext)) {
+                        return service[rxjsMethod](messageInput, logContext);
+                    }
 
-                return service[rxjsMethod](logMessage);
-            };
+                    return service[rxjsMethod](logMessage);
+                };
 
-            const stream = of(true).pipe(getOperator(logMessage));
+                const stream = of(true).pipe(getOperator(logMessage));
 
-            stream.subscribe({
-                next: value => {
-                    const textMessage = typeof logMessage === 'function' ? logMessage(value) : logMessage;
+                stream.subscribe({
+                    next: value => {
+                        const textMessage = typeof logMessage === 'function' ? logMessage(value) : logMessage;
 
-                    expect(loggerMethod).toHaveBeenCalledWith(textMessage, logContext);
+                        expect(loggerMethod).toHaveBeenCalledWith(textMessage, logContext);
 
-                    resolve(true);
-                },
-                error: reject,
+                        resolve(true);
+                    },
+                    error: reject,
+                });
             });
-        });
-    };
+        };
 
 describe('nestJsRxJSLoggerService', () => {
     it('should create observable and output log with info log level', create$Test('log', AppLogLevelEnum.info));

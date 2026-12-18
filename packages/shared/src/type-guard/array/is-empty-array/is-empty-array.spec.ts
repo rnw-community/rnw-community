@@ -84,9 +84,9 @@ describe('isEmptyArray', () => {
     it('should not narrow any-typed value to never in false branch', () => {
         expect.hasAssertions();
 
-        // eslint-disable-next-line ts-eslint/no-explicit-any
+        // oxlint-disable-next-line typescript/no-explicit-any
         const getValue = (): any => [1, 2, 3];
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+        // oxlint-disable-next-line @typescript-eslint/no-unsafe-assignment
         const value = getValue();
 
         if (isEmptyArray(value)) {

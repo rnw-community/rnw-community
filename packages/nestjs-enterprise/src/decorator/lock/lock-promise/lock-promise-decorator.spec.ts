@@ -130,7 +130,7 @@ describe('LockPromiseDecorator', () => {
         // @ts-expect-error redlock field forced undefined for test
         instance.redlock = undefined;
 
-        // eslint-disable-next-line @typescript-eslint/unbound-method
+        // oxlint-disable-next-line @typescript-eslint/unbound-method
         await expect(instance.testArray).rejects.toThrow(
             'Redlock is not available on this instance. Ensure that the class using the `Lock` decorator extends `LockableService` or provide redlock field manually.'
         );

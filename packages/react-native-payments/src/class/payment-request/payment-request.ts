@@ -1,4 +1,4 @@
-/* eslint-disable eslint-js/max-lines */
+/* oxlint-disable max-lines */
 import { Platform } from 'react-native';
 import uuidModule from 'react-native-uuid';
 

@@ -25,7 +25,7 @@ enum LockCodesEnum {
 }
 
 class LockService extends NestJSRxJSLockService<LockCodesEnum> {
-    // eslint-disable-next-line @typescript-eslint/no-useless-constructor
+    // oxlint-disable-next-line @typescript-eslint/no-useless-constructor
     constructor(redisService: Redis, options: NestJSRxJSLockModuleOptions) {
         super(redisService, options);
     }

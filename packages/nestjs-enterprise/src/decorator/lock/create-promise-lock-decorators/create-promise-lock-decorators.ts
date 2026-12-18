@@ -14,7 +14,7 @@ import type { LockHandleInterface, LockModeType } from '@rnw-community/lock-deco
 import type { AbstractConstructor, MethodDecoratorType } from '@rnw-community/shared';
 
 type PromiseRecoveryType<TResult> = TResult extends Promise<infer TValue> ? TValue | Promise<TValue> : never;
-// eslint-disable-next-line ts-eslint/no-explicit-any
+// oxlint-disable-next-line typescript/no-explicit-any
 type PromiseRecoveryFnType<K extends (...args: any[]) => Promise<unknown>> = (
     error: unknown
 ) => PromiseRecoveryType<ReturnType<K>>;
@@ -59,7 +59,7 @@ export const createPromiseLockDecorators = (
 
     const makeDecorator =
         (mode: LockModeType) =>
-        // eslint-disable-next-line ts-eslint/no-explicit-any
+        // oxlint-disable-next-line typescript/no-explicit-any
         <K extends (...args: any[]) => Promise<unknown>, TArgs extends Parameters<K>>(
             preLock: PreDecoratorFunction<TArgs, string[]> | string[],
             catchErrorFn?: PromiseRecoveryFnType<K>,
@@ -72,7 +72,7 @@ export const createPromiseLockDecorators = (
             const originalMethod = descriptor.value as unknown as (this: unknown, ...args: TArgs) => unknown;
             const effectiveDuration = duration ?? defaultDuration;
 
-            // eslint-disable-next-line eslint-js/max-statements
+            // oxlint-disable-next-line eslint-js/max-statements
             descriptor.value = async function promiseLockDecorator(this: unknown, ...args: TArgs): Promise<unknown> {
                 const lockService = (this as Record<symbol, unknown>)[serviceSymbol] as LockServiceInterface | undefined;
                 if (!isDefined(lockService)) {

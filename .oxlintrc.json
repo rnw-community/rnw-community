@@ -6,7 +6,8 @@
     },
     "options": {
         "typeAware": true,
-        "reportUnusedDisableDirectives": "error"
+        "reportUnusedDisableDirectives": "error",
+        "respectEslintDisableDirectives": false
     },
     "env": {
         "builtin": true
@@ -510,14 +511,14 @@
                 "rxjs/no-index": "off",
                 "rxjs/no-internal": "off",
                 "rxjs/no-sharereplay": "off",
-                "ts-eslint/ban-ts-comment": [
+                "typescript/ban-ts-comment": [
                     "error",
                     {
                         "ts-expect-error": "allow-with-description",
                         "minimumDescriptionLength": 5
                     }
                 ],
-                "ts-eslint/max-params": [
+                "max-params": [
                     "error",
                     {
                         "max": 4
@@ -611,12 +612,12 @@
                         ]
                     }
                 ],
-                "ts-eslint/no-empty-object-type": "warn",
-                "ts-eslint/no-explicit-any": "error",
-                "ts-eslint/no-invalid-void-type": "error",
-                "ts-eslint/no-namespace": "error",
+                "typescript/no-empty-object-type": "warn",
+                "typescript/no-explicit-any": "error",
+                "typescript/no-invalid-void-type": "error",
+                "typescript/no-namespace": "error",
                 "typescript/no-unnecessary-condition": "error",
-                "ts-eslint/no-unused-vars": [
+                "no-unused-vars": [
                     "error",
                     {
                         "args": "all",
@@ -638,7 +639,7 @@
                         "properties": "never"
                     }
                 ],
-                "eslint-js/complexity": ["error", 25],
+                "complexity": ["error", 25],
                 "eslint-js/consistent-return": [
                     "error",
                     {
@@ -646,7 +647,7 @@
                     }
                 ],
                 "eslint-js/consistent-this": ["error", "that"],
-                "eslint-js/default-case": ["error", {}],
+                "default-case": ["error", {}],
                 "eslint-js/dot-notation": [
                     "error",
                     {
@@ -654,7 +655,7 @@
                         "allowPattern": ""
                     }
                 ],
-                "eslint-js/func-style": [
+                "func-style": [
                     "error",
                     "expression",
                     {
@@ -663,37 +664,38 @@
                         "overrides": {}
                     }
                 ],
-                "eslint-js/id-length": [
+                "id-length": [
                     "warn",
                     {
                         "exceptionPatterns": [],
                         "exceptions": ["x", "y", "z", "i", "j", "e", "_", "w", "h"],
                         "min": 2,
-                        "properties": "always"
+                        "properties": "always",
+                        "checkGeneric": false
                     }
                 ],
                 "import-x-js/export": "error",
                 "import-x-js/no-duplicates": "warn",
-                "jest-js/no-alias-methods": "off",
-                "jest-js/no-commented-out-tests": "off",
-                "jest-js/no-conditional-expect": "off",
-                "jest-js/no-deprecated-functions": "off",
-                "jest-js/no-disabled-tests": "off",
-                "jest-js/no-export": "off",
-                "jest-js/no-focused-tests": "off",
-                "jest-js/no-identical-title": "off",
-                "jest-js/no-interpolation-in-snapshots": "off",
-                "jest-js/no-jasmine-globals": "off",
-                "jest-js/no-mocks-import": "off",
-                "jest-js/no-standalone-expect": "off",
-                "jest-js/no-test-prefixes": "off",
-                "jest-js/valid-describe-callback": "off",
-                "jest-js/valid-expect": "off",
-                "jest-js/valid-expect-in-promise": "off",
-                "jest-js/valid-title": "off",
-                "eslint-js/logical-assignment-operators": ["error", "always"],
-                "eslint-js/max-lines": ["error", 300],
-                "eslint-js/max-lines-per-function": [
+                "jest/no-alias-methods": "off",
+                "jest/no-commented-out-tests": "off",
+                "jest/no-conditional-expect": "off",
+                "jest/no-deprecated-functions": "off",
+                "jest/no-disabled-tests": "off",
+                "jest/no-export": "off",
+                "jest/no-focused-tests": "off",
+                "jest/no-identical-title": "off",
+                "jest/no-interpolation-in-snapshots": "off",
+                "jest/no-jasmine-globals": "off",
+                "jest/no-mocks-import": "off",
+                "jest/no-standalone-expect": "off",
+                "jest/no-test-prefixes": "off",
+                "jest/valid-describe-callback": "off",
+                "jest/valid-expect": "off",
+                "jest/valid-expect-in-promise": "off",
+                "jest/valid-title": "off",
+                "logical-assignment-operators": ["error", "always"],
+                "max-lines": ["error", 300],
+                "max-lines-per-function": [
                     "error",
                     {
                         "max": 85,
@@ -722,27 +724,27 @@
                 "n/no-unsupported-features/node-builtins": "off",
                 "n/process-exit-as-throw": "off",
                 "eslint-js/newline-before-return": "error",
-                "eslint-js/no-bitwise": [
+                "no-bitwise": [
                     "error",
                     {
                         "allow": [],
                         "int32Hint": false
                     }
                 ],
-                "eslint-js/no-console": ["error", {}],
-                "eslint-js/no-else-return": [
+                "no-console": ["error", {}],
+                "no-else-return": [
                     "error",
                     {
                         "allowElseIf": true
                     }
                 ],
-                "eslint-js/no-global-assign": [
+                "no-global-assign": [
                     "error",
                     {
                         "exceptions": []
                     }
                 ],
-                "eslint-js/no-implicit-globals": [
+                "no-implicit-globals": [
                     "error",
                     {
                         "lexicalBindings": false
@@ -754,18 +756,18 @@
                         "capIsConstructor": true
                     }
                 ],
-                "eslint-js/no-lone-blocks": "error",
-                "eslint-js/no-misleading-character-class": [
+                "no-lone-blocks": "error",
+                "no-misleading-character-class": [
                     "error",
                     {
                         "allowEscape": false
                     }
                 ],
-                "eslint-js/no-negated-condition": "error",
+                "no-negated-condition": "error",
                 "eslint-js/no-octal": "error",
                 "eslint-js/no-octal-escape": "error",
-                "eslint-js/no-param-reassign": "error",
-                "eslint-js/no-restricted-exports": ["error", {}],
+                "no-param-reassign": "error",
+                "no-restricted-exports": ["error", {}],
                 "eslint-js/no-restricted-syntax": [
                     "error",
                     {
@@ -785,14 +787,14 @@
                         "message": "Relative import/export specifiers must stay extensionless in source — scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Jest resolves the bare specifier straight to the sibling .ts file with no moduleNameMapper to strip an extension back off."
                     }
                 ],
-                "eslint-js/no-shadow-restricted-names": [
+                "no-shadow-restricted-names": [
                     "error",
                     {
                         "reportGlobalThis": true
                     }
                 ],
                 "eslint-js/no-undef-init": "error",
-                "eslint-js/no-underscore-dangle": [
+                "no-underscore-dangle": [
                     "error",
                     {
                         "allow": [],
@@ -806,25 +808,25 @@
                         "enforceInMethodNames": false
                     }
                 ],
-                "eslint-js/no-unmodified-loop-condition": [
+                "no-unmodified-loop-condition": [
                     "error",
                     {
                         "checkConditionalExpressions": false
                     }
                 ],
-                "eslint-js/no-unreachable-loop": [
+                "no-unreachable-loop": [
                     "error",
                     {
                         "ignore": []
                     }
                 ],
-                "eslint-js/no-unsafe-optional-chaining": [
+                "no-unsafe-optional-chaining": [
                     "error",
                     {
                         "disallowArithmeticOperators": false
                     }
                 ],
-                "eslint-js/no-use-before-define": [
+                "no-use-before-define": [
                     "error",
                     {
                         "classes": true,
@@ -836,41 +838,38 @@
                         "ignoreTypeReferences": true
                     }
                 ],
-                "eslint-js/no-useless-assignment": "error",
-                "eslint-js/prefer-const": [
+                "no-useless-assignment": "error",
+                "prefer-const": [
                     "error",
                     {
                         "destructuring": "any",
                         "ignoreReadBeforeAssign": false
                     }
                 ],
-                "eslint-js/prefer-destructuring": "error",
-                "eslint-js/prefer-template": "error",
-                "eslint-js/preserve-caught-error": [
+                "prefer-destructuring": "error",
+                "prefer-template": "error",
+                "preserve-caught-error": [
                     "error",
                     {
-                        "requireCatchParameter": false,
-                        "errorClassNames": []
+                        "requireCatchParameter": false
                     }
                 ],
-                "promise-js/always-return": "error",
-                "promise-js/no-return-in-finally": "warn",
-                "react-hooks-js/config": "error",
-                "react-hooks-js/error-boundaries": "error",
-                "react-hooks-js/exhaustive-deps": "warn",
-                "react-hooks-js/gating": "error",
-                "react-hooks-js/globals": "error",
-                "react-hooks-js/immutability": "error",
-                "react-hooks-js/incompatible-library": "warn",
-                "react-hooks-js/preserve-manual-memoization": "error",
-                "react-hooks-js/purity": "error",
-                "react-hooks-js/refs": "error",
-                "react-hooks-js/rules-of-hooks": "error",
-                "react-hooks-js/set-state-in-effect": "error",
-                "react-hooks-js/set-state-in-render": "error",
-                "react-hooks-js/static-components": "error",
-                "react-hooks-js/unsupported-syntax": "warn",
-                "react-hooks-js/use-memo": "error",
+                "promise/always-return": "error",
+                "promise/no-return-in-finally": "warn",
+                "react/error-boundaries": "error",
+                "react/exhaustive-deps": "warn",
+                "react/globals": "error",
+                "react/immutability": "error",
+                "react/incompatible-library": "warn",
+                "react/preserve-manual-memoization": "error",
+                "react/purity": "error",
+                "react/refs": "error",
+                "react/rules-of-hooks": "error",
+                "react/set-state-in-effect": "error",
+                "react/set-state-in-render": "error",
+                "react/static-components": "error",
+                "react/unsupported-syntax": "warn",
+                "react/use-memo": "error",
                 "react-js/jsx-max-depth": [
                     "error",
                     {
@@ -880,14 +879,14 @@
                 "react-js/jsx-uses-react": "error",
                 "react-js/jsx-uses-vars": "error",
                 "react-js/no-deprecated": "error",
-                "react-js/require-render-return": "error",
+                "react/require-render-return": "error",
                 "eslint-js/require-atomic-updates": [
                     "error",
                     {
                         "allowProperties": false
                     }
                 ],
-                "eslint-js/vars-on-top": "error"
+                "vars-on-top": "error"
             },
             "plugins": ["typescript", "promise", "react"]
         },
@@ -1384,14 +1383,14 @@
                         "allowConfig": true
                     }
                 ],
-                "ts-eslint/ban-ts-comment": [
+                "typescript/ban-ts-comment": [
                     "error",
                     {
                         "ts-expect-error": "allow-with-description",
                         "minimumDescriptionLength": 5
                     }
                 ],
-                "ts-eslint/max-params": [
+                "max-params": [
                     "error",
                     {
                         "max": 4
@@ -1485,12 +1484,12 @@
                         ]
                     }
                 ],
-                "ts-eslint/no-empty-object-type": "warn",
-                "ts-eslint/no-explicit-any": "error",
-                "ts-eslint/no-invalid-void-type": "error",
-                "ts-eslint/no-namespace": "error",
+                "typescript/no-empty-object-type": "warn",
+                "typescript/no-explicit-any": "error",
+                "typescript/no-invalid-void-type": "error",
+                "typescript/no-namespace": "error",
                 "typescript/no-unnecessary-condition": "error",
-                "ts-eslint/no-unused-vars": [
+                "no-unused-vars": [
                     "error",
                     {
                         "args": "all",
@@ -1512,7 +1511,7 @@
                         "properties": "never"
                     }
                 ],
-                "eslint-js/complexity": ["error", 25],
+                "complexity": ["error", 25],
                 "eslint-js/consistent-return": [
                     "error",
                     {
@@ -1520,7 +1519,7 @@
                     }
                 ],
                 "eslint-js/consistent-this": ["error", "that"],
-                "eslint-js/default-case": ["error", {}],
+                "default-case": ["error", {}],
                 "eslint-js/dot-notation": [
                     "error",
                     {
@@ -1528,7 +1527,7 @@
                         "allowPattern": ""
                     }
                 ],
-                "eslint-js/func-style": [
+                "func-style": [
                     "error",
                     "expression",
                     {
@@ -1537,37 +1536,38 @@
                         "overrides": {}
                     }
                 ],
-                "eslint-js/id-length": [
+                "id-length": [
                     "warn",
                     {
                         "exceptionPatterns": [],
                         "exceptions": ["x", "y", "z", "i", "j", "e", "_", "w", "h"],
                         "min": 2,
-                        "properties": "always"
+                        "properties": "always",
+                        "checkGeneric": false
                     }
                 ],
                 "import-x-js/export": "error",
                 "import-x-js/no-duplicates": "warn",
-                "jest-js/no-alias-methods": "off",
-                "jest-js/no-commented-out-tests": "off",
-                "jest-js/no-conditional-expect": "off",
-                "jest-js/no-deprecated-functions": "off",
-                "jest-js/no-disabled-tests": "off",
-                "jest-js/no-export": "off",
-                "jest-js/no-focused-tests": "off",
-                "jest-js/no-identical-title": "off",
-                "jest-js/no-interpolation-in-snapshots": "off",
-                "jest-js/no-jasmine-globals": "off",
-                "jest-js/no-mocks-import": "off",
-                "jest-js/no-standalone-expect": "off",
-                "jest-js/no-test-prefixes": "off",
-                "jest-js/valid-describe-callback": "off",
-                "jest-js/valid-expect": "off",
-                "jest-js/valid-expect-in-promise": "off",
-                "jest-js/valid-title": "off",
-                "eslint-js/logical-assignment-operators": ["error", "always"],
-                "eslint-js/max-lines": ["error", 300],
-                "eslint-js/max-lines-per-function": [
+                "jest/no-alias-methods": "off",
+                "jest/no-commented-out-tests": "off",
+                "jest/no-conditional-expect": "off",
+                "jest/no-deprecated-functions": "off",
+                "jest/no-disabled-tests": "off",
+                "jest/no-export": "off",
+                "jest/no-focused-tests": "off",
+                "jest/no-identical-title": "off",
+                "jest/no-interpolation-in-snapshots": "off",
+                "jest/no-jasmine-globals": "off",
+                "jest/no-mocks-import": "off",
+                "jest/no-standalone-expect": "off",
+                "jest/no-test-prefixes": "off",
+                "jest/valid-describe-callback": "off",
+                "jest/valid-expect": "off",
+                "jest/valid-expect-in-promise": "off",
+                "jest/valid-title": "off",
+                "logical-assignment-operators": ["error", "always"],
+                "max-lines": ["error", 300],
+                "max-lines-per-function": [
                     "error",
                     {
                         "max": 85,
@@ -1601,27 +1601,27 @@
                 "n/no-unsupported-features/node-builtins": "error",
                 "n/process-exit-as-throw": "error",
                 "eslint-js/newline-before-return": "error",
-                "eslint-js/no-bitwise": [
+                "no-bitwise": [
                     "error",
                     {
                         "allow": [],
                         "int32Hint": false
                     }
                 ],
-                "eslint-js/no-console": ["error", {}],
-                "eslint-js/no-else-return": [
+                "no-console": ["error", {}],
+                "no-else-return": [
                     "error",
                     {
                         "allowElseIf": true
                     }
                 ],
-                "eslint-js/no-global-assign": [
+                "no-global-assign": [
                     "error",
                     {
                         "exceptions": []
                     }
                 ],
-                "eslint-js/no-implicit-globals": [
+                "no-implicit-globals": [
                     "error",
                     {
                         "lexicalBindings": false
@@ -1633,18 +1633,18 @@
                         "capIsConstructor": true
                     }
                 ],
-                "eslint-js/no-lone-blocks": "error",
-                "eslint-js/no-misleading-character-class": [
+                "no-lone-blocks": "error",
+                "no-misleading-character-class": [
                     "error",
                     {
                         "allowEscape": false
                     }
                 ],
-                "eslint-js/no-negated-condition": "error",
+                "no-negated-condition": "error",
                 "eslint-js/no-octal": "error",
                 "eslint-js/no-octal-escape": "error",
-                "eslint-js/no-param-reassign": "error",
-                "eslint-js/no-restricted-exports": ["error", {}],
+                "no-param-reassign": "error",
+                "no-restricted-exports": ["error", {}],
                 "eslint-js/no-restricted-syntax": [
                     "error",
                     {
@@ -1664,14 +1664,14 @@
                         "message": "Relative import/export specifiers must stay extensionless in source — scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Jest resolves the bare specifier straight to the sibling .ts file with no moduleNameMapper to strip an extension back off."
                     }
                 ],
-                "eslint-js/no-shadow-restricted-names": [
+                "no-shadow-restricted-names": [
                     "error",
                     {
                         "reportGlobalThis": true
                     }
                 ],
                 "eslint-js/no-undef-init": "error",
-                "eslint-js/no-underscore-dangle": [
+                "no-underscore-dangle": [
                     "error",
                     {
                         "allow": [],
@@ -1685,25 +1685,25 @@
                         "enforceInMethodNames": false
                     }
                 ],
-                "eslint-js/no-unmodified-loop-condition": [
+                "no-unmodified-loop-condition": [
                     "error",
                     {
                         "checkConditionalExpressions": false
                     }
                 ],
-                "eslint-js/no-unreachable-loop": [
+                "no-unreachable-loop": [
                     "error",
                     {
                         "ignore": []
                     }
                 ],
-                "eslint-js/no-unsafe-optional-chaining": [
+                "no-unsafe-optional-chaining": [
                     "error",
                     {
                         "disallowArithmeticOperators": false
                     }
                 ],
-                "eslint-js/no-use-before-define": [
+                "no-use-before-define": [
                     "error",
                     {
                         "classes": true,
@@ -1715,41 +1715,38 @@
                         "ignoreTypeReferences": true
                     }
                 ],
-                "eslint-js/no-useless-assignment": "error",
-                "eslint-js/prefer-const": [
+                "no-useless-assignment": "error",
+                "prefer-const": [
                     "error",
                     {
                         "destructuring": "any",
                         "ignoreReadBeforeAssign": false
                     }
                 ],
-                "eslint-js/prefer-destructuring": "error",
-                "eslint-js/prefer-template": "error",
-                "eslint-js/preserve-caught-error": [
+                "prefer-destructuring": "error",
+                "prefer-template": "error",
+                "preserve-caught-error": [
                     "error",
                     {
-                        "requireCatchParameter": false,
-                        "errorClassNames": []
+                        "requireCatchParameter": false
                     }
                 ],
-                "promise-js/always-return": "error",
-                "promise-js/no-return-in-finally": "warn",
-                "react-hooks-js/config": "error",
-                "react-hooks-js/error-boundaries": "error",
-                "react-hooks-js/exhaustive-deps": "warn",
-                "react-hooks-js/gating": "error",
-                "react-hooks-js/globals": "error",
-                "react-hooks-js/immutability": "error",
-                "react-hooks-js/incompatible-library": "warn",
-                "react-hooks-js/preserve-manual-memoization": "error",
-                "react-hooks-js/purity": "error",
-                "react-hooks-js/refs": "error",
-                "react-hooks-js/rules-of-hooks": "error",
-                "react-hooks-js/set-state-in-effect": "error",
-                "react-hooks-js/set-state-in-render": "error",
-                "react-hooks-js/static-components": "error",
-                "react-hooks-js/unsupported-syntax": "warn",
-                "react-hooks-js/use-memo": "error",
+                "promise/always-return": "error",
+                "promise/no-return-in-finally": "warn",
+                "react/error-boundaries": "error",
+                "react/exhaustive-deps": "warn",
+                "react/globals": "error",
+                "react/immutability": "error",
+                "react/incompatible-library": "warn",
+                "react/preserve-manual-memoization": "error",
+                "react/purity": "error",
+                "react/refs": "error",
+                "react/rules-of-hooks": "error",
+                "react/set-state-in-effect": "error",
+                "react/set-state-in-render": "error",
+                "react/static-components": "error",
+                "react/unsupported-syntax": "warn",
+                "react/use-memo": "error",
                 "react-js/jsx-max-depth": [
                     "error",
                     {
@@ -1759,14 +1756,14 @@
                 "react-js/jsx-uses-react": "error",
                 "react-js/jsx-uses-vars": "error",
                 "react-js/no-deprecated": "error",
-                "react-js/require-render-return": "error",
+                "react/require-render-return": "error",
                 "eslint-js/require-atomic-updates": [
                     "error",
                     {
                         "allowProperties": false
                     }
                 ],
-                "eslint-js/vars-on-top": "error"
+                "vars-on-top": "error"
             },
             "plugins": ["typescript", "node", "promise", "react"],
             "env": {
@@ -2266,14 +2263,14 @@
                         "allowConfig": true
                     }
                 ],
-                "ts-eslint/ban-ts-comment": [
+                "typescript/ban-ts-comment": [
                     "error",
                     {
                         "ts-expect-error": "allow-with-description",
                         "minimumDescriptionLength": 5
                     }
                 ],
-                "ts-eslint/max-params": [
+                "max-params": [
                     "error",
                     {
                         "max": 4
@@ -2367,12 +2364,12 @@
                         ]
                     }
                 ],
-                "ts-eslint/no-empty-object-type": "warn",
-                "ts-eslint/no-explicit-any": "error",
-                "ts-eslint/no-invalid-void-type": "off",
-                "ts-eslint/no-namespace": "error",
+                "typescript/no-empty-object-type": "warn",
+                "typescript/no-explicit-any": "error",
+                "typescript/no-invalid-void-type": "off",
+                "typescript/no-namespace": "error",
                 "typescript/no-unnecessary-condition": "error",
-                "ts-eslint/no-unused-vars": [
+                "no-unused-vars": [
                     "error",
                     {
                         "args": "all",
@@ -2394,7 +2391,7 @@
                         "properties": "never"
                     }
                 ],
-                "eslint-js/complexity": ["error", 25],
+                "complexity": ["error", 25],
                 "eslint-js/consistent-return": [
                     "error",
                     {
@@ -2402,9 +2399,9 @@
                     }
                 ],
                 "eslint-js/consistent-this": ["error", "that"],
-                "eslint-js/default-case": ["error", {}],
+                "default-case": ["error", {}],
                 "eslint-js/dot-notation": "off",
-                "eslint-js/func-style": [
+                "func-style": [
                     "error",
                     "expression",
                     {
@@ -2413,37 +2410,38 @@
                         "overrides": {}
                     }
                 ],
-                "eslint-js/id-length": [
+                "id-length": [
                     "warn",
                     {
                         "exceptionPatterns": [],
                         "exceptions": ["x", "y", "z", "i", "j", "e", "_", "w", "h"],
                         "min": 2,
-                        "properties": "always"
+                        "properties": "always",
+                        "checkGeneric": false
                     }
                 ],
                 "import-x-js/export": "error",
                 "import-x-js/no-duplicates": "warn",
-                "jest-js/no-alias-methods": "error",
-                "jest-js/no-commented-out-tests": "warn",
-                "jest-js/no-conditional-expect": "error",
-                "jest-js/no-deprecated-functions": "error",
-                "jest-js/no-disabled-tests": "warn",
-                "jest-js/no-export": "error",
-                "jest-js/no-focused-tests": "error",
-                "jest-js/no-identical-title": "error",
-                "jest-js/no-interpolation-in-snapshots": "error",
-                "jest-js/no-jasmine-globals": "error",
-                "jest-js/no-mocks-import": "error",
-                "jest-js/no-standalone-expect": "error",
-                "jest-js/no-test-prefixes": "error",
-                "jest-js/valid-describe-callback": "error",
-                "jest-js/valid-expect": "error",
-                "jest-js/valid-expect-in-promise": "error",
-                "jest-js/valid-title": "error",
-                "eslint-js/logical-assignment-operators": ["error", "always"],
-                "eslint-js/max-lines": "off",
-                "eslint-js/max-lines-per-function": "off",
+                "jest/no-alias-methods": "error",
+                "jest/no-commented-out-tests": "warn",
+                "jest/no-conditional-expect": "error",
+                "jest/no-deprecated-functions": "error",
+                "jest/no-disabled-tests": "warn",
+                "jest/no-export": "error",
+                "jest/no-focused-tests": "error",
+                "jest/no-identical-title": "error",
+                "jest/no-interpolation-in-snapshots": "error",
+                "jest/no-jasmine-globals": "error",
+                "jest/no-mocks-import": "error",
+                "jest/no-standalone-expect": "error",
+                "jest/no-test-prefixes": "error",
+                "jest/valid-describe-callback": "error",
+                "jest/valid-expect": "error",
+                "jest/valid-expect-in-promise": "error",
+                "jest/valid-title": "error",
+                "logical-assignment-operators": ["error", "always"],
+                "max-lines": "off",
+                "max-lines-per-function": "off",
                 "eslint-js/max-statements": "off",
                 "n/hashbang": "error",
                 "n/no-deprecated-api": "error",
@@ -2462,27 +2460,27 @@
                 "n/no-unsupported-features/node-builtins": "error",
                 "n/process-exit-as-throw": "error",
                 "eslint-js/newline-before-return": "error",
-                "eslint-js/no-bitwise": [
+                "no-bitwise": [
                     "error",
                     {
                         "allow": [],
                         "int32Hint": false
                     }
                 ],
-                "eslint-js/no-console": ["error", {}],
-                "eslint-js/no-else-return": [
+                "no-console": ["error", {}],
+                "no-else-return": [
                     "error",
                     {
                         "allowElseIf": true
                     }
                 ],
-                "eslint-js/no-global-assign": [
+                "no-global-assign": [
                     "error",
                     {
                         "exceptions": []
                     }
                 ],
-                "eslint-js/no-implicit-globals": [
+                "no-implicit-globals": [
                     "error",
                     {
                         "lexicalBindings": false
@@ -2494,18 +2492,18 @@
                         "capIsConstructor": true
                     }
                 ],
-                "eslint-js/no-lone-blocks": "error",
-                "eslint-js/no-misleading-character-class": [
+                "no-lone-blocks": "error",
+                "no-misleading-character-class": [
                     "error",
                     {
                         "allowEscape": false
                     }
                 ],
-                "eslint-js/no-negated-condition": "error",
+                "no-negated-condition": "error",
                 "eslint-js/no-octal": "error",
                 "eslint-js/no-octal-escape": "error",
-                "eslint-js/no-param-reassign": "error",
-                "eslint-js/no-restricted-exports": ["error", {}],
+                "no-param-reassign": "error",
+                "no-restricted-exports": ["error", {}],
                 "eslint-js/no-restricted-syntax": [
                     "error",
                     {
@@ -2525,14 +2523,14 @@
                         "message": "Relative import/export specifiers must stay extensionless in source — scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Jest resolves the bare specifier straight to the sibling .ts file with no moduleNameMapper to strip an extension back off."
                     }
                 ],
-                "eslint-js/no-shadow-restricted-names": [
+                "no-shadow-restricted-names": [
                     "error",
                     {
                         "reportGlobalThis": true
                     }
                 ],
                 "eslint-js/no-undef-init": "error",
-                "eslint-js/no-underscore-dangle": [
+                "no-underscore-dangle": [
                     "error",
                     {
                         "allow": [],
@@ -2546,25 +2544,25 @@
                         "enforceInMethodNames": false
                     }
                 ],
-                "eslint-js/no-unmodified-loop-condition": [
+                "no-unmodified-loop-condition": [
                     "error",
                     {
                         "checkConditionalExpressions": false
                     }
                 ],
-                "eslint-js/no-unreachable-loop": [
+                "no-unreachable-loop": [
                     "error",
                     {
                         "ignore": []
                     }
                 ],
-                "eslint-js/no-unsafe-optional-chaining": [
+                "no-unsafe-optional-chaining": [
                     "error",
                     {
                         "disallowArithmeticOperators": false
                     }
                 ],
-                "eslint-js/no-use-before-define": [
+                "no-use-before-define": [
                     "error",
                     {
                         "classes": true,
@@ -2576,41 +2574,38 @@
                         "ignoreTypeReferences": true
                     }
                 ],
-                "eslint-js/no-useless-assignment": "error",
-                "eslint-js/prefer-const": [
+                "no-useless-assignment": "error",
+                "prefer-const": [
                     "error",
                     {
                         "destructuring": "any",
                         "ignoreReadBeforeAssign": false
                     }
                 ],
-                "eslint-js/prefer-destructuring": "error",
-                "eslint-js/prefer-template": "error",
-                "eslint-js/preserve-caught-error": [
+                "prefer-destructuring": "error",
+                "prefer-template": "error",
+                "preserve-caught-error": [
                     "error",
                     {
-                        "requireCatchParameter": false,
-                        "errorClassNames": []
+                        "requireCatchParameter": false
                     }
                 ],
-                "promise-js/always-return": "error",
-                "promise-js/no-return-in-finally": "warn",
-                "react-hooks-js/config": "error",
-                "react-hooks-js/error-boundaries": "error",
-                "react-hooks-js/exhaustive-deps": "warn",
-                "react-hooks-js/gating": "error",
-                "react-hooks-js/globals": "error",
-                "react-hooks-js/immutability": "error",
-                "react-hooks-js/incompatible-library": "warn",
-                "react-hooks-js/preserve-manual-memoization": "error",
-                "react-hooks-js/purity": "error",
-                "react-hooks-js/refs": "error",
-                "react-hooks-js/rules-of-hooks": "error",
-                "react-hooks-js/set-state-in-effect": "error",
-                "react-hooks-js/set-state-in-render": "error",
-                "react-hooks-js/static-components": "error",
-                "react-hooks-js/unsupported-syntax": "warn",
-                "react-hooks-js/use-memo": "error",
+                "promise/always-return": "error",
+                "promise/no-return-in-finally": "warn",
+                "react/error-boundaries": "error",
+                "react/exhaustive-deps": "warn",
+                "react/globals": "error",
+                "react/immutability": "error",
+                "react/incompatible-library": "warn",
+                "react/preserve-manual-memoization": "error",
+                "react/purity": "error",
+                "react/refs": "error",
+                "react/rules-of-hooks": "error",
+                "react/set-state-in-effect": "error",
+                "react/set-state-in-render": "error",
+                "react/static-components": "error",
+                "react/unsupported-syntax": "warn",
+                "react/use-memo": "error",
                 "react-js/jsx-max-depth": [
                     "error",
                     {
@@ -2620,16 +2615,16 @@
                 "react-js/jsx-uses-react": "error",
                 "react-js/jsx-uses-vars": "error",
                 "react-js/no-deprecated": "error",
-                "react-js/require-render-return": "error",
+                "react/require-render-return": "error",
                 "eslint-js/require-atomic-updates": [
                     "error",
                     {
                         "allowProperties": false
                     }
                 ],
-                "eslint-js/vars-on-top": "error"
+                "vars-on-top": "error"
             },
-            "plugins": ["typescript", "node", "promise", "react"],
+            "plugins": ["typescript", "node", "promise", "react", "jest"],
             "env": {
                 "node": true
             }
@@ -3121,14 +3116,14 @@
                 "rxjs/no-index": "off",
                 "rxjs/no-internal": "off",
                 "rxjs/no-sharereplay": "off",
-                "ts-eslint/ban-ts-comment": [
+                "typescript/ban-ts-comment": [
                     "error",
                     {
                         "ts-expect-error": "allow-with-description",
                         "minimumDescriptionLength": 5
                     }
                 ],
-                "ts-eslint/max-params": [
+                "max-params": [
                     "error",
                     {
                         "max": 4
@@ -3222,12 +3217,12 @@
                         ]
                     }
                 ],
-                "ts-eslint/no-empty-object-type": "warn",
-                "ts-eslint/no-explicit-any": "error",
-                "ts-eslint/no-invalid-void-type": "error",
-                "ts-eslint/no-namespace": "error",
+                "typescript/no-empty-object-type": "warn",
+                "typescript/no-explicit-any": "error",
+                "typescript/no-invalid-void-type": "error",
+                "typescript/no-namespace": "error",
                 "typescript/no-unnecessary-condition": "error",
-                "ts-eslint/no-unused-vars": [
+                "no-unused-vars": [
                     "error",
                     {
                         "args": "all",
@@ -3249,7 +3244,7 @@
                         "properties": "never"
                     }
                 ],
-                "eslint-js/complexity": ["error", 25],
+                "complexity": ["error", 25],
                 "eslint-js/consistent-return": [
                     "error",
                     {
@@ -3257,7 +3252,7 @@
                     }
                 ],
                 "eslint-js/consistent-this": ["error", "that"],
-                "eslint-js/default-case": ["error", {}],
+                "default-case": ["error", {}],
                 "eslint-js/dot-notation": [
                     "error",
                     {
@@ -3265,7 +3260,7 @@
                         "allowPattern": ""
                     }
                 ],
-                "eslint-js/func-style": [
+                "func-style": [
                     "error",
                     "expression",
                     {
@@ -3274,37 +3269,38 @@
                         "overrides": {}
                     }
                 ],
-                "eslint-js/id-length": [
+                "id-length": [
                     "warn",
                     {
                         "exceptionPatterns": [],
                         "exceptions": ["x", "y", "z", "i", "j", "e", "_", "w", "h"],
                         "min": 2,
-                        "properties": "always"
+                        "properties": "always",
+                        "checkGeneric": false
                     }
                 ],
                 "import-x-js/export": "error",
                 "import-x-js/no-duplicates": "warn",
-                "jest-js/no-alias-methods": "off",
-                "jest-js/no-commented-out-tests": "off",
-                "jest-js/no-conditional-expect": "off",
-                "jest-js/no-deprecated-functions": "off",
-                "jest-js/no-disabled-tests": "off",
-                "jest-js/no-export": "off",
-                "jest-js/no-focused-tests": "off",
-                "jest-js/no-identical-title": "off",
-                "jest-js/no-interpolation-in-snapshots": "off",
-                "jest-js/no-jasmine-globals": "off",
-                "jest-js/no-mocks-import": "off",
-                "jest-js/no-standalone-expect": "off",
-                "jest-js/no-test-prefixes": "off",
-                "jest-js/valid-describe-callback": "off",
-                "jest-js/valid-expect": "off",
-                "jest-js/valid-expect-in-promise": "off",
-                "jest-js/valid-title": "off",
-                "eslint-js/logical-assignment-operators": ["error", "always"],
-                "eslint-js/max-lines": ["error", 300],
-                "eslint-js/max-lines-per-function": [
+                "jest/no-alias-methods": "off",
+                "jest/no-commented-out-tests": "off",
+                "jest/no-conditional-expect": "off",
+                "jest/no-deprecated-functions": "off",
+                "jest/no-disabled-tests": "off",
+                "jest/no-export": "off",
+                "jest/no-focused-tests": "off",
+                "jest/no-identical-title": "off",
+                "jest/no-interpolation-in-snapshots": "off",
+                "jest/no-jasmine-globals": "off",
+                "jest/no-mocks-import": "off",
+                "jest/no-standalone-expect": "off",
+                "jest/no-test-prefixes": "off",
+                "jest/valid-describe-callback": "off",
+                "jest/valid-expect": "off",
+                "jest/valid-expect-in-promise": "off",
+                "jest/valid-title": "off",
+                "logical-assignment-operators": ["error", "always"],
+                "max-lines": ["error", 300],
+                "max-lines-per-function": [
                     "error",
                     {
                         "max": 85,
@@ -3333,27 +3329,27 @@
                 "n/no-unsupported-features/node-builtins": "off",
                 "n/process-exit-as-throw": "off",
                 "eslint-js/newline-before-return": "error",
-                "eslint-js/no-bitwise": [
+                "no-bitwise": [
                     "error",
                     {
                         "allow": [],
                         "int32Hint": false
                     }
                 ],
-                "eslint-js/no-console": ["error", {}],
-                "eslint-js/no-else-return": [
+                "no-console": ["error", {}],
+                "no-else-return": [
                     "error",
                     {
                         "allowElseIf": true
                     }
                 ],
-                "eslint-js/no-global-assign": [
+                "no-global-assign": [
                     "error",
                     {
                         "exceptions": []
                     }
                 ],
-                "eslint-js/no-implicit-globals": [
+                "no-implicit-globals": [
                     "error",
                     {
                         "lexicalBindings": false
@@ -3365,18 +3361,18 @@
                         "capIsConstructor": true
                     }
                 ],
-                "eslint-js/no-lone-blocks": "error",
-                "eslint-js/no-misleading-character-class": [
+                "no-lone-blocks": "error",
+                "no-misleading-character-class": [
                     "error",
                     {
                         "allowEscape": false
                     }
                 ],
-                "eslint-js/no-negated-condition": "error",
+                "no-negated-condition": "error",
                 "eslint-js/no-octal": "error",
                 "eslint-js/no-octal-escape": "error",
-                "eslint-js/no-param-reassign": "error",
-                "eslint-js/no-restricted-exports": ["error", {}],
+                "no-param-reassign": "error",
+                "no-restricted-exports": ["error", {}],
                 "eslint-js/no-restricted-syntax": [
                     "error",
                     {
@@ -3396,14 +3392,14 @@
                         "message": "Relative import/export specifiers must stay extensionless in source — scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Jest resolves the bare specifier straight to the sibling .ts file with no moduleNameMapper to strip an extension back off."
                     }
                 ],
-                "eslint-js/no-shadow-restricted-names": [
+                "no-shadow-restricted-names": [
                     "error",
                     {
                         "reportGlobalThis": true
                     }
                 ],
                 "eslint-js/no-undef-init": "error",
-                "eslint-js/no-underscore-dangle": [
+                "no-underscore-dangle": [
                     "error",
                     {
                         "allow": [],
@@ -3417,25 +3413,25 @@
                         "enforceInMethodNames": false
                     }
                 ],
-                "eslint-js/no-unmodified-loop-condition": [
+                "no-unmodified-loop-condition": [
                     "error",
                     {
                         "checkConditionalExpressions": false
                     }
                 ],
-                "eslint-js/no-unreachable-loop": [
+                "no-unreachable-loop": [
                     "error",
                     {
                         "ignore": []
                     }
                 ],
-                "eslint-js/no-unsafe-optional-chaining": [
+                "no-unsafe-optional-chaining": [
                     "error",
                     {
                         "disallowArithmeticOperators": false
                     }
                 ],
-                "eslint-js/no-use-before-define": [
+                "no-use-before-define": [
                     "error",
                     {
                         "classes": true,
@@ -3447,41 +3443,38 @@
                         "ignoreTypeReferences": true
                     }
                 ],
-                "eslint-js/no-useless-assignment": "error",
-                "eslint-js/prefer-const": [
+                "no-useless-assignment": "error",
+                "prefer-const": [
                     "error",
                     {
                         "destructuring": "any",
                         "ignoreReadBeforeAssign": false
                     }
                 ],
-                "eslint-js/prefer-destructuring": "error",
-                "eslint-js/prefer-template": "error",
-                "eslint-js/preserve-caught-error": [
+                "prefer-destructuring": "error",
+                "prefer-template": "error",
+                "preserve-caught-error": [
                     "error",
                     {
-                        "requireCatchParameter": false,
-                        "errorClassNames": []
+                        "requireCatchParameter": false
                     }
                 ],
-                "promise-js/always-return": "error",
-                "promise-js/no-return-in-finally": "warn",
-                "react-hooks-js/config": "error",
-                "react-hooks-js/error-boundaries": "error",
-                "react-hooks-js/exhaustive-deps": "warn",
-                "react-hooks-js/gating": "error",
-                "react-hooks-js/globals": "error",
-                "react-hooks-js/immutability": "error",
-                "react-hooks-js/incompatible-library": "warn",
-                "react-hooks-js/preserve-manual-memoization": "error",
-                "react-hooks-js/purity": "error",
-                "react-hooks-js/refs": "error",
-                "react-hooks-js/rules-of-hooks": "error",
-                "react-hooks-js/set-state-in-effect": "error",
-                "react-hooks-js/set-state-in-render": "error",
-                "react-hooks-js/static-components": "error",
-                "react-hooks-js/unsupported-syntax": "warn",
-                "react-hooks-js/use-memo": "error",
+                "promise/always-return": "error",
+                "promise/no-return-in-finally": "warn",
+                "react/error-boundaries": "error",
+                "react/exhaustive-deps": "warn",
+                "react/globals": "error",
+                "react/immutability": "error",
+                "react/incompatible-library": "warn",
+                "react/preserve-manual-memoization": "error",
+                "react/purity": "error",
+                "react/refs": "error",
+                "react/rules-of-hooks": "error",
+                "react/set-state-in-effect": "error",
+                "react/set-state-in-render": "error",
+                "react/static-components": "error",
+                "react/unsupported-syntax": "warn",
+                "react/use-memo": "error",
                 "react-js/jsx-max-depth": [
                     "error",
                     {
@@ -3491,14 +3484,14 @@
                 "react-js/jsx-uses-react": "error",
                 "react-js/jsx-uses-vars": "error",
                 "react-js/no-deprecated": "error",
-                "react-js/require-render-return": "error",
+                "react/require-render-return": "error",
                 "eslint-js/require-atomic-updates": [
                     "error",
                     {
                         "allowProperties": false
                     }
                 ],
-                "eslint-js/vars-on-top": "error"
+                "vars-on-top": "error"
             },
             "plugins": ["typescript", "promise", "react"]
         }
@@ -3521,24 +3514,12 @@
             "specifier": "eslint-plugin-import-x"
         },
         {
-            "name": "jest-js",
-            "specifier": "eslint-plugin-jest"
-        },
-        {
             "name": "n",
             "specifier": "eslint-plugin-n"
         },
         {
-            "name": "promise-js",
-            "specifier": "eslint-plugin-promise"
-        },
-        {
             "name": "react-js",
             "specifier": "eslint-plugin-react"
-        },
-        {
-            "name": "react-hooks-js",
-            "specifier": "eslint-plugin-react-hooks"
         }
     ],
     "settings": {
@@ -3548,6 +3529,15 @@
         "node": {
             "version": ">=22.0.0"
         },
-        "import-x/extensions": [".ts", ".cts", ".mts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"]
+        "import-x/extensions": [".ts", ".cts", ".mts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"],
+        "import-x/external-module-folders": ["node_modules", "node_modules/@types"],
+        "import-x/parsers": {
+            "@typescript-eslint/parser": [".ts", ".cts", ".mts", ".tsx"]
+        },
+        "import-x/resolver": {
+            "node": {
+                "extensions": [".ts", ".cts", ".mts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"]
+            }
+        }
     }
 }

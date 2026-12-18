@@ -1,6 +1,6 @@
 import { jest } from '@jest/globals';
 
-/* eslint-disable */
+/* oxlint-disable */
 import type { ChainablePromiseArray, ChainablePromiseElement } from 'webdriverio';
 
 const mockWdioElement = {

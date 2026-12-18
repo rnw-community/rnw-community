@@ -1,25 +1,8 @@
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-
 import rxjs from '@smarttools/eslint-plugin-rxjs';
 import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
 import rnwPlugin from '@rnw-community/eslint-plugin';
-
-const require = createRequire(import.meta.url);
-const { jsPlugins } = JSON.parse(readFileSync(new URL('.oxlintrc.json', import.meta.url), 'utf8'));
-const oxlintJsPlugins = Object.fromEntries(
-    await Promise.all(
-        jsPlugins.map(async ({ name, specifier }) => {
-            const loaded = await import(
-                specifier.startsWith('.') ? new URL(specifier, import.meta.url).href : require.resolve(specifier)
-            );
-
-            return [name, loaded.default ?? loaded];
-        })
-    )
-);
 
 const typedRxjsRules = [
     'no-async-subscribe',
@@ -44,8 +27,8 @@ export default defineConfig(
             parser: tseslint.parser,
             parserOptions: { projectService: true },
         },
-        linterOptions: { reportUnusedDisableDirectives: 'off' },
-        plugins: { ...oxlintJsPlugins, '@typescript-eslint': tseslint.plugin },
+        linterOptions: { reportUnusedDisableDirectives: 'error' },
+        plugins: { '@typescript-eslint': tseslint.plugin },
         rules: {
             '@typescript-eslint/naming-convention': [
                 'error',

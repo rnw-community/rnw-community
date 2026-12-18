@@ -1,4 +1,4 @@
-// eslint-disable-next-line max-classes-per-file
+// oxlint-disable-next-line max-classes-per-file
 import { RedisModule } from '@nestjs-modules/ioredis';
 import { type DynamicModule, Injectable, Module, type Type } from '@nestjs/common';
 import { Redis } from 'ioredis';

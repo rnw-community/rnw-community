@@ -146,7 +146,7 @@ describe('createInterceptor — pure middleware engine', () => {
         expect.hasAssertions();
         const Dec = createInterceptor({ middleware: passthrough });
         const descriptor = { value: 42, writable: true, enumerable: false, configurable: true };
-        const result = (Dec as unknown as (t: object, p: string, d: typeof descriptor) => typeof descriptor)(
+        const result = (Dec as unknown as (target: object, key: string, value: typeof descriptor) => typeof descriptor)(
             {},
             'notAMethod',
             descriptor

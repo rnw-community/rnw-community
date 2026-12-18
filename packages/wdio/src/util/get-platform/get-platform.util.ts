@@ -1,4 +1,4 @@
-/* eslint-disable eslint-js/prefer-const */
+/* oxlint-disable prefer-const */
 export let Platform = {
     OS: 'web',
 };

@@ -40,9 +40,6 @@ const jsPluginAliases = new Map([
     ['ts-eslint/', '@typescript-eslint/'],
     ['rxjs/', '@smarttools/rxjs/'],
     ['import-x-js/', 'import-x/'],
-    ['jest-js/', 'jest/'],
-    ['promise-js/', 'promise/'],
-    ['react-hooks-js/', 'react-hooks/'],
     ['react-js/', 'react/'],
 ]);
 const eslintOwnedRules = [
@@ -139,30 +136,39 @@ test('every enabled rule has exactly one owner and ESLint keeps only the typed r
     );
 });
 
-test('ESLint knows every oxlint JS plugin alias so shared disable directives resolve', async () => {
-    const config = await new ESLint({ cwd: root }).calculateConfigForFile(path.join(root, 'packages/probe/src/probe.ts'));
-    for (const { name } of oxlintConfig.jsPlugins) {
-        assert.ok(config.plugins[name], name);
-    }
+test('each linter honours only its own disable directives, so suppressing either side passes both', async () => {
     await withProject(
-        '// eslint-disable-next-line ts-eslint/no-explicit-any\nexport const value: any = 1;\n',
-        async (_directory, file) => {
-            assert.deepEqual(oxlintCodes(file), []);
-            assert.deepEqual(await eslintRules(file), []);
+        {
+            'oxlint-owned.ts':
+                '// oxlint-disable-next-line ts-eslint/member-ordering\nexport class Probe { read(): number { return 1; } value = 1; }\n',
+            'eslint-owned.ts':
+                "enum Mixed { ZERO = 0, YES = 'yes' }\n// eslint-disable-next-line @typescript-eslint/strict-boolean-expressions\nexport const active = (value: Mixed): number => (value ? 1 : 0);\n",
+        },
+        async (_directory, paths) => {
+            assert.deepEqual(oxlintCodes(paths['oxlint-owned.ts']), []);
+            assert.deepEqual(await eslintRules(paths['oxlint-owned.ts']), []);
+            assert.deepEqual(
+                oxlintCodes(paths['eslint-owned.ts']).filter(code => !code.startsWith('typescript(no-mixed-enums)')),
+                []
+            );
+            assert.deepEqual(await eslintRules(paths['eslint-owned.ts']), []);
         }
     );
 });
 
-test('unused disable directives fail oxlint', async () => {
+test('unused disable directives fail the linter that owns them', async () => {
     await withProject(
-        '// eslint-disable-next-line eslint-js/no-console\nexport const value = 1;\n',
+        '// oxlint-disable-next-line eslint-js/no-restricted-syntax\n// eslint-disable-next-line @typescript-eslint/strict-boolean-expressions\nexport const value = 1;\n',
         async (_directory, file) => {
-            const diagnostics = oxlint(file);
-            assert.ok(
-                diagnostics.some(
-                    item => item.message.startsWith('Unused eslint-disable directive') && item.severity === 'error'
-                )
+            const unusedOxlint = oxlint(file).filter(item => item.message.startsWith('Unused oxlint-disable directive'));
+            assert.equal(unusedOxlint.length, 1);
+            assert.equal(unusedOxlint[0].severity, 'error');
+            const [result] = await new ESLint({ cwd: root }).lintFiles([file]);
+            const unusedEslint = result.messages.filter(message =>
+                message.message.startsWith('Unused eslint-disable directive')
             );
+            assert.equal(unusedEslint.length, 1);
+            assert.equal(unusedEslint[0].severity, 2);
         }
     );
 });
@@ -211,13 +217,13 @@ test('JS plugin rules run under oxlint with the original ESLint implementations'
         ],
         ['eslint-js(dot-notation)', { 'probe.ts': "const object = { value: 1 }; export const value = object['value'];\n" }],
         [
-            'ts-eslint(max-params)',
+            'eslint(max-params)',
             {
                 'probe.ts':
                     'export const sum = (a1: number, a2: number, a3: number, a4: number, a5: number): number => a1 + a2 + a3 + a4 + a5;\n',
             },
         ],
-        ['ts-eslint(no-explicit-any)', { 'probe.ts': 'export const value: any = 1;\n' }],
+        ['typescript(no-explicit-any)', { 'probe.ts': 'export const value: any = 1;\n' }],
         [
             'import-x-js(no-duplicates)',
             {
@@ -228,18 +234,18 @@ test('JS plugin rules run under oxlint with the original ESLint implementations'
         ],
         ['n(no-missing-require)', { 'probe.ts': "export const missing = require('./missing') as unknown;\n" }],
         [
-            'promise-js(always-return)',
+            'promise(always-return)',
             { 'probe.ts': 'export const done = Promise.resolve(1).then(value => { void value; });\n' },
         ],
         [
-            'jest-js(no-identical-title)',
+            'jest(no-identical-title)',
             {
                 'probe.spec.ts':
                     "import { describe, expect, it } from '@jest/globals';\n\ndescribe('probe', () => {\n    it('works', () => {\n        expect.hasAssertions();\n        expect(1).toBe(1);\n    });\n    it('works', () => {\n        expect.hasAssertions();\n        expect(1).toBe(1);\n    });\n});\n",
             },
         ],
         [
-            'react-hooks-js(rules-of-hooks)',
+            'react-hooks(rules-of-hooks)',
             {
                 'probe.tsx':
                     "import { useState } from 'react';\n\nexport const Probe = ({ flag }: { flag: boolean }) => {\n    if (flag) {\n        useState(0);\n    }\n\n    return null;\n};\n",
