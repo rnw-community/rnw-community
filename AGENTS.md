@@ -169,7 +169,8 @@ Suffix patterns:
 
 Allowed pragma comments only (the scoped public-API TSDoc below is the single other exception):
 
-- `// eslint-disable-next-line <rule>` — suppressing a specific lint rule with good reason
+- `// oxlint-disable-next-line <rule>` / `// eslint-disable-next-line <rule>` — suppressing a specific lint rule with
+  good reason, using the directive of the linter that owns the rule (see [Lint toolchain](#lint-toolchain--oxlint-on-tsrs-plus-a-narrow-typed-eslint-run))
 - `/* istanbul ignore <next|else|if> -- <why> */` — **last resort** for truly unreachable branches; PREFER restructuring code to eliminate the dead branch entirely
 
 **Scoped TSDoc on the public API — the one sanctioned documentation comment.** Every EXPORTED public API declaration
@@ -344,23 +345,30 @@ groups. oxfmt applies the order on format, so no lint rule checks it
 `packages/*/src`, the same shape as the consumer apps:
 
 - **`pnpm lint:oxlint`** — `oxlint --type-aware` with the root `.oxlintrc.json`, the single source of truth for every
-  rule it runs. oxlint finds the `tsrs-lint` binary that `tsrs` installs and uses it as the type-aware backend. Native oxlint rules (syntax and type-aware) run natively; every other syntax rule runs as
-  an oxlint JS plugin with the original ESLint implementation and options, under an alias where oxlint reserves the
-  plugin name:
-    - `eslint-js` — ESLint core rules oxlint lacks, exported by `lint-rules/eslint-js.mjs`
-    - `ts-eslint` (`@typescript-eslint/eslint-plugin`), `import-x-js`, `jest-js`, `promise-js`, `react-js`,
-      `react-hooks-js`, `n`, `rxjs` (`@smarttools/eslint-plugin-rxjs`)
-    - Per file kind overrides (`**/*.ts`, `**/*.tsx`, `**/*.spec.ts`, `**/*.spec.tsx`) carry the options; `.ts` files
-      get the Node globals
+  rule it runs. oxlint finds the `tsrs-lint` binary that `tsrs` installs and uses it as the type-aware backend. Rules
+  run natively wherever oxlint has a native rule that reports the same findings; the rest run as oxlint JS plugins with
+  the original ESLint implementation and options, under an alias where oxlint reserves the plugin name:
+    - `eslint-js` — ESLint core rules without a matching native rule, exported by `lint-rules/eslint-js.mjs`
+    - `ts-eslint` (`@typescript-eslint/eslint-plugin`, `member-ordering` only), `import-x-js` (`export` and
+      `no-duplicates`, with the TypeScript parser and resolver in `settings`), `react-js`, `n` and `rxjs`
+      (`@smarttools/eslint-plugin-rxjs`)
+    - One override for `**/*.ts` and `**/*.tsx` holds the common rules, a `**/*.ts` override adds the Node globals and
+      the `n`, `node` and `rxjs` rules, and a `**/*.spec.ts` override adds the Jest rules and the test exceptions
+    - Every type-aware rule oxlint supports is listed, as `off` when it is not enforced
 - **`pnpm lint:eslint`** — `eslint.config.mjs` runs only the typed rules that cannot run as an oxlint JS plugin,
   because oxlint passes JS plugins no TypeScript program: `@rnw-community/public-api-tsdoc`,
   `@typescript-eslint/strict-boolean-expressions` (native checks miss heterogeneous-enum conditions),
-  `@typescript-eslint/naming-convention` (enum members) and ten type-aware `rxjs` rules. It registers every JS-plugin
-  alias with its rules off, so disable directives naming an alias resolve in both linters
-- A rule runs in exactly one linter; `pnpm test:tooling` fails if a rule is active in both, if any JS plugin or typed
-  ESLint rule stops reporting on its fixture, or if an unused disable directive is accepted
-- Disable directives use ESLint syntax with the alias names (`// eslint-disable-next-line ts-eslint/no-explicit-any`,
-  `eslint-js/max-statements`). oxlint reports unused directives as errors (`reportUnusedDisableDirectives`)
+  `@typescript-eslint/naming-convention` (enum members) and ten type-aware `rxjs` rules
+- A rule runs in exactly one linter. `lint-rules/enforced-rules.json` lists every enforced rule and its severity per
+  file kind across both linters; after an intended rule change, regenerate it with
+  `node scripts/lint-rule-inventory.mjs --write`. `pnpm test:tooling` fails if the resolved rules differ from it, if a
+  rule is active in both linters, if a type-aware oxlint rule has no explicit policy, if any JS plugin, moved native
+  rule or typed ESLint rule stops reporting on its fixture, or if an unused disable directive is accepted
+- Each linter honours only its own directives (`respectEslintDisableDirectives: false`): suppress an oxlint rule with
+  `// oxlint-disable-next-line <rule>` using its oxlint name (`typescript/no-explicit-any`, `max-params`,
+  `eslint-js/max-statements`, `ts-eslint/member-ordering`), and an ESLint-owned rule with
+  `// eslint-disable-next-line <rule>` (`@typescript-eslint/strict-boolean-expressions`). Both linters report unused
+  directives as errors
 - Keep `oxlint` (currently `1.94.0`), `tsrs` and the JS plugins aligned with the consumer apps. After a
   bump, run `pnpm lint` and `pnpm test:tooling`
 - `eslint.config.mjs` loads `@rnw-community/eslint-plugin` from its built `dist`; `pnpm lint` builds it, and the

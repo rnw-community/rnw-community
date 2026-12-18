@@ -5,8 +5,9 @@ Type checks, Node/NestJS JavaScript builds and all declaration emit call pinned
 select tsrs through bob's declaration compiler option. Native TypeScript 7 remains the reference for compatibility and
 profiling. The TypeScript 6 JavaScript API shim remains available to ESLint, knip and bob.
 
-Lint follows the consumer apps: one root `oxlint --type-aware` pass runs the native rules and
-every syntax ESLint rule as an oxlint JS plugin, and a narrow ESLint run keeps only the typed rules oxlint cannot host.
+Lint follows the consumer apps: one root `oxlint --type-aware` pass runs native oxlint rules first and the ESLint
+rules oxlint has no matching native rule for as JS plugins, and a narrow ESLint run keeps only the typed rules oxlint
+cannot host.
 Sections after [Toolchain parity with the consumer apps](#toolchain-parity-with-the-consumer-apps) record earlier
 migrations; their commands and configuration names are historical.
 
@@ -42,6 +43,47 @@ ESLint keeps 13 typed rules because oxlint passes JS plugins no TypeScript progr
 "requires type information": `@rnw-community/public-api-tsdoc`, `strict-boolean-expressions` (the native rule misses
 heterogeneous enums), `naming-convention` and ten type-aware `rxjs` rules. `no-unnecessary-condition` now runs
 natively.
+
+### Native rules first
+
+70 rules that first ran as JS plugins now run as native oxlint rules: every Jest, promise and React Hooks rule, 29
+ESLint core rules (including `id-length`, with `checkGeneric: false` because ESLint never checks type parameters),
+`react/require-render-return` and seven typescript-eslint rules (`max-params` and `no-unused-vars` use the native
+ESLint rules, which understand TypeScript). That drops `eslint-plugin-jest`, `eslint-plugin-promise` and
+`eslint-plugin-react-hooks`. With every disable directive stripped from `packages/*/src`, the native configuration
+reports the same findings by file and rule. `max-params` and `max-lines` report on another line of the same function
+or file, so four directives moved. `id-length` also checks parameter names in function types and type-literal keys,
+which adds four warnings: one spec renames its parameters and one `$` key keeps a directive.
+
+These stay JS plugins:
+
+| Rule                                    | Reason                                                                         |
+| --------------------------------------- | ------------------------------------------------------------------------------ |
+| `import-x/export`                       | native `import/export` misses duplicate names across `export *` barrels        |
+| `import-x/no-duplicates`                | native reports a module once instead of each duplicate import                  |
+| `max-statements`                        | native always skips top-level functions; ESLint still checks a file's only one |
+| `react/jsx-max-depth`                   | native counts JSX inside `.map()` callbacks one level deeper (two new errors)  |
+| `@typescript-eslint/member-ordering`    | no native rule                                                                 |
+| 11 other ESLint core, 11 `n`, 3 `react` | no native rule                                                                 |
+| 5 untyped `rxjs` rules                  | no native rule                                                                 |
+
+The React Hooks `config` and `gating` rules only validate React Compiler options, which this repository never passes,
+so they were dropped. Native `import` rules only run when the `import` plugin is enabled at the root of the
+configuration, not in an override.
+
+| Wall time, three runs (load average 4–9)         | Result                 |
+| ------------------------------------------------ | ---------------------- |
+| `pnpm lint:oxlint` with the remaining JS plugins | 4.0 s, 4.1 s, 4.3 s    |
+| The same pass with every JS plugin removed       | 0.58 s, 0.59 s, 0.62 s |
+| `pnpm lint:eslint`                               | 13.9 s, 15.6 s, 15.6 s |
+
+Most of the oxlint time is the fixed cost of the JS plugin runtime: removing any single JS plugin saves at most
+0.7 s.
+
+`lint-rules/enforced-rules.json` lists every enforced rule and its severity for `.ts`, `.tsx`, `.spec.ts` and
+`.spec.tsx` files across both linters, and `pnpm test:tooling` fails when the resolved configuration differs from it.
+Against master it differs only by the import-order rules oxfmt replaced, the two dropped React Hooks rules, and the
+renamed rules above.
 
 ## tsrs lint backend (oxlint 1.94)
 
@@ -92,7 +134,7 @@ forms pass with TypeScript 5.9 and tsrs. Default-emit fixtures also verify legac
 | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
 | [PR quality and compatibility](../.github/workflows/pr.yml)                                      | Native builds, type checks, NodeNext and typed lint; NestJS/Reanimated matrix inherits package scripts |
 | Packaged consumers (npm, yarn, pnpm, bun)                                                        | TypeScript 5.9, native TypeScript 7 and tsrs check shipped declarations                                |
-| [Release](../.github/workflows/release.yml)                                                      | Native builds plus type, lint, format and tooling regressions before coverage/publishing               |
+| [Release](../.github/workflows/release.yml)                                                      | Native builds plus type, lint and tooling regressions before coverage/publishing                       |
 | [Android E2E](../.github/workflows/android-e2e.yml), [iOS E2E](../.github/workflows/ios-e2e.yml) | Package builds inherit tsrs; bob retains Babel for React Native JavaScript                             |
 | [Documentation media](../.github/workflows/docs-media.yml) and PR web/edge-fade builds           | Existing package build commands inherit tsrs                                                           |
 | [VitePress documentation](../.github/workflows/docs.yml)                                         | VitePress handles its own site build; there is no standalone TypeScript compiler command to replace    |
@@ -244,11 +286,14 @@ pnpm format:check
 ```
 
 `pnpm lint` builds the workspace, then runs `pnpm lint:oxlint` (type-aware oxlint on tsrs with the JS plugins) and
-`pnpm lint:eslint` (the typed ESLint rules) over `packages/*/src`. Lint has no per-package task.
+`pnpm lint:eslint` (the typed ESLint rules) over `packages/*/src`. Lint has no per-package task. CI builds once and
+calls the two passes directly.
 
 `pnpm test:tooling` builds the workspace, then checks invalid assignments, emit with decorator metadata, the
-`TSRS_BINARY` Turbo hash, representative native typed diagnostics, one fixture per JS plugin, the typed ESLint rules,
-single ownership of every rule and unused disable directives.
+`TSRS_BINARY` Turbo hash, the enforced rule inventory, an explicit policy for every type-aware oxlint rule, native
+typed diagnostics, a fixture for every JS plugin (one rule each, plus the import-x cross-file checks) and for the native
+rules that replaced plugin rules, a fixture for each of the 13 typed ESLint rules, single ownership of every rule and
+unused disable directives in both linters.
 
 The pinned tsrs release provides binaries for Linux x64/ARM64 (GNU and musl), macOS ARM64/x64 and Windows x64/ARM64.
 Package scripts call `tsrs` directly. Turbo's `globalEnv` forwards and hashes `TSRS_BINARY`, so a custom binary never
