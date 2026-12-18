@@ -80,7 +80,7 @@ jobs:
               run: pnpm assert:docs
 
             - name: Build packages
-              run: pnpm exec turbo run build --affected
+              run: pnpm exec turbo run build
 
             - name: Native payments setup matches payments.config (rnw-payments doctor)
               run: pnpm exec turbo run doctor --affected
@@ -91,11 +91,11 @@ jobs:
             - name: Typescript checks (spec files, nodenext resolution)
               run: pnpm exec turbo run ts:nodenext --affected
 
-            - name: Lint (type-aware oxlint on tsrs with JS plugins, then the typed ESLint rules)
-              run: pnpm lint
+            - name: Lint (type-aware oxlint on tsrs, then the typed ESLint rules)
+              run: pnpm lint:oxlint && pnpm lint:eslint
 
             - name: Lint and toolchain regression fixtures
-              run: pnpm test:tooling
+              run: node --test scripts/native-tooling.test.mjs
 
             - name: Publish hygiene checks (publint, attw)
               run: pnpm publint
@@ -415,10 +415,6 @@ jobs:
                   void ScreenChromeProvider;
                   void screenChromeConfig;
                   TS
-
-            - name: Set up pnpm
-              if: matrix.package-manager == 'pnpm'
-              uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
 
             - name: Set up bun
               if: matrix.package-manager == 'bun'
