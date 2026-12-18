@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.5.0](https://github.com/rnw-community/rnw-community/compare/v3.4.0...v3.5.0) (2026-12-18)
+
+### Features
+
+* **react-native-payments:** forward supportedCountries to Apple Pay and Google Pay ([#745](https://github.com/rnw-community/rnw-community/issues/745)) ([78c0254](https://github.com/rnw-community/rnw-community/commit/78c02549105a8fde25de8336aee8ccc8ba5eee49))
+
+
 # [3.4.0](https://github.com/rnw-community/rnw-community/compare/v3.3.1...v3.4.0) (2026-12-18)
 
 ### Features
