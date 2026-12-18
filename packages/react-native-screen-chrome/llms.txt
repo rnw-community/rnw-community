@@ -35,6 +35,8 @@ one copy of the collapsible header. Render content first, decorative fades and b
 - [`EdgeFadePosition`](readme.md#edgefadeposition): `'top' | 'bottom'` screen edge of a fade band.
 - [`ScreenChromeMaskStopInterface`](readme.md#screenchromemaskstopinterface): One color stop in an edge-fade mask.
 - [`ScreenChromeFrame`](readme.md#screenchromeframe): Relative full-screen layout root for content, fades, and header chrome.
+- [`ScreenChromeFooter`](readme.md#screenchromefooter): Bottom-pinned footer over an optional bottom `EdgeFade` (`showEdgeFade` defaults to `true`) that publishes its measured height to `BottomChromeInsetProvider`.
+- [`ScreenChromeFooterPropsInterface`](readme.md#screenchromefooterpropsinterface): Props accepted by `ScreenChromeFooter`, including `showEdgeFade`, `edgeFadeProps`, `bottomOffset`, and `includeBottomSafeArea`.
 - [`ScreenChromeHeader`](readme.md#screenchromeheader): Static, non-collapsible header row with the same safe-area and paint-order contract.
 - [`ScreenChromeProvider`](readme.md#screenchromeprovider): Provides validated configuration and color scheme around one scrollable and mounts the collapsible-header provider.
 - [`ScreenChromeScrollView`](readme.md#screenchromescrollview): Animated scroll view wired to the collapsible-header scroll handling with safe-area content padding and `contentInsetMode`.

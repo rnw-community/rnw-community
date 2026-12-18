@@ -9,6 +9,7 @@ import {
 } from '@rnw-community/react-native-screen-chrome';
 
 import { CHROME_DEMO_STYLES as styles } from '../constant/chrome-demo-style';
+import { TOP_FADE_SCROLL_ANIMATION } from '../constant/chrome-demo-top-fade-scroll-animation';
 
 import { AccessibleEdgeFade } from './accessible-edge-fade';
 import { ChromeDemoList } from './chrome-demo-list';
@@ -35,7 +36,7 @@ export const StaticHeaderDemoScreen = () => (
     <ScreenChromeProvider>
         <ScreenChromeFrame>
             <StaticDemoContent />
-            <AccessibleEdgeFade position="top" testID="static-demo-top-fade" />
+            <AccessibleEdgeFade position="top" scrollAnimation={TOP_FADE_SCROLL_ANIMATION} testID="static-demo-top-fade" />
             <StaticDemoHeader />
         </ScreenChromeFrame>
     </ScreenChromeProvider>

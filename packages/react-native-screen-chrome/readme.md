@@ -343,7 +343,9 @@ native blur samples the content scrolling beneath the header.
 ```
 
 Every `EdgeFade` prop except `position` is forwarded, so `testID`, `style`, and `renderBand` reach the
-band; `height`, `intensity` and `scrollAnimation` can be overridden:
+band; `height`, `intensity` and `scrollAnimation` can be overridden. When resting content starts below the header,
+pass `scrollAnimation={{ opacityInputRange: [0, 24] }}` and size `headerBackdropHeight` tightly (`~80–84pt`) so the
+blur stays invisible at `scrollY = 0` and never obscures idle content:
 
 ```tsx
 <CollapsibleHeaderBackdrop testID="header-backdrop" renderBand={renderSolidBand} />
@@ -397,6 +399,19 @@ layer heights are whole pixels, and the radii stay static. Under Reduce Transpar
 the `fallbackColors` scrim renders. Only `scrollAnimation.opacityInputRange` animates, fading each visual rather than the
 container: an ancestor with opacity below 1, a filter or a mask becomes the backdrop root and prevents sampling the page.
 The radius stays static so scrolling can animate opacity without re-rasterizing the blurred backdrop.
+
+### Sizing and resting visibility
+
+Because `EdgeFade` adds `insets[position]` and holds full blur across the safe-area plateau, follow three rules on
+content-first screens:
+
+- **Fade in from `scrollY = 0`**: on screens whose resting content starts below the header, pass
+  `scrollAnimation={{ opacityInputRange: [0, 24] }}` on the top `EdgeFade` or `CollapsibleHeaderBackdrop` so blur stays
+  invisible at rest and never blurs idle top content.
+- **Size bands tightly**: set `topFadeHeight` / `headerBackdropHeight` (`~80–84pt`) and `bottomFadeHeight` (`~96pt`) to
+  chrome height plus feather so the band covers the chrome without spilling over resting rows.
+- **Skip redundant footer fade**: pass `showEdgeFade={false}` on `ScreenChromeFooter` when rendering opaque-plate or
+  in-flow footers.
 
 ### Custom band content
 
@@ -993,7 +1008,9 @@ screen chrome config, so the footer requires a `ScreenChromeProvider` ancestor l
 ```
 
 A `testID` lands on the container and `${testID}-content` on the measured content node; every other `View` prop is
-forwarded to the container.
+forwarded to the container. Pass `showEdgeFade={false}` when rendering opaque-plate or in-flow footers so no redundant
+bottom `EdgeFade` paints behind the footer, and size `bottomFadeHeight` (or `edgeFadeProps={{ height: 96 }}`) tightly
+(`~96pt`) to the footer height plus feather.
 
 <img src="https://raw.githubusercontent.com/rnw-community/rnw-community/master/packages/react-native-screen-chrome/docs/header-and-footer.gif" alt="Static header with a ScreenChromeFooter total bar over a bottom edge fade while the list scrolls" width="280" />
 
@@ -1058,9 +1075,10 @@ const footprint = TAB_BAR_HEIGHT + insets.bottom;
 | `children`              | `ReactNode`                                | Consumer-owned footer content, rendered above the fade band.       |
 | `contentStyle`          | `StyleProp<ViewStyle>`                     | Style of the measured content node: max-width caps and padding.    |
 | `edgeFadeProps`         | `Omit<EdgeFadePropsInterface, 'position'>` | Props forwarded to the bottom `EdgeFade` behind the content.       |
-| `bottomOffset`          | `number`                                   | Distance from the bottom edge for a stacked footer. Default `0`.   |
-| `includeBottomSafeArea` | `boolean`                                  | Pads the safe-area bottom; `false` when stacked. Default `true`.   |
-| `...ViewProps`          | `ViewProps`                                | Forwarded to the container, except `children` and `pointerEvents`. |
+| `bottomOffset`          | `number`                                   | Distance from the bottom edge for a stacked footer. Default `0`.                             |
+| `includeBottomSafeArea` | `boolean`                                  | Pads the safe-area bottom; `false` when stacked. Default `true`.                             |
+| `showEdgeFade`          | `boolean`                                  | Renders the bottom `EdgeFade` behind the content; `false` for opaque plates. Default `true`. |
+| `...ViewProps`          | `ViewProps`                                | Forwarded to the container, except `children` and `pointerEvents`.                           |
 
 ```tsx
 const footerProps: ScreenChromeFooterPropsInterface = {
