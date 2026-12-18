@@ -331,7 +331,7 @@ groups. oxfmt applies the order on format, so no lint rule checks it
 
 - Max function lines: 85 (blank lines/comments excluded)
 - Max statements per function: 12
-- Max params: 4 (`ts-eslint/max-params`)
+- Max params: 4 (`max-params`)
 - Complexity limit: 25
 - Enum members: UPPER_CASE or PascalCase
 - Class member ordering: fields → constructor → getters → setters → methods (public → protected → private)

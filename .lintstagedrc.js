@@ -2,7 +2,9 @@ const quoteFileNames = fileNames => fileNames.map(fileName => JSON.stringify(fil
 
 module.exports = {
     '*': fileNames => {
-        const lintFiles = fileNames.filter(fileName => /\/packages\/[^/]+\/src\/.+\.(?:ts|tsx)$/u.test(fileName));
+        const lintFiles = fileNames.filter(fileName =>
+            /\/packages\/[^/]+\/src\/.+\.(?:ts|tsx)$/u.test(fileName.replaceAll('\\', '/'))
+        );
         const lintCommands =
             lintFiles.length > 0
                 ? [`oxlint --type-aware --fix ${quoteFileNames(lintFiles)}`, `eslint --fix ${quoteFileNames(lintFiles)}`]
