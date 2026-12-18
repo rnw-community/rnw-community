@@ -52,10 +52,11 @@ pnpm ts                 # Type check this package only
 
 Lint and formatting run from the repository root only (`pnpm lint`, `pnpm lint:fix`, `pnpm format`).
 
-`pnpm deps:check` joins the consumer apps' two checks: suuudokuuu's `pnpm dedupe --check` and budgie's
-`check-dependency-version-consistency`. The consistency check skips `@rnw-community/*` ranges, which lerna manages, and
-`nestjs-rxjs-lock`, whose runtime dependencies deliberately span NestJS 11/12 and ioredis 5/6. The code-quality job
-runs it on the `.nvmrc` leg.
+`pnpm deps:check` joins the consumer apps' two checks: suuudokuuu's `pnpm dedupe --check` (with `--offline`, so it
+reads only the store) and budgie's `check-dependency-version-consistency`, a pinned root devDependency. The consistency
+check skips `@rnw-community/*` ranges, which lerna manages, and only `@nestjs/common`, `@nestjs/core` and `ioredis`:
+`nestjs-rxjs-lock` ships them as runtime dependencies whose ranges deliberately span NestJS 11/12 and ioredis 5/6, while
+every other package develops against the newest major. The code-quality job runs it on the `.nvmrc` leg.
 
 ## Architecture
 
