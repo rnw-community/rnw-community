@@ -43,7 +43,12 @@ export default defineConfig(
         rules: Object.fromEntries(typedRxjsRules.map(rule => [`@smarttools/rxjs/${rule}`, 'error'])),
     },
     {
-        files: ['packages/fast-style/src/enum/*.enum.ts', 'packages/nestjs-rxjs-logger/src/enum/app-log-level.enum.ts'],
+        files: [
+            'packages/fast-style/src/enum/flex-align-items.enum.ts',
+            'packages/fast-style/src/enum/flex-direction.enum.ts',
+            'packages/fast-style/src/enum/flex-justify-content.enum.ts',
+            'packages/nestjs-rxjs-logger/src/enum/app-log-level.enum.ts',
+        ],
         rules: { '@typescript-eslint/naming-convention': 'off' },
     },
     {
