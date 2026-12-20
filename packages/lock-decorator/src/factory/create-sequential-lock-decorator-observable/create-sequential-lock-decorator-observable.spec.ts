@@ -1,6 +1,6 @@
 import { setImmediate } from 'node:timers/promises';
 
-import { NEVER, Subject, firstValueFrom, lastValueFrom, of, takeUntil, throwError } from 'rxjs';
+import { NEVER, Subject, firstValueFrom, lastValueFrom, of, retry, takeUntil, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { createSequentialLockDecorator$ } from './create-sequential-lock-decorator-observable';
@@ -79,7 +79,6 @@ describe('createSequentialLockDecorator$', () => {
 
         const service = new OrderService();
         await expect(lastValueFrom(service.reserve$())).rejects.toBe(failure);
-        await setImmediate();
         expect(release).toHaveBeenCalledTimes(1);
     });
 
@@ -99,6 +98,30 @@ describe('createSequentialLockDecorator$', () => {
         await expect(second).resolves.toBe('reserved');
     });
 
+    it('finishes releasing before retry requests the same key', async () => {
+        const events: string[] = [];
+        const release = async () => {
+            await setImmediate();
+            events.push('release');
+        };
+        const { service } = createOrderService({
+            acquire: async (key, mode) => {
+                events.push('acquire');
+
+                return { key, mode, release };
+            },
+        });
+        const failure = new Error('out of stock');
+        const reserve$ = service.process$(
+            'a',
+            'reserve',
+            throwError(() => failure)
+        );
+
+        await expect(lastValueFrom(reserve$.pipe(retry({ count: 1 })))).rejects.toBe(failure);
+        expect(events).toStrictEqual(['acquire', 'release', 'acquire', 'release']);
+    });
+
     it('releases a running subscription on unsubscribe and starts its waiter', async () => {
         const { service, started } = createOrderService(createQueueStore());
         const subscription = service.process$('a', 'watch', NEVER).subscribe();
@@ -115,7 +138,22 @@ describe('createSequentialLockDecorator$', () => {
         const { service } = createOrderService({ acquire: async (key, mode) => ({ key, mode, release }) });
 
         await expect(lastValueFrom(service.process$('a', 'pay', of('paid')))).resolves.toBe('paid');
-        await setImmediate();
+        expect(release).toHaveBeenCalledTimes(1);
+    });
+
+    it('preserves the source error when release throws synchronously', async () => {
+        const failure = new Error('out of stock');
+        const release = vi.fn(() => {
+            throw new Error('release failed');
+        });
+        const { service } = createOrderService({ acquire: async (key, mode) => ({ key, mode, release }) });
+        const reserve$ = service.process$(
+            'a',
+            'reserve',
+            throwError(() => failure)
+        );
+
+        await expect(lastValueFrom(reserve$)).rejects.toBe(failure);
         expect(release).toHaveBeenCalledTimes(1);
     });
 

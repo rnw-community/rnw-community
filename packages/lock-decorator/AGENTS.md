@@ -48,7 +48,7 @@ src/
 - `assertValidTimeoutMs` (used inside `resolveLockKey`) throws `TypeError` for a `timeoutMs` that isn't a positive finite number; `undefined` is always accepted (no timeout).
 - Release is best-effort. Both middleware variants ignore synchronous throws and rejected Promises from `handle.release()` so the caller receives the method's own result or error. The Promise variant releases in `finally`.
 - The Observable factories (`createSequentialLockDecorator$` and `createExclusiveLockDecorator$`) use `acquireHandle$` to wrap the store's Promise and bridge the caller's signal to an internal `AbortController`. Unsubscribing while acquisition is pending aborts the request. If the store grants a handle later, the middleware releases it without invoking the method.
-- After acquisition, `createLockMiddleware$` invokes the method inside `defer` so `finalize` schedules release even if the method throws synchronously. It also schedules release when the inner Observable completes, errors, or is unsubscribed.
+- After acquisition, `createLockMiddleware$` invokes the method inside `defer`. It waits for release before forwarding completion or the original error, including a synchronous throw. This lets `retry` and `repeat` reacquire the key immediately. On unsubscribe, `finalize` requests release without waiting. Both paths share a single release Promise per handle.
 
 ### Dependencies
 

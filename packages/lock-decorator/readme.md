@@ -77,7 +77,9 @@ class Cache {
 
 ## Observable variants — `$` factories
 
-For methods that return `Observable<T>`, use `createSequentialLockDecorator$` / `createExclusiveLockDecorator$`. Same store contract, same key-argument shapes. The decorator calls `release()` when the Observable completes, errors, or is unsubscribed. If the method throws before returning an Observable, the decorator also releases the lock and forwards the original error to the subscriber. While acquisition is pending, the sequential `$` factory forwards a caller abort to the store and reports `DOMException('The operation was aborted.', 'AbortError')` to the subscriber.
+For methods that return `Observable<T>`, use `createSequentialLockDecorator$` / `createExclusiveLockDecorator$`. Same store contract, same key-argument shapes. Values flow through as they arrive. The decorator waits for `release()` to settle before forwarding completion or the original error, including a synchronous throw from the method. This allows `retry` and `repeat` to resubscribe immediately after a successful release. Unsubscribing triggers release without waiting. A failed release never replaces the method's result or error.
+
+While acquisition is pending, the sequential `$` factory forwards a caller abort to the store and reports `DOMException('The operation was aborted.', 'AbortError')` to the subscriber.
 
 ### `createSequentialLockDecorator$`
 
@@ -155,7 +157,7 @@ const withSequentialLock$ = createInterceptor({ middleware: createLockMiddleware
 
 ## Store contract
 
-Bring your own `LockStoreInterface` implementation — Redis, in-process, cluster-aware, whatever fits the deployment target. The decorators call the handle's `release()` when the Promise settles or the Observable subscription ends. Both variants also call `release()` if the method throws synchronously.
+Bring your own `LockStoreInterface` implementation — Redis, in-process, cluster-aware, whatever fits the deployment target. The decorators call `release()` once per acquired handle, even if the method throws synchronously. They wait for release before settling the returned Promise or notifying the Observable subscriber of completion or error. Unsubscribe starts release without waiting.
 
 ### `LockStoreInterface`
 
