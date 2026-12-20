@@ -1,6 +1,6 @@
 {
     "name": "@rnw-community/nestjs-webpack-swc",
-    "version": "3.3.1",
+    "version": "3.5.1",
     "gitHead": "4fd24bd92936d1793f8f7ff08d6420fce4f211d9",
     "description": "NestJS webpack and SWC configuration helpers: ready-made dev (HMR) and production webpack configs",
     "keywords": [
@@ -71,7 +71,7 @@
         "ts:nodenext": "tsrs --pretty -p tsconfig.nodenext-check.json"
     },
     "dependencies": {
-        "@rnw-community/shared": "^3.3.1"
+        "@rnw-community/shared": "^3.5.1"
     },
     "devDependencies": {
         "@nestjs/common": "^12.1.3",
