@@ -450,9 +450,9 @@ Describe **what changed and why** in code-intrinsic terms. A regression fix is d
   `expect.requireAssertions` (a test without an assertion fails; `eslint-plugin`'s `RuleTester` specs turn it off), v8
   coverage with `text-summary` + `lcov` into `coverage/` for the codecov uploads
 - **Coverage threshold: 99.9%** for statements, branches, functions, and lines. Coverage counts
-  the files the specs load; packages that need every file counted set `coverage.include` (react-native-payments,
-  platform, and the Reanimated packages). `vitest-ignore-generated-coverage-node.mts` drops a branch the source does not
-  contain from every package's v8 report: the `typeof X === "undefined" ? Object : X` guard of emitted decorator
+  the files the specs load; packages that need every file counted set `coverage.include` (lock-decorator,
+  react-native-payments, platform, and the Reanimated packages). `vitest-ignore-generated-coverage-node.mts` drops a branch
+  the source does not contain from every package's v8 report: the `typeof X === "undefined" ? Object : X` guard of emitted decorator
   metadata. The two React Compiler packages set `coverage.ignoreNode` to
   `vitest-ignore-react-compiler-coverage-node.mts`, which also drops the compiler's `$[<number>]` cache-slot checks and
   writes and its `const $ = _c(<n>)` declarator, which Vitest's import rewrite turns into

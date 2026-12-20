@@ -4,8 +4,9 @@
 > `Observable`-returning methods, backed by a pluggable lock store. Built on `@rnw-community/decorators-core`; requires
 > TypeScript `experimentalDecorators`. `rxjs` is an optional peer, needed only for the `$` factories.
 
-Locking semantics are owned by your `LockStoreInterface` implementation; the decorators resolve the key, forward it to
-`store.acquire()`, and release the handle when the Promise settles or the Observable completes, errors, or unsubscribes.
+Your `LockStoreInterface` implementation controls acquisition. The decorators resolve the key, pass it to
+`store.acquire()`, and wait for release before settling the returned Promise or forwarding Observable completion
+or error. Unsubscribing starts release without waiting.
 
 ## Guides
 

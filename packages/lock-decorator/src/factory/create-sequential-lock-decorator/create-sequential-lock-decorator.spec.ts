@@ -261,6 +261,24 @@ describe('createSequentialLockDecorator', () => {
         void handle.release();
     });
 
+    it('releases the lock when the decorated method throws synchronously', async () => {
+        const failure = new Error('out of stock');
+        const release = vi.fn();
+        const store: LockStoreInterface = { acquire: async (key, mode) => ({ key, mode, release }) };
+        const LocalLock = createSequentialLockDecorator({ store });
+
+        class OrderService {
+            @LocalLock('reserve')
+            reserve(): Promise<string> {
+                throw failure;
+            }
+        }
+
+        const service = new OrderService();
+        await expect(service.reserve()).rejects.toBe(failure);
+        expect(release).toHaveBeenCalledTimes(1);
+    });
+
     it('releases the lock after the method throws', async () => {
         expect.hasAssertions();
 

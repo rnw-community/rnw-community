@@ -1,3 +1,5 @@
+import { setImmediate } from 'node:timers/promises';
+
 import { EMPTY, Observable, lastValueFrom, of, tap } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -551,6 +553,33 @@ describe('createObservableLockDecorators', () => {
 
             await expect(lastValueFrom(instanceLocal.test$())).resolves.toBe(0);
             expect(seen).toStrictEqual([methodError]);
+        });
+
+        it('waits for release before invoking catchErrorFn$ on a method error', async () => {
+            expect.hasAssertions();
+
+            const events: string[] = [];
+            mockRelease.mockImplementationOnce(async () => {
+                await setImmediate();
+                events.push('release');
+            });
+
+            class FailingService {
+                @ExclusiveLock$(['test'], () => {
+                    events.push('catch');
+
+                    return of(0);
+                })
+                test$(): Observable<number> {
+                    throw new Error('method-side failure');
+                }
+            }
+
+            const service = new FailingService();
+            Reflect.set(service, injectedSymbol, getMockLockService());
+
+            await expect(lastValueFrom(service.test$())).resolves.toBe(0);
+            expect(events).toStrictEqual(['release', 'catch']);
         });
 
         it('lifts a scalar catchErrorFn$ result into an Observable for method-thrown errors', async () => {

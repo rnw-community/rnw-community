@@ -122,16 +122,16 @@ Static keys or a type-safe function that receives the decorated method's argumen
 
 ## Behavior
 
+Both decorators wait for `release()` to settle before forwarding completion or handling a method error, including a synchronous throw. Unsubscribing after acquisition starts release without waiting. Release failures leave the original result or error intact.
+
 ### SequentialLock$
 
 1. `defer(() => acquire(keys, duration))` - lazy, waits/retries until lock is obtained
 2. `concatMap` into the decorated method's Observable
-3. `finalize(() => release())` on completion or error
-4. If `catchErrorFn$` provided, `catchError` pipes into its result
+3. If `catchErrorFn$` provided, `catchError` pipes into its result
 
 ### ExclusiveLock$
 
 1. `defer(() => tryAcquire(keys, duration))` - lazy, single attempt
 2. If lock is held by another process, completes with `EMPTY` immediately
 3. If acquired, `concatMap` into the decorated method's Observable
-4. `finalize(() => release())` on completion or error

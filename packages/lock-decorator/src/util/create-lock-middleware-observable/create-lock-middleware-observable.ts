@@ -1,4 +1,4 @@
-import { Observable, concatMap, finalize, from } from 'rxjs';
+import { Observable, catchError, concatMap, concatWith, defer, finalize, ignoreElements } from 'rxjs';
 
 import { type EmptyFn, emptyFn, isDefined } from '@rnw-community/shared';
 
@@ -26,9 +26,10 @@ const bridgeSignal = (external: AbortSignal | undefined, onAbort: () => void): E
     };
 };
 
-const releaseSilently = (handle: LockHandleInterface): void => {
-    void Promise.resolve(handle.release()).catch(emptyFn);
-};
+const releaseSilently = (handle: LockHandleInterface): Promise<void> =>
+    Promise.resolve()
+        .then(() => handle.release())
+        .catch(emptyFn);
 
 const acquireHandle$ = <TArgs extends readonly unknown[]>(
     store: LockStoreInterface,
@@ -53,7 +54,7 @@ const acquireHandle$ = <TArgs extends readonly unknown[]>(
             .acquire(key, mode, { ...options, signal: controller.signal })
             .then(handle => {
                 if (subscriber.closed) {
-                    releaseSilently(handle);
+                    void releaseSilently(handle);
 
                     return null;
                 }
@@ -90,14 +91,22 @@ export const createLockMiddleware$ =
     ): InterceptorMiddleware<TArgs, Observable<unknown>> =>
     (context, next) =>
         acquireHandle$(store, mode, arg, context.args).pipe(
-            concatMap(handle =>
-                from(Promise.resolve(next())).pipe(
+            concatMap(handle => {
+                let release: Promise<void> | undefined;
+                const releaseOnce = (): Promise<void> => {
+                    release ??= releaseSilently(handle);
+
+                    return release;
+                };
+
+                return defer(() => Promise.resolve(next())).pipe(
                     concatMap(inner$ => inner$),
-                    finalize(() => {
-                        void Promise.resolve()
-                            .then(() => handle.release())
-                            .catch(emptyFn);
-                    })
-                )
-            )
+                    catchError(async (error: unknown) => {
+                        await releaseOnce();
+                        throw error;
+                    }),
+                    concatWith(defer(releaseOnce).pipe(ignoreElements())),
+                    finalize(() => void releaseOnce())
+                );
+            })
         );
