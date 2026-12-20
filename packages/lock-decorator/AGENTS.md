@@ -18,9 +18,9 @@ src/
     lock-busy-error/             — LockBusyError(key, { cause? }) + spec
   factory/
     create-exclusive-lock-decorator/             — createExclusiveLockDecorator(options) + spec
-    create-exclusive-lock-decorator-observable/   — createExclusiveLockDecorator$(options) (no dedicated spec)
+    create-exclusive-lock-decorator-observable/   — createExclusiveLockDecorator$(options) + spec
     create-sequential-lock-decorator/             — createSequentialLockDecorator(options) + spec
-    create-sequential-lock-decorator-observable/  — createSequentialLockDecorator$(options) (no dedicated spec)
+    create-sequential-lock-decorator-observable/  — createSequentialLockDecorator$(options) + spec
   interface/
     acquire-options.interface.ts     — AcquireOptionsInterface: { timeoutMs?, signal? }
     create-lock-options.interface.ts — CreateLockOptionsInterface: { store }
@@ -34,7 +34,7 @@ src/
   util/
     assert-valid-timeout-ms/           — assertValidTimeoutMs(value) + spec
     create-lock-middleware/            — createLockMiddleware(store, mode, arg): Promise-returning InterceptorMiddleware (no dedicated spec — exercised via the factory specs)
-    create-lock-middleware-observable/ — createLockMiddleware$(store, mode, arg): Observable-returning InterceptorMiddleware (no dedicated spec)
+    create-lock-middleware-observable/ — createLockMiddleware$(store, mode, arg): Observable-returning InterceptorMiddleware (exercised via the Observable factory specs)
     resolve-lock-key/                  — resolveLockKey(arg, args) + spec
   index.ts
 ```
@@ -48,7 +48,6 @@ src/
 - `assertValidTimeoutMs` (used inside `resolveLockKey`) throws `TypeError` for a `timeoutMs` that isn't a positive finite number; `undefined` is always accepted (no timeout).
 - Release is always best-effort: `createLockMiddleware` swallows a rejected `handle.release()` via `.catch(emptyFn)` inside a `finally`, and `createLockMiddleware$` does the same inside `finalize()` — a broken release must never surface to the caller or mask the method's own result/error.
 - The Observable factories (`createSequentialLockDecorator$` / `createExclusiveLockDecorator$`, built on `createLockMiddleware$`) acquire the lock by bridging the store's Promise-based `acquire` into a single-emission `Observable` via a manual `new Observable(...)` constructor (`acquireHandle$`), wired to an internal `AbortController` that also listens to the caller's own `options.signal`. Once acquired, the decorated method's Observable is subscribed through `concatMap`, and release always runs inside `finalize()` regardless of complete / error / unsubscribe. Unsubscribing before acquisition resolves aborts the pending acquire rather than releasing a handle that was never granted.
-- **Coverage gap, verified by grep:** no `.spec.ts` in this package references anything "observable" — `create-lock-middleware-observable.ts` and both `-observable` factories have zero direct test coverage from this package's own suite. Since coverage only instruments files a test run actually imports (`get-vitest.config.mts` sets no `coverage.include`), these three files simply don't appear in (or count against) this package's coverage report. Their behavior is exercised only where a downstream consumer imports them directly (`@rnw-community/nestjs-enterprise`'s `createObservableLockDecorators` imports `createLockMiddleware$`).
 
 ### Dependencies
 
@@ -59,4 +58,4 @@ src/
 
 ### Coverage
 
-Default monorepo threshold: **99.9%** on all metrics (statements, branches, functions, lines) — see the coverage-gap note above for the three files this package's own suite never imports.
+The **99.9%** threshold applies to statements, branches, functions and lines across all runtime sources. The package Vitest config includes `src/**/*.{ts,tsx}` and excludes type and interface files and the entry barrel in addition to the shared exclusions.
