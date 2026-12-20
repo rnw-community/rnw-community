@@ -84,6 +84,9 @@
             "ignore": ["babel.config.bob.js"],
             "ignoreDependencies": ["@babel/runtime", "react-compiler-runtime"]
         },
+        "packages/react-native-payments-example": {
+            "ignoreDependencies": ["@babel/runtime"]
+        },
         "packages/react-native-payments-example/apps/bare": {
             "babel": true
         }
