@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.5.2](https://github.com/rnw-community/rnw-community/compare/v3.5.1...v3.5.2) (2026-12-20)
+
+### Bug Fixes
+
+* **lock-decorator:** release the lock when an Observable-decorated method throws synchronously ([#776](https://github.com/rnw-community/rnw-community/issues/776)) ([ac7cf68](https://github.com/rnw-community/rnw-community/commit/ac7cf6889d06df655da6b33aca72443093970e64)), closes [#774](https://github.com/rnw-community/rnw-community/issues/774)
+
+
 ## [3.5.1](https://github.com/rnw-community/rnw-community/compare/v3.5.0...v3.5.1) (2026-12-20)
 
 **Note:** Version bump only for package rnw-community
