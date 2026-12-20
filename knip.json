@@ -27,6 +27,9 @@
             "ignore": ["babel.config.bob.js"],
             "ignoreDependencies": ["@babel/runtime", "react-compiler-runtime"]
         },
+        "packages/react-native-collapsible-header-example": {
+            "ignoreDependencies": ["@babel/runtime"]
+        },
         "packages/react-native-collapsible-header-example/apps/bare": {
             "ignoreDependencies": [
                 "@rnw-community/react-native-collapsible-header",
