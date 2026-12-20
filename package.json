@@ -20,7 +20,7 @@
         "deps:check:runtime": "check-dependency-version-consistency . --dep-type dependencies --dep-type optionalDependencies --dep-type resolutions --ignore-dep-pattern '^@rnw-community/'",
         "deps:clear": "turbo run clear:deps && pnpm deps:clear:root",
         "deps:clear:root": "rm -rf ./node_modules",
-        "deps:dedupe": "pnpm dedupe",
+        "deps:dedupe": "pnpm dedupe --registry=https://registry.npmjs.org/",
         "deps:update": "pnpm dlx npm-check-updates",
         "format": "oxfmt",
         "format:check": "oxfmt --check",
