@@ -88,8 +88,16 @@ jobs:
               run: pnpm install --frozen-lockfile
 
             - name: Dependency hygiene (lockfile dedupe, version consistency)
+              id: deps-check
               if: matrix.node-label == '.nvmrc'
               run: pnpm deps:check
+
+            - name: Show the lockfile changes pnpm dedupe wants
+              if: failure() && steps.deps-check.outcome == 'failure'
+              run: |
+                  pnpm dedupe --prefer-offline
+                  git diff --stat -- pnpm-lock.yaml
+                  git diff -- pnpm-lock.yaml | head -n 400
 
             - name: Lint the PR Title
               run: echo "${PR_TITLE}" | node_modules/.bin/commitlint
