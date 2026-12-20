@@ -64,6 +64,25 @@ describe('createSequentialLockDecorator$', () => {
         expect(started).toStrictEqual(['pay', 'refund', 'pack', 'ship']);
     });
 
+    it('releases the lock when the decorated method throws synchronously', async () => {
+        const failure = new Error('out of stock');
+        const release = vi.fn();
+        const store: LockStoreInterface = { acquire: async (key, mode) => ({ key, mode, release }) };
+        const LocalLock$ = createSequentialLockDecorator$({ store });
+
+        class OrderService {
+            @LocalLock$('reserve')
+            reserve$(): Observable<string> {
+                throw failure;
+            }
+        }
+
+        const service = new OrderService();
+        await expect(lastValueFrom(service.reserve$())).rejects.toBe(failure);
+        await setImmediate();
+        expect(release).toHaveBeenCalledTimes(1);
+    });
+
     it('propagates the source error and lets the next subscriber proceed', async () => {
         const { service } = createOrderService(createQueueStore());
         const failure = new Error('out of stock');

@@ -1,4 +1,4 @@
-import { Observable, concatMap, finalize, from } from 'rxjs';
+import { Observable, concatMap, defer, finalize } from 'rxjs';
 
 import { type EmptyFn, emptyFn, isDefined } from '@rnw-community/shared';
 
@@ -91,7 +91,7 @@ export const createLockMiddleware$ =
     (context, next) =>
         acquireHandle$(store, mode, arg, context.args).pipe(
             concatMap(handle =>
-                from(Promise.resolve(next())).pipe(
+                defer(() => Promise.resolve(next())).pipe(
                     concatMap(inner$ => inner$),
                     finalize(() => {
                         void Promise.resolve()
