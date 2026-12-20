@@ -15,7 +15,7 @@
         "clear": "turbo run clear",
         "cpd": "jscpd packages",
         "deadcode": "pnpm knip",
-        "deps:check": "pnpm dedupe --check --prefer-offline && pnpm deps:check:dev && pnpm deps:check:runtime",
+        "deps:check": "pnpm dedupe --check --prefer-offline --registry=https://registry.npmjs.org/ && pnpm deps:check:dev && pnpm deps:check:runtime",
         "deps:check:dev": "check-dependency-version-consistency . --dep-type devDependencies",
         "deps:check:runtime": "check-dependency-version-consistency . --dep-type dependencies --dep-type optionalDependencies --dep-type resolutions --ignore-dep-pattern '^@rnw-community/'",
         "deps:clear": "turbo run clear:deps && pnpm deps:clear:root",

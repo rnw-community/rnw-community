@@ -56,7 +56,8 @@ pnpm ts                 # Type check this package only
 Lint and formatting run from the repository root only (`pnpm lint`, `pnpm lint:fix`, `pnpm format`).
 
 `pnpm deps:check` joins the consumer apps' two checks: suuudokuuu's `pnpm dedupe --check` (with `--prefer-offline`, so
-a warm store needs no network and a fresh one still resolves) and budgie's `check-dependency-version-consistency`, a
+a warm store needs no network and a fresh one still resolves, and `--registry=https://registry.npmjs.org/`,
+because a registry mirror in the user's npm config makes pnpm add a `tarball` URL to every lockfile entry) and budgie's `check-dependency-version-consistency`, a
 pinned root devDependency. The consistency check runs in two passes with no per-dependency exemptions:
 `deps:check:dev` compares every `devDependencies` range across the workspace, and `deps:check:runtime` compares the
 `dependencies`, `optionalDependencies` and `resolutions` ranges, skipping only the `@rnw-community/*` ranges that lerna
