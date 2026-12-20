@@ -30,6 +30,7 @@
         "ts": "tsrs --pretty -p tsconfig.json"
     },
     "dependencies": {
+        "@babel/runtime": "^7.29.7",
         "@react-navigation/native": "^7.5.1",
         "@react-navigation/native-stack": "^7.21.0",
         "@rnw-community/react-native-collapsible-header": "workspace:*",
