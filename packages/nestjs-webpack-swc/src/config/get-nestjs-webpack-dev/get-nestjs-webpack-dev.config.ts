@@ -34,6 +34,7 @@ export const getNestJSWebpackDevConfig = (options: Configuration, webpack: typeo
         new webpack.HotModuleReplacementPlugin(),
         new webpack.WatchIgnorePlugin({ paths: [/\.js$/u, /\.d\.ts$/u] }),
 
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- webpack types output.filename as string | function; the dev entry always configures a string filename
         new RunScriptWebpackPlugin({ name: options.output?.filename as string, autoRestart: false }),
     ],
 });

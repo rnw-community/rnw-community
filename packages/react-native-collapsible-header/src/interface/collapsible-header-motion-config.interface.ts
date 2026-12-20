@@ -29,7 +29,7 @@ export interface CollapsibleHeaderMotionConfig {
      */
     readonly expandedTranslateY: number;
     /**
-     * Expanded content scale at the collapsed endpoint; must be greater than `0`.
+     * Expanded content scale at the collapsed endpoint, which must be greater than `0`.
      * @defaultValue `0.9`
      */
     readonly expandedScale: number;

@@ -3,7 +3,6 @@ allure-*
 *.tsbuildinfo
 .DS_Store
 .history
-.jest
 .vscode
 .idea
 node_modules

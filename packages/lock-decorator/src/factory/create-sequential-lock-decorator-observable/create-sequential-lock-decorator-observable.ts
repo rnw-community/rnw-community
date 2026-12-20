@@ -18,6 +18,7 @@ export const createSequentialLockDecorator$ =
     <K extends (...args: readonly any[]) => Observable<unknown>, TArgs extends Parameters<K> = Parameters<K>>(
         arg: SequentialLockArgumentType<TArgs>
     ): MethodDecoratorType<K> =>
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion, slop/no-chained-type-assertions -- the AnyFn interceptor decorator cannot be related to the method-typed decorator MethodDecoratorType<K>
         createInterceptor<TArgs, Observable<unknown>>({
             middleware: createLockMiddleware$<TArgs>(options.store, 'sequential', arg),
         }) as unknown as MethodDecoratorType<K>;

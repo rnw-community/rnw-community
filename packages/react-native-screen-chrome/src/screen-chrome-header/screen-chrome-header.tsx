@@ -35,23 +35,17 @@ export const ScreenChromeHeader = ({
     const insets = useSafeAreaInsets();
     const rowHeightStyle = inFlow ? { minHeight: config.headerHeight } : { height: config.headerHeight };
 
+    const containerStyle = [
+        screenChromeHeaderStyles.container,
+        inFlow && screenChromeHeaderStyles.inFlowContainer,
+        { paddingTop: insets.top + topInset },
+        style,
+    ];
+    const rowStyles = [screenChromeHeaderStyles.row, rowStyle, rowHeightStyle];
+
     return (
-        <View
-            {...viewProps}
-            pointerEvents="box-none"
-            style={[
-                screenChromeHeaderStyles.container,
-                inFlow && screenChromeHeaderStyles.inFlowContainer,
-                { paddingTop: insets.top + topInset },
-                style,
-            ]}
-            testID={testID}
-        >
-            <View
-                pointerEvents="box-none"
-                style={[screenChromeHeaderStyles.row, rowStyle, rowHeightStyle]}
-                {...(isDefined(testID) ? { testID: `${testID}-row` } : {})}
-            >
+        <View {...viewProps} pointerEvents="box-none" style={containerStyle} testID={testID}>
+            <View pointerEvents="box-none" style={rowStyles} {...(isDefined(testID) ? { testID: `${testID}-row` } : {})}>
                 {children}
             </View>
         </View>

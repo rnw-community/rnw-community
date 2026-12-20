@@ -1,5 +1,5 @@
-import { describe, expect, it, jest } from '@jest/globals';
 import { Observable, Subject, lastValueFrom, of, throwError } from 'rxjs';
+import { describe, expect, it, vi } from 'vitest';
 
 import { createInterceptor } from './create-interceptor';
 
@@ -14,8 +14,8 @@ describe('createInterceptor — pure middleware engine', () => {
 
         class Service {
             @Dec
-            add(a: number, b: number): number {
-                return a + b;
+            add(left: number, right: number): number {
+                return left + right;
             }
         }
         expect(new Service().add(2, 3)).toBe(5);
@@ -80,7 +80,7 @@ describe('createInterceptor — pure middleware engine', () => {
 
     it('a middleware can short-circuit without calling next (e.g. resource failure)', async () => {
         expect.hasAssertions();
-        const methodSpy = jest.fn();
+        const methodSpy = vi.fn();
         const mw: InterceptorMiddleware<readonly unknown[], Promise<never>> = async () => {
             throw new Error('short-circuit');
         };
@@ -98,7 +98,7 @@ describe('createInterceptor — pure middleware engine', () => {
 
     it('releases resource via closure in the middleware (setup/invoke/teardown pattern)', async () => {
         expect.hasAssertions();
-        const release = jest.fn();
+        const release = vi.fn();
         const mw: InterceptorMiddleware<readonly unknown[], Promise<string>> = async (_ctx, next) => {
             const handle = { release };
             try {
@@ -121,7 +121,7 @@ describe('createInterceptor — pure middleware engine', () => {
 
     it('releases resource even when the method throws', async () => {
         expect.hasAssertions();
-        const release = jest.fn();
+        const release = vi.fn();
         const boom = new Error('method-boom');
         const mw: InterceptorMiddleware<readonly unknown[], Promise<never>> = async (_ctx, next) => {
             try {
@@ -146,24 +146,19 @@ describe('createInterceptor — pure middleware engine', () => {
         expect.hasAssertions();
         const Dec = createInterceptor({ middleware: passthrough });
         const descriptor = { value: 42, writable: true, enumerable: false, configurable: true };
-        const result = (Dec as unknown as (target: object, key: string, value: typeof descriptor) => typeof descriptor)(
-            {},
-            'notAMethod',
-            descriptor
-        );
-        expect(result).toBe(descriptor);
+        expect(Reflect.apply(Dec, undefined, [{}, 'notAMethod', descriptor])).toBe(descriptor);
     });
 
     it('Observable middleware: releases on unsubscribe via inner unsubscribe hook', async () => {
         expect.hasAssertions();
-        const release = jest.fn();
+        const release = vi.fn();
         const source = new Subject<number>();
         const mw: InterceptorMiddleware<readonly unknown[], Observable<number>> = (_ctx, next) =>
             new Observable<number>(sub => {
                 const inner$ = next();
                 const subscription = inner$.subscribe({
-                    next: v => void sub.next(v),
-                    error: (e: unknown) => void sub.error(e),
+                    next: value => void sub.next(value),
+                    error: (err: unknown) => void sub.error(err),
                     complete: () => void sub.complete(),
                 });
 

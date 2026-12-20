@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { Platform } from 'react-native';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { emptyFn, wait } from '@rnw-community/shared';
 
@@ -41,6 +41,7 @@ import type { PaymentDetailsUpdate } from '../../@standard/w3c/payment-details-u
 import type { PaymentItem } from '../../@standard/w3c/payment-item';
 import type { PaymentMethodData } from '../../@standard/w3c/payment-method-data';
 import type { PaymentShippingOption } from '../../@standard/w3c/payment-shipping-option';
+import type { NativePaymentDetailsUpdateInterface } from '../../interface/native-payment-details-update.interface';
 import type { PaymentRequestEventPayloadInterface } from '../../interface/payment-request-event-payload.interface';
 import type { PaymentResponseAddressInterface } from '../../interface/payment-response-address.interface';
 import type { PaymentRequestEventType } from '../../type/payment-request-event.type';
@@ -48,37 +49,45 @@ import type { PaymentRequestUpdateEvent } from '../payment-request-update-event/
 import type { Maybe } from '@rnw-community/shared';
 import type { NativeEventEmitter } from 'react-native';
 
-jest.mock('../native-payments/native-payments', () => ({
+const { setActiveEventsMock, updatePaymentDetailsMock } = vi.hoisted(() => ({
+    setActiveEventsMock: vi.fn<(requestId: string, eventNames: string[]) => Promise<void>>(),
+    updatePaymentDetailsMock:
+        vi.fn<
+            (
+                update: NativePaymentDetailsUpdateInterface,
+                displayItems: PaymentItem[],
+                shippingOptions: PaymentShippingOption[]
+            ) => Promise<void>
+        >(),
+}));
+
+vi.mock('../native-payments/native-payments', () => ({
     NativePayments: {
-        canMakePayments: jest.fn(),
-        hasEnrolledInstrument: jest.fn(),
-        show: jest.fn(),
-        abort: jest.fn(),
-        setActiveEvents: jest.fn(),
-        updatePaymentDetails: jest.fn(),
+        canMakePayments: vi.fn(),
+        hasEnrolledInstrument: vi.fn(),
+        show: vi.fn(),
+        abort: vi.fn(),
+        setActiveEvents: setActiveEventsMock,
+        updatePaymentDetails: updatePaymentDetailsMock,
     },
 }));
 
-jest.mock('../../util/get-native-payments-event-emitter/get-native-payments-event-emitter.util', () => ({
-    getNativePaymentsEventEmitter: jest.fn(),
+vi.mock('../../util/get-native-payments-event-emitter/get-native-payments-event-emitter.util', () => ({
+    getNativePaymentsEventEmitter: vi.fn(),
 }));
 
-jest.mock('../../util/register-android-change-events-task/register-android-change-events-task.util', () => ({
-    registerAndroidChangeEventsTask: jest.fn(),
+vi.mock('../../util/register-android-change-events-task/register-android-change-events-task.util', () => ({
+    registerAndroidChangeEventsTask: vi.fn(),
 }));
 
-jest.mock('react-native', () => ({
+vi.mock('react-native', () => ({
     Platform: {
         OS: 'android',
     },
 }));
 
-const setActiveEventsMock = jest.mocked(
-    NativePayments.setActiveEvents as NonNullable<typeof NativePayments.setActiveEvents>
-);
-const updatePaymentDetailsMock = jest.mocked(
-    NativePayments.updatePaymentDetails as NonNullable<typeof NativePayments.updatePaymentDetails>
-);
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion, typescript/no-unnecessary-type-parameters -- the validators are exercised with values the types forbid
+const castTo = <T>(value: unknown): T => value as T;
 
 describe('PaymentRequest', () => {
     const paymentDetails = {
@@ -89,7 +98,7 @@ describe('PaymentRequest', () => {
     };
 
     beforeEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
 
         setActiveEventsMock.mockResolvedValue(undefined);
         updatePaymentDetailsMock.mockResolvedValue(undefined);
@@ -113,14 +122,14 @@ describe('PaymentRequest', () => {
         it('should throw ConstructorError for every constructor validation failure', () => {
             expect.hasAssertions();
 
-            expect(() => new PaymentRequest([], {} as unknown as PaymentDetailsInit)).toThrow(ConstructorError);
-            expect(() => new PaymentRequest(undefined as unknown as PaymentMethodData[], paymentDetails)).toThrow(
+            expect(() => new PaymentRequest([], castTo<PaymentDetailsInit>({}))).toThrow(ConstructorError);
+            expect(() => new PaymentRequest(castTo<PaymentMethodData[]>(undefined), paymentDetails)).toThrow(
                 ConstructorError
             );
             expect(
-                () => new PaymentRequest([{ supportedMethods: undefined } as unknown as PaymentMethodData], paymentDetails)
+                () => new PaymentRequest([castTo<PaymentMethodData>({ supportedMethods: undefined })], paymentDetails)
             ).toThrow(ConstructorError);
-            expect(() => new PaymentRequest([methodData], { total: undefined } as unknown as PaymentDetailsInit)).toThrow(
+            expect(() => new PaymentRequest([methodData], castTo<PaymentDetailsInit>({ total: undefined }))).toThrow(
                 ConstructorError
             );
             expect(
@@ -145,22 +154,18 @@ describe('PaymentRequest', () => {
                         ],
                         paymentDetails
                     )
-            ).toThrow(
-                new PaymentsError(
-                    `Failed to construct 'PaymentRequest': supportedNetworks contains no card network that Google Pay accepts`
-                )
-            );
+            ).toThrow(new ConstructorError(`supportedNetworks contains no card network that Google Pay accepts`));
         });
 
         it('should throw when payment methods not passed', () => {
             expect.assertions(2);
 
-            expect(() => new PaymentRequest([], {} as unknown as PaymentDetailsInit)).toThrow(
-                new PaymentsError(`Failed to construct 'PaymentRequest': At least one payment method is required`)
+            expect(() => new PaymentRequest([], castTo<PaymentDetailsInit>({}))).toThrow(
+                new ConstructorError(`At least one payment method is required`)
             );
 
-            expect(() => new PaymentRequest(undefined as unknown as PaymentMethodData[], paymentDetails)).toThrow(
-                new PaymentsError(`Failed to construct 'PaymentRequest': At least one payment method is required`)
+            expect(() => new PaymentRequest(castTo<PaymentMethodData[]>(undefined), paymentDetails)).toThrow(
+                new ConstructorError(`At least one payment method is required`)
             );
         });
 
@@ -168,13 +173,11 @@ describe('PaymentRequest', () => {
             expect.assertions(2);
 
             expect(
-                () => new PaymentRequest([{ supportedMethods: undefined } as unknown as PaymentMethodData], paymentDetails)
-            ).toThrow(
-                new PaymentsError(`Failed to construct 'PaymentRequest': required member supportedMethods is undefined.`)
-            );
+                () => new PaymentRequest([castTo<PaymentMethodData>({ supportedMethods: undefined })], paymentDetails)
+            ).toThrow(new ConstructorError(`required member supportedMethods is undefined.`));
 
-            expect(() => new PaymentRequest([{} as unknown as PaymentMethodData], paymentDetails)).toThrow(
-                new PaymentsError(`Failed to construct 'PaymentRequest': required member supportedMethods is undefined.`)
+            expect(() => new PaymentRequest([castTo<PaymentMethodData>({})], paymentDetails)).toThrow(
+                new ConstructorError(`required member supportedMethods is undefined.`)
             );
         });
 
@@ -182,46 +185,46 @@ describe('PaymentRequest', () => {
             it('should throw when total is not defined', () => {
                 expect.assertions(1);
 
-                const invalidPaymentDetails = {} as unknown as PaymentDetailsInit;
+                const invalidPaymentDetails = castTo<PaymentDetailsInit>({});
 
                 expect(() => new PaymentRequest([methodData], invalidPaymentDetails)).toThrow(
-                    new PaymentsError(`Failed to construct 'PaymentRequest': required member total is undefined.`)
+                    new ConstructorError(`required member total is undefined.`)
                 );
             });
 
             it('should throw when total.amount is not defined', () => {
                 expect.assertions(1);
 
-                const invalidPaymentDetails = {
+                const invalidPaymentDetails = castTo<PaymentDetailsInit>({
                     total: {
                         label: 'Total',
                     },
-                } as unknown as PaymentDetailsInit;
+                });
 
                 expect(() => new PaymentRequest([methodData], invalidPaymentDetails)).toThrow(
-                    new PaymentsError(`Failed to construct 'PaymentRequest': Missing required member(s): amount, label.`)
+                    new ConstructorError(`Missing required member(s): amount, label.`)
                 );
             });
 
             it('should throw when total.amount.value is not defined', () => {
                 expect.assertions(1);
 
-                const invalidPaymentDetails = {
+                const invalidPaymentDetails = castTo<PaymentDetailsInit>({
                     total: {
                         label: 'Total',
                         amount: {},
                     },
-                } as unknown as PaymentDetailsInit;
+                });
 
                 expect(() => new PaymentRequest([methodData], invalidPaymentDetails)).toThrow(
-                    new PaymentsError(`Failed to construct 'PaymentRequest': Missing required member(s): amount, label.`)
+                    new ConstructorError(`Missing required member(s): amount, label.`)
                 );
             });
 
             it('should throw when total.amount.value is not monetary', () => {
                 expect.assertions(1);
 
-                const invalidPaymentDetails = {
+                const invalidPaymentDetails = castTo<PaymentDetailsInit>({
                     total: {
                         label: 'Total',
                         amount: {
@@ -229,10 +232,10 @@ describe('PaymentRequest', () => {
                             value: true,
                         },
                     },
-                } as unknown as PaymentDetailsInit;
+                });
 
                 expect(() => new PaymentRequest([methodData], invalidPaymentDetails)).toThrow(
-                    new PaymentsError(`Failed to construct 'PaymentRequest': 'true' is not a valid amount format for total`)
+                    new ConstructorError(`'true' is not a valid amount format for total`)
                 );
             });
 
@@ -250,7 +253,7 @@ describe('PaymentRequest', () => {
                 };
 
                 expect(() => new PaymentRequest([methodData], invalidPaymentDetails)).toThrow(
-                    new PaymentsError(`Failed to construct 'PaymentRequest': Total amount value should be non-negative`)
+                    new ConstructorError(`Total amount value should be non-negative`)
                 );
             });
 
@@ -282,16 +285,14 @@ describe('PaymentRequest', () => {
                 };
 
                 expect(() => new PaymentRequest([methodData], invalidPaymentDetails)).toThrow(
-                    new PaymentsError(
-                        `Failed to construct 'PaymentRequest': '10.00.' is not a valid amount format for total`
-                    )
+                    new ConstructorError(`'10.00.' is not a valid amount format for total`)
                 );
             });
 
             it('should throw when total.amount.value is a negative number', () => {
                 expect.hasAssertions();
 
-                const invalidPaymentDetails = {
+                const invalidPaymentDetails = castTo<PaymentDetailsInit>({
                     total: {
                         label: 'Total',
                         amount: {
@@ -299,17 +300,17 @@ describe('PaymentRequest', () => {
                             value: -10,
                         },
                     },
-                } as unknown as PaymentDetailsInit;
+                });
 
                 expect(() => new PaymentRequest([methodData], invalidPaymentDetails)).toThrow(
-                    new PaymentsError(`Failed to construct 'PaymentRequest': Total amount value should be non-negative`)
+                    new ConstructorError(`Total amount value should be non-negative`)
                 );
             });
 
             it('should NOT throw when total.amount.value is a non-negative number', () => {
                 expect.hasAssertions();
 
-                const validPaymentDetails = {
+                const validPaymentDetails = castTo<PaymentDetailsInit>({
                     total: {
                         label: 'Total',
                         amount: {
@@ -317,7 +318,7 @@ describe('PaymentRequest', () => {
                             value: 10,
                         },
                     },
-                } as unknown as PaymentDetailsInit;
+                });
 
                 expect(() => new PaymentRequest([methodData], validPaymentDetails)).not.toThrow();
             });
@@ -350,7 +351,7 @@ describe('PaymentRequest', () => {
                     () =>
                         new PaymentRequest([methodData], {
                             ...paymentDetailsWithTotal,
-                            displayItems: [undefined as unknown as PaymentItem],
+                            displayItems: [castTo<PaymentItem>(undefined)],
                         })
                 ).toThrow(new ConstructorError(`required member value is undefined.`));
 
@@ -358,7 +359,7 @@ describe('PaymentRequest', () => {
                     () =>
                         new PaymentRequest([methodData], {
                             ...paymentDetailsWithTotal,
-                            displayItems: [{} as unknown as PaymentItem],
+                            displayItems: [castTo<PaymentItem>({})],
                         })
                 ).toThrow(new ConstructorError(`required member value is undefined.`));
 
@@ -366,7 +367,7 @@ describe('PaymentRequest', () => {
                     () =>
                         new PaymentRequest([methodData], {
                             ...paymentDetailsWithTotal,
-                            displayItems: [{ amount: {} } as unknown as PaymentItem],
+                            displayItems: [castTo<PaymentItem>({ amount: {} })],
                         })
                 ).toThrow(new ConstructorError(`required member value is undefined.`));
             });
@@ -378,7 +379,7 @@ describe('PaymentRequest', () => {
                     () =>
                         new PaymentRequest([methodData], {
                             ...paymentDetailsWithTotal,
-                            displayItems: [{ amount: { currency: 'USD', value: true } } as unknown as PaymentItem],
+                            displayItems: [castTo<PaymentItem>({ amount: { currency: 'USD', value: true } })],
                         })
                 ).toThrow(new ConstructorError(`'true' is not a valid amount format for display items`));
             });
@@ -392,7 +393,7 @@ describe('PaymentRequest', () => {
             const constructWithShippingOptions = (shippingOptions: unknown[]): PaymentRequest =>
                 new PaymentRequest([methodData], {
                     ...paymentDetailsWithTotal,
-                    shippingOptions: shippingOptions as PaymentShippingOption[],
+                    shippingOptions: castTo<PaymentShippingOption[]>(shippingOptions),
                 });
 
             it('should NOT throw when shippingOptions is not defined or empty', () => {
@@ -448,7 +449,7 @@ describe('PaymentRequest', () => {
             const constructWithModifiers = (modifiers: unknown[]): PaymentRequest =>
                 new PaymentRequest([methodData], {
                     ...paymentDetailsWithTotal,
-                    modifiers: modifiers as PaymentDetailsModifier[],
+                    modifiers: castTo<PaymentDetailsModifier[]>(modifiers),
                 });
 
             it('should NOT throw when modifiers is not defined or empty', () => {
@@ -511,10 +512,10 @@ describe('PaymentRequest', () => {
             it('should throw when supportedCountries is not an array', () => {
                 expect.hasAssertions();
 
-                const invalidMethodData = {
+                const invalidMethodData = castTo<AndroidPaymentMethodDataInterface>({
                     ...methodData,
                     data: { ...methodData.data, supportedCountries: 'US' },
-                } as unknown as AndroidPaymentMethodDataInterface;
+                });
 
                 expect(() => new PaymentRequest([invalidMethodData], paymentDetails)).toThrow(
                     new ConstructorError('supportedCountries must be an array of country codes')
@@ -524,10 +525,10 @@ describe('PaymentRequest', () => {
             it.each([['us'], ['USA'], [''], [true], [null]])('should throw for the country code %p', country => {
                 expect.hasAssertions();
 
-                const invalidMethodData = {
+                const invalidMethodData = castTo<AndroidPaymentMethodDataInterface>({
                     ...methodData,
                     data: { ...methodData.data, supportedCountries: ['US', country] },
-                } as unknown as AndroidPaymentMethodDataInterface;
+                });
 
                 expect(() => new PaymentRequest([invalidMethodData], paymentDetails)).toThrow(
                     new ConstructorError(`'${String(country)}' is not an uppercase ISO 3166-1 alpha-2 country code`)
@@ -559,10 +560,10 @@ describe('PaymentRequest', () => {
             it('should throw when shippingType is invalid', () => {
                 expect.hasAssertions();
 
-                const invalidMethodData = {
+                const invalidMethodData = castTo<AndroidPaymentMethodDataInterface>({
                     ...methodData,
                     data: { ...methodData.data, shippingType: 'invalid' },
-                } as unknown as AndroidPaymentMethodDataInterface;
+                });
 
                 expect(() => new PaymentRequest([invalidMethodData], paymentDetails)).toThrow(
                     new ConstructorError(`'invalid' is not a valid shippingType`)
@@ -580,7 +581,7 @@ describe('PaymentRequest', () => {
                     throw new Error('expected construction to throw');
                 } catch (error) {
                     expect(error).toBeInstanceOf(TypeError);
-                    expect((error as Error).name).toBe('TypeError');
+                    expect(error instanceof Error && error.name).toBe('TypeError');
                 }
             };
 
@@ -588,7 +589,7 @@ describe('PaymentRequest', () => {
                 expect.hasAssertions();
                 expect.assertions(4);
 
-                expectConstructionTypeError(() => new PaymentRequest([], {} as unknown as PaymentDetailsInit));
+                expectConstructionTypeError(() => new PaymentRequest([], castTo<PaymentDetailsInit>({})));
             });
 
             it('rejects a negative total as a spec-mandated TypeError', () => {
@@ -645,7 +646,7 @@ describe('PaymentRequest', () => {
 
             const request = new PaymentRequest([androidMethodData], paymentDetails);
             request.state = 'created';
-            jest.mocked(NativePayments.show).mockRejectedValue(new DOMException(PaymentsErrorEnum.NotAllowedError));
+            vi.mocked(NativePayments.show).mockRejectedValue(new DOMException(PaymentsErrorEnum.NotAllowedError));
 
             await expect(request.show()).rejects.toThrow(new DOMException(PaymentsErrorEnum.NotAllowedError));
             expect(NativePayments.show).toHaveBeenCalledWith(request.id, expect.any(String), expect.any(Object));
@@ -655,7 +656,7 @@ describe('PaymentRequest', () => {
             expect.assertions(2);
 
             const request = new PaymentRequest([androidMethodData], paymentDetails);
-            jest.mocked(NativePayments.canMakePayments).mockResolvedValue(true);
+            vi.mocked(NativePayments.canMakePayments).mockResolvedValue(true);
 
             const result = await request.canMakePayment();
 
@@ -675,7 +676,7 @@ describe('PaymentRequest', () => {
                     data: { ...androidMethodData.data, environment: EnvironmentEnum.PRODUCTION },
                 };
                 const request = new PaymentRequest([productionMethodData], paymentDetails);
-                jest.mocked(NativePayments[nativeMethodName]).mockResolvedValue(true);
+                vi.mocked(NativePayments[nativeMethodName]).mockResolvedValue(true);
 
                 await (nativeMethodName === 'canMakePayments' ? request.canMakePayment() : request.hasEnrolledInstrument());
 
@@ -700,7 +701,7 @@ describe('PaymentRequest', () => {
             expect.hasAssertions();
 
             const request = new PaymentRequest([androidMethodData], paymentDetails);
-            jest.mocked(NativePayments.hasEnrolledInstrument).mockResolvedValue(true);
+            vi.mocked(NativePayments.hasEnrolledInstrument).mockResolvedValue(true);
 
             const result = await request.hasEnrolledInstrument();
 
@@ -722,7 +723,7 @@ describe('PaymentRequest', () => {
         it(`should handle 'examplePaymentMethodToken' tokenization type`, async () => {
             expect.assertions(3);
 
-            jest.mocked(NativePayments.show).mockResolvedValue(
+            vi.mocked(NativePayments.show).mockResolvedValue(
                 JSON.stringify({
                     apiVersion: 2,
                     apiVersionMinor: 0,
@@ -749,7 +750,7 @@ describe('PaymentRequest', () => {
         it('should throw when `NativePayments.show` returns invalid data', async () => {
             expect.assertions(1);
 
-            jest.mocked(NativePayments.show).mockResolvedValue(`...`);
+            vi.mocked(NativePayments.show).mockResolvedValue(`...`);
             const expectedError = new PaymentsError(`Failed parsing PaymentRequest details`);
 
             const request = new PaymentRequest([androidMethodData], paymentDetails);
@@ -763,7 +764,7 @@ describe('PaymentRequest', () => {
 
             const request = new PaymentRequest([androidMethodData], paymentDetails);
             request.state = 'created';
-            jest.mocked(NativePayments.show).mockResolvedValue(
+            vi.mocked(NativePayments.show).mockResolvedValue(
                 JSON.stringify({
                     apiVersion: 2,
                     apiVersionMinor: 0,
@@ -843,7 +844,7 @@ describe('PaymentRequest', () => {
             expect.assertions(1);
 
             const expectedError = new PaymentsError(`Failed aborting PaymentRequest`);
-            jest.mocked(NativePayments.abort).mockRejectedValue(expectedError);
+            vi.mocked(NativePayments.abort).mockRejectedValue(expectedError);
 
             const request = new PaymentRequest([androidMethodData], paymentDetails);
             request.state = 'interactive';
@@ -856,7 +857,7 @@ describe('PaymentRequest', () => {
 
             const request = new PaymentRequest([androidMethodData], paymentDetails);
             request.state = 'interactive';
-            jest.mocked(NativePayments.abort).mockResolvedValue(undefined);
+            vi.mocked(NativePayments.abort).mockResolvedValue(undefined);
 
             await request.abort();
 
@@ -867,12 +868,12 @@ describe('PaymentRequest', () => {
         it('should throw NotSupportedError if platform payment method is not found', () => {
             expect.assertions(1);
 
-            const invalidMethodData = [
+            const invalidMethodData = castTo<PaymentMethodData[]>([
                 {
                     supportedMethods: 'unsupported-method',
                     data: {},
                 },
-            ] as unknown as PaymentMethodData[];
+            ]);
 
             expect(() => new PaymentRequest(invalidMethodData, paymentDetails)).toThrow(
                 new DOMException(PaymentsErrorEnum.NotSupportedError)
@@ -884,14 +885,15 @@ describe('PaymentRequest', () => {
                 requestMethodData: AndroidPaymentMethodDataInterface,
                 details: PaymentDetailsInit = paymentDetails
             ): Promise<AndroidTransactionInfo> => {
-                jest.mocked(NativePayments.canMakePayments).mockResolvedValue(true);
+                vi.mocked(NativePayments.canMakePayments).mockResolvedValue(true);
 
                 await new PaymentRequest([requestMethodData], details).canMakePayment();
 
-                const [[serializedMethodData]] = jest.mocked(NativePayments.canMakePayments).mock.calls;
+                const [[serializedMethodData]] = vi.mocked(NativePayments.canMakePayments).mock.calls;
 
-                return (JSON.parse(serializedMethodData) as AndroidPaymentDataRequest)
-                    .transactionInfo as AndroidTransactionInfo;
+                return castTo<AndroidTransactionInfo>(
+                    castTo<AndroidPaymentDataRequest>(JSON.parse(serializedMethodData)).transactionInfo
+                );
             };
 
             it('should serialize FINAL totalPriceStatus and no optional fields by default', async () => {
@@ -1023,13 +1025,13 @@ describe('PaymentRequest', () => {
                 data: AndroidPaymentMethodDataInterface['data'],
                 details: PaymentDetailsInit = zeroTotalDetails
             ): Promise<AndroidPaymentDataRequest> => {
-                jest.mocked(NativePayments.canMakePayments).mockResolvedValue(true);
+                vi.mocked(NativePayments.canMakePayments).mockResolvedValue(true);
 
                 await new PaymentRequest([{ ...androidMethodData, data }], details).canMakePayment();
 
-                const [[serializedMethodData]] = jest.mocked(NativePayments.canMakePayments).mock.calls;
+                const [[serializedMethodData]] = vi.mocked(NativePayments.canMakePayments).mock.calls;
 
-                return JSON.parse(serializedMethodData) as AndroidPaymentDataRequest;
+                return castTo<AndroidPaymentDataRequest>(JSON.parse(serializedMethodData));
             };
 
             it('should serialize deferredTransactionInfo in place of transactionInfo with a zero immediate total', async () => {
@@ -1224,13 +1226,13 @@ describe('PaymentRequest', () => {
             const getSerializedAndroidMethodData = async (
                 requestMethodData: AndroidPaymentMethodDataInterface
             ): Promise<AndroidPaymentDataRequest> => {
-                jest.mocked(NativePayments.canMakePayments).mockClear().mockResolvedValue(true);
+                vi.mocked(NativePayments.canMakePayments).mockClear().mockResolvedValue(true);
 
                 await new PaymentRequest([requestMethodData], paymentDetails).canMakePayment();
 
-                const [[serializedMethodData]] = jest.mocked(NativePayments.canMakePayments).mock.calls;
+                const [[serializedMethodData]] = vi.mocked(NativePayments.canMakePayments).mock.calls;
 
-                return JSON.parse(serializedMethodData) as AndroidPaymentDataRequest;
+                return castTo<AndroidPaymentDataRequest>(JSON.parse(serializedMethodData));
             };
 
             it('should send only Google Pay card network names to native', async () => {
@@ -1373,13 +1375,13 @@ describe('PaymentRequest', () => {
             };
 
             const getShownMethodData = async (request: PaymentRequest): Promise<AndroidPaymentDataRequest> => {
-                jest.mocked(NativePayments.show).mockRejectedValue(new Error('closed'));
+                vi.mocked(NativePayments.show).mockRejectedValue(new Error('closed'));
 
                 await request.show().catch(emptyFn);
 
-                const [[, shownMethodData]] = jest.mocked(NativePayments.show).mock.calls;
+                const [[, shownMethodData]] = vi.mocked(NativePayments.show).mock.calls;
 
-                return JSON.parse(shownMethodData) as AndroidPaymentDataRequest;
+                return castTo<AndroidPaymentDataRequest>(JSON.parse(shownMethodData));
             };
 
             it('should show the issuer countries the request was constructed with', async () => {
@@ -1452,13 +1454,13 @@ describe('PaymentRequest', () => {
             it('should keep canMakePayment on the base request even with active listeners', async () => {
                 expect.hasAssertions();
 
-                jest.mocked(NativePayments.canMakePayments).mockResolvedValue(true);
+                vi.mocked(NativePayments.canMakePayments).mockResolvedValue(true);
                 const request = new PaymentRequest([shippingMethodData], shippingDetails);
                 request.addEventListener('shippingaddresschange', emptyFn);
 
                 await request.canMakePayment();
 
-                const [[serializedMethodData]] = jest.mocked(NativePayments.canMakePayments).mock.calls;
+                const [[serializedMethodData]] = vi.mocked(NativePayments.canMakePayments).mock.calls;
 
                 expect(JSON.parse(serializedMethodData)).not.toHaveProperty('callbackIntents');
             });
@@ -1484,13 +1486,13 @@ describe('PaymentRequest', () => {
         const getSerializedIosMethodData = async (
             requestMethodData: IosPaymentMethodDataInterface
         ): Promise<IosPaymentDataRequest> => {
-            jest.mocked(NativePayments.canMakePayments).mockClear().mockResolvedValue(true);
+            vi.mocked(NativePayments.canMakePayments).mockClear().mockResolvedValue(true);
 
             await new PaymentRequest([requestMethodData], paymentDetails).canMakePayment();
 
-            const [[serializedMethodData]] = jest.mocked(NativePayments.canMakePayments).mock.calls;
+            const [[serializedMethodData]] = vi.mocked(NativePayments.canMakePayments).mock.calls;
 
-            return JSON.parse(serializedMethodData) as IosPaymentDataRequest;
+            return castTo<IosPaymentDataRequest>(JSON.parse(serializedMethodData));
         };
 
         beforeEach(() => {
@@ -1535,7 +1537,7 @@ describe('PaymentRequest', () => {
             expect.assertions(2);
 
             const request = new PaymentRequest([iosMethodData], paymentDetails);
-            jest.mocked(NativePayments.canMakePayments).mockResolvedValue(true);
+            vi.mocked(NativePayments.canMakePayments).mockResolvedValue(true);
 
             const result = await request.canMakePayment();
 
@@ -1558,7 +1560,7 @@ describe('PaymentRequest', () => {
             expect.hasAssertions();
 
             const request = new PaymentRequest([iosMethodData], paymentDetails);
-            jest.mocked(NativePayments.hasEnrolledInstrument).mockResolvedValue(true);
+            vi.mocked(NativePayments.hasEnrolledInstrument).mockResolvedValue(true);
 
             const result = await request.hasEnrolledInstrument();
 
@@ -1580,7 +1582,7 @@ describe('PaymentRequest', () => {
 
             const request = new PaymentRequest([iosMethodData], paymentDetails);
             request.state = 'created';
-            jest.mocked(NativePayments.show).mockRejectedValue(new DOMException(PaymentsErrorEnum.NotAllowedError));
+            vi.mocked(NativePayments.show).mockRejectedValue(new DOMException(PaymentsErrorEnum.NotAllowedError));
 
             await expect(request.show()).rejects.toThrow(new DOMException(PaymentsErrorEnum.NotAllowedError));
             expect(NativePayments.show).toHaveBeenCalledWith(request.id, expect.any(String), expect.any(Object));
@@ -1589,7 +1591,7 @@ describe('PaymentRequest', () => {
         it('should throw when `NativePayments.show` returns invalid data', async () => {
             expect.assertions(1);
 
-            jest.mocked(NativePayments.show).mockResolvedValue(`...`);
+            vi.mocked(NativePayments.show).mockResolvedValue(`...`);
             const expectedError = new PaymentsError(`Failed parsing PaymentRequest details`);
 
             const request = new PaymentRequest([iosMethodData], paymentDetails);
@@ -1603,7 +1605,7 @@ describe('PaymentRequest', () => {
 
             const request = new PaymentRequest([iosMethodData], paymentDetails);
             request.state = 'created';
-            jest.mocked(NativePayments.show).mockResolvedValue(
+            vi.mocked(NativePayments.show).mockResolvedValue(
                 JSON.stringify({
                     billingContact: {
                         postalAddress: {
@@ -1683,7 +1685,7 @@ describe('PaymentRequest', () => {
             expect.assertions(1);
 
             const expectedError = new PaymentsError(`Failed aborting PaymentRequest`);
-            jest.mocked(NativePayments.abort).mockRejectedValue(expectedError);
+            vi.mocked(NativePayments.abort).mockRejectedValue(expectedError);
 
             const request = new PaymentRequest([iosMethodData], paymentDetails);
             request.state = 'interactive';
@@ -1696,7 +1698,7 @@ describe('PaymentRequest', () => {
 
             const request = new PaymentRequest([iosMethodData], paymentDetails);
             request.state = 'interactive';
-            jest.mocked(NativePayments.abort).mockResolvedValue(undefined);
+            vi.mocked(NativePayments.abort).mockResolvedValue(undefined);
 
             await request.abort();
 
@@ -1707,12 +1709,12 @@ describe('PaymentRequest', () => {
         it('should throw NotSupportedError if platform payment method is not found', () => {
             expect.assertions(1);
 
-            const invalidMethodData = [
+            const invalidMethodData = castTo<PaymentMethodData[]>([
                 {
                     supportedMethods: 'unsupported-method',
                     data: {},
                 },
-            ] as unknown as PaymentMethodData[];
+            ]);
 
             expect(() => new PaymentRequest(invalidMethodData, paymentDetails)).toThrow(
                 new DOMException(PaymentsErrorEnum.NotSupportedError)
@@ -1879,7 +1881,7 @@ describe('PaymentRequest', () => {
         it('should reject `show` with a PaymentsError when native rejects with a non-error reason', async () => {
             expect.hasAssertions();
 
-            jest.mocked(NativePayments.show).mockRejectedValue('sheet dismissed');
+            vi.mocked(NativePayments.show).mockRejectedValue('sheet dismissed');
 
             const request = new PaymentRequest([iosMethodData], { ...paymentDetails });
 
@@ -1925,7 +1927,7 @@ describe('PaymentRequest', () => {
         };
         const acceptedPayment = JSON.stringify({ token: {} });
 
-        const warnMock = jest.spyOn(console, 'warn').mockImplementation(emptyFn);
+        const warnMock = vi.spyOn(console, 'warn').mockImplementation(emptyFn);
         const optionalNativePayments = NativePayments as {
             setActiveEvents?: unknown;
             updatePaymentDetails?: unknown;
@@ -1970,28 +1972,30 @@ describe('PaymentRequest', () => {
         };
 
         const flushEventLoop = async (): Promise<void> => {
-            await jest.advanceTimersByTimeAsync(0);
+            await vi.advanceTimersByTimeAsync(0);
         };
 
         beforeEach(() => {
-            jest.useFakeTimers();
+            vi.useFakeTimers();
             Platform.OS = 'ios';
             subscriptions = [];
             armNativeUpdate();
             warnMock.mockClear();
 
-            jest.mocked(getNativePaymentsEventEmitter).mockReturnValue({
-                addListener: (type: string, handler: (payload: PaymentRequestEventPayloadInterface) => void) => {
-                    const subscription: FakeSubscriptionInterface = { handler, removed: false, type };
-                    subscriptions.push(subscription);
+            vi.mocked(getNativePaymentsEventEmitter).mockReturnValue(
+                castTo<NativeEventEmitter>({
+                    addListener: (type: string, handler: (payload: PaymentRequestEventPayloadInterface) => void) => {
+                        const subscription: FakeSubscriptionInterface = { handler, removed: false, type };
+                        subscriptions.push(subscription);
 
-                    return {
-                        remove: () => {
-                            subscription.removed = true;
-                        },
-                    };
-                },
-            } as unknown as NativeEventEmitter);
+                        return {
+                            remove: () => {
+                                subscription.removed = true;
+                            },
+                        };
+                    },
+                })
+            );
 
             updatePaymentDetailsMock.mockImplementation(async () => {
                 resolveNativeUpdate();
@@ -1999,7 +2003,7 @@ describe('PaymentRequest', () => {
         });
 
         afterEach(() => {
-            jest.useRealTimers();
+            vi.useRealTimers();
         });
 
         it('should subscribe to the native event and declare the active event types for the request', () => {
@@ -2102,7 +2106,7 @@ describe('PaymentRequest', () => {
             updatePaymentDetailsMock.mockImplementation(async () => {
                 resolveNativeUpdate();
 
-                return Promise.reject(new Error('Payment sheet is gone'));
+                throw new Error('Payment sheet is gone');
             });
 
             const request = createInteractiveRequest();
@@ -2171,7 +2175,7 @@ describe('PaymentRequest', () => {
             });
 
             emitNativeEvent('shippingoptionchange', { requestId: request.id, shippingOption: 'express' });
-            await jest.advanceTimersByTimeAsync(10);
+            await vi.advanceTimersByTimeAsync(10);
             await nativeUpdate;
 
             expect(updatingWhileListening).toBe(true);
@@ -2235,7 +2239,7 @@ describe('PaymentRequest', () => {
             });
 
             emitNativeEvent('shippingaddresschange', { requestId: request.id, shippingAddress: address });
-            await jest.advanceTimersByTimeAsync(changeEventTimeoutMs);
+            await vi.advanceTimersByTimeAsync(changeEventTimeoutMs);
             await nativeUpdate;
 
             expect(request.updating).toBe(false);
@@ -2397,7 +2401,7 @@ describe('PaymentRequest', () => {
                 event.updateWith({
                     total: updatedTotal,
                     shippingOptions: [
-                        { id: 'express', label: 'Express', amount: { currency: 'USD', value: 5 as unknown as string } },
+                        { id: 'express', label: 'Express', amount: { currency: 'USD', value: castTo<string>(5) } },
                     ],
                 });
             });
@@ -2446,7 +2450,7 @@ describe('PaymentRequest', () => {
             expect.hasAssertions();
 
             let finishShow: (details: string) => void = emptyFn;
-            jest.mocked(NativePayments.show).mockImplementation(
+            vi.mocked(NativePayments.show).mockImplementation(
                 async () =>
                     new Promise<string>(resolve => {
                         finishShow = resolve;
@@ -2478,7 +2482,7 @@ describe('PaymentRequest', () => {
             expect.hasAssertions();
 
             const request = createInteractiveRequest();
-            const listener = jest.fn<(event: PaymentMethodChangeEvent) => void>();
+            const listener = vi.fn<(event: PaymentMethodChangeEvent) => void>();
             request.addEventListener('paymentmethodchange', listener);
 
             emitNativeEvent('paymentmethodchange', {
@@ -2499,7 +2503,7 @@ describe('PaymentRequest', () => {
             expect.hasAssertions();
 
             const request = createInteractiveRequest();
-            const listener = jest.fn<(event: PaymentMethodChangeEvent) => void>();
+            const listener = vi.fn<(event: PaymentMethodChangeEvent) => void>();
             request.addEventListener('paymentmethodchange', listener);
 
             emitNativeEvent('paymentmethodchange', { requestId: request.id });
@@ -2516,8 +2520,8 @@ describe('PaymentRequest', () => {
 
             const request = createInteractiveRequest();
             const otherRequest = createInteractiveRequest();
-            const listener = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
-            const otherListener = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
+            const listener = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
+            const otherListener = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
 
             request.addEventListener('shippingaddresschange', listener);
             otherRequest.addEventListener('shippingaddresschange', otherListener);
@@ -2535,8 +2539,8 @@ describe('PaymentRequest', () => {
 
             const request = createInteractiveRequest();
             const otherRequest = createInteractiveRequest();
-            const listener = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
-            const otherListener = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
+            const listener = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
+            const otherListener = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
 
             request.addEventListener('shippingoptionchange', listener);
             otherRequest.addEventListener('shippingoptionchange', otherListener);
@@ -2567,7 +2571,7 @@ describe('PaymentRequest', () => {
             expect.hasAssertions();
 
             const request = createRequest();
-            const listener = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
+            const listener = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
             request.addEventListener('shippingaddresschange', listener);
 
             emitNativeEvent('shippingaddresschange', { requestId: request.id, shippingAddress: address });
@@ -2581,7 +2585,7 @@ describe('PaymentRequest', () => {
             expect.hasAssertions();
 
             const request = createInteractiveRequest();
-            const listener = jest.fn(async (event: PaymentRequestUpdateEvent) => {
+            const listener = vi.fn(async (event: PaymentRequestUpdateEvent) => {
                 await wait(10);
 
                 event.updateWith({ total: updatedTotal });
@@ -2591,7 +2595,7 @@ describe('PaymentRequest', () => {
 
             emitNativeEvent('shippingoptionchange', { requestId: request.id, shippingOption: 'express' });
             emitNativeEvent('shippingoptionchange', { requestId: request.id, shippingOption: 'standard' });
-            await jest.advanceTimersByTimeAsync(10);
+            await vi.advanceTimersByTimeAsync(10);
 
             expect(listener).toHaveBeenCalledTimes(1);
             expect(updatePaymentDetailsMock).toHaveBeenNthCalledWith(
@@ -2621,7 +2625,7 @@ describe('PaymentRequest', () => {
 
             emitNativeEvent('shippingoptionchange', { requestId: request.id, shippingOption: 'express' });
             emitNativeEvent('shippingoptionchange', { requestId: request.id, shippingOption: 'standard' });
-            await jest.advanceTimersByTimeAsync(10);
+            await vi.advanceTimersByTimeAsync(10);
 
             expect(request.shippingOption).toBe('standard');
             expect(updatePaymentDetailsMock).toHaveBeenNthCalledWith(
@@ -2636,8 +2640,8 @@ describe('PaymentRequest', () => {
             expect.hasAssertions();
 
             const request = createInteractiveRequest();
-            const firstListener = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
-            const secondListener = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
+            const firstListener = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
+            const secondListener = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
 
             request.addEventListener('shippingaddresschange', firstListener);
             request.addEventListener('shippingaddresschange', secondListener);
@@ -2655,7 +2659,7 @@ describe('PaymentRequest', () => {
             expect.hasAssertions();
 
             const request = createInteractiveRequest();
-            const listener = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
+            const listener = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
 
             request.addEventListener('shippingaddresschange', listener);
             request.addEventListener('shippingaddresschange', listener);
@@ -2671,8 +2675,8 @@ describe('PaymentRequest', () => {
             expect.hasAssertions();
 
             const request = createInteractiveRequest();
-            const firstListener = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
-            const secondListener = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
+            const firstListener = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
+            const secondListener = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
 
             request.addEventListener('shippingaddresschange', firstListener);
             request.addEventListener('shippingaddresschange', firstListener);
@@ -2693,8 +2697,8 @@ describe('PaymentRequest', () => {
             expect.hasAssertions();
 
             const request = createInteractiveRequest();
-            const addressListener = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
-            const optionListener = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
+            const addressListener = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
+            const optionListener = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
 
             request.addEventListener('shippingaddresschange', addressListener);
             request.addEventListener('shippingoptionchange', optionListener);
@@ -2710,7 +2714,7 @@ describe('PaymentRequest', () => {
             expect.hasAssertions();
 
             const request = createInteractiveRequest();
-            const skippedListener = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
+            const skippedListener = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
 
             request.addEventListener('shippingaddresschange', event => {
                 event.updateWith({ total: updatedTotal });
@@ -2755,7 +2759,7 @@ describe('PaymentRequest', () => {
             expect.hasAssertions();
 
             const request = createInteractiveRequest();
-            const listener = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
+            const listener = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
 
             request.addEventListener('shippingaddresschange', listener);
             request.removeEventListener('shippingaddresschange', listener);
@@ -2771,7 +2775,7 @@ describe('PaymentRequest', () => {
             expect.hasAssertions();
 
             const request = createInteractiveRequest();
-            const listener = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
+            const listener = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
 
             request.addEventListener('shippingaddresschange', listener);
             request.removeEventListener('shippingaddresschange', emptyFn);
@@ -2787,8 +2791,8 @@ describe('PaymentRequest', () => {
             expect.hasAssertions();
 
             const request = createInteractiveRequest();
-            const removedListener = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
-            const keptListener = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
+            const removedListener = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
+            const keptListener = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
 
             request.addEventListener('shippingaddresschange', removedListener);
             request.addEventListener('shippingaddresschange', keptListener);
@@ -2816,7 +2820,7 @@ describe('PaymentRequest', () => {
             updatePaymentDetailsMock.mockImplementation(async () => {
                 resolveNativeUpdate();
 
-                return Promise.reject(new Error('Payment sheet is gone'));
+                throw new Error('Payment sheet is gone');
             });
 
             const request = createInteractiveRequest();
@@ -2833,14 +2837,14 @@ describe('PaymentRequest', () => {
         it('should declare the active event types before the payment sheet is shown', async () => {
             expect.hasAssertions();
 
-            jest.mocked(NativePayments.show).mockResolvedValue(acceptedPayment);
+            vi.mocked(NativePayments.show).mockResolvedValue(acceptedPayment);
 
             const request = createRequest();
             request.addEventListener('shippingaddresschange', emptyFn);
 
             await request.show();
 
-            const [showOrder] = jest.mocked(NativePayments.show).mock.invocationCallOrder;
+            const [showOrder] = vi.mocked(NativePayments.show).mock.invocationCallOrder;
             const syncsBeforeShow = setActiveEventsMock.mock.invocationCallOrder.filter(order => order < showOrder);
 
             expect(setActiveEventsMock).toHaveBeenCalledWith(request.id, ['shippingaddresschange']);
@@ -2850,10 +2854,10 @@ describe('PaymentRequest', () => {
         it('should remove all subscriptions when show resolves', async () => {
             expect.hasAssertions();
 
-            jest.mocked(NativePayments.show).mockResolvedValue(acceptedPayment);
+            vi.mocked(NativePayments.show).mockResolvedValue(acceptedPayment);
 
             const request = createRequest();
-            const listener = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
+            const listener = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
             request.addEventListener('shippingaddresschange', listener);
 
             await request.show();
@@ -2873,7 +2877,7 @@ describe('PaymentRequest', () => {
                 expect.hasAssertions();
 
                 const cancellation = Object.assign(new Error('canceled'), { code });
-                jest.mocked(NativePayments.show).mockRejectedValue(cancellation);
+                vi.mocked(NativePayments.show).mockRejectedValue(cancellation);
 
                 const request = createRequest();
 
@@ -2892,10 +2896,10 @@ describe('PaymentRequest', () => {
         it('should remove all subscriptions when show rejects', async () => {
             expect.hasAssertions();
 
-            jest.mocked(NativePayments.show).mockRejectedValue(new DOMException(PaymentsErrorEnum.AbortError));
+            vi.mocked(NativePayments.show).mockRejectedValue(new DOMException(PaymentsErrorEnum.AbortError));
 
             const request = createRequest();
-            const listener = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
+            const listener = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
             request.addEventListener('shippingaddresschange', listener);
 
             await expect(request.show()).rejects.toThrow(new DOMException(PaymentsErrorEnum.AbortError));
@@ -2912,10 +2916,10 @@ describe('PaymentRequest', () => {
         it('should remove all subscriptions and stop dispatching when the request is aborted', async () => {
             expect.hasAssertions();
 
-            jest.mocked(NativePayments.abort).mockResolvedValue(undefined);
+            vi.mocked(NativePayments.abort).mockResolvedValue(undefined);
 
             const request = createInteractiveRequest();
-            const listener = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
+            const listener = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
             request.addEventListener('shippingaddresschange', listener);
 
             await request.abort();
@@ -2933,7 +2937,7 @@ describe('PaymentRequest', () => {
             expect.hasAssertions();
 
             let finishShow: (details: string) => void = emptyFn;
-            jest.mocked(NativePayments.show).mockImplementation(
+            vi.mocked(NativePayments.show).mockImplementation(
                 async () =>
                     new Promise<string>(resolve => {
                         finishShow = resolve;
@@ -2960,7 +2964,7 @@ describe('PaymentRequest', () => {
         it('should close the request and reject a second show once the payment sheet settled', async () => {
             expect.hasAssertions();
 
-            jest.mocked(NativePayments.show).mockResolvedValue(acceptedPayment);
+            vi.mocked(NativePayments.show).mockResolvedValue(acceptedPayment);
 
             const request = createRequest();
             request.addEventListener('shippingaddresschange', emptyFn);
@@ -2973,13 +2977,13 @@ describe('PaymentRequest', () => {
         it('should ignore listener registration once the request is closed', async () => {
             expect.hasAssertions();
 
-            jest.mocked(NativePayments.show).mockResolvedValue(acceptedPayment);
+            vi.mocked(NativePayments.show).mockResolvedValue(acceptedPayment);
 
             const request = createRequest();
             await request.show();
             setActiveEventsMock.mockClear();
 
-            const listener = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
+            const listener = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
             request.addEventListener('shippingaddresschange', listener);
             request.removeEventListener('shippingaddresschange', listener);
 
@@ -2990,7 +2994,7 @@ describe('PaymentRequest', () => {
         it('should reject a second show without replacing the rejecter of the running one', async () => {
             expect.hasAssertions();
 
-            jest.mocked(NativePayments.show).mockResolvedValue(acceptedPayment);
+            vi.mocked(NativePayments.show).mockResolvedValue(acceptedPayment);
 
             const request = createRequest();
             const response = request.show();
@@ -3002,8 +3006,8 @@ describe('PaymentRequest', () => {
         it('should show the payment sheet when the native module cannot deliver change events', async () => {
             expect.hasAssertions();
 
-            jest.mocked(getNativePaymentsEventEmitter).mockReturnValue(null);
-            jest.mocked(NativePayments.show).mockResolvedValue(acceptedPayment);
+            vi.mocked(getNativePaymentsEventEmitter).mockReturnValue(null);
+            vi.mocked(NativePayments.show).mockResolvedValue(acceptedPayment);
 
             const { setActiveEvents, updatePaymentDetails } = optionalNativePayments;
             delete optionalNativePayments.setActiveEvents;
@@ -3095,7 +3099,7 @@ describe('PaymentRequest', () => {
             expect.hasAssertions();
 
             let finishShow: (details: string) => void = emptyFn;
-            jest.mocked(NativePayments.show).mockImplementation(
+            vi.mocked(NativePayments.show).mockImplementation(
                 async () =>
                     new Promise<string>(resolve => {
                         finishShow = resolve;
@@ -3119,9 +3123,9 @@ describe('PaymentRequest', () => {
             finishShow(acceptedPayment);
             await response;
 
-            const [[, , shownDetails]] = jest.mocked(NativePayments.show).mock.calls;
+            const [[, , shownDetails]] = vi.mocked(NativePayments.show).mock.calls;
 
-            expect((shownDetails as PaymentDetailsInit).displayItems).toStrictEqual([pendingItem]);
+            expect(castTo<PaymentDetailsInit>(shownDetails).displayItems).toStrictEqual([pendingItem]);
             expect(updatePaymentDetailsMock).toHaveBeenCalledWith(
                 { error: '', eventName: 'shippingoptionchange', requestId: request.id, total: pendingTotal },
                 [pendingItem],
@@ -3133,7 +3137,7 @@ describe('PaymentRequest', () => {
             expect.hasAssertions();
 
             let finishShow: (details: string) => void = emptyFn;
-            jest.mocked(NativePayments.show).mockImplementation(
+            vi.mocked(NativePayments.show).mockImplementation(
                 async () =>
                     new Promise<string>(resolve => {
                         finishShow = resolve;
@@ -3161,10 +3165,10 @@ describe('PaymentRequest', () => {
             finishShow(acceptedPayment);
             await response;
 
-            const [[, , shownDetails]] = jest.mocked(NativePayments.show).mock.calls;
+            const [[, , shownDetails]] = vi.mocked(NativePayments.show).mock.calls;
             const [[, , updatedShippingOptions]] = updatePaymentDetailsMock.mock.calls;
 
-            expect((shownDetails as PaymentDetailsInit).shippingOptions).toStrictEqual([detailedOption]);
+            expect(castTo<PaymentDetailsInit>(shownDetails).shippingOptions).toStrictEqual([detailedOption]);
             expect(updatedShippingOptions).toStrictEqual([detailedOption]);
         });
 
@@ -3176,7 +3180,7 @@ describe('PaymentRequest', () => {
                 expect.hasAssertions();
 
                 let finishShow: (details: string) => void = emptyFn;
-                jest.mocked(NativePayments.show).mockImplementation(
+                vi.mocked(NativePayments.show).mockImplementation(
                     async () =>
                         new Promise<string>(resolve => {
                             finishShow = resolve;
@@ -3199,17 +3203,17 @@ describe('PaymentRequest', () => {
                 finishShow(acceptedPayment);
                 await response;
 
-                const [[, , shownDetails]] = jest.mocked(NativePayments.show).mock.calls;
+                const [[, , shownDetails]] = vi.mocked(NativePayments.show).mock.calls;
 
-                expect((shownDetails as PaymentDetailsInit).total).toStrictEqual(modifierTotal);
-                expect((shownDetails as PaymentDetailsInit).displayItems).toStrictEqual([displayItem, modifierItem]);
+                expect(castTo<PaymentDetailsInit>(shownDetails).total).toStrictEqual(modifierTotal);
+                expect(castTo<PaymentDetailsInit>(shownDetails).displayItems).toStrictEqual([displayItem, modifierItem]);
             });
 
             it('should ignore a modifier for a non-matching payment method on show()', async () => {
                 expect.hasAssertions();
 
                 let finishShow: (details: string) => void = emptyFn;
-                jest.mocked(NativePayments.show).mockImplementation(
+                vi.mocked(NativePayments.show).mockImplementation(
                     async () =>
                         new Promise<string>(resolve => {
                             finishShow = resolve;
@@ -3225,9 +3229,9 @@ describe('PaymentRequest', () => {
                 finishShow(acceptedPayment);
                 await response;
 
-                const [[, , shownDetails]] = jest.mocked(NativePayments.show).mock.calls;
+                const [[, , shownDetails]] = vi.mocked(NativePayments.show).mock.calls;
 
-                expect((shownDetails as PaymentDetailsInit).total).toStrictEqual(initialTotal);
+                expect(castTo<PaymentDetailsInit>(shownDetails).total).toStrictEqual(initialTotal);
             });
 
             it('should apply a matching modifier carried by updateWith before answering native', async () => {
@@ -3286,7 +3290,7 @@ describe('PaymentRequest', () => {
         it('should remove a listener registered while the native module could not deliver change events', () => {
             expect.hasAssertions();
 
-            jest.mocked(getNativePaymentsEventEmitter).mockReturnValue(null);
+            vi.mocked(getNativePaymentsEventEmitter).mockReturnValue(null);
 
             const request = createInteractiveRequest();
             request.addEventListener('shippingaddresschange', emptyFn);
@@ -3311,7 +3315,7 @@ describe('PaymentRequest', () => {
                 expect.hasAssertions();
 
                 const request = createInteractiveRequest();
-                const handler = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
+                const handler = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
 
                 request.onshippingaddresschange = handler;
 
@@ -3324,8 +3328,8 @@ describe('PaymentRequest', () => {
                 expect.hasAssertions();
 
                 const request = createInteractiveRequest();
-                const firstHandler = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
-                const secondHandler = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
+                const firstHandler = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
+                const secondHandler = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
 
                 request.onshippingoptionchange = firstHandler;
                 request.onshippingoptionchange = secondHandler;
@@ -3343,7 +3347,7 @@ describe('PaymentRequest', () => {
                 expect.hasAssertions();
 
                 const request = createInteractiveRequest();
-                const handler = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
+                const handler = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
 
                 request.oncouponcodechange = handler;
                 request.oncouponcodechange = null;
@@ -3367,8 +3371,8 @@ describe('PaymentRequest', () => {
                 expect.hasAssertions();
 
                 const request = createInteractiveRequest();
-                const attributeHandler = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
-                const addedListener = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
+                const attributeHandler = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
+                const addedListener = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
 
                 request.addEventListener('shippingaddresschange', addedListener);
                 request.onshippingaddresschange = attributeHandler;
@@ -3384,7 +3388,7 @@ describe('PaymentRequest', () => {
                 expect.hasAssertions();
 
                 const request = createInteractiveRequest();
-                const handler = jest.fn<(event: PaymentMethodChangeEvent) => void>();
+                const handler = vi.fn<(event: PaymentMethodChangeEvent) => void>();
 
                 request.onpaymentmethodchange = handler;
 
@@ -3397,7 +3401,7 @@ describe('PaymentRequest', () => {
                 expect.hasAssertions();
 
                 const request = createInteractiveRequest();
-                const sharedListener = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
+                const sharedListener = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
 
                 request.addEventListener('shippingaddresschange', sharedListener);
                 request.onshippingaddresschange = sharedListener;
@@ -3413,8 +3417,8 @@ describe('PaymentRequest', () => {
                 expect.hasAssertions();
 
                 const request = createInteractiveRequest();
-                const sharedListener = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
-                const replacementHandler = jest.fn<(event: PaymentRequestUpdateEvent) => void>();
+                const sharedListener = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
+                const replacementHandler = vi.fn<(event: PaymentRequestUpdateEvent) => void>();
 
                 request.addEventListener('shippingaddresschange', sharedListener);
                 request.onshippingaddresschange = sharedListener;

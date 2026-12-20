@@ -1,7 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { render } from '@testing-library/react-native';
 import React, { Children } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CollapsibleHeader as GenericCollapsibleHeader } from '@rnw-community/react-native-collapsible-header';
 import { isDefined } from '@rnw-community/shared';
@@ -21,11 +21,11 @@ const COLLAPSED_HEADER_HEIGHT = 44;
 const mockTopInset = 59;
 let mockConfig = DEFAULT_MOCK_CONFIG;
 
-jest.mock('@rnw-community/react-native-collapsible-header', () => ({ CollapsibleHeader: jest.fn(() => null) }));
-jest.mock('react-native-safe-area-context', () => ({
+vi.mock('@rnw-community/react-native-collapsible-header', () => ({ CollapsibleHeader: vi.fn(() => null) }));
+vi.mock('react-native-safe-area-context', () => ({
     useSafeAreaInsets: () => ({ top: mockTopInset, right: 0, bottom: 0, left: 0 }),
 }));
-jest.mock('../hooks/use-screen-chrome/use-screen-chrome.hook', () => ({
+vi.mock('../hooks/use-screen-chrome/use-screen-chrome.hook', () => ({
     useScreenChrome: () => ({ config: mockConfig }),
 }));
 
@@ -45,7 +45,7 @@ const fullHeaderChildren = [
 const renderWithChildren = (children: ReactNode) => {
     render(<CollapsibleHeader>{children}</CollapsibleHeader>);
 
-    const [props] = jest.mocked(GenericCollapsibleHeader).mock.calls[0] ?? [];
+    const [props] = vi.mocked(GenericCollapsibleHeader).mock.calls[0] ?? [];
 
     if (!isDefined(props)) {
         throw new Error('Generic collapsible header was not rendered');
@@ -57,11 +57,18 @@ const renderWithChildren = (children: ReactNode) => {
 const getPersistentRow = (
     persistentContent: ReactNode
 ): ReactElement<{ children: ReactNode; style: StyleProp<ViewStyle> }> =>
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the header always passes its persistent row element
     persistentContent as ReactElement<{ children: ReactNode; style: StyleProp<ViewStyle> }>;
+
+const CONSUMER_ROW_STYLE = { paddingHorizontal: 4 };
+
+const getRowSlots = (children: ReactNode): ReactElement<{ testID?: string }>[] =>
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the persistent row only holds slot elements
+    Children.toArray(children) as ReactElement<{ testID?: string }>[];
 
 describe('CollapsibleHeader split heights', () => {
     beforeEach(() => {
-        jest.mocked(GenericCollapsibleHeader).mockClear();
+        vi.mocked(GenericCollapsibleHeader).mockClear();
         mockConfig = { ...DEFAULT_MOCK_CONFIG, collapsedHeaderHeight: COLLAPSED_HEADER_HEIGHT };
     });
 
@@ -83,7 +90,7 @@ describe('CollapsibleHeader split heights', () => {
 
 describe('CollapsibleHeader optional control slots', () => {
     beforeEach(() => {
-        jest.mocked(GenericCollapsibleHeader).mockClear();
+        vi.mocked(GenericCollapsibleHeader).mockClear();
     });
 
     it('keeps a lone trailing control right-aligned behind a vacant leading placeholder', () => {
@@ -99,7 +106,7 @@ describe('CollapsibleHeader optional control slots', () => {
             </CollapsibleHeaderSlot>,
         ]);
         const row = getPersistentRow(props.persistentContent);
-        const [placeholder, trailing] = Children.toArray(row.props.children) as ReactElement<{ testID?: string }>[];
+        const [placeholder, trailing] = getRowSlots(row.props.children);
 
         expect(StyleSheet.flatten(row.props.style)?.justifyContent).toBe('space-between');
         expect(placeholder).toEqual(expect.objectContaining({ type: View, props: { pointerEvents: 'none' } }));
@@ -116,7 +123,7 @@ describe('CollapsibleHeader optional control slots', () => {
             </CollapsibleHeaderTitleSlot>
         );
         const rowChildren = Children.toArray(getPersistentRow(props.persistentContent).props.children);
-        const controls = render(<>{props.persistentContent}</>);
+        const controls = render(<View>{props.persistentContent}</View>);
 
         expect(rowChildren).toHaveLength(2);
         expect(rowChildren).toEqual([
@@ -138,9 +145,7 @@ describe('CollapsibleHeader optional control slots', () => {
                 <Text>Small</Text>
             </CollapsibleHeaderTitleSlot>,
         ]);
-        const [leading, placeholder] = Children.toArray(
-            getPersistentRow(props.persistentContent).props.children
-        ) as ReactElement<{ testID?: string }>[];
+        const [leading, placeholder] = getRowSlots(getPersistentRow(props.persistentContent).props.children);
 
         expect(leading.props.testID).toBe('leading');
         expect(placeholder).toEqual(expect.objectContaining({ type: View, props: { pointerEvents: 'none' } }));
@@ -149,15 +154,15 @@ describe('CollapsibleHeader optional control slots', () => {
 
 describe('CollapsibleHeader persistent row style', () => {
     beforeEach(() => {
-        jest.mocked(GenericCollapsibleHeader).mockClear();
+        vi.mocked(GenericCollapsibleHeader).mockClear();
     });
 
     it('merges the consumer row style after the row defaults so it can replace the row padding', () => {
         expect.hasAssertions();
 
-        render(<CollapsibleHeader persistentRowStyle={{ paddingHorizontal: 4 }}>{fullHeaderChildren}</CollapsibleHeader>);
+        render(<CollapsibleHeader persistentRowStyle={CONSUMER_ROW_STYLE}>{fullHeaderChildren}</CollapsibleHeader>);
 
-        const [[props]] = jest.mocked(GenericCollapsibleHeader).mock.calls;
+        const [[props]] = vi.mocked(GenericCollapsibleHeader).mock.calls;
         const row = getPersistentRow(props.persistentContent);
 
         expect(StyleSheet.flatten(row.props.style)).toMatchObject({

@@ -1,9 +1,14 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from 'vitest';
 
 import { EnvironmentEnum } from '../../enum/environment.enum';
 import { SupportedNetworkEnum } from '../../enum/supported-networks.enum';
 
 import { resolvePaymentsConfig } from './resolve-payments-config.util';
+
+import type { PaymentsConfig } from '../../interface/payments-config.interface';
+
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the validator is exercised with configs the type forbids
+const asConfig = (value: unknown): PaymentsConfig => value as PaymentsConfig;
 
 const missingMerchantMessage = 'Please provide a non-empty "merchantIdentifier" payments config value';
 
@@ -47,16 +52,16 @@ describe('resolvePaymentsConfig', () => {
 
         expect(() => resolvePaymentsConfig({ merchantIdentifier: '' })).toThrow(missingMerchantMessage);
         expect(() => resolvePaymentsConfig({ merchantIdentifier: [] })).toThrow(missingMerchantMessage);
-        expect(() => resolvePaymentsConfig({} as never)).toThrow(missingMerchantMessage);
+        expect(() => resolvePaymentsConfig(asConfig({}))).toThrow(missingMerchantMessage);
     });
 
     it('should throw naming a merchant identifier that is not a string or an array of strings', () => {
         expect.hasAssertions();
 
-        expect(() => resolvePaymentsConfig({ merchantIdentifier: true } as never)).toThrow(
+        expect(() => resolvePaymentsConfig(asConfig({ merchantIdentifier: true }))).toThrow(
             'Invalid "merchantIdentifier" payments config value: true. Expected a string or an array of strings'
         );
-        expect(() => resolvePaymentsConfig({ merchantIdentifier: [true, 'merchant.com.example'] } as never)).toThrow(
+        expect(() => resolvePaymentsConfig(asConfig({ merchantIdentifier: [true, 'merchant.com.example'] }))).toThrow(
             'Invalid "merchantIdentifier" payments config value: [true,"merchant.com.example"]'
         );
     });
@@ -65,13 +70,12 @@ describe('resolvePaymentsConfig', () => {
         expect.hasAssertions();
 
         expect(() =>
-            resolvePaymentsConfig({
-                merchantIdentifier: 'merchant.com.example',
-                supportedNetworks: ['not-a-network'] as never,
-            })
+            resolvePaymentsConfig(
+                asConfig({ merchantIdentifier: 'merchant.com.example', supportedNetworks: ['not-a-network'] })
+            )
         ).toThrow('Invalid "supportedNetworks" payments config value(s): "not-a-network"');
         expect(() =>
-            resolvePaymentsConfig({ merchantIdentifier: 'merchant.com.example', googlePayEnvironment: 'STAGING' as never })
+            resolvePaymentsConfig(asConfig({ merchantIdentifier: 'merchant.com.example', googlePayEnvironment: 'STAGING' }))
         ).toThrow('Invalid "googlePayEnvironment" payments config value: "STAGING"');
     });
 

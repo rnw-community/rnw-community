@@ -1,6 +1,6 @@
-import { describe, expect, it } from '@jest/globals';
 import { renderHook } from '@testing-library/react-native';
 import React from 'react';
+import { describe, expect, it } from 'vitest';
 
 import { SCREEN_CHROME_DEFAULT_CONFIG } from '../../constant/screen-chrome-default-config.constant';
 import { ScreenChromeContext } from '../../context/screen-chrome.context';

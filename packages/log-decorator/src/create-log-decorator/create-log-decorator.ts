@@ -1,4 +1,4 @@
-import { type Observable, catchError, isObservable, tap, throwError } from 'rxjs';
+import { catchError, isObservable, tap, throwError } from 'rxjs';
 
 import { createInterceptor } from '@rnw-community/decorators-core';
 import { isError, isNotEmptyString, isPromise, isString } from '@rnw-community/shared';
@@ -58,7 +58,7 @@ const buildLogMiddleware = <TArgs extends readonly unknown[], TResult>(
         }
 
         if (isPromise(raw)) {
-            return Promise.resolve(raw).then(
+            const logged = Promise.resolve(raw).then(
                 resolved => {
                     emitSuccess(resolved);
 
@@ -68,17 +68,24 @@ const buildLogMiddleware = <TArgs extends readonly unknown[], TResult>(
                     emitError(err);
                     throw err;
                 }
-            ) as TResult;
+            );
+
+            // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the logged promise resolves to the same value, so it is a valid TResult
+            return logged as TResult;
         }
         if (isObservable(raw)) {
-            return (raw as unknown as Observable<unknown>).pipe(
+            const logged$ = raw.pipe(
+                // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the observable emits TResult-typed values; its element type is only erased by the isObservable guard
                 tap((value: unknown) => void emitSuccess(value as TResult)),
                 catchError((err: unknown) => {
                     emitError(err);
 
                     return throwError(() => err);
                 })
-            ) as unknown as TResult;
+            );
+
+            // oxlint-disable-next-line typescript/no-unsafe-type-assertion, slop/no-chained-type-assertions -- the piped observable mirrors the source observable, so it is a valid TResult
+            return logged$ as unknown as TResult;
         }
         emitSuccess(raw);
 
@@ -100,6 +107,7 @@ export const createLogDecorator =
         postLog?: PostLogInputType<TArgs, TResult>,
         errorLog?: ErrorLogInputType<TArgs>
     ): MethodDecoratorType<K> =>
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion, slop/no-chained-type-assertions -- the AnyFn interceptor decorator cannot be related to the method-typed decorator MethodDecoratorType<K>
         createInterceptor<TArgs, TResult>({
             middleware: buildLogMiddleware<TArgs, TResult>(options, preLog, postLog, errorLog),
         }) as unknown as MethodDecoratorType<K>;

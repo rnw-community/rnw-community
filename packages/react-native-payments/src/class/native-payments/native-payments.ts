@@ -5,6 +5,7 @@ import { isDefined } from '@rnw-community/shared';
 import type { NativePaymentsChangeEventsInterface } from '../../interface/native-payments-change-events.interface';
 import type { NativePaymentsRetryInterface } from '../../interface/native-payments-retry.interface';
 import type { Spec } from '../../NativePayments';
+import type { Maybe } from '@rnw-community/shared';
 
 const LINKING_ERROR = `The package 'react-native-payments' doesn't seem to be linked. Make sure: \n\n${Platform.select({
     ios: "- You have run 'pod install'\n",
@@ -27,15 +28,18 @@ const optionalNativeMethodNames = new Set<PropertyKey>([
 // oxlint-disable-next-line no-underscore-dangle
 const isTurboModuleEnabled = isDefined(global.__turboModuleProxy);
 
-const PaymentsModule = isTurboModuleEnabled
-    ? // oxlint-disable-next-line @typescript-eslint/no-require-imports, n/no-missing-require, @typescript-eslint/no-unsafe-member-access
-      (require('../../NativePayments').default as NativePaymentsType)
-    : (NativeModules as { Payments: NativePaymentsType }).Payments;
+const nativeModules: Readonly<{ Payments?: Maybe<NativePaymentsType> }> = NativeModules;
 
-const PaymentsProxy = new Proxy(
-    {},
+const PaymentsModule = isTurboModuleEnabled
+    ? // oxlint-disable-next-line @typescript-eslint/no-require-imports, n/no-missing-require, @typescript-eslint/no-unsafe-member-access, typescript/no-unsafe-type-assertion -- require() is untyped, and the codegen spec's default export is the module shape
+      (require('../../NativePayments').default as Maybe<NativePaymentsType>)
+    : nativeModules.Payments;
+
+const PaymentsProxy = new Proxy<NativePaymentsType>(
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the handler throws on every non-optional member, so the empty target never needs the module shape
+    {} as NativePaymentsType,
     {
-        get(_target: object, propertyName: PropertyKey) {
+        get(_target: NativePaymentsType, propertyName: PropertyKey) {
             if (optionalNativeMethodNames.has(propertyName)) {
                 return void 0;
             }
@@ -43,6 +47,6 @@ const PaymentsProxy = new Proxy(
             throw new Error(LINKING_ERROR);
         },
     }
-) as NativePaymentsType;
+);
 
 export const NativePayments: NativePaymentsType = isDefined(PaymentsModule) ? PaymentsModule : PaymentsProxy;

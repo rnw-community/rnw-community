@@ -19,6 +19,7 @@ on:
 permissions: {}
 
 env:
+    HUSKY: '0'
     TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
     TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
 
@@ -51,8 +52,11 @@ jobs:
             - name: Setup Node
               uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
-                  node-version: 22.x
+                  node-version-file: .nvmrc
                   cache: 'pnpm'
+
+            - name: Key the Turbo cache by Node major version
+              run: echo "NODE_LINE=$(node -p 'process.versions.node.split(".")[0]')" >> "$GITHUB_ENV"
 
             - name: Setup Git user
               env:
@@ -75,7 +79,7 @@ jobs:
               run: pnpm ts && pnpm lint:oxlint && pnpm lint:eslint && node --test scripts/native-tooling.test.mjs
 
             - name: Unit tests
-              run: pnpm test:coverage
+              run: pnpm exec turbo run test:coverage --concurrency=2 -- --maxWorkers=2
 
             - name: Upload coverage to Codecov
               uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0

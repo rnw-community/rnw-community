@@ -35,10 +35,12 @@ export class NestJSRxJSMetricsService<
         protected readonly histogramMetrics: Record<keyof H, Histogram>,
         protected readonly summaryMetrics: Record<keyof S, Summary>
     ) {
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion, slop/no-chained-type-assertions -- Object.fromEntries yields a string-keyed record whose keys mirror keyof H
         this.startedHistogramMetrics = Object.fromEntries(
             Object.entries(this.histogramMetrics).map(([key]) => [key, []])
         ) as unknown as HistogramRecord<H>;
 
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion, slop/no-chained-type-assertions -- Object.fromEntries yields a string-keyed record whose keys mirror keyof S
         this.startedSummaryMetrics = Object.fromEntries(
             Object.entries(this.summaryMetrics).map(([key]) => [key, []])
         ) as unknown as SummaryRecord<S>;
@@ -108,7 +110,7 @@ export class NestJSRxJSMetricsService<
                 metricEndFn(labels);
             } else {
                 Logger.error(
-                    `Cannot end histogram for metric "${metric as string}" - It was not started`,
+                    `Cannot end histogram for metric "${String(metric)}" - It was not started`,
                     NestJSRxJSMetricsService.name
                 );
             }
@@ -139,7 +141,7 @@ export class NestJSRxJSMetricsService<
                 metricEndFn(labels);
             } else {
                 Logger.error(
-                    `Cannot end summary for metric "${metric as string}" - It was not started`,
+                    `Cannot end summary for metric "${String(metric)}" - It was not started`,
                     NestJSRxJSMetricsService.name
                 );
             }

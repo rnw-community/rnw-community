@@ -7,7 +7,7 @@ import type { SupportedNetworkEnum } from '../enum/supported-networks.enum';
  * @see https://github.com/rnw-community/rnw-community/blob/master/packages/react-native-payments/docs/api/payments-config.md
  */
 export interface PaymentsConfig {
-    /** The Apple Pay merchant identifier(s) declared in the `com.apple.developer.in-app-payments` entitlement. */
+    /** The Apple Pay merchant identifier(s) declared in the `com.apple.developer.in-app-payments` entitlement */
     merchantIdentifier: string | string[];
     /**
      * The card networks written to the Android manifest and offered by the method data.

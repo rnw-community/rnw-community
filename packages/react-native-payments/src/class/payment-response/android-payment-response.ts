@@ -6,6 +6,7 @@ import { emptyAndroidIntermediateSigningKey } from '../../@standard/android/resp
 import { emptyAndroidPaymentMethodToken } from '../../@standard/android/response/android-payment-method-token';
 import { emptyIosPKToken } from '../../@standard/ios/response/ios-pk-token';
 import { PaymentsError } from '../../error/payments.error';
+import { parseNativePayload } from '../../util/parse-native-payload.util';
 
 import { PaymentResponse } from './payment-response';
 
@@ -21,6 +22,11 @@ import type { PaymentResponseAddressInterface } from '../../interface/payment-re
 import type { PaymentResponseDetailsInterface } from '../../interface/payment-response-details.interface';
 import type { Maybe } from '@rnw-community/shared';
 
+const isRawPaymentMethodToken = (
+    token: Maybe<Partial<AndroidRawPaymentMethodToken>>
+): token is AndroidRawPaymentMethodToken =>
+    [token?.protocolVersion, token?.signature, token?.signedMessage].every(isNotEmptyString);
+
 /**
  * The `PaymentResponse` that `show()` resolves with on Android, parsed from the Google Pay `PaymentData` payload.
  *
@@ -34,7 +40,7 @@ export class AndroidPaymentResponse extends PaymentResponse {
 
     private static parseDetails(jsonData: string): PaymentResponseDetailsInterface {
         try {
-            const data = JSON.parse(jsonData) as AndroidPaymentData;
+            const data = parseNativePayload<AndroidPaymentData>(jsonData);
 
             return {
                 billingAddress: AndroidPaymentResponse.parseFullAddress(data.paymentMethodData.info.billingAddress),
@@ -85,21 +91,19 @@ export class AndroidPaymentResponse extends PaymentResponse {
                 ...(isDefined(parsedToken.intermediateSigningKey)
                     ? {
                           ...parsedToken.intermediateSigningKey,
-                          signedKey: JSON.parse(parsedToken.intermediateSigningKey.signedKey) as AndroidSignedKey,
+                          signedKey: parseNativePayload<AndroidSignedKey>(parsedToken.intermediateSigningKey.signedKey),
                       }
                     : emptyAndroidIntermediateSigningKey),
             },
-            signedMessage: JSON.parse(parsedToken.signedMessage) as AndroidSignedMessage,
+            signedMessage: parseNativePayload<AndroidSignedMessage>(parsedToken.signedMessage),
         };
     }
 
     private static parseGooglePaymentMethodToken(token: string): Maybe<AndroidRawPaymentMethodToken> {
         try {
-            const parsedToken = JSON.parse(token) as Maybe<Partial<AndroidRawPaymentMethodToken>>;
+            const parsedToken = parseNativePayload<Maybe<Partial<AndroidRawPaymentMethodToken>>>(token);
 
-            return [parsedToken?.protocolVersion, parsedToken?.signature, parsedToken?.signedMessage].every(isNotEmptyString)
-                ? (parsedToken as AndroidRawPaymentMethodToken)
-                : null;
+            return isRawPaymentMethodToken(parsedToken) ? parsedToken : null;
         } catch {
             return null;
         }

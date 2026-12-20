@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { describe, expect, it, vi } from 'vitest';
 
 import { EnvironmentEnum } from '../enum/environment.enum';
 import { SupportedNetworkEnum } from '../enum/supported-networks.enum';
@@ -8,10 +8,10 @@ import { withApplePay } from './with-apple-pay';
 import { withGooglePay } from './with-google-pay';
 import { withPayments } from './with-payments';
 
-jest.mock('./with-apple-pay', () => ({ withApplePay: jest.fn(config => config) }));
-jest.mock('./with-google-pay', () => ({ withGooglePay: jest.fn(config => config) }));
-jest.mock('./load-payments-config/load-payments-config.util', () => ({
-    loadPaymentsConfig: jest.fn(() => ({ merchantIdentifier: 'merchant.com.file' })),
+vi.mock('./with-apple-pay', () => ({ withApplePay: vi.fn((config: unknown) => config) }));
+vi.mock('./with-google-pay', () => ({ withGooglePay: vi.fn((config: unknown) => config) }));
+vi.mock('./load-payments-config/load-payments-config.util', () => ({
+    loadPaymentsConfig: vi.fn(() => ({ merchantIdentifier: 'merchant.com.file' })),
 }));
 
 const resolvedConfig = (merchantIdentifier: string) => ({

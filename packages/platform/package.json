@@ -47,17 +47,17 @@
         "build:esm": "tsrs --pretty -p tsconfig.build-esm.json",
         "clear": "rm -rf coverage && rm -rf dist && rm -f *.tsbuildinfo",
         "clear:deps": "rm -rf ./node_modules && rm -rf ./dist",
-        "test": "jest",
-        "test:coverage": "jest --coverage",
+        "test": "vitest run",
+        "test:coverage": "vitest run --coverage",
         "ts": "tsrs --pretty -p tsconfig.json",
         "ts:nodenext": "tsrs --pretty -p tsconfig.nodenext-check.json"
     },
     "devDependencies": {
         "@react-native/babel-preset": "0.88.0",
-        "@react-native/jest-preset": "0.88.0",
         "react": "19.3.0",
         "react-native": "0.88.0",
-        "react-native-config": "^1.6.1"
+        "react-native-config": "^1.6.1",
+        "vitest-native": "0.16.1"
     },
     "peerDependencies": {
         "react": ">=18",

@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from 'vitest';
 
 import { AndroidAllowedAuthMethodsEnum } from '../../@standard/android/enum/android-allowed-auth-methods.enum';
 import { EnvironmentEnum } from '../../enum/environment.enum';

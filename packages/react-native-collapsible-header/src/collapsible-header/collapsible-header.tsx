@@ -42,6 +42,30 @@ const styles = StyleSheet.create({
     overlayContainer: { position: 'absolute', top: 0, right: 0, left: 0 },
 });
 
+interface LayerStylesInput extends CollapsibleHeaderProps {
+    readonly layers: Omit<ReturnType<typeof useCollapsibleHeaderAnimatedLayers>, 'progress'>;
+}
+
+const getLayerStyles = ({
+    mode,
+    style,
+    backgroundStyle,
+    headerStyle,
+    collapsedContentContainerStyle,
+    expandedContentContainerStyle,
+    persistentContentContainerStyle,
+    testID,
+    layers,
+}: LayerStylesInput) => ({
+    testIDs: getLayerTestIDs(testID),
+    root: [cs(mode === 'overlay', styles.overlayContainer), style],
+    background: [styles.background, backgroundStyle, layers.backgroundAnimatedStyle],
+    header: [styles.header, headerStyle, layers.headerAnimatedStyle],
+    collapsed: [styles.content, collapsedContentContainerStyle, layers.collapsedAnimatedStyle],
+    expanded: [styles.content, expandedContentContainerStyle, layers.expandedAnimatedStyle],
+    persistent: [styles.content, persistentContentContainerStyle],
+});
+
 /**
  * Renders caller-owned expanded and collapsed content inside an animated header shell.
  * @see https://github.com/rnw-community/rnw-community/tree/master/packages/react-native-collapsible-header#collapsibleheader
@@ -70,7 +94,6 @@ export const CollapsibleHeader = (props: CollapsibleHeaderProps) => {
         ...viewProps
     } = props;
     const resolvedCollapseDistance = collapseDistance ?? expandedHeight - collapsedHeight;
-    const layerTestIDs = getLayerTestIDs(viewProps.testID);
     const scrollContext = useContext(CollapsibleHeaderScrollContext);
     const scrollSource = getDefined(scrollY ?? scrollContext?.scrollY, () => {
         throw new Error('CollapsibleHeader requires a scrollY prop or a CollapsibleHeaderProvider ancestor');
@@ -91,36 +114,34 @@ export const CollapsibleHeader = (props: CollapsibleHeaderProps) => {
         stretchOnOverscroll,
     });
 
+    const layerStyles = getLayerStyles({ ...props, mode, layers });
+
     return (
         <CollapsibleHeaderProgressContext.Provider value={progress}>
-            <View {...viewProps} style={[cs(mode === 'overlay', styles.overlayContainer), style]}>
-                <Animated.View
-                    pointerEvents="none"
-                    style={[styles.background, backgroundStyle, layers.backgroundAnimatedStyle]}
-                    testID={layerTestIDs.background}
-                />
-                <Animated.View style={[styles.header, headerStyle, layers.headerAnimatedStyle]} testID={layerTestIDs.header}>
+            <View {...viewProps} style={layerStyles.root}>
+                <Animated.View pointerEvents="none" style={layerStyles.background} testID={layerStyles.testIDs.background} />
+                <Animated.View style={layerStyles.header} testID={layerStyles.testIDs.header}>
                     <CollapsibleHeaderCollapsedLayer
                         transition={collapsedTransition}
                         collapsedHeight={collapsedHeight}
                         animatedProps={layers.collapsedAnimatedProps}
-                        style={[styles.content, collapsedContentContainerStyle, layers.collapsedAnimatedStyle]}
-                        testID={layerTestIDs.collapsed}
+                        style={layerStyles.collapsed}
+                        testID={layerStyles.testIDs.collapsed}
                     >
                         {collapsedContent}
                     </CollapsibleHeaderCollapsedLayer>
                     <Animated.View
                         animatedProps={layers.expandedAnimatedProps}
-                        style={[styles.content, expandedContentContainerStyle, layers.expandedAnimatedStyle]}
-                        testID={layerTestIDs.expanded}
+                        style={layerStyles.expanded}
+                        testID={layerStyles.testIDs.expanded}
                     >
                         {expandedContent}
                     </Animated.View>
                     {isDefined(persistentContent) && (
                         <View
                             pointerEvents="box-none"
-                            style={[styles.content, persistentContentContainerStyle]}
-                            testID={layerTestIDs.persistent}
+                            style={layerStyles.persistent}
+                            testID={layerStyles.testIDs.persistent}
                         >
                             {persistentContent}
                         </View>

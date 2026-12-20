@@ -1,7 +1,7 @@
-import { describe, expect, it } from '@jest/globals';
 import { render } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
+import { describe, expect, it } from 'vitest';
 
 import { isDefined, isString } from '@rnw-community/shared';
 
@@ -12,6 +12,11 @@ import type { StyleProp } from 'react-native';
 import type { AnimatedStyle } from 'react-native-reanimated';
 
 const hidden = { includeHiddenElements: true };
+const TWO_BLUR_LAYERS = [{ height: 10 }, { height: 20, backdropFilter: 'blur(4px)' }];
+const ONE_BLUR_LAYER = [{ height: 12 }];
+const NO_BLUR_LAYERS: [] = [];
+const EMPTY_WASH = {};
+const GRADIENT_WASH = { backgroundImage: 'linear-gradient(#fff, #fff)' };
 
 describe('EdgeFadeWebBand', () => {
     it('renders plain View layers and wash when opacityStyle is omitted', () => {
@@ -19,12 +24,13 @@ describe('EdgeFadeWebBand', () => {
 
         const screen = render(
             <View testID="root">
-                <EdgeFadeWebBand blurLayers={[{ height: 10 }, { height: 20, backdropFilter: 'blur(4px)' }]} washStyle={{}} />
+                <EdgeFadeWebBand blurLayers={TWO_BLUR_LAYERS} washStyle={EMPTY_WASH} />
             </View>
         );
         const root = screen.getByTestId('root', hidden);
         const nodes = root.findAll(node => isString(node.type) && node !== root);
         const styles = nodes.map(({ props: { style } }) =>
+            // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- ReactTestInstance props are untyped; only the style prop is read
             StyleSheet.flatten(style as StyleProp<WebEdgeFadeStyleInterface>)
         );
 
@@ -39,7 +45,7 @@ describe('EdgeFadeWebBand', () => {
 
         const screen = render(
             <View testID="root">
-                <EdgeFadeWebBand blurLayers={[]} />
+                <EdgeFadeWebBand blurLayers={NO_BLUR_LAYERS} />
             </View>
         );
 
@@ -54,11 +60,7 @@ describe('EdgeFadeWebBand', () => {
         const opacityStyle: AnimatedStyle<{ opacity?: number }> = { opacity: 0.5 };
         const screen = render(
             <View testID="root">
-                <EdgeFadeWebBand
-                    blurLayers={[{ height: 10 }, { height: 20, backdropFilter: 'blur(4px)' }]}
-                    washStyle={{ backgroundImage: 'linear-gradient(#fff, #fff)' }}
-                    opacityStyle={opacityStyle}
-                />
+                <EdgeFadeWebBand blurLayers={TWO_BLUR_LAYERS} washStyle={GRADIENT_WASH} opacityStyle={opacityStyle} />
             </View>
         );
         const root = screen.getByTestId('root', hidden);
@@ -77,7 +79,7 @@ describe('EdgeFadeWebBand', () => {
         const opacityStyle: AnimatedStyle<{ opacity?: number }> = { opacity: 0.25 };
         const screen = render(
             <View testID="root">
-                <EdgeFadeWebBand blurLayers={[{ height: 12 }]} opacityStyle={opacityStyle} />
+                <EdgeFadeWebBand blurLayers={ONE_BLUR_LAYER} opacityStyle={opacityStyle} />
             </View>
         );
         const root = screen.getByTestId('root', hidden);

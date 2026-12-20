@@ -18,9 +18,10 @@ interface Props extends Pick<EdgeFadePropsInterface, 'position' | 'scrollAnimati
 
 export const EdgeFadeProgressiveBlur = ({ position, radius, plateau, scrollAnimation }: Props): ReactNode => {
     const opacityStyle = useEdgeFadeOpacityStyle(scrollAnimation?.intensityInputRange);
+    const containerStyle = [StyleSheet.absoluteFill, opacityStyle];
 
     return (
-        <AnimatedView pointerEvents="none" style={[StyleSheet.absoluteFill, opacityStyle]}>
+        <AnimatedView pointerEvents="none" style={containerStyle}>
             <ScreenChromeProgressiveBlurView style={styles.fill} position={position} radius={radius} plateau={plateau} />
         </AnimatedView>
     );

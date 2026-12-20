@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from 'vitest';
 
 import { resolveScreenChromeColorScheme } from './resolve-screen-chrome-color-scheme.util';
 
@@ -6,6 +6,7 @@ import type { ScreenChromeColorSchemePreference } from '../../type/screen-chrome
 import type { ScreenChromeColorScheme } from '../../type/screen-chrome-color-scheme.type';
 import type { ColorSchemeName } from 'react-native';
 
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion, slop/no-chained-type-assertions -- 'unspecified' is a runtime value React Native can report that its ColorSchemeName type omits
 const UNSPECIFIED_COLOR_SCHEME = 'unspecified' as string as ColorSchemeName;
 
 describe('resolveScreenChromeColorScheme', () => {

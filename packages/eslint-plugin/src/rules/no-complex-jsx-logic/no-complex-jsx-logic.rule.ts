@@ -20,8 +20,8 @@ export const noComplexJsxLogicRule = createRule({
         },
         type: 'suggestion',
         schema: [],
+        defaultOptions: [],
     },
-    defaultOptions: [],
     create(context) {
         return {
             JSXExpressionContainer(node): void {

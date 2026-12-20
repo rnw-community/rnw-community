@@ -1,6 +1,6 @@
-import { describe, expect, it } from '@jest/globals';
 import { expectTypeOf } from 'expect-type';
 import { EMPTY, catchError, of } from 'rxjs';
+import { describe, expect, it } from 'vitest';
 
 import { getErrorMessage } from '@rnw-community/shared';
 

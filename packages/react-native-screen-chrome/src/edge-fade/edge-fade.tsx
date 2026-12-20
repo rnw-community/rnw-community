@@ -51,10 +51,12 @@ export const EdgeFade = ({
     const blur = isReducedTransparency ? null : (
         <EdgeFadeProgressiveBlur position={position} radius={radius} plateau={plateau} scrollAnimation={scrollAnimation} />
     );
+    const washLayerStyle = [StyleSheet.absoluteFill, { experimental_backgroundImage: washImage }];
+    const bandStyle = [edgeFadeStyles.band, positionalStyle, containerAnimatedStyle, style];
     const defaultBand = (
         <View style={edgeFadeStyles.fill}>
             {blur}
-            <View style={[StyleSheet.absoluteFill, { experimental_backgroundImage: washImage }]} />
+            <View style={washLayerStyle} />
         </View>
     );
 
@@ -65,7 +67,7 @@ export const EdgeFade = ({
             accessible={false}
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
-            style={[edgeFadeStyles.band, positionalStyle, containerAnimatedStyle, style]}
+            style={bandStyle}
         >
             {isDefined(renderResolvedBand)
                 ? renderResolvedBand({

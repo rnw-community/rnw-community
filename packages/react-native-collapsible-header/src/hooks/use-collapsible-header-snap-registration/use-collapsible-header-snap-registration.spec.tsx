@@ -1,6 +1,6 @@
-import { describe, expect, it } from '@jest/globals';
 import { renderHook } from '@testing-library/react-native';
 import { useContext } from 'react';
+import { describe, expect, it } from 'vitest';
 
 import { CollapsibleHeaderScrollContext } from '../../context/collapsible-header-scroll.context';
 import { CollapsibleHeaderProvider } from '../../provider/collapsible-header-provider/collapsible-header-provider';

@@ -1,8 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, render, screen } from '@testing-library/react-native';
 import React, { Activity, useEffect } from 'react';
 import { Freeze } from 'react-freeze';
 import { Text } from 'react-native';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useCollapsibleHeaderScroll } from '@rnw-community/react-native-collapsible-header';
 
@@ -27,19 +27,21 @@ const HALF_OPACITY = 0.5;
 const SNAP_CONFIG = { snapToCollapse: true };
 const FADE_SCROLL_ANIMATION = { opacityInputRange: [0, 80] as const };
 
-jest.mock('../edge-fade/hooks/use-edge-fade-reduced-transparency.hook', () => ({
+vi.mock('../edge-fade/hooks/use-edge-fade-reduced-transparency.hook', () => ({
     useEdgeFadeReducedTransparency: () => false,
 }));
-jest.mock('react-native-safe-area-context', () => ({
+vi.mock('react-native-safe-area-context', () => ({
     useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
 }));
 
 type LifecycleBoundary = (props: { readonly hidden: boolean; readonly children: ReactNode }) => ReactNode;
 
 const FreezeBoundary: LifecycleBoundary = ({ hidden, children }) => <Freeze freeze={hidden}>{children}</Freeze>;
-const ActivityBoundary: LifecycleBoundary = ({ hidden, children }) => (
-    <Activity mode={hidden ? 'hidden' : 'visible'}>{children}</Activity>
-);
+const ActivityBoundary: LifecycleBoundary = ({ hidden, children }) => {
+    const mode = hidden ? 'hidden' : 'visible';
+
+    return <Activity mode={mode}>{children}</Activity>;
+};
 
 const ScrollProbe = ({ onScrollY }: { readonly onScrollY: OnEventFn<SharedValue<number>> }) => {
     const { scrollY } = useCollapsibleHeaderScroll();
@@ -68,7 +70,7 @@ const createSubject =
 
 const advanceFrame = (): void => {
     act(() => {
-        jest.advanceTimersByTime(FRAME_DURATION);
+        vi.advanceTimersByTime(FRAME_DURATION);
     });
 };
 
@@ -104,11 +106,11 @@ describe.each([
     ['React Activity', ActivityBoundary],
 ])('screen chrome under %s', (_name, Boundary) => {
     beforeEach(() => {
-        jest.useFakeTimers();
+        vi.useFakeTimers();
     });
 
     afterEach(() => {
-        jest.useRealTimers();
+        vi.useRealTimers();
     });
 
     it('keeps the provider scroll offset across a hide and show cycle', () => {

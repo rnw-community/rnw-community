@@ -16,6 +16,7 @@ const platformStyles = <T extends object = CSSProperties | StyleType, R = StyleT
  *
  * @see https://github.com/rnw-community/rnw-community/blob/master/packages/platform/readme.md#platform-styling
  */
+// oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- T is the public style type callers supply; removing it changes the exported signature
 export const webStyles = <T extends object = CSSProperties | StyleType>(style: T): StyleType =>
     platformStyles<T>(isWeb, style);
 
@@ -24,6 +25,7 @@ export const webStyles = <T extends object = CSSProperties | StyleType>(style: T
  *
  * @see https://github.com/rnw-community/rnw-community/blob/master/packages/platform/readme.md#platform-styling
  */
+// oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- T is the public style type callers supply; removing it changes the exported signature
 export const mobileStyles = <T extends object>(style: T): StyleType => platformStyles<T>(isMobile, style);
 
 /**
@@ -31,6 +33,7 @@ export const mobileStyles = <T extends object>(style: T): StyleType => platformS
  *
  * @see https://github.com/rnw-community/rnw-community/blob/master/packages/platform/readme.md#platform-styling
  */
+// oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- T is the public style type callers supply; removing it changes the exported signature
 export const iosStyles = <T extends object>(style: T): StyleType => platformStyles<T>(isIOS, style);
 
 /**
@@ -38,4 +41,5 @@ export const iosStyles = <T extends object>(style: T): StyleType => platformStyl
  *
  * @see https://github.com/rnw-community/rnw-community/blob/master/packages/platform/readme.md#platform-styling
  */
+// oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- T is the public style type callers supply; removing it changes the exported signature
 export const androidStyles = <T extends object>(style: T): StyleType => platformStyles<T>(isAndroid, style);

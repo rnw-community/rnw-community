@@ -1070,11 +1070,11 @@ const footprint = TAB_BAR_HEIGHT + insets.bottom;
 
 ## ScreenChromeFooterPropsInterface
 
-| Prop                    | Type                                       | Description                                                        |
-| ----------------------- | ------------------------------------------ | ------------------------------------------------------------------ |
-| `children`              | `ReactNode`                                | Consumer-owned footer content, rendered above the fade band.       |
-| `contentStyle`          | `StyleProp<ViewStyle>`                     | Style of the measured content node: max-width caps and padding.    |
-| `edgeFadeProps`         | `Omit<EdgeFadePropsInterface, 'position'>` | Props forwarded to the bottom `EdgeFade` behind the content.       |
+| Prop                    | Type                                       | Description                                                                                  |
+| ----------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `children`              | `ReactNode`                                | Consumer-owned footer content, rendered above the fade band.                                 |
+| `contentStyle`          | `StyleProp<ViewStyle>`                     | Style of the measured content node: max-width caps and padding.                              |
+| `edgeFadeProps`         | `Omit<EdgeFadePropsInterface, 'position'>` | Props forwarded to the bottom `EdgeFade` behind the content.                                 |
 | `bottomOffset`          | `number`                                   | Distance from the bottom edge for a stacked footer. Default `0`.                             |
 | `includeBottomSafeArea` | `boolean`                                  | Pads the safe-area bottom; `false` when stacked. Default `true`.                             |
 | `showEdgeFade`          | `boolean`                                  | Renders the bottom `EdgeFade` behind the content; `false` for opaque plates. Default `true`. |

@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from 'vitest';
 
 import { isArray } from './is-array';
 
@@ -13,7 +13,7 @@ describe('isArray', () => {
 
         expect(isArray(undefined)).toBe(false);
 
-        expect(isArray(1 as unknown as unknown[])).toBe(false);
+        expect(isArray(1)).toBe(false);
     });
 
     it('should return true if variable is a readonly array', () => {

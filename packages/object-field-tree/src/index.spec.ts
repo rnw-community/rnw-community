@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { combine } from './index';
 
@@ -124,7 +124,7 @@ describe('combine', () => {
     const getCombinationsCount = (...objects: Record<string, unknown>[]): number =>
         objects.reduce((acc, obj) => Object.keys(obj).length * acc, 1);
     // oxlint-disable-next-line @typescript-eslint/no-misused-spread
-    const dataFnMock = jest.fn((...args) => ({ ...args }));
+    const dataFnMock = vi.fn((...args) => ({ ...args }));
 
     beforeEach(() => void dataFnMock.mockClear());
 

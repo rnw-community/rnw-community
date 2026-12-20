@@ -1,6 +1,6 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { describe, expect, it, vi } from 'vitest';
 
-import { mockDefaultConfig, mockElement } from '../../element.mock';
+import { castMock, mockDefaultConfig, mockElement } from '../../element.mock';
 import { ComponentSelectorsMock } from '../mocks/component-selectors.mock';
 import { ComponentMock } from '../mocks/component.mock';
 import { ExtendedComponentMock } from '../mocks/extended-component.mock';
@@ -42,7 +42,7 @@ describe('getExtendedComponent', () => {
     it('should throw error on calling not supported proxy method', () => {
         expect.assertions(1);
 
-        const component = new ComponentMock() as unknown as { IDONOTEXISTS: () => void };
+        const component = castMock<{ IDONOTEXISTS: () => void }>(new ComponentMock());
 
         expect(() => void component.IDONOTEXISTS()).toThrow(TypeError);
     });
@@ -60,7 +60,7 @@ describe('getExtendedComponent', () => {
         expect.assertions(2);
 
         const component = new ComponentMock();
-        const getChildElsSpy = jest.spyOn(component, 'getChildEls');
+        const getChildElsSpy = vi.spyOn(component, 'getChildEls');
 
         await expect(component.Button.els()).resolves.toContain(mockElement);
         expect(getChildElsSpy).toHaveBeenCalledWith(ComponentSelectorsMock.Button);

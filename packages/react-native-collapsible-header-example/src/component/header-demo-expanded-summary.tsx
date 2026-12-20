@@ -12,9 +12,11 @@ export const HeaderDemoExpandedSummary = () => {
         transform: [{ scale: interpolate(progress.get(), [0, 1], [1, 0.5], Extrapolation.CLAMP) }],
     }));
 
+    const badgeStyle = [styles.expandedBadge, badgeAnimatedStyle];
+
     return (
         <View style={styles.expandedSummary} testID="header-demo-expanded-summary">
-            <Animated.View style={[styles.expandedBadge, badgeAnimatedStyle]} />
+            <Animated.View style={badgeStyle} />
             <Text style={styles.expandedAmount} testID="header-demo-expanded-amount">
                 $12,345.67
             </Text>

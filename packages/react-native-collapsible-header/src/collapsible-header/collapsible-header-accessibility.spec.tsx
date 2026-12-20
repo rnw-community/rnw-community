@@ -1,8 +1,8 @@
-import { describe, expect, it } from '@jest/globals';
 import { render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { Text } from 'react-native';
 import { getAnimatedStyle as getReanimatedAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import { describe, expect, it } from 'vitest';
 
 import { CollapsibleHeader } from './collapsible-header';
 
@@ -10,6 +10,7 @@ import type { CollapsibleHeaderMotionConfig } from '../interface/collapsible-hea
 import type { CollapsibleHeaderProps } from '../interface/collapsible-header-props.interface';
 import type { ViewProps, ViewStyle } from 'react-native';
 
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion, slop/no-chained-type-assertions -- reanimated's jest helper resolves to its web typing `() => void`, so the native signature has to be asserted
 const getAnimatedStyle = getReanimatedAnimatedStyle as unknown as (component: { readonly props: object }) => ViewStyle;
 
 const EXPANDED_HEIGHT = 156;
@@ -18,6 +19,10 @@ const COLLAPSE_DISTANCE = 100;
 const LATE_CROSS_FADE_MOTION: Partial<CollapsibleHeaderMotionConfig> = {
     expandedOpacityEndProgress: 0.75,
     collapsedOpacityStartProgress: 0.5,
+};
+const EXPLICIT_SWITCH_PROGRESS_MOTION: Partial<CollapsibleHeaderMotionConfig> = {
+    ...LATE_CROSS_FADE_MOTION,
+    pointerEventsSwitchProgress: 0.5,
 };
 const LATE_CROSS_FADE_SWITCH_SCROLL_OFFSET = 62.5;
 const AFTER_LATE_CROSS_FADE_SWITCH_SCROLL_OFFSET = 63;
@@ -138,10 +143,7 @@ describe('CollapsibleHeader accessibility handoff', () => {
     it('keeps an explicit switch progress ahead of the derived cross-fade midpoint', () => {
         expect.hasAssertions();
         render(
-            <Subject
-                scrollOffset={PAST_COLLAPSE_INTERVAL_MIDPOINT_SCROLL_OFFSET}
-                motion={{ ...LATE_CROSS_FADE_MOTION, pointerEventsSwitchProgress: 0.5 }}
-            />
+            <Subject scrollOffset={PAST_COLLAPSE_INTERVAL_MIDPOINT_SCROLL_OFFSET} motion={EXPLICIT_SWITCH_PROGRESS_MOTION} />
         );
 
         expect(getLayerStyle('expanded').pointerEvents).toBe('none');
@@ -178,7 +180,8 @@ describe('CollapsibleHeader interaction ownership without a cross-fade window', 
 
     it('keeps the visible expanded layer interactive right up to the point it fades out', () => {
         expect.hasAssertions();
-        render(<Subject scrollOffset={HARD_CUT_MIDWAY_SCROLL_OFFSET - 1} motion={HARD_CUT_MIDWAY_MOTION} />);
+        const scrollOffsetBeforeMidway = HARD_CUT_MIDWAY_SCROLL_OFFSET - 1;
+        render(<Subject scrollOffset={scrollOffsetBeforeMidway} motion={HARD_CUT_MIDWAY_MOTION} />);
 
         expect(getLayerStyle('expanded').opacity).toBeGreaterThan(0);
         expect(getLayerStyle('expanded').pointerEvents).toBe('box-none');

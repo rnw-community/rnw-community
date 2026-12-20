@@ -1,7 +1,7 @@
-import { describe, expect, it } from '@jest/globals';
 import { act, render } from '@testing-library/react-native';
 import React, { useContext } from 'react';
 import { Text } from 'react-native';
+import { describe, expect, it } from 'vitest';
 
 import { BottomChromeHeightSetterContext } from '../context/bottom-chrome-height-setter.context';
 import { BottomChromeHeightContext } from '../context/bottom-chrome-height.context';

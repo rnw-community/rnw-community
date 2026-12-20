@@ -2,7 +2,10 @@ import React from 'react';
 
 import { CollapsibleHeaderBackdrop, EdgeFade } from '@rnw-community/react-native-screen-chrome';
 
-import type { EdgeFadeBandRenderPropsInterface } from '@rnw-community/react-native-screen-chrome';
+import type {
+    EdgeFadeBandRenderPropsInterface,
+    EdgeFadeScrollAnimationInterface,
+} from '@rnw-community/react-native-screen-chrome';
 
 interface Props {
     readonly bandHeight: number;
@@ -12,11 +15,12 @@ interface Props {
 }
 
 const CHROME_HEIGHT = 32;
+const OPACITY_SCROLL_ANIMATION: EdgeFadeScrollAnimationInterface = { opacityInputRange: [0, 40] };
 const renderBlurOnlyBand = ({ blur }: EdgeFadeBandRenderPropsInterface) => blur;
 
 export const EdgeFadeDemoBands = ({ bandHeight, isBlurOnly, isTemporal, intensity }: Props) => {
     const blurOnlyRenderBand = isBlurOnly ? { renderBand: renderBlurOnlyBand } : {};
-    const fadeAnimation = isTemporal ? {} : { scrollAnimation: { opacityInputRange: [0, 40] as const } };
+    const fadeAnimation = isTemporal ? {} : { scrollAnimation: OPACITY_SCROLL_ANIMATION };
     const topBand = isTemporal ? (
         <CollapsibleHeaderBackdrop
             height={bandHeight}
@@ -31,7 +35,7 @@ export const EdgeFadeDemoBands = ({ bandHeight, isBlurOnly, isTemporal, intensit
             height={bandHeight}
             chromeHeight={CHROME_HEIGHT}
             intensity={intensity}
-            scrollAnimation={{ opacityInputRange: [0, 40] }}
+            scrollAnimation={OPACITY_SCROLL_ANIMATION}
             {...blurOnlyRenderBand}
         />
     );

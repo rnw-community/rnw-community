@@ -1,27 +1,26 @@
-import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { act, renderHook } from '@testing-library/react-native';
 import { createElement } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useEdgeFadeReducedTransparency } from './use-edge-fade-reduced-transparency.hook.web';
 
 import type { ReactElement } from 'react';
+import type { Mock } from 'vitest';
 
 type ChangeListener = () => void;
 
 interface MockMediaQuery {
     matches: boolean;
-    readonly addEventListener: jest.Mock<(type: string, listener: ChangeListener) => void>;
-    readonly removeEventListener: jest.Mock<(type: string, listener: ChangeListener) => void>;
+    readonly addEventListener: Mock<(type: string, listener: ChangeListener) => void>;
+    readonly removeEventListener: Mock<(type: string, listener: ChangeListener) => void>;
 }
-
-const { renderToString } = jest.requireActual<{ renderToString: (element: ReactElement) => string }>('react-dom/server');
 
 const REDUCED_TRANSPARENCY_QUERY = '(prefers-reduced-transparency: reduce)';
 
 const createMediaQuery = (matches: boolean): MockMediaQuery => ({
     matches,
-    addEventListener: jest.fn<(type: string, listener: ChangeListener) => void>(),
-    removeEventListener: jest.fn<(type: string, listener: ChangeListener) => void>(),
+    addEventListener: vi.fn<(type: string, listener: ChangeListener) => void>(),
+    removeEventListener: vi.fn<(type: string, listener: ChangeListener) => void>(),
 });
 
 const installWindow = (matchMedia: unknown): void => {
@@ -37,7 +36,7 @@ describe('useEdgeFadeReducedTransparency web', () => {
         expect.hasAssertions();
 
         const mediaQuery = createMediaQuery(matches);
-        const matchMedia = jest.fn(() => mediaQuery);
+        const matchMedia = vi.fn(() => mediaQuery);
 
         installWindow(matchMedia);
 
@@ -124,9 +123,12 @@ describe('useEdgeFadeReducedTransparency web', () => {
         expect(result.current).toBe(false);
     });
 
-    it('renders false on the server regardless of the media query', () => {
+    it('renders false on the server regardless of the media query', async () => {
         expect.hasAssertions();
 
+        const { renderToString } = await vi.importActual<{ renderToString: (element: ReactElement) => string }>(
+            'react-dom/server'
+        );
         installWindow(() => createMediaQuery(true));
 
         const ServerProbe = (): string => String(useEdgeFadeReducedTransparency());

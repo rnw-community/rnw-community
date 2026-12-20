@@ -26,6 +26,11 @@ export const CHROME_DEMO_STYLES = StyleSheet.create({
     demoScreen: {
         flex: 1,
     },
+    expandedTitleText: {
+        color: '#FFFFFF',
+        fontSize: 28,
+        fontWeight: '600',
+    },
     footerContent: {
         alignItems: 'center',
         backgroundColor: '#1B4D3E',

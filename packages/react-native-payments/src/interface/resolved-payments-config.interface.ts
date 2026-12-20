@@ -8,10 +8,10 @@ import type { ReadonlyIsNotEmptyArray } from '@rnw-community/shared';
  * @see https://github.com/rnw-community/rnw-community/blob/master/packages/react-native-payments/docs/api/payments-config.md
  */
 export interface ResolvedPaymentsConfig {
-    /** Every non-empty merchant identifier, de-duplicated, in declaration order. */
+    /** Every non-empty merchant identifier, de-duplicated, in declaration order */
     merchantIdentifiers: ReadonlyIsNotEmptyArray<string>;
-    /** The validated card networks. */
+    /** The validated card networks */
     supportedNetworks: SupportedNetworkEnum[];
-    /** The validated Google Pay environment. */
+    /** The validated Google Pay environment */
     googlePayEnvironment: EnvironmentEnum;
 }

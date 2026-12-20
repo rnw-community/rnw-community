@@ -1,7 +1,8 @@
-import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { render } from '@testing-library/react-native';
 import React, { forwardRef, useEffect, useImperativeHandle } from 'react';
+import ReactNative from 'react-native';
 import Animated, { makeMutable } from 'react-native-reanimated';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useCollapsibleHeaderScroll } from '@rnw-community/react-native-collapsible-header';
 import { emptyFn } from '@rnw-community/shared';
@@ -15,7 +16,6 @@ import type { ScreenChromeContextValueInterface } from '../interface/screen-chro
 import type { ScreenChromeColorSchemePreference } from '../type/screen-chrome-color-scheme-preference.type';
 import type { ScreenChromeColorScheme } from '../type/screen-chrome-color-scheme.type';
 import type { CollapsibleHeaderScroll } from '@rnw-community/react-native-collapsible-header';
-import type * as ReactNative from 'react-native';
 import type { ColorSchemeName } from 'react-native';
 import type { ScrollHandlerProcessed } from 'react-native-reanimated';
 
@@ -79,14 +79,13 @@ const ScrollConsumer = ({ onScrollValue }: ScrollConsumerProps) => {
 
 const captureContext = (props: ProviderProps = {}): ScreenChromeContextValueInterface => {
     const values: ScreenChromeContextValueInterface[] = [];
+    const pushValue = (value: ScreenChromeContextValueInterface): void => {
+        values.push(value);
+    };
 
     render(
         <ScreenChromeProvider {...props}>
-            <Consumer
-                onValue={value => {
-                    values.push(value);
-                }}
-            />
+            <Consumer onValue={pushValue} />
         </ScreenChromeProvider>
     );
 
@@ -136,7 +135,7 @@ describe('ScreenChromeProvider context', () => {
     it('provides no edge-fade band renderer unless one is supplied', () => {
         expect.hasAssertions();
 
-        const renderEdgeFadeBand = jest.fn(() => null);
+        const renderEdgeFadeBand = vi.fn(() => null);
 
         expect(captureContext().renderEdgeFadeBand).toBeUndefined();
         expect(captureContext({ renderEdgeFadeBand }).renderEdgeFadeBand).toBe(renderEdgeFadeBand);
@@ -154,14 +153,13 @@ describe('ScreenChromeProvider context', () => {
         expect.hasAssertions();
 
         const scrollValues: CollapsibleHeaderScroll[] = [];
+        const pushScrollValue = (value: CollapsibleHeaderScroll): void => {
+            scrollValues.push(value);
+        };
 
         render(
             <ScreenChromeProvider>
-                <ScrollConsumer
-                    onScrollValue={value => {
-                        scrollValues.push(value);
-                    }}
-                />
+                <ScrollConsumer onScrollValue={pushScrollValue} />
             </ScreenChromeProvider>
         );
         const [scroll] = scrollValues;
@@ -194,15 +192,16 @@ describe('ScreenChromeProvider context', () => {
     });
 });
 
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion, slop/no-chained-type-assertions -- 'unspecified' is a runtime value React Native can report that its ColorSchemeName type omits
 const UNSPECIFIED_COLOR_SCHEME = 'unspecified' as string as ColorSchemeName;
 
 const mockSystemColorScheme = (systemColorScheme: ColorSchemeName): void => {
-    jest.spyOn(jest.requireActual<typeof ReactNative>('react-native'), 'useColorScheme').mockReturnValue(systemColorScheme);
+    vi.spyOn(ReactNative, 'useColorScheme').mockReturnValue(systemColorScheme);
 };
 
 describe('ScreenChromeProvider system color scheme', () => {
     afterEach(() => {
-        jest.restoreAllMocks();
+        vi.restoreAllMocks();
     });
 
     it.each<[ColorSchemeName, ScreenChromeColorScheme]>([
@@ -253,7 +252,7 @@ describe('ScreenChromeProvider native offset sync forwarding', () => {
     it('forwards syncNativeScrollOffset to the collapsible-header provider, proven by its documented constraint', () => {
         expect.hasAssertions();
 
-        const spy = jest.spyOn(console, 'error').mockImplementation(emptyFn);
+        const spy = vi.spyOn(console, 'error').mockImplementation(emptyFn);
 
         expect(() =>
             render(

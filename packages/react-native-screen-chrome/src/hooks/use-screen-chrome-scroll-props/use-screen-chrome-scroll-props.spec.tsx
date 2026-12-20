@@ -1,8 +1,8 @@
-import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, renderHook } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
 import Animated from 'react-native-reanimated';
+import { describe, expect, it, vi } from 'vitest';
 
 import { SCREEN_CHROME_DEFAULT_CONFIG } from '../../constant/screen-chrome-default-config.constant';
 
@@ -27,17 +27,17 @@ const TYPED_REF_ATTACHES_TO_ITS_HANDLE: AttachesTo<
     ScreenChromeScrollPropsInterface<ImperativeListHandle>
 > = true;
 
-const mockScrollHandler = jest.fn();
-const mockScrollRef = jest.fn<(instance: unknown) => void>();
+const mockScrollHandler = vi.fn();
+const mockScrollRef = vi.fn<(instance: unknown) => void>();
 const mockConfig = SCREEN_CHROME_DEFAULT_CONFIG;
 
-jest.mock('../use-screen-chrome/use-screen-chrome.hook', () => ({
+vi.mock('../use-screen-chrome/use-screen-chrome.hook', () => ({
     useScreenChrome: () => ({ config: mockConfig }),
 }));
-jest.mock('@rnw-community/react-native-collapsible-header', () => ({
+vi.mock('@rnw-community/react-native-collapsible-header', () => ({
     useCollapsibleHeaderScroll: () => ({ onScroll: mockScrollHandler, scrollRef: mockScrollRef }),
 }));
-jest.mock('react-native-safe-area-context', () => ({
+vi.mock('react-native-safe-area-context', () => ({
     useSafeAreaInsets: () => ({ top: 10, right: 20, bottom: 30, left: 40 }),
 }));
 

@@ -1,23 +1,21 @@
-import { describe, expect, it, jest } from '@jest/globals';
 import { act, renderHook } from '@testing-library/react-native';
+import { describe, expect, it, vi } from 'vitest';
 
 import { useCollapsibleHeaderAnimatedLayers } from './use-collapsible-header-animated-layers.hook';
 
 import type { CollapsibleHeaderMotionConfig } from '../../interface/collapsible-header-motion-config.interface';
 import type { SharedValue } from 'react-native-reanimated';
 
-const invokeUpdater = <Result>(updater: () => Result): Result => updater();
+const { invokeUpdater } = vi.hoisted(() => ({ invokeUpdater: <Result>(updater: () => Result): Result => updater() }));
 
-jest.mock('react-native-reanimated', () => {
-    const actual = jest.requireActual<typeof import('react-native-reanimated')>('react-native-reanimated');
-
-    return {
+vi.mock('react-native-reanimated', () =>
+    vi.importActual<typeof import('react-native-reanimated')>('react-native-reanimated').then(actual => ({
         ...actual,
-        useAnimatedProps: jest.fn(invokeUpdater),
-        useAnimatedStyle: jest.fn(invokeUpdater),
-        useDerivedValue: jest.fn((updater: () => number) => ({ get: updater })),
-    };
-});
+        useAnimatedProps: vi.fn(invokeUpdater),
+        useAnimatedStyle: vi.fn(invokeUpdater),
+        useDerivedValue: vi.fn((updater: () => number) => ({ get: updater })),
+    }))
+);
 
 const EXPANDED_HEIGHT = 156;
 const COLLAPSED_HEIGHT = 40;
@@ -52,8 +50,8 @@ const createSharedValue = (initialValue: number): SharedValue<number> => {
         set: (value: number | ((currentValue: number) => number)) => {
             currentValue = typeof value === 'function' ? value(currentValue) : value;
         },
-        addListener: jest.fn(),
-        removeListener: jest.fn(),
+        addListener: vi.fn<() => void>(),
+        removeListener: vi.fn<() => void>(),
         modify: (modifier?: (value: number) => number) => {
             if (modifier !== undefined) {
                 currentValue = modifier(currentValue);
@@ -101,7 +99,9 @@ describe('useCollapsibleHeaderAnimatedLayers', () => {
 
         expect(result.current.progress.get()).toBeCloseTo(0.5);
         expect(result.current.headerAnimatedStyle).toEqual({ height: INTERMEDIATE_HEIGHT });
-        expect(result.current.expandedAnimatedStyle).toEqual(expect.objectContaining({ opacity: expect.closeTo(1 / 3) }));
+        const closeToOneThird: unknown = expect.closeTo(1 / 3);
+
+        expect(result.current.expandedAnimatedStyle).toEqual(expect.objectContaining({ opacity: closeToOneThird }));
         expect(result.current.collapsedAnimatedStyle).toMatchObject({ opacity: 0, pointerEvents: 'none' });
         expect(result.current.expandedAnimatedProps).toMatchObject({ accessibilityElementsHidden: false });
 

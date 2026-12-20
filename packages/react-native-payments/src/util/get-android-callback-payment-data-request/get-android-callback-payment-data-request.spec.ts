@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from 'vitest';
 
 import { defaultAndroidPaymentDataRequest } from '../../@standard/android/request/android-payment-data-request';
 

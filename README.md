@@ -101,8 +101,9 @@ const ids = [1, null, 2, undefined].filter(isDefined);
 
 ### Working on the monorepo
 
-You need Node.js 22+ (see [`.nvmrc`](./.nvmrc)) and pnpm 12, which is pinned in `packageManager`. Run
-`corepack enable` to use the pinned version.
+You need Node.js 26.13+ (pinned in [`.nvmrc`](./.nvmrc)) and pnpm 12, which is pinned in `packageManager`. Node 25
+and later no longer ship corepack, so install pnpm directly (`npm install --global pnpm@12`); it switches to the pinned
+version on its own.
 
 ```bash
 git clone https://github.com/rnw-community/rnw-community.git
@@ -118,13 +119,14 @@ pnpm build
 | `pnpm ts:nodenext` | Type-checks sources and specs with `nodenext` resolution                                                       |
 | `pnpm lint`        | Runs type-aware oxlint, then the typed ESLint rules (`pnpm lint:fix` fixes what it can)                        |
 | `pnpm format`      | Formats with oxfmt (`pnpm format:check` only checks)                                                           |
-| `pnpm test`        | Runs the Jest unit tests (`pnpm test:coverage` also enforces the coverage threshold)                           |
+| `pnpm test`        | Runs the Vitest unit tests (`pnpm test:coverage` also enforces the coverage threshold)                         |
 | `pnpm publint`     | Runs publint and `@arethetypeswrong/cli` on the built packages                                                 |
 | `pnpm assert:pack` | Checks each npm tarball: required files present, `llms.txt` links resolve, no test or build artifacts          |
 | `pnpm assert:docs` | Checks that every relative link and anchor in the root docs (`llms.txt`, `README.md`, `AGENTS.md`, …) resolves |
 | `pnpm smoke:esm`   | Packs every publishable package and loads it through both `import` and `require()`                             |
 | `pnpm deadcode`    | Finds unused files, exports and dependencies with knip                                                         |
 | `pnpm cpd`         | Detects copy-pasted code                                                                                       |
+| `pnpm deps:check`  | Checks that the lockfile is deduplicated and that dependency ranges match across the workspace                 |
 
 Build, type-check and test scripts also run inside a single package, for example
 `cd packages/shared && pnpm test --watch`. Lint and formatting run from the repository root.

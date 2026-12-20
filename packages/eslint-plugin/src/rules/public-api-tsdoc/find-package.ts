@@ -6,6 +6,7 @@ import type { PackageManifestInterface } from './package-manifest.interface';
 const packageCache = new Map<string, { readonly dir: string; readonly manifest: PackageManifestInterface } | undefined>();
 
 const readManifest = (dir: string): PackageManifestInterface =>
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- JSON.parse returns any; package.json is trusted to match the manifest shape
     JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as PackageManifestInterface;
 
 export const findPackage = (

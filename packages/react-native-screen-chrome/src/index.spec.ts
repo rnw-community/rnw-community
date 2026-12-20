@@ -1,6 +1,8 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from 'vitest';
 
 import * as screenChrome from './index';
+
+const anyFunction: unknown = expect.any(Function);
 
 describe('public API', () => {
     it('exports the documented generic screen chrome surface', () => {
@@ -8,25 +10,25 @@ describe('public API', () => {
 
         expect(screenChrome).toEqual(
             expect.objectContaining({
-                BottomChromeInsetProvider: expect.any(Function),
-                CollapsibleHeader: expect.any(Function),
-                CollapsibleHeaderBackdrop: expect.any(Function),
-                CollapsibleHeaderSlot: expect.any(Function),
-                CollapsibleHeaderTitleSlot: expect.any(Function),
-                EdgeFade: expect.any(Function),
-                getEdgeFadeBandMetrics: expect.any(Function),
-                ScreenChromeFooter: expect.any(Function),
-                ScreenChromeFrame: expect.any(Function),
-                ScreenChromeProvider: expect.any(Function),
-                ScreenChromeScrollView: expect.any(Function),
+                BottomChromeInsetProvider: anyFunction,
+                CollapsibleHeader: anyFunction,
+                CollapsibleHeaderBackdrop: anyFunction,
+                CollapsibleHeaderSlot: anyFunction,
+                CollapsibleHeaderTitleSlot: anyFunction,
+                EdgeFade: anyFunction,
+                getEdgeFadeBandMetrics: anyFunction,
+                ScreenChromeFooter: anyFunction,
+                ScreenChromeFrame: anyFunction,
+                ScreenChromeProvider: anyFunction,
+                ScreenChromeScrollView: anyFunction,
                 SCREEN_CHROME_HEADER_LAYOUT_METRICS: { rowPadding: 16, slotSize: 44, titleInset: 72 },
-                useBottomChromeHeightPublisher: expect.any(Function),
-                useBottomChromeInset: expect.any(Function),
-                useScreenChrome: expect.any(Function),
-                useScreenChromeScrollProps: expect.any(Function),
-                useScreenChromeScrollY: expect.any(Function),
-                useScrollFadeStyle: expect.any(Function),
-                useScrollInterpolation: expect.any(Function),
+                useBottomChromeHeightPublisher: anyFunction,
+                useBottomChromeInset: anyFunction,
+                useScreenChrome: anyFunction,
+                useScreenChromeScrollProps: anyFunction,
+                useScreenChromeScrollY: anyFunction,
+                useScrollFadeStyle: anyFunction,
+                useScrollInterpolation: anyFunction,
             })
         );
         expect(screenChrome).not.toHaveProperty('CollapsibleHeaderLargeTitle');

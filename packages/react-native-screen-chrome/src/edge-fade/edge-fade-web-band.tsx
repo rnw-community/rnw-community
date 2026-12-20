@@ -24,26 +24,31 @@ interface Props {
 }
 
 export const EdgeFadeWebBand = ({ blurLayers, washStyle, opacityStyle }: Props): ReactNode => {
+    const washLayerStyle = [StyleSheet.absoluteFill, washStyle];
+    const animatedWashLayerStyle = [StyleSheet.absoluteFill, washStyle, opacityStyle];
+    const layers = blurLayers.map((layerStyle, index) => ({
+        key: `${index}-${layerStyle.backdropFilter ?? ''}`,
+        style: [styles.layer, layerStyle],
+        animatedStyle: [styles.layer, layerStyle, opacityStyle],
+    }));
+
     if (isDefined(opacityStyle)) {
         return (
             <>
-                {blurLayers.map((layerStyle, index) => (
-                    <AnimatedView
-                        key={`${index}-${layerStyle.backdropFilter ?? ''}`}
-                        style={[styles.layer, layerStyle, opacityStyle]}
-                    />
+                {layers.map(layer => (
+                    <AnimatedView key={layer.key} style={layer.animatedStyle} />
                 ))}
-                {isDefined(washStyle) && <AnimatedView style={[StyleSheet.absoluteFill, washStyle, opacityStyle]} />}
+                {isDefined(washStyle) && <AnimatedView style={animatedWashLayerStyle} />}
             </>
         );
     }
 
     return (
         <>
-            {blurLayers.map((layerStyle, index) => (
-                <View key={`${index}-${layerStyle.backdropFilter ?? ''}`} style={[styles.layer, layerStyle]} />
+            {layers.map(layer => (
+                <View key={layer.key} style={layer.style} />
             ))}
-            {isDefined(washStyle) && <View style={[StyleSheet.absoluteFill, washStyle]} />}
+            {isDefined(washStyle) && <View style={washLayerStyle} />}
         </>
     );
 };

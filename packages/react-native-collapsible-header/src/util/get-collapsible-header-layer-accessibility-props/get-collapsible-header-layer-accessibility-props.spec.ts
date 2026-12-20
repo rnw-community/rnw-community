@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from 'vitest';
 
 import { getCollapsibleHeaderLayerAccessibilityProps } from './get-collapsible-header-layer-accessibility-props';
 

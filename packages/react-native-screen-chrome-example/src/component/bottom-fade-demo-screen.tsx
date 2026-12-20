@@ -1,17 +1,12 @@
 import React from 'react';
 import { Text } from 'react-native';
 
-import {
-    ScreenChromeFrame,
-    ScreenChromeHeader,
-    ScreenChromeProvider,
-    useScreenChromeHeaderMetrics,
-} from '@rnw-community/react-native-screen-chrome';
+import { ScreenChromeFrame, ScreenChromeHeader, ScreenChromeProvider } from '@rnw-community/react-native-screen-chrome';
 
 import { CHROME_DEMO_STYLES as styles } from '../constant/chrome-demo-style';
 
 import { AccessibleEdgeFade } from './accessible-edge-fade';
-import { ChromeDemoList } from './chrome-demo-list';
+import { BottomFadeDemoContent } from './bottom-fade-demo-content';
 
 import type { EdgeFadeScrollAnimationInterface } from '@rnw-community/react-native-screen-chrome';
 
@@ -19,12 +14,6 @@ const BOTTOM_FADE_FULL_OFFSET = 160;
 const BOTTOM_FADE_SCROLL_ANIMATION: EdgeFadeScrollAnimationInterface = {
     intensityInputRange: [0, BOTTOM_FADE_FULL_OFFSET],
     opacityInputRange: [0, BOTTOM_FADE_FULL_OFFSET],
-};
-
-const BottomFadeDemoContent = () => {
-    const headerTotalHeight = useScreenChromeHeaderMetrics();
-
-    return <ChromeDemoList contentInsetTop={headerTotalHeight} testID="bottom-fade-demo-scroll" />;
 };
 
 export const BottomFadeDemoScreen = () => (

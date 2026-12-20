@@ -1,8 +1,8 @@
-import { describe, expect, it } from '@jest/globals';
 import { render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { Text } from 'react-native';
 import { getAnimatedStyle as getReanimatedAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import { describe, expect, it } from 'vitest';
 
 import { CollapsibleHeader } from './collapsible-header';
 
@@ -10,8 +10,13 @@ import type { CollapsibleHeaderMotionConfig } from '../interface/collapsible-hea
 import type { CollapsibleHeaderProps } from '../interface/collapsible-header-props.interface';
 import type { ViewStyle } from 'react-native';
 
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion, slop/no-chained-type-assertions -- reanimated's jest helper resolves to its web typing `() => void`, so the native signature has to be asserted
 const getAnimatedStyle = getReanimatedAnimatedStyle as unknown as (component: { readonly props: object }) => ViewStyle;
 
+const HARD_CUT_AT_END_MOTION: Partial<CollapsibleHeaderMotionConfig> = {
+    expandedOpacityEndProgress: 1,
+    collapsedOpacityStartProgress: 1,
+};
 const EXPANDED_HEIGHT = 156;
 const COLLAPSED_HEIGHT = 40;
 const COLLAPSE_DISTANCE = 100;
@@ -82,6 +87,7 @@ const Subject = ({
 const getLayerStyle = (layer: string): ViewStyle =>
     getAnimatedStyle(screen.getByTestId(`header-${layer}`, { includeHiddenElements: true }));
 const getTransformValue = (style: ViewStyle, index: number, key: string): number => {
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion, slop/no-chained-type-assertions -- ViewStyle.transform is a union with string; the layers always emit an object array
     const transform = style.transform as unknown as readonly Record<string, number | undefined>[];
 
     return transform[index]?.[key] ?? Number.NaN;
@@ -180,12 +186,8 @@ describe('CollapsibleHeader animation', () => {
     it('uses the default motion value when an override is undefined', () => {
         expect.hasAssertions();
         const motionWithMissingExpandedScale: Pick<Partial<CollapsibleHeaderMotionConfig>, 'expandedScale'> = {};
-        render(
-            <Subject
-                scrollOffset={COLLAPSE_DISTANCE}
-                motion={{ expandedScale: motionWithMissingExpandedScale.expandedScale }}
-            />
-        );
+        const motion = { expandedScale: motionWithMissingExpandedScale.expandedScale };
+        render(<Subject scrollOffset={COLLAPSE_DISTANCE} motion={motion} />);
 
         expect(getTransformValue(getLayerStyle('expanded'), 0, 'translateY')).toBeCloseTo(NEGATIVE_SCROLL_OFFSET);
         expect(getTransformValue(getLayerStyle('expanded'), 1, 'scale')).toBeCloseTo(COLLAPSED_SCALE);
@@ -236,12 +238,7 @@ describe('CollapsibleHeader endpoint animation', () => {
 
     it('keeps the collapsed layer translation settled at the collapsed endpoint threshold', () => {
         expect.hasAssertions();
-        render(
-            <Subject
-                scrollOffset={COLLAPSE_DISTANCE}
-                motion={{ expandedOpacityEndProgress: 1, collapsedOpacityStartProgress: 1 }}
-            />
-        );
+        render(<Subject scrollOffset={COLLAPSE_DISTANCE} motion={HARD_CUT_AT_END_MOTION} />);
 
         expect(getTransformValue(getLayerStyle('collapsed'), 0, 'translateY')).toBeCloseTo(0);
     });

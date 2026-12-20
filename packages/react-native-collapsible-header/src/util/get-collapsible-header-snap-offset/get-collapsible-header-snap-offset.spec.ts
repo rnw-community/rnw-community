@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from 'vitest';
 
 import { getCollapsibleHeaderSnapOffset } from './get-collapsible-header-snap-offset';
 

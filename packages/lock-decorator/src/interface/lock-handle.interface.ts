@@ -6,10 +6,10 @@ import type { LockModeType } from '../type/lock-mode.type';
  * @see https://github.com/rnw-community/rnw-community/blob/master/packages/lock-decorator/readme.md#lockhandleinterface
  */
 export interface LockHandleInterface {
-    /** The acquired lock key. */
+    /** The acquired lock key */
     readonly key: string;
-    /** The mode the key was acquired in. */
+    /** The mode the key was acquired in */
     readonly mode: LockModeType;
-    /** Releases the key so the next waiter can acquire it. */
+    /** Releases the key so the next waiter can acquire it */
     release: () => void | Promise<void>;
 }

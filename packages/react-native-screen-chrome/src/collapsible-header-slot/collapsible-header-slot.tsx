@@ -14,10 +14,14 @@ interface Props extends Omit<ViewProps, 'pointerEvents'> {
  * Renders one persistent leading or trailing control slot in a collapsible header.
  * @see https://github.com/rnw-community/rnw-community/tree/master/packages/react-native-screen-chrome#collapsibleheaderslot
  */
-export const CollapsibleHeaderSlot = ({ children, style, ...viewProps }: Props): ReactNode => (
-    <View {...viewProps} style={[collapsibleHeaderSlotStyles.slot, style]} pointerEvents="box-none">
-        {children}
-    </View>
-);
+export const CollapsibleHeaderSlot = ({ children, style, ...viewProps }: Props): ReactNode => {
+    const slotStyle = [collapsibleHeaderSlotStyles.slot, style];
+
+    return (
+        <View {...viewProps} style={slotStyle} pointerEvents="box-none">
+            {children}
+        </View>
+    );
+};
 
 CollapsibleHeaderSlot.screenChromeSlotKind = 'control' as const;

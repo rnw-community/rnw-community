@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from 'vitest';
 
 import { isPositiveNumber } from './is-positive-number';
 
@@ -13,6 +13,6 @@ describe('isPositiveNumber', () => {
 
         expect(isPositiveNumber(0)).toBe(false);
         expect(isPositiveNumber(-1)).toBe(false);
-        expect(isPositiveNumber(NaN)).toBe(false);
+        expect(isPositiveNumber(Number.NaN)).toBe(false);
     });
 });

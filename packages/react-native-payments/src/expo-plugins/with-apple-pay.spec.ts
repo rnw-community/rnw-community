@@ -1,22 +1,21 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { describe, expect, it, vi } from 'vitest';
 
 import { resolvePaymentsConfig } from '../util/resolve-payments-config/resolve-payments-config.util';
 
 import { withApplePay } from './with-apple-pay';
 
-jest.mock('@expo/config-plugins', () => ({
-    withEntitlementsPlist: jest.fn((config: unknown, modifier: (config: unknown) => unknown) => modifier(config)),
+vi.mock('@expo/config-plugins', () => ({
+    withEntitlementsPlist: vi.fn((config: unknown, modifier: (config: unknown) => unknown) => modifier(config)),
 }));
 
 const ENTITLEMENT_KEY = 'com.apple.developer.in-app-payments';
 
 const runPlugin = (merchantIdentifier: string | string[], entitlements: Record<string, unknown> = {}) => {
     const config = { name: 'test', slug: 'test', modResults: entitlements };
-    const result = withApplePay(config, resolvePaymentsConfig({ merchantIdentifier })) as unknown as {
-        modResults: Record<string, string[]>;
-    };
 
-    return result.modResults[ENTITLEMENT_KEY];
+    withApplePay(config, resolvePaymentsConfig({ merchantIdentifier }));
+
+    return config.modResults[ENTITLEMENT_KEY];
 };
 
 describe('withApplePay', () => {

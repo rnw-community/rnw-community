@@ -3,10 +3,10 @@
  * @see https://github.com/rnw-community/rnw-community/tree/master/packages/react-native-screen-chrome#edgefadebandmetricsinterface
  */
 export interface EdgeFadeBandMetricsInterface {
-    /** Band height in points, safe-area inset included. */
+    /** Band height in points, safe-area inset included */
     readonly height: number;
-    /** Top offset, `0` so the band starts at the screen edge; set only for the top band. */
+    /** Top offset, `0` so the band starts at the screen edge, set only for the top band */
     readonly top?: number;
-    /** Bottom offset, `0` so the band starts at the screen edge; set only for the bottom band. */
+    /** Bottom offset, `0` so the band starts at the screen edge, set only for the bottom band */
     readonly bottom?: number;
 }

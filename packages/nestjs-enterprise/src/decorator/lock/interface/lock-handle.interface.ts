@@ -4,6 +4,6 @@
  * @see https://github.com/rnw-community/rnw-community/blob/master/packages/nestjs-enterprise/readme.md#types
  */
 export interface LockHandle {
-    /** Releases the acquired resources. */
+    /** Releases the acquired resources */
     release(): Promise<void>;
 }

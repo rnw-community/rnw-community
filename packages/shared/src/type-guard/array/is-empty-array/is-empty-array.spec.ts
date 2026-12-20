@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from 'vitest';
 
 import { isEmptyArray } from './is-empty-array';
 
@@ -20,7 +20,7 @@ describe('isEmptyArray', () => {
 
         expect(isEmptyArray(undefined)).toBe(false);
 
-        expect(isEmptyArray(1 as unknown as unknown[])).toBe(false);
+        expect(isEmptyArray(1)).toBe(false);
     });
 
     it('should return true if variable is an empty readonly array', () => {

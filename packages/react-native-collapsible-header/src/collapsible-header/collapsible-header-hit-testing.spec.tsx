@@ -1,8 +1,8 @@
-import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
+import { describe, expect, it, vi } from 'vitest';
 
 import { CollapsibleHeader } from './collapsible-header';
 
@@ -12,6 +12,7 @@ import type { ViewProps, ViewStyle } from 'react-native';
 const EXPANDED_HEIGHT = 156;
 const COLLAPSED_HEIGHT = 40;
 const COLLAPSE_DISTANCE = 100;
+const CALLER_SHELL_STYLE: ViewStyle = { pointerEvents: 'auto' };
 
 type SubjectProps = Partial<Pick<CollapsibleHeaderProps, 'headerStyle' | 'persistentContent'>>;
 
@@ -48,7 +49,7 @@ describe('CollapsibleHeader shell hit testing', () => {
 
     it('keeps header controls tappable through the transparent shell', () => {
         expect.hasAssertions();
-        const onPress = jest.fn();
+        const onPress = vi.fn();
         render(
             <Subject
                 persistentContent={
@@ -65,7 +66,7 @@ describe('CollapsibleHeader shell hit testing', () => {
 
     it('lets a caller-supplied shell pointer events value win over the default', () => {
         expect.hasAssertions();
-        render(<Subject headerStyle={{ pointerEvents: 'auto' }} />);
+        render(<Subject headerStyle={CALLER_SHELL_STYLE} />);
 
         expect(getShellPointerEvents()).toBe('auto');
     });

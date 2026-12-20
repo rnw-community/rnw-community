@@ -1,5 +1,5 @@
-import { describe, expect, it } from '@jest/globals';
 import { StyleSheet } from 'react-native';
+import { describe, expect, it } from 'vitest';
 
 import { mergeScrollContentInset } from './merge-scroll-content-inset.util';
 

@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { describe, expect, it, vi } from 'vitest';
 
 import { AndroidPaymentMethodTokenizationType } from '../../@standard/android/enum/android-payment-method-tokenization-type.enum';
 import { emptyAndroidIntermediateSigningKey } from '../../@standard/android/response/android-intermediate-signing-key';
@@ -10,13 +10,13 @@ import { AndroidPaymentResponse } from './android-payment-response';
 import type { AndroidFullAddress } from '../../@standard/android/response/android-full-address';
 import type { AndroidPaymentData } from '../../@standard/android/response/android-payment-data';
 
-jest.mock('../native-payments/native-payments', () => ({
+vi.mock('../native-payments/native-payments', () => ({
     NativePayments: {
-        complete: jest.fn(),
+        complete: vi.fn(),
     },
 }));
 
-jest.mock('react-native', () => ({
+vi.mock('react-native', () => ({
     Platform: {
         OS: 'android',
     },

@@ -10,6 +10,6 @@ export interface HistogramOptionsInterface<TArgs extends readonly unknown[]> {
      * @defaultValue `` `${className}_${methodName}_duration_ms` ``
      */
     readonly name?: string;
-    /** Builds the observation labels from the method arguments, with a throw falling back to an unlabelled observation. */
+    /** Builds the observation labels from the method arguments, with a throw falling back to an unlabelled observation */
     readonly labels?: (args: TArgs) => Readonly<Record<string, string>>;
 }

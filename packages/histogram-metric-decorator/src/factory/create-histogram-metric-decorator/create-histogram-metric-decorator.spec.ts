@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { EMPTY, Observable, lastValueFrom, of, throwError } from 'rxjs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createHistogramMetricDecorator } from '../../index';
 
@@ -225,7 +225,7 @@ describe('createHistogramMetricDecorator', () => {
         it('invokes onLabelsError with the thrown value and the method args', () => {
             expect.hasAssertions();
             const boom = new Error('labels-boom');
-            const onLabelsError = jest.fn();
+            const onLabelsError = vi.fn<(error: unknown, args: readonly unknown[]) => void>();
             const Safe = createHistogramMetricDecorator({ transport, onLabelsError });
 
             class Service {
@@ -247,7 +247,7 @@ describe('createHistogramMetricDecorator', () => {
 
         it('leaves successful labels resolution unchanged', () => {
             expect.hasAssertions();
-            const onLabelsError = jest.fn();
+            const onLabelsError = vi.fn<(error: unknown, args: readonly unknown[]) => void>();
             const Safe = createHistogramMetricDecorator({ transport, onLabelsError });
 
             class Service {
@@ -265,7 +265,7 @@ describe('createHistogramMetricDecorator', () => {
 
         it('still records the observation when onLabelsError itself throws', () => {
             expect.hasAssertions();
-            const onLabelsError = jest.fn(() => {
+            const onLabelsError = vi.fn(() => {
                 throw new Error('handler-blew-up');
             });
             const Safe = createHistogramMetricDecorator({ transport, onLabelsError });

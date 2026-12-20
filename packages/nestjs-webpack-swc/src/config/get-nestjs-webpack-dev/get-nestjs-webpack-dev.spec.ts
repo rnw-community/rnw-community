@@ -1,13 +1,20 @@
-import { describe, expect, it, jest } from '@jest/globals';
 import { RunScriptWebpackPlugin } from 'run-script-webpack-plugin';
+import { describe, expect, it, vi } from 'vitest';
 
 import { getNestJSWebpackDevConfig } from './get-nestjs-webpack-dev.config';
 
 import type Webpack from 'webpack';
 
+// oxlint-disable-next-line slop/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- partial webpack namespace double exposing only the plugins under test
 const webpackMock = {
-    HotModuleReplacementPlugin: jest.fn(() => ({ hmrPlugin: true })),
-    WatchIgnorePlugin: jest.fn((options: { paths: RegExp[] }) => ({ watchIgnorePlugin: options })),
+    // oxlint-disable-next-line eslint/prefer-arrow-callback -- constructor mock invoked with new needs a function expression
+    HotModuleReplacementPlugin: vi.fn(function hotModuleReplacementPluginMock() {
+        return { hmrPlugin: true };
+    }),
+    // oxlint-disable-next-line eslint/prefer-arrow-callback -- constructor mock invoked with new needs a function expression
+    WatchIgnorePlugin: vi.fn(function watchIgnorePluginMock(options: { paths: RegExp[] }) {
+        return { watchIgnorePlugin: options };
+    }),
 } as unknown as typeof Webpack;
 
 describe('getNestJSWebpackDevConfig', () => {

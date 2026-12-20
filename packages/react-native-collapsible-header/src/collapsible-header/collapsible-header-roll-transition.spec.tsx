@@ -1,14 +1,15 @@
-import { describe, expect, it } from '@jest/globals';
 import { render, screen, within } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { getAnimatedStyle as getReanimatedAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import { describe, expect, it } from 'vitest';
 
 import { CollapsibleHeader } from './collapsible-header';
 
 import type { CollapsibleHeaderProps } from '../interface/collapsible-header-props.interface';
 import type { StyleProp, ViewStyle } from 'react-native';
 
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion, slop/no-chained-type-assertions -- reanimated's jest helper resolves to its web typing `() => void`, so the native signature has to be asserted
 const getAnimatedStyle = getReanimatedAnimatedStyle as unknown as (component: { readonly props: object }) => ViewStyle;
 
 const EXPANDED_HEIGHT = 156;
@@ -19,17 +20,20 @@ const HALFWAY_THROUGH_FADE_SCROLL_OFFSET = 75;
 const COLLAPSED_SCROLL_OFFSET = 100;
 const CUSTOM_ROLL_DISTANCE = 24;
 const DEFAULT_FADE_TRANSLATE_Y = 10;
+const CUSTOM_ROLL_MOTION = { collapsedTranslateY: CUSTOM_ROLL_DISTANCE };
 
 type SubjectProps = Partial<Pick<CollapsibleHeaderProps, 'collapsedTransition' | 'motion'>> & {
     readonly scrollOffset?: number;
+    readonly labelled?: boolean;
 };
 
-const Subject = ({ scrollOffset = 0, collapsedTransition, motion }: SubjectProps) => {
+const Subject = ({ scrollOffset = 0, collapsedTransition, motion, labelled = true }: SubjectProps) => {
     const scrollY = useSharedValue(scrollOffset);
+    const testID = labelled ? 'header' : undefined;
 
     return (
         <CollapsibleHeader
-            testID="header"
+            testID={testID}
             scrollY={scrollY}
             expandedHeight={EXPANDED_HEIGHT}
             collapsedHeight={COLLAPSED_HEIGHT}
@@ -42,25 +46,11 @@ const Subject = ({ scrollOffset = 0, collapsedTransition, motion }: SubjectProps
     );
 };
 
-const UnlabelledRollSubject = () => {
-    const scrollY = useSharedValue(COLLAPSED_SCROLL_OFFSET);
-
-    return (
-        <CollapsibleHeader
-            scrollY={scrollY}
-            expandedHeight={EXPANDED_HEIGHT}
-            collapsedHeight={COLLAPSED_HEIGHT}
-            collapsedTransition="roll"
-            expandedContent={<Text>Expanded</Text>}
-            collapsedContent={<Text>Collapsed</Text>}
-        />
-    );
-};
-
 const getCollapsedLayer = () => screen.getByTestId('header-collapsed', { includeHiddenElements: true });
 const queryCollapsedClip = () => screen.queryByTestId('header-collapsed-clip', { includeHiddenElements: true });
 const getCollapsedStyle = (): ViewStyle => getAnimatedStyle(getCollapsedLayer());
 const getCollapsedTranslateY = (): number => {
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion, slop/no-chained-type-assertions -- ViewStyle.transform is a union with string; the roll layer always emits an object array
     const transform = getCollapsedStyle().transform as unknown as readonly { readonly translateY?: number }[];
 
     return transform[0]?.translateY ?? Number.NaN;
@@ -96,6 +86,7 @@ describe('CollapsibleHeader collapsed transition', () => {
         render(<Subject collapsedTransition="roll" />);
 
         const clip = screen.getByTestId('header-collapsed-clip', { includeHiddenElements: true });
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- ReactTestInstance props are untyped; only the style prop is read
         const clipStyle = StyleSheet.flatten((clip.props as { readonly style: StyleProp<ViewStyle> }).style) ?? {};
 
         expect(clipStyle).toMatchObject({
@@ -142,7 +133,7 @@ describe('CollapsibleHeader collapsed transition', () => {
     it('should leave the clip without a testID when the header has none', () => {
         expect.hasAssertions();
 
-        render(<UnlabelledRollSubject />);
+        render(<Subject labelled={false} collapsedTransition="roll" scrollOffset={COLLAPSED_SCROLL_OFFSET} />);
 
         expect(screen.getByText('Collapsed')).toBeOnTheScreen();
         expect(queryCollapsedClip()).toBeNull();
@@ -151,7 +142,7 @@ describe('CollapsibleHeader collapsed transition', () => {
     it('should let an explicit collapsedTranslateY override the rolling distance', () => {
         expect.hasAssertions();
 
-        render(<Subject collapsedTransition="roll" motion={{ collapsedTranslateY: CUSTOM_ROLL_DISTANCE }} />);
+        render(<Subject collapsedTransition="roll" motion={CUSTOM_ROLL_MOTION} />);
 
         expect(getCollapsedTranslateY()).toBeCloseTo(CUSTOM_ROLL_DISTANCE);
     });

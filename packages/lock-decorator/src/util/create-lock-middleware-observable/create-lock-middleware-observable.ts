@@ -26,6 +26,10 @@ const bridgeSignal = (external: AbortSignal | undefined, onAbort: () => void): E
     };
 };
 
+const releaseSilently = (handle: LockHandleInterface): void => {
+    void Promise.resolve(handle.release()).catch(emptyFn);
+};
+
 const acquireHandle$ = <TArgs extends readonly unknown[]>(
     store: LockStoreInterface,
     mode: LockModeType,
@@ -49,7 +53,7 @@ const acquireHandle$ = <TArgs extends readonly unknown[]>(
             .acquire(key, mode, { ...options, signal: controller.signal })
             .then(handle => {
                 if (subscriber.closed) {
-                    void Promise.resolve(handle.release()).catch(emptyFn);
+                    releaseSilently(handle);
 
                     return null;
                 }

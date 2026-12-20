@@ -1,19 +1,22 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { describe, expect, it, vi } from 'vitest';
 
 import { handleNestJSWebpackHmr } from './handle-nestjs-webpack-hmr';
 
 import type { HmrModuleInterface } from '../hmr-module.interface';
 import type { INestApplication } from '@nestjs/common';
 
+// oxlint-disable-next-line slop/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- partial Nest application double exposing only close
+const createApp = (close: () => Promise<void>): INestApplication => ({ close }) as unknown as INestApplication;
+
 describe('handleNestJSWebpackHmr', () => {
     it('accepts hot updates and closes the app on dispose when webpack HMR is available', () => {
         expect.assertions(3);
 
-        const close = jest.fn(() => Promise.resolve());
-        const app = { close } as unknown as INestApplication;
-        const accept = jest.fn();
+        const close = vi.fn<() => Promise<void>>().mockResolvedValue();
+        const app = createApp(close);
+        const accept = vi.fn<() => void>();
         const captured: { disposeCallback?: () => Promise<void> } = {};
-        const dispose = jest.fn((callback: () => Promise<void>) => {
+        const dispose = vi.fn((callback: () => Promise<void>) => {
             captured.disposeCallback = callback;
         });
         const webpackModule: HmrModuleInterface = { hot: { accept, dispose } };
@@ -31,8 +34,8 @@ describe('handleNestJSWebpackHmr', () => {
     it('registers nothing when the module carries no hot-reloading handle', () => {
         expect.assertions(1);
 
-        const close = jest.fn(() => Promise.resolve());
-        const app = { close } as unknown as INestApplication;
+        const close = vi.fn<() => Promise<void>>().mockResolvedValue();
+        const app = createApp(close);
 
         handleNestJSWebpackHmr(app, {});
 

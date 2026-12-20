@@ -15,7 +15,7 @@ pnpm test && pnpm test:coverage && pnpm build && pnpm ts
 src/
   platform/
     platform.ts       — isWeb, isIOS, isAndroid, isMobile: booleans derived once from react-native's Platform.OS
-    platform.mock.ts   — jest.mock('react-native', ...) stub forcing Platform.OS to the sentinel 'no'
+    platform.mock.ts   — vi.mock('react-native', ...) stub forcing Platform.OS to the sentinel 'no'
   platform-style/
     platform-style.ts  — webStyles, mobileStyles, iosStyles, androidStyles (all built on one internal platformStyles helper)
   get-env/
@@ -33,12 +33,12 @@ src/
   (`webStyles`, `mobileStyles`, `iosStyles`, `androidStyles`) is a thin single-arg wrapper that closes over one of the
   imported `is*` booleans
 - `platform.mock.ts` sets `Platform.OS` to the non-standard string `'no'` (not `'ios'`/`'android'`/`'web'`), so every
-  boolean is `false` by default when a spec imports the mock; specs that need a specific platform then reassign the
-  exported `const` directly (`constants.isWeb = true`) via `@ts-expect-error`, since the module has no setter API
+  boolean is `false` by default when a spec imports the mock; specs that need a specific platform then stub the
+  exported getter (`vi.spyOn(constants, 'isWeb', 'get').mockReturnValue(true)`), since the module has no setter API
 - `getEnv` has no shared implementation between targets: the RN version delegates entirely to `react-native-config`'s
   default export indexed by `key`; the web version indexes `process.env` with a hardcoded `REACT_APP_` prefix
-- Jest preset is `'react-native'` (second arg to `get-jest.config.js('platform', 'react-native')`), unlike the other
-  packages in this document which pass no preset
+- Specs run through the `vitest-native` plugin (`reactNative({ presets: [] })` in `vitest.config.mts`), which resolves
+  React Native's platform files and mocks its native modules
 
 ### Publication
 
@@ -50,7 +50,7 @@ a test-only fixture for `platform-style.spec.ts`, not a public export.
 
 - No runtime `dependencies` — this package has none
 - Peers: `react` (>=18), `react-native` (>=0.72), `react-native-config` (>=1.4) — all three are also devDependencies
-  for local type-checking and the `platform.mock.ts` jest mock
+  for local type-checking and the `platform.mock.ts` module mock
 
 ### Coverage
 

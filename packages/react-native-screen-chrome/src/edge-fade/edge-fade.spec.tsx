@@ -1,7 +1,7 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { render } from '@testing-library/react-native';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { isDefined } from '@rnw-community/shared';
 
@@ -12,9 +12,9 @@ import { EdgeFade } from './edge-fade';
 import type { ScreenChromeColorScheme } from '../type/screen-chrome-color-scheme.type';
 import type { EdgeFadeBandRenderer } from './edge-fade-band-renderer.type';
 import type { EdgeFadePosition } from './edge-fade-position.type';
+import type { EdgeFadeScrollAnimationInterface } from './edge-fade-scroll-animation.interface';
 import type { RenderResult } from '@testing-library/react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
-import type { ReactTestInstance } from 'react-test-renderer';
 
 const TOP_INSET = 10;
 const BOTTOM_INSET = 30;
@@ -37,7 +37,7 @@ const TOP_MASK_COLORS = [
     'rgba(0,0,0,0.016)',
     'transparent',
 ];
-const mockScrollY = { get: jest.fn(() => 0) };
+const mockScrollY = { get: vi.fn(() => 0) };
 const mockConfig = SCREEN_CHROME_DEFAULT_CONFIG;
 const hidden = { includeHiddenElements: true };
 let mockReducedTransparency = false;
@@ -45,13 +45,13 @@ let mockColorScheme: ScreenChromeColorScheme = 'light';
 let mockRenderEdgeFadeBand: EdgeFadeBandRenderer | undefined = void 0;
 let mockExternalScrollY: { readonly get: () => number } | undefined = void 0;
 
-jest.mock('react-native-safe-area-context', () => ({
+vi.mock('react-native-safe-area-context', () => ({
     useSafeAreaInsets: () => ({ top: 10, right: 20, bottom: 30, left: 40 }),
 }));
-jest.mock('./hooks/use-edge-fade-reduced-transparency.hook', () => ({
+vi.mock('./hooks/use-edge-fade-reduced-transparency.hook', () => ({
     useEdgeFadeReducedTransparency: () => mockReducedTransparency,
 }));
-jest.mock('../hooks/use-screen-chrome/use-screen-chrome.hook', () => ({
+vi.mock('../hooks/use-screen-chrome/use-screen-chrome.hook', () => ({
     useScreenChrome: () => ({
         colorScheme: mockColorScheme,
         config: mockConfig,
@@ -59,9 +59,19 @@ jest.mock('../hooks/use-screen-chrome/use-screen-chrome.hook', () => ({
         externalScrollY: mockExternalScrollY,
     }),
 }));
-jest.mock('@rnw-community/react-native-collapsible-header', () => ({
+vi.mock('@rnw-community/react-native-collapsible-header', () => ({
     useCollapsibleHeaderScroll: () => ({ scrollY: mockScrollY }),
 }));
+
+const INTENSITY_SCROLL_ANIMATION: EdgeFadeScrollAnimationInterface = {
+    opacityInputRange: [0, 80],
+    intensityInputRange: [0, 80],
+    maxIntensity: 60,
+};
+const OPACITY_SCROLL_ANIMATION: EdgeFadeScrollAnimationInterface = { opacityInputRange: [0, 80] };
+const renderWrappedBand: EdgeFadeBandRenderer = ({ defaultBand }) => <View testID="wrapper">{defaultBand}</View>;
+const renderNothing: EdgeFadeBandRenderer = () => null;
+const renderInstanceBand: EdgeFadeBandRenderer = () => <View testID="instance-band" />;
 
 interface BlurProps {
     readonly position: string;
@@ -69,9 +79,14 @@ interface BlurProps {
     readonly plateau: number;
 }
 
-const getBlur = (screen: RenderResult) => screen.UNSAFE_getByType('ScreenChromeProgressiveBlurView' as never);
+type TestInstance = ReturnType<RenderResult['getByTestId']>;
+
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the native blur is registered by its string name, which the typed query signature cannot express
+const BLUR_TYPE = 'ScreenChromeProgressiveBlurView' as never;
+const getBlur = (screen: RenderResult) => screen.UNSAFE_getByType(BLUR_TYPE);
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- ReactTestInstance props are untyped; the blur always receives BlurProps
 const getBlurProps = (screen: RenderResult): BlurProps => getBlur(screen).props as BlurProps;
-const getStyle = (node: ReactTestInstance | null | undefined): ViewStyle =>
+const getStyle = (node: TestInstance | null | undefined): ViewStyle =>
     StyleSheet.flatten((node?.props as { readonly style?: StyleProp<ViewStyle> } | undefined)?.style) ?? {};
 
 beforeEach(() => {
@@ -137,11 +152,7 @@ describe('EdgeFade native', () => {
         mockScrollY.get.mockReturnValue(40);
 
         const screen = render(
-            <EdgeFade
-                testID="bottom-fade"
-                position="bottom"
-                scrollAnimation={{ opacityInputRange: [0, 80], intensityInputRange: [0, 80], maxIntensity: 60 }}
-            />
+            <EdgeFade testID="bottom-fade" position="bottom" scrollAnimation={INTENSITY_SCROLL_ANIMATION} />
         );
 
         expect(screen.getByTestId('bottom-fade', hidden)).toHaveStyle({ opacity: 0.5 });
@@ -154,9 +165,7 @@ describe('EdgeFade native', () => {
 
         mockExternalScrollY = { get: () => 20 };
 
-        const screen = render(
-            <EdgeFade testID="top-fade" position="top" scrollAnimation={{ opacityInputRange: [0, 80] }} />
-        );
+        const screen = render(<EdgeFade testID="top-fade" position="top" scrollAnimation={OPACITY_SCROLL_ANIMATION} />);
 
         expect(screen.getByTestId('top-fade', hidden)).toHaveStyle({ opacity: 0.25 });
     });
@@ -188,7 +197,7 @@ describe('EdgeFade native reduced transparency', () => {
             .getByTestId('top-fade', hidden)
             .findAll(node => typeof node.type === 'string' && isDefined(getStyle(node).experimental_backgroundImage));
 
-        expect(screen.UNSAFE_queryByType('ScreenChromeProgressiveBlurView' as never)).toBeNull();
+        expect(screen.UNSAFE_queryByType(BLUR_TYPE)).toBeNull();
         expect(getStyle(wash[0]).experimental_backgroundImage).toMatch(
             /^linear-gradient\(to bottom, rgba\(255,255,255,0\.922\) 0%, rgba\(255,255,255,0\.922\) 7\.2464%, /u
         );
@@ -200,7 +209,7 @@ describe('EdgeFade native reduced transparency', () => {
         mockReducedTransparency = true;
         mockColorScheme = 'dark';
 
-        const renderBand = jest.fn<EdgeFadeBandRenderer>(() => null);
+        const renderBand = vi.fn<EdgeFadeBandRenderer>(() => null);
 
         render(<EdgeFade position="bottom" renderBand={renderBand} />);
 
@@ -217,7 +226,7 @@ describe('EdgeFade native band renderer', () => {
     it('hands the resolved band visuals to a per-instance renderer inside the inert animated container', () => {
         expect.hasAssertions();
 
-        const renderBand = jest.fn<EdgeFadeBandRenderer>(({ blur }) => <View testID="custom-band">{blur}</View>);
+        const renderBand = vi.fn<EdgeFadeBandRenderer>(({ blur }) => <View testID="custom-band">{blur}</View>);
         const screen = render(<EdgeFade position="top" renderBand={renderBand} />);
 
         expect(renderBand).toHaveBeenCalledWith(
@@ -237,14 +246,13 @@ describe('EdgeFade native band renderer', () => {
     it('lets a renderer wrap the default band and renders nothing when it returns null', () => {
         expect.hasAssertions();
 
-        const wrapped = render(
-            <EdgeFade position="bottom" renderBand={({ defaultBand }) => <View testID="wrapper">{defaultBand}</View>} />
-        );
+        const wrapped = render(<EdgeFade position="bottom" renderBand={renderWrappedBand} />);
 
         expect(wrapped.getByTestId('wrapper', hidden)).toBeTruthy();
         expect(getBlur(wrapped)).toBeTruthy();
         expect(
-            render(<EdgeFade testID="empty" position="top" renderBand={() => null} />).getByTestId('empty', hidden).children
+            render(<EdgeFade testID="empty" position="top" renderBand={renderNothing} />).getByTestId('empty', hidden)
+                .children
         ).toHaveLength(0);
     });
 
@@ -255,7 +263,7 @@ describe('EdgeFade native band renderer', () => {
 
         expect(render(<EdgeFade position="top" />).getByTestId('provider-band', hidden)).toBeTruthy();
 
-        const overridden = render(<EdgeFade position="top" renderBand={() => <View testID="instance-band" />} />);
+        const overridden = render(<EdgeFade position="top" renderBand={renderInstanceBand} />);
 
         expect(overridden.getByTestId('instance-band', hidden)).toBeTruthy();
         expect(overridden.queryByTestId('provider-band', hidden)).toBeNull();

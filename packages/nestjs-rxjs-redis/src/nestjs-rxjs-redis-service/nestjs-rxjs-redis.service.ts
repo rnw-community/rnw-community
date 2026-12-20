@@ -83,8 +83,10 @@ export class NestJSRxJSRedisService {
      */
     mget$<K extends string>(keys: K[]): Observable<Record<K, string | null>> {
         return from(this.redisClient.mget(keys)).pipe(
-            map(results =>
-                results.reduce<Record<string, string | null>>((prev, cur, idx) => ({ ...prev, [keys[idx]]: cur }), {})
+            map(
+                results =>
+                    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Object.fromEntries yields a string-keyed record whose keys are exactly the requested keys K
+                    Object.fromEntries(results.map((value, idx) => [keys[idx], value])) as Record<K, string | null>
             )
         );
     }
@@ -114,9 +116,10 @@ export class NestJSRxJSRedisService {
      * @see https://github.com/rnw-community/rnw-community/blob/master/packages/nestjs-rxjs-redis/readme.md#load
      */
     load<O, I = string>(
-        keyFn: (input: I) => string = key => String(key),
+        keyFn: (input: I) => string = String,
         errorFn: (input: I) => string = input => `Error loading "${keyFn(input)}" from redis`,
 
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- JSON.parse returns any; the caller declares the stored value shape O
         fromValueFn: (input: string) => O = input => JSON.parse(input) as O
     ): OperatorFunction<I, O> {
         return (source$: Observable<I>): Observable<O> =>
@@ -129,7 +132,7 @@ export class NestJSRxJSRedisService {
      * @see https://github.com/rnw-community/rnw-community/blob/master/packages/nestjs-rxjs-redis/readme.md#remove
      */
     remove<T>(
-        keyFn: (input: T) => string = key => String(key),
+        keyFn: (input: T) => string = String,
         errorFn: (input: T) => string = input => `Error removing "${keyFn(input)}" from redis`
     ): MonoTypeOperatorFunction<T> {
         return (source$: Observable<T>): Observable<T> =>
@@ -145,8 +148,9 @@ export class NestJSRxJSRedisService {
     cache<R, T = string>(
         ttlInSeconds: number,
         prepareFn$: (input: string) => Observable<R>,
-        keyFn: (input: T) => string = input => String(input),
+        keyFn: (input: T) => string = String,
 
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- JSON.parse returns any; the caller declares the stored value shape R
         fromValueFn: (input: string) => R = input => JSON.parse(input) as R,
         toValueFn: (input: R) => string = input => JSON.stringify(input)
     ): OperatorFunction<T, R> {

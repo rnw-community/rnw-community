@@ -62,6 +62,7 @@ const resolveHistogram = <M extends string>(
     metricName: string,
     configuration?: Omit<HistogramConfiguration<M>, 'name'>
 ): Histogram<M> => {
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- registers is typed with the wider content-type registry union while tracking stores the default registry type
     const registries = (configuration?.registers ?? [register]) as readonly Registry[];
     const next = { buckets: configuration?.buckets, labelNames: configuration?.labelNames };
     const prior = histogramMetricTracking.find(registries, metricName);
@@ -90,6 +91,7 @@ const createPromClientTransport = <M extends string>(
         observe: (_name, durationMs, labelValues) => {
             const seconds = durationMs / MS_PER_SECOND;
             if (isDefined(labelValues)) {
+                // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the label map is keyed by M by construction of the histogram options
                 histogram.observe(labelValues as LabelValues<M>, seconds);
 
                 return;
@@ -111,6 +113,8 @@ export const HistogramMetric = <M extends string, TArgs extends readonly unknown
     const { labels, ...promConfig } = configuration ?? {};
 
     return createHistogramMetricDecorator({
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the rest of the config minus labels is exactly the prom-client histogram configuration
         transport: createPromClientTransport(metricName, promConfig as Omit<HistogramConfiguration<M>, 'name'>),
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- labels is built for TArgs but the transport-bound decorator is applied to readonly unknown[]
     })({ name: metricName, labels: labels as HistogramOptionsInterface<readonly unknown[]>['labels'] });
 };

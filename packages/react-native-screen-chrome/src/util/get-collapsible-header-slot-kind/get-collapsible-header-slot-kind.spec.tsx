@@ -1,6 +1,6 @@
-import { describe, expect, it } from '@jest/globals';
 import React, { memo } from 'react';
 import { Text, View } from 'react-native';
+import { describe, expect, it } from 'vitest';
 
 import { CollapsibleHeaderSlot } from '../../collapsible-header-slot/collapsible-header-slot';
 import { CollapsibleHeaderTitleSlot } from '../../collapsible-header-title-slot/collapsible-header-title-slot';
@@ -30,7 +30,7 @@ describe('getCollapsibleHeaderSlotKind', () => {
         expect.hasAssertions();
 
         expect(getCollapsibleHeaderSlotKind(<CollapsibleHeaderSlot />)).toBe('control');
-        expect(getCollapsibleHeaderSlotKind(<CollapsibleHeaderTitleSlot>Title</CollapsibleHeaderTitleSlot>)).toBe('title');
+        expect(getCollapsibleHeaderSlotKind(React.createElement(CollapsibleHeaderTitleSlot, null, 'Title'))).toBe('title');
     });
 
     it('resolves slot components from a duplicate module copy through the marker', () => {
@@ -45,7 +45,7 @@ describe('getCollapsibleHeaderSlotKind', () => {
 
         expect(getCollapsibleHeaderSlotKind(<View />)).toBeUndefined();
         expect(getCollapsibleHeaderSlotKind(<Text>Title</Text>)).toBeUndefined();
-        expect(getCollapsibleHeaderSlotKind(<>fragment</>)).toBeUndefined();
+        expect(getCollapsibleHeaderSlotKind(React.createElement(React.Fragment, null, 'fragment'))).toBeUndefined();
         expect(getCollapsibleHeaderSlotKind(React.createElement('RCTView'))).toBeUndefined();
         expect(getCollapsibleHeaderSlotKind(React.createElement(memo(CollapsibleHeaderSlot)))).toBeUndefined();
         expect(getCollapsibleHeaderSlotKind(<ForeignMarkedComponent />)).toBeUndefined();

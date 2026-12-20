@@ -10,17 +10,17 @@ import type { SharedValue } from 'react-native-reanimated';
  * @see https://github.com/rnw-community/rnw-community/tree/master/packages/react-native-collapsible-header#collapsibleheaderprops
  */
 export interface CollapsibleHeaderProps extends Omit<ViewProps, 'children'> {
-    /** Caller-owned vertical scroll offset; omit to use the nearest `CollapsibleHeaderProvider`. */
+    /** Caller-owned vertical scroll offset, falling back to the nearest `CollapsibleHeaderProvider` */
     readonly scrollY?: SharedValue<number>;
-    /** Content visible at the expanded endpoint. */
+    /** Content visible at the expanded endpoint */
     readonly expandedContent: ReactNode;
-    /** Content visible at the collapsed endpoint. */
+    /** Content visible at the collapsed endpoint */
     readonly collapsedContent: ReactNode;
-    /** Content mounted once above both transition layers for actions or shared chrome. */
+    /** Content mounted once above both transition layers for actions or shared chrome */
     readonly persistentContent?: ReactNode;
-    /** Positive expanded header height. */
+    /** Positive expanded header height */
     readonly expandedHeight: number;
-    /** Positive collapsed header height, not greater than `expandedHeight`. */
+    /** Positive collapsed header height, not greater than `expandedHeight` */
     readonly collapsedHeight: number;
     /**
      * Positive scroll distance over which the transition completes.
@@ -38,7 +38,7 @@ export interface CollapsibleHeaderProps extends Omit<ViewProps, 'children'> {
      */
     readonly mode?: CollapsibleHeaderMode;
     /**
-     * Snaps the scrollable to the nearest endpoint when scrolling settles mid-transition; requires `CollapsibleHeaderProvider`.
+     * Snaps the scrollable to the nearest endpoint when scrolling settles mid-transition, which requires `CollapsibleHeaderProvider`.
      * @defaultValue `false`
      */
     readonly snap?: boolean;
@@ -52,16 +52,16 @@ export interface CollapsibleHeaderProps extends Omit<ViewProps, 'children'> {
      * @defaultValue `'fade'`
      */
     readonly collapsedTransition?: CollapsibleHeaderCollapsedTransition;
-    /** Optional normalized transition thresholds and endpoint transforms. */
+    /** Optional normalized transition thresholds and endpoint transforms */
     readonly motion?: Partial<CollapsibleHeaderMotionConfig>;
-    /** Style for the height-animated header layer. */
+    /** Style for the height-animated header layer */
     readonly headerStyle?: StyleProp<ViewStyle>;
-    /** Style for the background fade layer. */
+    /** Style for the background fade layer */
     readonly backgroundStyle?: StyleProp<ViewStyle>;
-    /** Style for the expanded content layer. */
+    /** Style for the expanded content layer */
     readonly expandedContentContainerStyle?: StyleProp<ViewStyle>;
-    /** Style for the collapsed content layer. */
+    /** Style for the collapsed content layer */
     readonly collapsedContentContainerStyle?: StyleProp<ViewStyle>;
-    /** Style for the persistent content layer mounted above both transition layers. */
+    /** Style for the persistent content layer mounted above both transition layers */
     readonly persistentContentContainerStyle?: StyleProp<ViewStyle>;
 }

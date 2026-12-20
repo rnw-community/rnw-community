@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { describe, expect, it, vi } from 'vitest';
 
 import { type EmptyFn, emptyFn, isDefined, wait } from '@rnw-community/shared';
 
@@ -242,7 +242,7 @@ describe('createSequentialLockDecorator', () => {
         expect.hasAssertions();
 
         const localStore = createInMemoryLockStore();
-        const spy = jest.spyOn(localStore, 'acquire');
+        const spy = vi.spyOn(localStore, 'acquire');
         const LocalSeqLock = createSequentialLockDecorator({ store: localStore });
 
         class InvoiceService {
@@ -286,7 +286,7 @@ describe('createSequentialLockDecorator', () => {
         expect.hasAssertions();
 
         const localStore = createInMemoryLockStore();
-        const spy = jest.spyOn(localStore, 'acquire');
+        const spy = vi.spyOn(localStore, 'acquire');
         const LocalSeqLock = createSequentialLockDecorator({ store: localStore });
 
         class CatalogService {
@@ -306,7 +306,7 @@ describe('createSequentialLockDecorator', () => {
         expect.hasAssertions();
 
         const localStore = createInMemoryLockStore();
-        const spy = jest.spyOn(localStore, 'acquire');
+        const spy = vi.spyOn(localStore, 'acquire');
         const LocalSeqLock = createSequentialLockDecorator({ store: localStore });
 
         class ShippingService {
@@ -377,11 +377,11 @@ describe('createSequentialLockDecorator', () => {
         const failingHandle = {
             key: 'order-release',
             mode: 'sequential' as const,
-            release: jest.fn<() => Promise<void>>().mockRejectedValue(new Error('release failure')),
+            release: vi.fn<() => Promise<void>>().mockRejectedValue(new Error('release failure')),
         };
         const mockStore = {
-            acquire: jest.fn<() => Promise<typeof failingHandle>>().mockResolvedValue(failingHandle),
-        } as unknown as LockStoreInterface;
+            acquire: vi.fn<() => Promise<typeof failingHandle>>().mockResolvedValue(failingHandle),
+        } satisfies Partial<LockStoreInterface>;
 
         const LocalSeqLock = createSequentialLockDecorator({ store: mockStore });
 

@@ -14,8 +14,12 @@ interface Props extends ViewProps {
  * Provides the relative full-screen layout root for content, fades, and header chrome.
  * @see https://github.com/rnw-community/rnw-community/tree/master/packages/react-native-screen-chrome#screenchromeframe
  */
-export const ScreenChromeFrame = ({ children, style, ...viewProps }: Props): ReactNode => (
-    <View {...viewProps} style={[screenChromeFrameStyles.frame, style]}>
-        {children}
-    </View>
-);
+export const ScreenChromeFrame = ({ children, style, ...viewProps }: Props): ReactNode => {
+    const frameStyle = [screenChromeFrameStyles.frame, style];
+
+    return (
+        <View {...viewProps} style={frameStyle}>
+            {children}
+        </View>
+    );
+};

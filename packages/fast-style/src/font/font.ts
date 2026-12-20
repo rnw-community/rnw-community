@@ -25,7 +25,7 @@ export const getFont = <
     return combine(
         (fontFamily, fontSize, color): TextStyle => ({
             fontFamily: fontFamilyObj[fontFamily],
-            fontSize: parseInt(fontSizeObj[fontSize] as string, 10),
+            fontSize: Number.parseInt(String(fontSizeObj[fontSize]), 10),
             color: fontColorObj[color],
             ...additionalStyle,
         }),

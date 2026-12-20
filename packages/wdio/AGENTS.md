@@ -50,7 +50,7 @@ src/
 - **Platform-aware selectors**: `testIDSelector` checks `isBrowserCapability()` at runtime → `[data-test-id="id"]` (web) or `~id` (mobile, via `mobileTestIDSelector`)
 - **`addWdioCommands(browser)`** must be called once (typically in `wdio.conf.ts` `before` hook) — registers `testID$`/`testID$$`/`openDeepLink` at the browser level and `testID$`/`testID$$`/`slowInput`/`clearInput`/`relativeClick`/`swipe` at the element level
 - Import `ElementReference` from `@wdio/protocols` (used by `ElSelectorFn`/`ElsSelectorFn` in `src/type`), not from a deep `build/types` path
-- **Legacy mock scaffolding**: every `component*`/`rooted-component*` folder keeps its fixtures in a colocated `mocks/*.mock.ts` rather than inlined in the spec — this predates the monorepo's "test-only code lives inside the spec" rule and is the documented exception in the root `AGENTS.md`; `.mock.ts` files are excluded from coverage via `coveragePathIgnorePatterns: ['.mock.ts']` in `get-jest.config.js`
+- **Legacy mock scaffolding**: every `component*`/`rooted-component*` folder keeps its fixtures in a colocated `mocks/*.mock.ts` rather than inlined in the spec — this predates the monorepo's "test-only code lives inside the spec" rule and is the documented exception in the root `AGENTS.md`; `.mock.ts` files are excluded from coverage via `coverage.exclude` in `get-vitest.config.mts`
 
 ### Dependencies
 
@@ -58,5 +58,5 @@ src/
 
 ### Coverage
 
-Default monorepo threshold: **99.9%** for statements, branches, functions, and lines (`get-jest.config.js`, no
-per-package override in `packages/wdio/jest.config.js`).
+Default monorepo threshold: **99.9%** for statements, branches, functions, and lines (`get-vitest.config.mts`, no
+per-package override in `packages/wdio/vitest.config.mts`).

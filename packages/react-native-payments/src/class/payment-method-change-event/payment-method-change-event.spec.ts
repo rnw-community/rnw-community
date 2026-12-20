@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { describe, expect, it, vi } from 'vitest';
 
 import { PaymentRequestUpdateEvent } from '../payment-request-update-event/payment-request-update-event';
 
@@ -10,7 +10,11 @@ describe('PaymentMethodChangeEvent', () => {
     it('should expose the changed method name and details', () => {
         expect.hasAssertions();
 
-        const event = new PaymentMethodChangeEvent('https://apple.com/apple-pay', { network: 'Visa' }, jest.fn());
+        const event = new PaymentMethodChangeEvent(
+            'https://apple.com/apple-pay',
+            { network: 'Visa' },
+            vi.fn<(update: Promise<PaymentDetailsUpdate>) => void>()
+        );
 
         expect(event.methodName).toBe('https://apple.com/apple-pay');
         expect(event.methodDetails).toStrictEqual({ network: 'Visa' });
@@ -20,7 +24,7 @@ describe('PaymentMethodChangeEvent', () => {
     it('should inherit the updateWith contract', async () => {
         expect.hasAssertions();
 
-        const onUpdateWith = jest.fn<(update: Promise<PaymentDetailsUpdate>) => void>();
+        const onUpdateWith = vi.fn<(update: Promise<PaymentDetailsUpdate>) => void>();
         const event = new PaymentMethodChangeEvent('https://apple.com/apple-pay', null, onUpdateWith);
         event.updateWith({ error: 'Card is not supported' });
 
