@@ -1,6 +1,6 @@
 import { setImmediate } from 'node:timers/promises';
 
-import { NEVER, Subject, firstValueFrom, lastValueFrom, of, retry, takeUntil, throwError } from 'rxjs';
+import { NEVER, Subject, firstValueFrom, lastValueFrom, of, retry, takeUntil, tap, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { createSequentialLockDecorator$ } from './create-sequential-lock-decorator-observable';
@@ -62,6 +62,21 @@ describe('createSequentialLockDecorator$', () => {
         payment$.complete();
         await expect(Promise.all([first, second, third])).resolves.toStrictEqual(['paid', 'packed', 'shipped']);
         expect(started).toStrictEqual(['pay', 'refund', 'pack', 'ship']);
+    });
+
+    it('waits for release before notifying the subscriber of completion', async () => {
+        expect.hasAssertions();
+
+        const events: string[] = [];
+        const release = async () => {
+            await setImmediate();
+            events.push('release');
+        };
+        const { service } = createOrderService({ acquire: async (key, mode) => ({ key, mode, release }) });
+        const payment$ = service.process$('a', 'pay', of('paid'));
+
+        await lastValueFrom(payment$.pipe(tap({ complete: () => void events.push('complete') })));
+        expect(events).toStrictEqual(['release', 'complete']);
     });
 
     it('releases the lock when the decorated method throws synchronously', async () => {
