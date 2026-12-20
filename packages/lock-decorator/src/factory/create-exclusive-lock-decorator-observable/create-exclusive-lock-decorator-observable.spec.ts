@@ -52,17 +52,31 @@ describe('createExclusiveLockDecorator$', () => {
 
         expect(events).toStrictEqual([]);
         await expect(lastValueFrom(payment$.pipe(toArray()))).resolves.toStrictEqual(['pending', 'paid']);
+        await setImmediate();
         expect(events).toStrictEqual(['exclusive payment:a', 'capture a', 'release payment:a']);
     });
 
-    it('rejects a second subscription on a busy key while allowing a different payment', async () => {
-        const { service, events, held } = createPaymentService();
+    it('rejects a second subscription on a busy key without invoking the method again', async () => {
+        const { service, events } = createPaymentService();
         const payment$ = service.capture$('a', NEVER);
         const subscription = payment$.subscribe();
 
         try {
             await expect(lastValueFrom(payment$)).rejects.toBeInstanceOf(LockBusyError);
+            expect(events).toStrictEqual(['exclusive payment:a', 'capture a']);
+        } finally {
+            subscription.unsubscribe();
+        }
+    });
+
+    it('allows a different payment to proceed while the first key is held', async () => {
+        const { service, events, held } = createPaymentService();
+        const subscription = service.capture$('a', NEVER).subscribe();
+
+        try {
+            await setImmediate();
             await expect(lastValueFrom(service.capture$('b', of('paid')))).resolves.toBe('paid');
+            await setImmediate();
             expect(events).toStrictEqual([
                 'exclusive payment:a',
                 'capture a',
@@ -74,7 +88,17 @@ describe('createExclusiveLockDecorator$', () => {
         } finally {
             subscription.unsubscribe();
         }
+    });
+
+    it('releases the key when a running subscription is cancelled', async () => {
+        const { service, events, held } = createPaymentService();
+        const subscription = service.capture$('a', NEVER).subscribe();
+
         await setImmediate();
+        expect(events).toStrictEqual(['exclusive payment:a', 'capture a']);
+        subscription.unsubscribe();
+        await setImmediate();
+        expect(events).toStrictEqual(['exclusive payment:a', 'capture a', 'release payment:a']);
         expect(held.size).toBe(0);
     });
 
@@ -90,6 +114,7 @@ describe('createExclusiveLockDecorator$', () => {
                 )
             )
         ).rejects.toBe(failure);
+        await setImmediate();
         await expect(lastValueFrom(service.capture$('a', of('paid')))).resolves.toBe('paid');
     });
 
@@ -98,6 +123,7 @@ describe('createExclusiveLockDecorator$', () => {
         const payment$ = service.capture$('a', concat(of('pending'), NEVER));
 
         await expect(firstValueFrom(payment$)).resolves.toBe('pending');
+        await setImmediate();
         expect(events).toStrictEqual(['exclusive payment:a', 'capture a', 'release payment:a']);
     });
 });

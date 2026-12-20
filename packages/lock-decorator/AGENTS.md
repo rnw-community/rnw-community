@@ -46,8 +46,9 @@ src/
 - `resolveLockKey` is the single resolver for **both** argument shapes (`SequentialLockArgumentType` and `ExclusiveLockArgumentType`): a plain string, a `(args) => string` function, or an object with `key` (string or function) and, for the sequential shape only, optional `timeoutMs`/`signal`. The waiting semantics themselves (actually delaying on `timeoutMs`, honoring `signal`) live entirely in the consumer's `LockStoreInterface` implementation — this package only resolves the key + options and calls `store.acquire`.
 - `LockBusyError` / `LockAcquireTimeoutError` are types this package **defines** for a consumer's store to throw; the package itself never throws either — both spec files' in-memory store fixtures are the ones raising them.
 - `assertValidTimeoutMs` (used inside `resolveLockKey`) throws `TypeError` for a `timeoutMs` that isn't a positive finite number; `undefined` is always accepted (no timeout).
-- Release is always best-effort: `createLockMiddleware` swallows a rejected `handle.release()` via `.catch(emptyFn)` inside a `finally`, and `createLockMiddleware$` does the same inside `finalize()` — a broken release must never surface to the caller or mask the method's own result/error.
-- The Observable factories (`createSequentialLockDecorator$` / `createExclusiveLockDecorator$`, built on `createLockMiddleware$`) acquire the lock by bridging the store's Promise-based `acquire` into a single-emission `Observable` via a manual `new Observable(...)` constructor (`acquireHandle$`), wired to an internal `AbortController` that also listens to the caller's own `options.signal`. Once acquired, the decorated method's Observable is subscribed through `concatMap`, and release always runs inside `finalize()` regardless of complete / error / unsubscribe. Unsubscribing before acquisition resolves aborts the pending acquire rather than releasing a handle that was never granted.
+- Release is best-effort. Both middleware variants ignore synchronous throws and rejected Promises from `handle.release()` so the caller receives the method's own result or error. The Promise variant releases in `finally`.
+- The Observable factories (`createSequentialLockDecorator$` and `createExclusiveLockDecorator$`) use `acquireHandle$` to wrap the store's Promise and bridge the caller's signal to an internal `AbortController`. Unsubscribing while acquisition is pending aborts the request. If the store grants a handle later, the middleware releases it without invoking the method.
+- After acquisition, `createLockMiddleware$` invokes the method inside `defer` so `finalize` schedules release even if the method throws synchronously. It also schedules release when the inner Observable completes, errors, or is unsubscribed.
 
 ### Dependencies
 
@@ -58,4 +59,4 @@ src/
 
 ### Coverage
 
-The **99.9%** threshold applies to statements, branches, functions and lines across all runtime sources. The package Vitest config includes `src/**/*.{ts,tsx}` and excludes type and interface files and the entry barrel in addition to the shared exclusions.
+The **99.9%** threshold applies to statements, branches, functions and lines across all runtime sources. The package Vitest config includes `src/**/*.{ts,tsx}` and inherits the shared exclusions for specs, mocks and declaration files.

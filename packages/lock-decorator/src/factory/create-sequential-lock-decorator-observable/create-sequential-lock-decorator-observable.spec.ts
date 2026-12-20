@@ -115,7 +115,24 @@ describe('createSequentialLockDecorator$', () => {
         const { service } = createOrderService({ acquire: async (key, mode) => ({ key, mode, release }) });
 
         await expect(lastValueFrom(service.process$('a', 'pay', of('paid')))).resolves.toBe('paid');
+        await setImmediate();
         expect(release).toHaveBeenCalledTimes(1);
+    });
+
+    it('preserves the source result without reporting an unhandled error when release throws synchronously', async () => {
+        const release = vi.fn(() => {
+            throw new Error('release failed');
+        });
+        const { service } = createOrderService({ acquire: async (key, mode) => ({ key, mode, release }) });
+        vi.useFakeTimers();
+
+        try {
+            await expect(firstValueFrom(service.process$('a', 'pay', of('paid')))).resolves.toBe('paid');
+            await vi.runAllTimersAsync();
+            expect(release).toHaveBeenCalledTimes(1);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     it('aborts a pending acquire on unsubscribe and releases a late handle without invoking the method', async () => {
@@ -152,6 +169,19 @@ describe('createSequentialLockDecorator$', () => {
         await expect(result).rejects.toMatchObject({ name: 'AbortError' });
         expect(acquire.mock.calls[0][2]?.signal?.aborted).toBe(true);
         pending$.complete();
+    });
+
+    it('removes the caller abort listener and leaves the granted signal active after completion', async () => {
+        const controller = new AbortController();
+        const removeListener = vi.spyOn(controller.signal, 'removeEventListener');
+        const store = createQueueStore();
+        const acquire = vi.spyOn(store, 'acquire');
+        const { service } = createOrderService(store, controller.signal);
+
+        await expect(lastValueFrom(service.process$('a', 'pay', of('paid')))).resolves.toBe('paid');
+        expect(removeListener).toHaveBeenCalledWith('abort', expect.any(Function));
+        controller.abort();
+        expect(acquire.mock.calls[0][2]?.signal?.aborted).toBe(false);
     });
 
     it('respects a subscription cancelled synchronously by the store abort listener', async () => {

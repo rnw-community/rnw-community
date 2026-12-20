@@ -77,7 +77,7 @@ class Cache {
 
 ## Observable variants — `$` factories
 
-For methods that return `Observable<T>`, use `createSequentialLockDecorator$` / `createExclusiveLockDecorator$`. Same store contract, same key-argument shapes. The acquired handle is released on the inner Observable's `complete`, `error`, or `unsubscribe` — the lock tracks the subscription lifecycle. Unlike the Promise variants above, the `$` factories bridge an external `AbortSignal` themselves: aborting it errors the subscriber with `DOMException('The operation was aborted.', 'AbortError')` directly, independent of what the store does.
+For methods that return `Observable<T>`, use `createSequentialLockDecorator$` / `createExclusiveLockDecorator$`. Same store contract, same key-argument shapes. The decorator calls `release()` when the Observable completes, errors, or is unsubscribed. If the method throws before returning an Observable, the decorator also releases the lock and forwards the original error to the subscriber. While acquisition is pending, the sequential `$` factory forwards a caller abort to the store and reports `DOMException('The operation was aborted.', 'AbortError')` to the subscriber.
 
 ### `createSequentialLockDecorator$`
 
@@ -155,7 +155,7 @@ const withSequentialLock$ = createInterceptor({ middleware: createLockMiddleware
 
 ## Store contract
 
-Bring your own `LockStoreInterface` implementation — Redis, in-process, cluster-aware, whatever fits the deployment target. The store returns a handle; the lock decorators/middleware call the handle's `release()` for you — when the protected Promise settles for the Promise variants, or when the Observable completes, errors, or unsubscribes for the `$` variants. A minimal adapter is typically a few dozen lines.
+Bring your own `LockStoreInterface` implementation — Redis, in-process, cluster-aware, whatever fits the deployment target. The decorators call the handle's `release()` when the Promise settles or the Observable subscription ends. Both variants also call `release()` if the method throws synchronously.
 
 ### `LockStoreInterface`
 
