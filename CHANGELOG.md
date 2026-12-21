@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.5.3](https://github.com/rnw-community/rnw-community/compare/v3.5.2...v3.5.3) (2026-12-21)
+
+### Bug Fixes
+
+* **react-native-screen-chrome:** use perceptually uniform geometric blur falloff ([#778](https://github.com/rnw-community/rnw-community/issues/778)) ([87396c8](https://github.com/rnw-community/rnw-community/commit/87396c8d464b3f9114672e7eee6fda574a1a9f50))
+
+
 ## [3.5.2](https://github.com/rnw-community/rnw-community/compare/v3.5.1...v3.5.2) (2026-12-20)
 
 ### Bug Fixes
