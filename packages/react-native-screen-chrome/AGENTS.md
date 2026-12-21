@@ -152,7 +152,8 @@ pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext
   vector and the worst 20 pt σ-ratio regression (≤ 3.3 at R 18 / ramp 84) in the specs. iOS feeds Core Animation's `variableBlur` filter that per-pixel radius map as
   `inputMaskImage` with `inputRadius = radius × 0.5` calibrated to match true Gaussian σ across platforms. Android API 33+ draws an AGSL `RuntimeShader` separable Gaussian (horizontal and vertical passes)
   through `RenderEffect` (with exact integer capture scaling and vertical reflection for bottom bands so both edges share the same top-origin coordinate space); API 31–32 composite a five-level geometric `RenderEffect` approximation (API 33+ is exact per-pixel AGSL) through `DST_IN` gradient masks whose weights are
-  linear in σ² so cascaded variances add; below API 31 the view draws nothing and JS renders the scrim. There is no `QmBlurView` and no
+  linear in σ² so cascaded variances add, and the finest level's mask starts at the floor σ, as the AGSL and iOS handoffs do, so it reaches
+  zero alpha exactly at the band end; below API 31 the view draws nothing and JS renders the scrim. There is no `QmBlurView` and no
   third-party blur dependency on Android (`THIRD_PARTY_NOTICES.md` credits only the iOS `CAFilter` lookup concept). Never tie the
   plateau to the chrome height or replace the curve with a plain smoothstep or smootherstep (or a smoothstep-eased exponential, which collapses σ within ~25 pt): a linear-in-σ
   ramp reads as sharp for most of the band and then snaps blurry. `chromeHeight` is accepted for compatibility and ignored.
