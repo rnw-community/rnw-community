@@ -27,6 +27,9 @@ const BAND = 128 * SCALE;
 const COMPACT_BAND = 56 * SCALE;
 const COMPACT_RAMP_POINTS = 24;
 const RADIUS = 20 * SCALE;
+const SIGMA_FLOOR = 0.25 * SCALE;
+const HANDOFF_SIGMA = Math.min(1 * SCALE, RADIUS / 2);
+const RAMP_HEAD = 0.25;
 const PATTERN_WIDTH = WIDTH - 12 * SCALE;
 const HIGH_STRIPE = 3 * SCALE;
 const LOW_STRIPE = 12 * SCALE;
@@ -149,10 +152,20 @@ const blurredPatternRow = sigma => {
 
 const smootherstep = progress => progress ** 3 * (progress * (progress * 6 - 15) + 10);
 const smoothstep = progress => progress ** 2 * (3 - 2 * progress);
-const perceptualBlurWeight = progress => (Math.exp(-3.2 * smoothstep(progress)) - Math.exp(-3.2)) / (1 - Math.exp(-3.2));
+const easedRamp = progress =>
+    (progress < RAMP_HEAD ? (progress * progress) / (2 * RAMP_HEAD) : progress - RAMP_HEAD / 2) / (1 - RAMP_HEAD / 2);
+const geometricBlurWeight = progress => Math.exp(-Math.log(Math.max(RADIUS / SIGMA_FLOOR, 1)) * easedRamp(progress));
+const subFloorHandoff = sigma => {
+    if (sigma >= HANDOFF_SIGMA) {
+        return 1;
+    }
+    const floorSigma = Math.min(SIGMA_FLOOR, HANDOFF_SIGMA / 2);
+
+    return smoothstep(Math.max(0, Math.min(1, (sigma - floorSigma) / (HANDOFF_SIGMA - floorSigma))));
+};
 
 const goodWash = progress => WASH * (1 - smootherstep(progress));
-const gaussianRadius = progress => RADIUS * perceptualBlurWeight(progress);
+const gaussianRadius = progress => RADIUS * geometricBlurWeight(progress);
 
 const band = ({
     radius = gaussianRadius,
@@ -171,8 +184,8 @@ const band = ({
         const progress = Math.max(0, (depth + inset) / bandRows - resolvedPlateau) / (1 - resolvedPlateau);
         const rampProgress = Math.min(1, progress);
         const alpha = wash(rampProgress);
-        const blurOpacity = blurMask ? blurMask(rampProgress) : 1;
         const sigma = depth < CHROME && chromeRadius !== undefined ? chromeRadius : radius(rampProgress);
+        const blurOpacity = blurMask ? blurMask(rampProgress) : subFloorHandoff(sigma);
         const blurred = blurredPatternRow(sigma);
 
         for (let x = 0; x < PATTERN_WIDTH; x++) {
