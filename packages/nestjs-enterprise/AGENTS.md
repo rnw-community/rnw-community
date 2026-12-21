@@ -73,6 +73,11 @@ PascalCase convention: `./HistogramMetric`, `./Log`, `./LockPromise`, `./LockObs
 
 Default monorepo threshold: **99.9%** on all metrics (statements, branches, functions, lines).
 
+Tests run in shuffled order (`sequence.shuffle.tests` in `vitest.config.mts`), so every test sets up its own state:
+declare decorated classes inside the test that asserts on their decoration-time side effects, reset mocks in
+`beforeEach`, and capture a mocked `@Inject` key right after the class that owns it. A failing run prints its seed;
+replay it with `pnpm exec vitest run --sequence.shuffle --sequence.seed=<seed>`.
+
 ### Important Notes
 
 - `redlock` is patched via pnpm `patchedDependencies` (`patches/redlock@5.0.0-beta2.patch`, adds `"types"` to its exports for `moduleResolution: "bundler"` consumers).
