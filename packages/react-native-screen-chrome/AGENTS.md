@@ -144,15 +144,17 @@ pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext
   across the plateau, chrome zone, or mid-ramp). The blur radius is a per-pixel
   function of the distance from the physical edge: the full radius over the safe-area plateau (`getEdgeFadePlateau`,
   `safeAreaInset / bandHeight`, kept at least `max(24, 2 × radius)` points short of the band), then
-  `evaluateEdgeFadeBlurWeight(t) = (exp(-3.2·s) − exp(-3.2)) / (1 − exp(-3.2))` with `s = t²(3 − 2t)`: a perceptual
-  log-octave decay that is C¹-flat at both ends. `evaluate-edge-fade-blur-weight.util.ts` is the single source of the curve and the iOS
-  Swift (mask image), Android Kotlin/AGSL and web (`getWebEdgeFadeBlurLayers`) implementations reproduce it exactly, pinned by the nine-point
-  reference vector in its spec. iOS feeds Core Animation's `variableBlur` filter that per-pixel radius map as
+  `evaluateEdgeFadeBlurWeight(t, R) = exp(-ln(R / 0.25) · g(t))` with `g(t) = (t < 0.25 ? t² / 0.5 : t − 0.125) / 0.875`
+  (`1 − g(t)` when `R ≤ 0.25`): a geometric, perceptually uniform decay of σ from `R` to a 0.25 pt floor that is C¹-flat
+  where it leaves the plateau; σ is zero at and beyond the band end. The weight depends on `R`, so every native mask cache
+  is keyed by the plateau and the radius rounded to 0.1 pt. `evaluate-edge-fade-blur-weight.util.ts` is the single source of the curve and the iOS
+  Swift (mask image), Android Kotlin/AGSL and web (`getWebEdgeFadeBlurLayers`) implementations reproduce it exactly, pinned by the reference
+  vector and the worst 20 pt σ-ratio regression (≤ 3.3 at R 18 / ramp 84) in the specs. iOS feeds Core Animation's `variableBlur` filter that per-pixel radius map as
   `inputMaskImage` with `inputRadius = radius × 0.5` calibrated to match true Gaussian σ across platforms. Android API 33+ draws an AGSL `RuntimeShader` separable Gaussian (horizontal and vertical passes)
   through `RenderEffect` (with exact integer capture scaling and vertical reflection for bottom bands so both edges share the same top-origin coordinate space); API 31–32 composite a five-level geometric `RenderEffect` approximation (API 33+ is exact per-pixel AGSL) through `DST_IN` gradient masks whose weights are
   linear in σ² so cascaded variances add; below API 31 the view draws nothing and JS renders the scrim. There is no `QmBlurView` and no
   third-party blur dependency on Android (`THIRD_PARTY_NOTICES.md` credits only the iOS `CAFilter` lookup concept). Never tie the
-  plateau to the chrome height or replace the curve with a plain smoothstep or smootherstep: a linear-in-σ
+  plateau to the chrome height or replace the curve with a plain smoothstep or smootherstep (or a smoothstep-eased exponential, which collapses σ within ~25 pt): a linear-in-σ
   ramp reads as sharp for most of the band and then snaps blurry. `chromeHeight` is accepted for compatibility and ignored.
   `intensityInputRange` fades the view through opacity,
   never by changing its radius, which would rebuild the native filter every frame. Reduce Transparency (iOS setting,

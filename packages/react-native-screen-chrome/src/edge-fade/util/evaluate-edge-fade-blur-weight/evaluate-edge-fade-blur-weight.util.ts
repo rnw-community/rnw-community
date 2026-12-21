@@ -1,12 +1,10 @@
-const SMOOTHSTEP_A = 3;
-const SMOOTHSTEP_B = 2;
-const PERCEPTUAL_DECAY_K = 3.2;
-const PERCEPTUAL_DECAY_FLOOR = Math.exp(-PERCEPTUAL_DECAY_K);
-const PERCEPTUAL_DECAY_SPAN = 1 - PERCEPTUAL_DECAY_FLOOR;
+const SIGMA_FLOOR = 0.25;
+const HEAD = 0.25;
+const HEAD_HALF = HEAD / 2;
 
-export const evaluateEdgeFadeBlurWeight = (progress: number): number => {
+export const evaluateEdgeFadeBlurWeight = (progress: number, radius: number): number => {
     const clamped = Math.max(0, Math.min(1, progress));
-    const smooth = clamped * clamped * (SMOOTHSTEP_A - SMOOTHSTEP_B * clamped);
+    const eased = (clamped < HEAD ? (clamped * clamped) / (2 * HEAD) : clamped - HEAD_HALF) / (1 - HEAD_HALF);
 
-    return (Math.exp(-PERCEPTUAL_DECAY_K * smooth) - PERCEPTUAL_DECAY_FLOOR) / PERCEPTUAL_DECAY_SPAN;
+    return radius > SIGMA_FLOOR ? Math.exp(-Math.log(radius / SIGMA_FLOOR) * eased) : 1 - eased;
 };

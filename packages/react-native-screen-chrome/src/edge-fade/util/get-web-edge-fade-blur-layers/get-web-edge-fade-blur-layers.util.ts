@@ -5,7 +5,7 @@ import { getEdgeFadeSigmaAtDistance } from '../get-edge-fade-sigma-at-distance/g
 import type { EdgeFadePosition } from '../../edge-fade-position.type';
 import type { WebEdgeFadeStyleInterface } from '../../web-edge-fade-style.interface';
 
-const MINIMUM_LAYER_SIGMA = 1.35;
+const MINIMUM_LAYER_SIGMA = 0.8;
 const MAX_LAYERS = 4;
 const WEBKIT_MAX_LAYERS = 1;
 const LOG_SPACING_EXPONENT = 1.2;

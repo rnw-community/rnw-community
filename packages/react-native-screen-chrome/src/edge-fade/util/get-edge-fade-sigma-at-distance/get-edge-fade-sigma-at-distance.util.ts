@@ -17,7 +17,11 @@ export const getEdgeFadeSigmaAtDistance = (
         return distanceFromEdge < bandHeight ? radius : 0;
     }
 
+    if (distanceFromEdge >= bandHeight) {
+        return 0;
+    }
+
     const rampProgress = (distanceFromEdge - plateauHeight) / rampHeight;
 
-    return radius * evaluateEdgeFadeBlurWeight(rampProgress);
+    return radius * evaluateEdgeFadeBlurWeight(rampProgress, radius);
 };

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { evaluateEdgeFadeBlurWeight } from '../evaluate-edge-fade-blur-weight/evaluate-edge-fade-blur-weight.util';
+
 import { getEdgeFadeSigmaAtDistance } from './get-edge-fade-sigma-at-distance.util';
 
 const PRECISION = 6;
@@ -8,18 +10,19 @@ const BAND_HEIGHT = 128;
 const PLATEAU = 0.25;
 const NEGATIVE_RADIUS = -4;
 const SAMPLE_COUNT = 64;
+const SIGMA_FLOOR = 0.25;
 const REFERENCE_VECTOR: readonly { readonly progress: number; readonly weight: number }[] = [
     { progress: 0, weight: 1 },
-    { progress: 0.125, weight: 0.8660752833805718 },
-    { progress: 0.25, weight: 0.589810428739098 },
-    { progress: 0.375, weight: 0.3362538118476835 },
-    { progress: 0.5, weight: 0.16798161486607552 },
-    { progress: 0.625, weight: 0.07447025840542093 },
-    { progress: 0.75, weight: 0.027567000457087047 },
-    { progress: 0.875, weight: 0.006263742348886004 },
-    { progress: 1, weight: 0 },
+    { progress: 0.25, weight: 0.5428336808647787 },
 ];
-const MIDPOINT_WEIGHT = 0.16798161486607552;
+const MIDPOINT_PROGRESS = 0.5;
+const LOOKAHEAD = 20;
+const MIN_VISIBLE_SIGMA = 0.3;
+const STEP = 0.1;
+const WORST_RATIO_CASES: readonly { readonly radius: number; readonly ramp: number; readonly maxRatio: number }[] = [
+    { radius: 18, ramp: 84, maxRatio: 3.3 },
+    { radius: 9, ramp: 60, maxRatio: 4 },
+];
 
 describe('getEdgeFadeSigmaAtDistance', () => {
     it('holds the full radius over the plateau', () => {
@@ -29,20 +32,23 @@ describe('getEdgeFadeSigmaAtDistance', () => {
         expect(getEdgeFadeSigmaAtDistance(BAND_HEIGHT * PLATEAU, BAND_HEIGHT, PLATEAU, RADIUS)).toBe(RADIUS);
     });
 
-    it('reaches zero at the inner edge of the band', () => {
+    it('drops to zero at and beyond the inner edge of the band', () => {
         expect.hasAssertions();
 
-        expect(getEdgeFadeSigmaAtDistance(BAND_HEIGHT, BAND_HEIGHT, PLATEAU, RADIUS)).toBeCloseTo(0, PRECISION);
-        expect(getEdgeFadeSigmaAtDistance(BAND_HEIGHT * 2, BAND_HEIGHT, PLATEAU, RADIUS)).toBeCloseTo(0, PRECISION);
+        expect(getEdgeFadeSigmaAtDistance(BAND_HEIGHT, BAND_HEIGHT, PLATEAU, RADIUS)).toBe(0);
+        expect(getEdgeFadeSigmaAtDistance(BAND_HEIGHT * 2, BAND_HEIGHT, PLATEAU, RADIUS)).toBe(0);
+        expect(getEdgeFadeSigmaAtDistance(BAND_HEIGHT - STEP, BAND_HEIGHT, PLATEAU, RADIUS)).toBeGreaterThanOrEqual(
+            SIGMA_FLOOR
+        );
     });
 
-    it('decays to the perceptual midpoint weight at the middle of the ramp', () => {
+    it('decays geometrically to the radius-dependent weight at the middle of the ramp', () => {
         expect.hasAssertions();
 
         const midpoint = BAND_HEIGHT * PLATEAU + (BAND_HEIGHT * (1 - PLATEAU)) / 2;
 
         expect(getEdgeFadeSigmaAtDistance(midpoint, BAND_HEIGHT, PLATEAU, RADIUS)).toBeCloseTo(
-            RADIUS * MIDPOINT_WEIGHT,
+            RADIUS * evaluateEdgeFadeBlurWeight(MIDPOINT_PROGRESS, RADIUS),
             PRECISION
         );
     });
@@ -95,10 +101,24 @@ describe('getEdgeFadeSigmaAtDistance', () => {
 
             const distance = BAND_HEIGHT * PLATEAU + progress * BAND_HEIGHT * (1 - PLATEAU);
 
-            expect(getEdgeFadeSigmaAtDistance(distance, BAND_HEIGHT, PLATEAU, RADIUS)).toBeCloseTo(
-                RADIUS * weight,
-                PRECISION
-            );
+            expect(getEdgeFadeSigmaAtDistance(distance, BAND_HEIGHT, PLATEAU, 18)).toBeCloseTo(18 * weight, PRECISION);
+        }
+    );
+
+    it.each(WORST_RATIO_CASES)(
+        'keeps sigma within a perceptually even ratio over 20 pt for radius $radius and ramp $ramp',
+        ({ radius, ramp, maxRatio }) => {
+            expect.hasAssertions();
+
+            const ratios = Array.from({ length: Math.round(ramp / STEP) + 1 }, (_, index) => index * STEP)
+                .map(distance => ({
+                    near: getEdgeFadeSigmaAtDistance(distance, ramp, 0, radius),
+                    far: getEdgeFadeSigmaAtDistance(distance + LOOKAHEAD, ramp, 0, radius),
+                }))
+                .filter(({ far }) => far >= MIN_VISIBLE_SIGMA)
+                .map(({ near, far }) => near / far);
+
+            expect(Math.max(...ratios)).toBeLessThanOrEqual(maxRatio);
         }
     );
 });

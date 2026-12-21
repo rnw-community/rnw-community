@@ -365,10 +365,13 @@ const backdropProps: CollapsibleHeaderBackdropPropsInterface = { testID: 'header
 
 Every band starts at the screen edge and covers the safe-area inset plus its configured height. The blur holds its full
 radius over a plateau equal to the safe-area inset (`getEdgeFadePlateau`, never shorter than a 24-point or two-radii ramp),
-then decays along one perceptual log-octave curve: `weight(t) = (exp(-3.2·s) − exp(-3.2)) / (1 − exp(-3.2))` with
-`s = t²(3 − 2t)`, where `t` runs from 0 at the plateau to 1 at the inner edge. The curve is exactly flat at both ends
-(zero slope at `t = 0` and `t = 1`), halves the radius at equal perceived steps instead of equal distances, and is
-evaluated identically on iOS, Android and web, so no platform shows a line where the blur starts or stops. The blur sits
+then decays along one geometric (perceptually uniform) curve, because blur is perceived roughly logarithmically: with `t`
+running from 0 at the plateau to 1 at the inner edge and radius `R`, `g(t) = (t < 0.25 ? t² / 0.5 : t − 0.125) / 0.875`
+and `σ(t) = R · exp(−ln(R / 0.25) · g(t))`, so the blur falls from `R` to a 0.25-point floor and is then cut to zero at
+the inner edge (`σ = R · (1 − g(t))` when `R` is at most 0.25). The curve is flat where it leaves the plateau (zero slope at
+`t = 0`), then shrinks the blur by a constant factor per equal distance, so two rows 20 points apart never differ by more than
+about 3× in blur (the previous exponential-smoothstep curve reached 6.8× at an 18-point radius over an 84-point ramp). It
+is evaluated identically on iOS, Android and web, so no platform shows a line where the blur starts or stops. The blur sits
 under a color wash that eases from the configured edge color to transparent inward along the `maskStops` smootherstep
 alpha ramp. When Reduce Transparency is on (iOS accessibility setting, or the `prefers-reduced-transparency` media query
 on web) or Android is below API 31, no blur is drawn and the wash uses `fallbackColors` instead. Bands ignore pointer events and accessibility traversal, and scroll

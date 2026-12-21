@@ -10,7 +10,7 @@ const NEGATIVE_RADIUS = -4;
 const PLATEAU = 0.25;
 const MAX_LAYERS = 4;
 const MIN_LAYERS = 1;
-const MINIMUM_LAYER_SIGMA = 1.35;
+const MINIMUM_LAYER_SIGMA = 0.8;
 const COMPACT_BAND_HEIGHT = 26;
 const COMPACT_RADIUS = 18;
 const NORMAL_BAND_HEIGHT = 34;
@@ -33,10 +33,10 @@ describe('getWebEdgeFadeBlurLayers', () => {
     });
 
     it.each([
-        [0.75, MIN_LAYERS],
-        [1, MIN_LAYERS],
+        [0.5, MIN_LAYERS],
         [MINIMUM_LAYER_SIGMA, MIN_LAYERS],
-        [2, 2],
+        [1, 2],
+        [2, 3],
         [3, 3],
         [6, MAX_LAYERS],
         [RADIUS, MAX_LAYERS],
