@@ -395,8 +395,8 @@ approximation (API 33+ is exact per pixel); neither depends on a third-party blu
 `scrollAnimation.maxIntensity` while an `intensityInputRange` is set, which fades the native view in through opacity, so
 scrolling never rebuilds the blur.
 
-On web the blur is a cascade of `backdrop-filter` layers whose radii double toward the edge (at least three layers, six
-at most). Each layer applies the incremental radius `sqrt(σₖ² − σₖ₋₁²)` through its own eased mask, so the layers
+On web the blur is a cascade of `backdrop-filter` layers whose radii double toward the edge (up to four
+layers, one on WebKit). Each layer applies the incremental radius `sqrt(σₖ² − σₖ₋₁²)` through its own eased mask, so the layers
 approximate the Gaussian radius the curve asks for at every row instead of alpha-blending a sharp copy over a blurred
 one (the double-exposure ghost). Only the innermost layer adds `saturate(1.08)`, the wash sits above every blur layer,
 layer heights are whole pixels, and the radii stay static. Under Reduce Transparency the blur layers are omitted and only

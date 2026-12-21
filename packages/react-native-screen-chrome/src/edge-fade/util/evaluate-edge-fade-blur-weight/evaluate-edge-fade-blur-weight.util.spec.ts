@@ -47,7 +47,7 @@ describe('evaluateEdgeFadeBlurWeight', () => {
             evaluateEdgeFadeBlurWeight(index / (WEIGHT_SAMPLE_COUNT - 1), radius)
         );
 
-        expect(samples.every((value, index) => index === 0 || value <= samples[index - 1])).toBe(true);
+        expect(samples.every((value, index) => index === 0 || value < samples[index - 1])).toBe(true);
     });
 
     it.each(REFERENCE_VECTOR)('matches the cross-platform reference vector at $progress', ({ progress, weight }) => {
