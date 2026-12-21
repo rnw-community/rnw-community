@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.5.6](https://github.com/rnw-community/rnw-community/compare/v3.5.5...v3.5.6) (2026-12-21)
+
+### Bug Fixes
+
+* **react-native-screen-chrome:** floor the API 31-32 cascade level 0 at the sigma floor ([#783](https://github.com/rnw-community/rnw-community/issues/783)) ([9beca8b](https://github.com/rnw-community/rnw-community/commit/9beca8bc14941b2a242db271dc88b80dc44d34f2)), closes [#780](https://github.com/rnw-community/rnw-community/issues/780)
+
+
 ## [3.5.5](https://github.com/rnw-community/rnw-community/compare/v3.5.4...v3.5.5) (2026-12-21)
 
 **Note:** Version bump only for package rnw-community
