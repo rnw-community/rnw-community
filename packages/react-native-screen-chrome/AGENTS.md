@@ -144,8 +144,8 @@ pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext
   across the plateau, chrome zone, or mid-ramp). The blur radius is a per-pixel
   function of the distance from the physical edge: the full radius over the safe-area plateau (`getEdgeFadePlateau`,
   `safeAreaInset / bandHeight`, kept at least `max(24, 2 × radius)` points short of the band), then
-  `evaluateEdgeFadeBlurWeight(t, R) = exp(-ln(R / 0.25) · g(t))` with `g(t) = (t < 0.25 ? t² / 0.5 : t − 0.125) / 0.875`
-  (`1 − g(t)` when `R ≤ 0.25`): a geometric, perceptually uniform decay of σ from `R` to a 0.25 pt floor that is C¹-flat
+  `evaluateEdgeFadeBlurWeight(t, R) = exp(-ln(max(R / 0.25, 1)) · g(t))` with `g(t) = (t < 0.25 ? t² / 0.5 : t − 0.125) / 0.875`
+  (so a radius at or below the floor is flat): a geometric, perceptually uniform decay of σ from `R` to a 0.25 pt floor that is C¹-flat
   where it leaves the plateau; σ is zero at and beyond the band end. The weight depends on `R`, so every native mask cache
   is keyed by the plateau and the radius rounded to 0.1 pt. `evaluate-edge-fade-blur-weight.util.ts` is the single source of the curve and the iOS
   Swift (mask image), Android Kotlin/AGSL and web (`getWebEdgeFadeBlurLayers`) implementations reproduce it exactly, pinned by the reference

@@ -6,5 +6,5 @@ export const evaluateEdgeFadeBlurWeight = (progress: number, radius: number): nu
     const clamped = Math.max(0, Math.min(1, progress));
     const eased = (clamped < HEAD ? (clamped * clamped) / (2 * HEAD) : clamped - HEAD_HALF) / (1 - HEAD_HALF);
 
-    return radius > SIGMA_FLOOR ? Math.exp(-Math.log(radius / SIGMA_FLOOR) * eased) : 1 - eased;
+    return Math.exp(-Math.log(Math.max(radius / SIGMA_FLOOR, 1)) * eased);
 };

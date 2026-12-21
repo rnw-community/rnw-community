@@ -584,7 +584,7 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
     }
   }
 
-  private fun falloffLogRatio(radiusPt: Float): Float = if (radiusPt > SIGMA_FLOOR) ln(radiusPt / SIGMA_FLOOR) else 0f
+  private fun falloffLogRatio(radiusPt: Float): Float = ln(max(radiusPt / SIGMA_FLOOR, 1f))
 
   private fun evaluateSigma(distanceFromEdge: Float, bandHeight: Float, clampedPlateau: Float, maxSigma: Float, logRatio: Float): Float {
     val plateauPx = clampedPlateau * bandHeight
@@ -597,10 +597,7 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
     }
     val t = ((distanceFromEdge - plateauPx) / ramp).coerceIn(0f, 1f)
     val eased = (if (t < RAMP_HEAD) t * t / (2f * RAMP_HEAD) else t - RAMP_HEAD / 2f) / (1f - RAMP_HEAD / 2f)
-    if (logRatio > 0f) {
-      return maxSigma * exp(-logRatio * eased)
-    }
-    return maxSigma * (1f - eased)
+    return maxSigma * exp(-logRatio * eased)
   }
 
   private companion object {
@@ -631,10 +628,7 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
         }
         float t = clamp((y - plateauEnd) / ramp, 0.0, 1.0);
         float eased = (t < 0.25 ? t * t * 2.0 : t - 0.125) / 0.875;
-        if (logRatio > 0.0) {
-          return sigmaMax * exp(-logRatio * eased);
-        }
-        return sigmaMax * (1.0 - eased);
+        return sigmaMax * exp(-logRatio * eased);
       }
 
       half4 tap(float2 p) {
@@ -661,7 +655,7 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
           c = acc / wsum;
         }
         if (fadeSigma > 0.0) {
-          float floorSigma = logRatio > 0.0 ? min(sigmaMax * exp(-logRatio), 0.5 * fadeSigma) : 0.0;
+          float floorSigma = min(sigmaMax * exp(-logRatio), 0.5 * fadeSigma);
           c *= smoothstep(floorSigma, fadeSigma, s);
         }
         return c;

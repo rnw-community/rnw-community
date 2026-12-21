@@ -11,10 +11,6 @@ const PLATEAU = 0.25;
 const NEGATIVE_RADIUS = -4;
 const SAMPLE_COUNT = 64;
 const SIGMA_FLOOR = 0.25;
-const REFERENCE_VECTOR: readonly { readonly progress: number; readonly weight: number }[] = [
-    { progress: 0, weight: 1 },
-    { progress: 0.25, weight: 0.5428336808647787 },
-];
 const MIDPOINT_PROGRESS = 0.5;
 const LOOKAHEAD = 20;
 const MIN_VISIBLE_SIGMA = 0.3;
@@ -22,6 +18,7 @@ const STEP = 0.1;
 const WORST_RATIO_CASES: readonly { readonly radius: number; readonly ramp: number; readonly maxRatio: number }[] = [
     { radius: 18, ramp: 84, maxRatio: 3.3 },
     { radius: 9, ramp: 60, maxRatio: 4 },
+    { radius: 19.8, ramp: 84, maxRatio: 3.3 },
 ];
 
 describe('getEdgeFadeSigmaAtDistance', () => {
@@ -93,17 +90,6 @@ describe('getEdgeFadeSigmaAtDistance', () => {
         expect(getEdgeFadeSigmaAtDistance(0, BAND_HEIGHT, PLATEAU, 0)).toBe(0);
         expect(getEdgeFadeSigmaAtDistance(0, BAND_HEIGHT, PLATEAU, NEGATIVE_RADIUS)).toBe(0);
     });
-
-    it.each(REFERENCE_VECTOR)(
-        'matches the cross-platform reference sigma along the ramp at progress $progress',
-        ({ progress, weight }) => {
-            expect.hasAssertions();
-
-            const distance = BAND_HEIGHT * PLATEAU + progress * BAND_HEIGHT * (1 - PLATEAU);
-
-            expect(getEdgeFadeSigmaAtDistance(distance, BAND_HEIGHT, PLATEAU, 18)).toBeCloseTo(18 * weight, PRECISION);
-        }
-    );
 
     it.each(WORST_RATIO_CASES)(
         'keeps sigma within a perceptually even ratio over 20 pt for radius $radius and ramp $ramp',

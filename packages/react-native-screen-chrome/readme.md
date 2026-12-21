@@ -368,9 +368,10 @@ radius over a plateau equal to the safe-area inset (`getEdgeFadePlateau`, never 
 then decays along one geometric (perceptually uniform) curve, because blur is perceived roughly logarithmically: with `t`
 running from 0 at the plateau to 1 at the inner edge and radius `R`, `g(t) = (t < 0.25 ? t² / 0.5 : t − 0.125) / 0.875`
 and `σ(t) = R · exp(−ln(R / 0.25) · g(t))`, so the blur falls from `R` to a 0.25-point floor and is then cut to zero at
-the inner edge (`σ = R · (1 − g(t))` when `R` is at most 0.25). The curve is flat where it leaves the plateau (zero slope at
-`t = 0`), then shrinks the blur by a constant factor per equal distance, so two rows 20 points apart never differ by more than
-about 3× in blur (the previous exponential-smoothstep curve reached 6.8× at an 18-point radius over an 84-point ramp). It
+the inner edge. The curve is flat where it leaves the plateau (zero slope at
+`t = 0`), then shrinks the blur by a constant factor per equal distance, the most even falloff a ramp of a given length allows: at an
+18-point radius over an 84-point ramp, two rows 20 points apart differ by at most 3.2× in blur (6.8× with the previous
+exponential-smoothstep curve). It
 is evaluated identically on iOS, Android and web, so no platform shows a line where the blur starts or stops. The blur sits
 under a color wash that eases from the configured edge color to transparent inward along the `maskStops` smootherstep
 alpha ramp. When Reduce Transparency is on (iOS accessibility setting, or the `prefers-reduced-transparency` media query
@@ -387,8 +388,8 @@ Renders a decorative top or bottom blur band, scroll-animatable through `scrollA
 ```
 
 Bands hold the full blur radius over the safe-area plateau and decay it along the perceptual curve described in
-[Edge fades](#edge-fades). iOS drives Core Animation's `variableBlur` filter with a per-pixel radius map; no
-`effectView.mask` is involved, because a mask on the effect view stops the blur rendering. Android API 33+ draws an AGSL
+[Edge fades](#edge-fades). iOS drives Core Animation's `variableBlur` filter: `inputMaskImage` carries the per-pixel radius map, and
+`effectView.mask` is only the sub-1-point inner-edge handoff that takes the blurred layer's alpha to zero at the band end. Android API 33+ draws an AGSL
 `RuntimeShader` separable Gaussian blur through `RenderEffect`; API 31–32 composite a five-level geometric `RenderEffect`
 approximation (API 33+ is exact per pixel); neither depends on a third-party blur library. The edge radius is `max(8, intensity × 0.45)` points, using
 `scrollAnimation.maxIntensity` while an `intensityInputRange` is set, which fades the native view in through opacity, so

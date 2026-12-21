@@ -24,10 +24,8 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
   private static let handoffSigma = 1.0
   private static let sigmaFloor = 0.25
   private static let rampHead = 0.25
-  private static var maskCache: [MaskCacheKey: CGImage] = [:]
+  private static var maskCache: [MaskCacheKey: (mask: CGImage, handoff: CGImage)] = [:]
   private static var maskCacheOrder: [MaskCacheKey] = []
-  private static var handoffMaskCache: [MaskCacheKey: CGImage] = [:]
-  private static var handoffMaskCacheOrder: [MaskCacheKey] = []
 
   required init(appContext: AppContext? = nil) {
     super.init(appContext: appContext)
@@ -138,13 +136,7 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
       return
     }
 
-    guard
-      let maskImage = Self.cachedMaskImage(for: targetKey, plateau: clampedPlateau),
-      let handoffImage = Self.cachedHandoffMaskImage(
-        for: targetKey,
-        plateau: clampedPlateau
-      )
-    else {
+    guard let masks = Self.cachedMasks(for: targetKey, plateau: clampedPlateau) else {
       effectView.isHidden = true
       appliedKey = nil
       needsApply = false
@@ -152,13 +144,13 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
     }
 
     effectView.isHidden = false
-    handoffMaskView.image = UIImage(cgImage: handoffImage)
+    handoffMaskView.image = UIImage(cgImage: masks.handoff)
     handoffMaskView.frame = effectView.bounds
     effectView.mask = handoffMaskView
     hideOverlaySubviews(keeping: backdropLayer)
 
     filter.setValue(effectiveRadius * Self.iosInputRadiusScale, forKey: "inputRadius")
-    filter.setValue(maskImage, forKey: "inputMaskImage")
+    filter.setValue(masks.mask, forKey: "inputMaskImage")
     filter.setValue(true, forKey: "inputNormalizeEdges")
     backdropLayer.filters = [filter]
 
@@ -215,12 +207,15 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
     return filter
   }
 
-  private static func cachedMaskImage(for key: MaskCacheKey, plateau: Double) -> CGImage? {
+  private static func cachedMasks(for key: MaskCacheKey, plateau: Double) -> (mask: CGImage, handoff: CGImage)? {
     if let cached = maskCache[key] {
       return cached
     }
 
-    guard let created = makeMaskImage(isBottom: key.isBottom, plateau: plateau, radius: key.radius) else {
+    guard
+      let mask = makeMaskImage(isBottom: key.isBottom, plateau: plateau, radius: key.radius),
+      let handoff = makeHandoffMaskImage(isBottom: key.isBottom, plateau: plateau, radius: key.radius)
+    else {
       return nil
     }
 
@@ -229,30 +224,9 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
       maskCache.removeValue(forKey: oldest)
     }
 
+    let created = (mask: mask, handoff: handoff)
     maskCache[key] = created
     maskCacheOrder.append(key)
-    return created
-  }
-
-  private static func cachedHandoffMaskImage(
-    for key: MaskCacheKey,
-    plateau: Double
-  ) -> CGImage? {
-    if let cached = handoffMaskCache[key] {
-      return cached
-    }
-
-    guard let created = makeHandoffMaskImage(isBottom: key.isBottom, plateau: plateau, radius: key.radius) else {
-      return nil
-    }
-
-    if handoffMaskCacheOrder.count >= maxCachedMasks, let oldest = handoffMaskCacheOrder.first {
-      handoffMaskCacheOrder.removeFirst()
-      handoffMaskCache.removeValue(forKey: oldest)
-    }
-
-    handoffMaskCache[key] = created
-    handoffMaskCacheOrder.append(key)
     return created
   }
 
@@ -266,10 +240,7 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
     }
     let t = max(0.0, min(1.0, (distanceFromEdge - plateau) / ramp))
     let progress = (t < rampHead ? t * t / (2.0 * rampHead) : t - rampHead / 2.0) / (1.0 - rampHead / 2.0)
-    if radius > sigmaFloor {
-      return exp(-log(radius / sigmaFloor) * progress)
-    }
-    return 1.0 - progress
+    return exp(-log(max(radius / sigmaFloor, 1.0)) * progress)
   }
 
   private static func makeMaskImage(isBottom: Bool, plateau: Double, radius: Double) -> CGImage? {
@@ -287,7 +258,7 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
       if threshold <= 0.0 || sigma >= threshold {
         return 1.0
       }
-      let floorSigma = radius > sigmaFloor ? min(sigmaFloor, 0.5 * threshold) : 0.0
+      let floorSigma = min(sigmaFloor, 0.5 * threshold)
       let u = max(0.0, min(1.0, (sigma - floorSigma) / (threshold - floorSigma)))
       return u * u * (3.0 - 2.0 * u)
     }

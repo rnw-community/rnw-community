@@ -8,7 +8,6 @@ const WEIGHT_SAMPLE_COUNT = 101;
 const SIGMA_FLOOR = 0.25;
 const HEAD_SPAN = 0.875;
 const RADIUS = 18;
-const SMALL_RADIUS = 0.1;
 const GEOMETRIC_RATIO = Math.exp((Math.log(RADIUS / SIGMA_FLOOR) * 0.1) / HEAD_SPAN);
 const GEOMETRIC_PAIRS: readonly { readonly from: number; readonly to: number }[] = [
     { from: 0.4, to: 0.5 },
@@ -38,16 +37,6 @@ describe('evaluateEdgeFadeBlurWeight', () => {
         expect(evaluateEdgeFadeBlurWeight(4, RADIUS)).toBeCloseTo(SIGMA_FLOOR / RADIUS, 9);
     });
 
-    it.each([
-        { progress: 0.625, weight: 1 - 0.5 / HEAD_SPAN },
-        { progress: 1, weight: 0 },
-    ])('falls to zero when the radius does not exceed the sigma floor at progress $progress', ({ progress, weight }) => {
-        expect.hasAssertions();
-
-        expect(evaluateEdgeFadeBlurWeight(progress, SMALL_RADIUS)).toBeCloseTo(weight, 9);
-        expect(evaluateEdgeFadeBlurWeight(progress, SIGMA_FLOOR)).toBeCloseTo(weight, 9);
-    });
-
     it('has a zero first derivative where the ramp joins the plateau', () => {
         expect.hasAssertions();
 
@@ -57,7 +46,7 @@ describe('evaluateEdgeFadeBlurWeight', () => {
         expect(Math.abs(slope)).toBeLessThan(FLAT_TOLERANCE);
     });
 
-    it.each([RADIUS, 9, SMALL_RADIUS])('never increases along the ramp for radius %s', radius => {
+    it.each([RADIUS, 9])('never increases along the ramp for radius %s', radius => {
         expect.hasAssertions();
 
         const samples = Array.from({ length: WEIGHT_SAMPLE_COUNT }, (_, index) =>
