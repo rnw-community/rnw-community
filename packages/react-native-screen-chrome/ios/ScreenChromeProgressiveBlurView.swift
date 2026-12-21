@@ -287,7 +287,8 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
       if threshold <= 0.0 || sigma >= threshold {
         return 1.0
       }
-      let u = max(0.0, min(1.0, sigma / threshold))
+      let floorSigma = radius > sigmaFloor ? min(sigmaFloor, 0.5 * threshold) : 0.0
+      let u = max(0.0, min(1.0, (sigma - floorSigma) / (threshold - floorSigma)))
       return u * u * (3.0 - 2.0 * u)
     }
   }

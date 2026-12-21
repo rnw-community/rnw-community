@@ -661,7 +661,8 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
           c = acc / wsum;
         }
         if (fadeSigma > 0.0) {
-          c *= smoothstep(0.0, fadeSigma, s);
+          float floorSigma = logRatio > 0.0 ? min(sigmaMax * exp(-logRatio), 0.5 * fadeSigma) : 0.0;
+          c *= smoothstep(floorSigma, fadeSigma, s);
         }
         return c;
       }
