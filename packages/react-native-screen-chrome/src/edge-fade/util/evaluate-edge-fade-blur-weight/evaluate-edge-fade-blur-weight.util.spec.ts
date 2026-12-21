@@ -40,7 +40,7 @@ describe('evaluateEdgeFadeBlurWeight', () => {
         expect(Math.abs(slope)).toBeLessThan(FLAT_TOLERANCE);
     });
 
-    it.each([RADIUS, 9])('never increases along the ramp for radius %s', radius => {
+    it.each([RADIUS, 9])('falls strictly monotonically along the ramp for radius %s', radius => {
         expect.hasAssertions();
 
         const samples = Array.from({ length: WEIGHT_SAMPLE_COUNT }, (_, index) =>

@@ -90,6 +90,7 @@ describe('getEdgeFadeSigmaAtDistance', () => {
                 .filter(({ far }) => far >= MIN_VISIBLE_SIGMA)
                 .map(({ near, far }) => near / far);
 
+            expect(ratios.length).toBeGreaterThan(0);
             expect(Math.max(...ratios)).toBeLessThanOrEqual(maxRatio);
         }
     );
