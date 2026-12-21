@@ -1,3 +1,3 @@
 import { createVitestConfig } from '../../get-vitest.config.mts';
 
-export default createVitestConfig();
+export default createVitestConfig({ test: { sequence: { shuffle: { tests: true } } } });

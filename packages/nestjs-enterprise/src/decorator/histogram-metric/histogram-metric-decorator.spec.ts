@@ -13,46 +13,35 @@ const BUCKET_LARGE = 1;
 
 const mockObserve = vi.fn();
 vi.mock('prom-client', () => {
-    const HistogramMock = vi.fn().mockImplementation(function (this: { observe: unknown }) {
+    const HistogramMock = vi.fn(function (this: { observe: unknown }) {
         this.observe = mockObserve;
     });
 
     return {
         Histogram: HistogramMock,
         register: {
-            getSingleMetric: vi.fn().mockReturnValue(undefined),
+            getSingleMetric: vi.fn(() => undefined),
         },
     };
 });
 
-class TestClass {
-    @HistogramMetric('test-metric')
-    testMethod(): number {
-        return 0;
-    }
-
-    @HistogramMetric('test-metric-with-config', { buckets: [1], help: 'test-help' })
-    testMethodConfiguration(): number {
-        return 0;
-    }
-
-    @HistogramMetric('test-metric')
-    testMethodError(): number {
-        throw new Error('test-error');
-    }
-}
-
 describe(`HistogramMetric decorator`, () => {
     beforeEach(() => {
+        vi.resetAllMocks();
         histogramMetricTracking.reset(register);
     });
 
     it('should create a histogram and record the observation on success', () => {
         expect.assertions(3);
 
-        mockObserve.mockClear();
-        const testClass = new TestClass();
-        testClass.testMethod();
+        class SuccessClass {
+            @HistogramMetric('test-metric')
+            run(): number {
+                return 0;
+            }
+        }
+
+        new SuccessClass().run();
 
         expect(Histogram).toHaveBeenCalledWith({
             name: 'test-metric',
@@ -65,9 +54,14 @@ describe(`HistogramMetric decorator`, () => {
     it('should create a histogram honouring the supplied configuration', () => {
         expect.assertions(2);
 
-        mockObserve.mockClear();
-        const testClass = new TestClass();
-        testClass.testMethodConfiguration();
+        class ConfiguredClass {
+            @HistogramMetric('test-metric-with-config', { buckets: [1], help: 'test-help' })
+            run(): number {
+                return 0;
+            }
+        }
+
+        new ConfiguredClass().run();
 
         expect(Histogram).toHaveBeenCalledWith({
             name: 'test-metric-with-config',
@@ -80,10 +74,14 @@ describe(`HistogramMetric decorator`, () => {
     it('records the observation on error paths and rethrows the original error', () => {
         expect.assertions(3);
 
-        mockObserve.mockClear();
-        const testClass = new TestClass();
+        class ThrowingClass {
+            @HistogramMetric('test-metric')
+            run(): number {
+                throw new Error('test-error');
+            }
+        }
 
-        expect(() => testClass.testMethodError()).toThrow('test-error');
+        expect(() => new ThrowingClass().run()).toThrow('test-error');
         expect(Histogram).toHaveBeenCalledWith({
             name: 'test-metric',
             help: 'test-metric',
@@ -118,11 +116,9 @@ describe(`HistogramMetric decorator`, () => {
     it('ignores a non-Histogram metric of the same name and constructs a fresh histogram', () => {
         expect.assertions(3);
 
-        mockObserve.mockClear();
         const counterObserve = vi.fn();
         // oxlint-disable-next-line slop/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- non-Histogram metric double exposing only observe
         const imposter = { observe: counterObserve } as unknown as Metric;
-        vi.mocked(Histogram).mockClear();
         vi.spyOn(register, 'getSingleMetric').mockReturnValueOnce(imposter);
 
         class CounterImposterClass {
@@ -203,8 +199,6 @@ describe(`HistogramMetric decorator`, () => {
     it('forwards labels from the configuration to prom-client observations', () => {
         expect.assertions(2);
 
-        mockObserve.mockClear();
-
         class LabeledClass {
             @HistogramMetric<'tenant', [string]>('labeled-metric', {
                 help: 'labeled-metric',
@@ -224,8 +218,6 @@ describe(`HistogramMetric decorator`, () => {
 
     it('observes without labels when no labels callback is supplied', () => {
         expect.assertions(2);
-
-        mockObserve.mockClear();
 
         class UnlabeledClass {
             @HistogramMetric('unlabeled-metric')
@@ -255,7 +247,6 @@ describe(`HistogramMetric decorator`, () => {
                 }
             }
 
-            mockObserve.mockClear();
             await new AsyncSuccessClass().work();
 
             expect(mockObserve).toHaveBeenCalledTimes(1);
@@ -275,7 +266,6 @@ describe(`HistogramMetric decorator`, () => {
                 }
             }
 
-            mockObserve.mockClear();
             await expect(new AsyncErrorClass().work()).rejects.toThrow('async-boom');
 
             expect(mockObserve).toHaveBeenCalledTimes(1);
@@ -291,7 +281,6 @@ describe(`HistogramMetric decorator`, () => {
                 }
             }
 
-            mockObserve.mockClear();
             await lastValueFrom(new MultiEmitClass().stream());
 
             expect(mockObserve).toHaveBeenCalledTimes(1);
@@ -307,7 +296,6 @@ describe(`HistogramMetric decorator`, () => {
                 }
             }
 
-            mockObserve.mockClear();
             await lastValueFrom(new EmptyEmitClass().stream(), { defaultValue: undefined });
 
             expect(mockObserve).toHaveBeenCalledTimes(1);

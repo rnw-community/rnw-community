@@ -19,7 +19,7 @@ const mockTryAcquire = vi
     .fn<(resources: string[], duration: number) => Promise<LockHandle | undefined>>()
     .mockResolvedValue({ release: mockRelease });
 
-let injectedSymbol: symbol;
+let injectedSymbol = Symbol('not-injected');
 
 vi.mock('@nestjs/common', () => ({
     Inject: () => (_target: object, key: symbol) => {
@@ -155,6 +155,8 @@ class TestClass {
     }
 }
 
+const testClassLockServiceKey = injectedSymbol;
+
 const getMockLockService = (): LockServiceInterface => ({ acquire: mockAcquire, tryAcquire: mockTryAcquire });
 
 describe('createObservableLockDecorators', () => {
@@ -166,7 +168,7 @@ describe('createObservableLockDecorators', () => {
         mockAcquire.mockResolvedValue({ release: mockRelease });
         mockTryAcquire.mockResolvedValue({ release: mockRelease });
         instance = new TestClass();
-        Reflect.set(instance, injectedSymbol, getMockLockService());
+        Reflect.set(instance, testClassLockServiceKey, getMockLockService());
     });
 
     describe('SequentialLock$', () => {
@@ -463,35 +465,29 @@ describe('createObservableLockDecorators', () => {
         it('does NOT funnel "Lock key is not defined" through catchErrorFn$ (setup errors bypass)', async () => {
             expect.hasAssertions();
 
-            const preservedInjectedSymbolForSubsequentTests = injectedSymbol;
             const catchSpy = vi.fn<(err: unknown) => void>();
 
-            try {
-                const { SequentialLock$: SeqLockCatch$ } = createObservableLockDecorators(MockLockService, 1000);
+            const { SequentialLock$: SeqLockCatch$ } = createObservableLockDecorators(MockLockService, 1000);
 
-                class CatchSetupClass {
-                    @SeqLockCatch$(
-                        () => [],
-                        (err: unknown) => {
-                            catchSpy(err);
+            class CatchSetupClass {
+                @SeqLockCatch$(
+                    () => [],
+                    (err: unknown) => {
+                        catchSpy(err);
 
-                            return of(0);
-                        }
-                    )
-                    test$(): Observable<number> {
-                        return of(1);
+                        return of(0);
                     }
+                )
+                test$(): Observable<number> {
+                    return of(1);
                 }
-
-                const instanceLocal = new CatchSetupClass();
-                Reflect.set(instanceLocal, injectedSymbol, getMockLockService());
-
-                await expect(lastValueFrom(instanceLocal.test$())).rejects.toThrow('Lock key is not defined');
-                expect(catchSpy).not.toHaveBeenCalled();
-            } finally {
-                // oxlint-disable-next-line eslint-js/require-atomic-updates
-                injectedSymbol = preservedInjectedSymbolForSubsequentTests;
             }
+
+            const instanceLocal = new CatchSetupClass();
+            Reflect.set(instanceLocal, injectedSymbol, getMockLockService());
+
+            await expect(lastValueFrom(instanceLocal.test$())).rejects.toThrow('Lock key is not defined');
+            expect(catchSpy).not.toHaveBeenCalled();
         });
 
         it('should release lock after result function', async () => {
