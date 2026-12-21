@@ -367,11 +367,11 @@ Every band starts at the screen edge and covers the safe-area inset plus its con
 radius over a plateau equal to the safe-area inset (`getEdgeFadePlateau`, never shorter than a 24-point or two-radii ramp),
 then decays along one geometric (perceptually uniform) curve, because blur is perceived roughly logarithmically: with `t`
 running from 0 at the plateau to 1 at the inner edge and radius `R`, `g(t) = (t < 0.25 ? t² / 0.5 : t − 0.125) / 0.875`
-and `σ(t) = R · exp(−ln(R / 0.25) · g(t))`, so the blur falls from `R` to a 0.25-point floor and is then cut to zero at
+and `σ(t) = R · exp(−ln(max(R / 0.25, 1)) · g(t))`, so the blur falls from `R` to a 0.25-point floor and is then cut to zero at
 the inner edge. The curve is flat where it leaves the plateau (zero slope at
 `t = 0`), then shrinks the blur by a constant factor per equal distance, the most even falloff a ramp of a given length allows: at an
-18-point radius over an 84-point ramp, two rows 20 points apart differ by at most 3.2× in blur (6.8× with the previous
-exponential-smoothstep curve). It
+18-point radius over an 84-point ramp, two rows 20 points apart differ by about 3.2× in blur (measured where the
+farther row's blur is at least 0.3 pt), versus 6.8× with the previous curve. It
 is evaluated identically on iOS, Android and web, so no platform shows a line where the blur starts or stops. The blur sits
 under a color wash that eases from the configured edge color to transparent inward along the `maskStops` smootherstep
 alpha ramp. When Reduce Transparency is on (iOS accessibility setting, or the `prefers-reduced-transparency` media query

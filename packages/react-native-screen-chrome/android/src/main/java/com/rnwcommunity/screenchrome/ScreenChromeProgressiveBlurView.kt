@@ -267,6 +267,7 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
       hShader.setFloatUniform("fadeSigma", 0f)
       hShader.setFloatUniform("axis", 1f, 0f)
       hShader.setFloatUniform("logRatio", logRatio)
+      hShader.setFloatUniform("rampHead", RAMP_HEAD)
 
       vShader.setFloatUniform("size", captureWidthPx.toFloat(), captureHeightPx.toFloat())
       vShader.setFloatUniform("sigmaMax", lowSigmaY)
@@ -275,6 +276,7 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
       vShader.setFloatUniform("fadeSigma", fadeSigma)
       vShader.setFloatUniform("axis", 0f, 1f)
       vShader.setFloatUniform("logRatio", logRatio)
+      vShader.setFloatUniform("rampHead", RAMP_HEAD)
 
       val hEffect = RenderEffect.createRuntimeShaderEffect(hShader, "content")
       val vEffect = RenderEffect.createRuntimeShaderEffect(vShader, "content")
@@ -620,6 +622,7 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
       uniform float fadeSigma;
       uniform float2 axis;
       uniform float logRatio;
+      uniform float rampHead;
 
       float sigmaAt(float y) {
         float ramp = max(0.001, rampEnd - plateauEnd);
@@ -627,7 +630,7 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
           return 0.0;
         }
         float t = clamp((y - plateauEnd) / ramp, 0.0, 1.0);
-        float eased = (t < 0.25 ? t * t * 2.0 : t - 0.125) / 0.875;
+        float eased = (t < rampHead ? t * t / (2.0 * rampHead) : t - 0.5 * rampHead) / (1.0 - 0.5 * rampHead);
         return sigmaMax * exp(-logRatio * eased);
       }
 

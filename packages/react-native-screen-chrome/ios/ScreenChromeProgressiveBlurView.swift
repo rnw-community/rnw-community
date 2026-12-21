@@ -136,7 +136,7 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
       return
     }
 
-    guard let masks = Self.cachedMasks(for: targetKey, plateau: clampedPlateau) else {
+    guard let masks = Self.cachedMasks(for: targetKey) else {
       effectView.isHidden = true
       appliedKey = nil
       needsApply = false
@@ -207,14 +207,14 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
     return filter
   }
 
-  private static func cachedMasks(for key: MaskCacheKey, plateau: Double) -> (mask: CGImage, handoff: CGImage)? {
+  private static func cachedMasks(for key: MaskCacheKey) -> (mask: CGImage, handoff: CGImage)? {
     if let cached = maskCache[key] {
       return cached
     }
 
     guard
-      let mask = makeMaskImage(isBottom: key.isBottom, plateau: plateau, radius: key.radius),
-      let handoff = makeHandoffMaskImage(isBottom: key.isBottom, plateau: plateau, radius: key.radius)
+      let mask = makeMaskImage(isBottom: key.isBottom, plateau: key.plateau, radius: key.radius),
+      let handoff = makeHandoffMaskImage(isBottom: key.isBottom, plateau: key.plateau, radius: key.radius)
     else {
       return nil
     }
@@ -300,6 +300,10 @@ private struct MaskCacheKey: Hashable {
   let isBottom: Bool
   let plateauPermille: Int
   let radiusTenths: Int
+
+  var plateau: Double {
+    Double(plateauPermille) / 1000.0
+  }
 
   var radius: Double {
     Double(radiusTenths) / 10.0

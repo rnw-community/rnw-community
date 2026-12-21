@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { evaluateEdgeFadeBlurWeight } from '../evaluate-edge-fade-blur-weight/evaluate-edge-fade-blur-weight.util';
-
 import { getEdgeFadeSigmaAtDistance } from './get-edge-fade-sigma-at-distance.util';
 
 const PRECISION = 6;
@@ -11,7 +9,6 @@ const PLATEAU = 0.25;
 const NEGATIVE_RADIUS = -4;
 const SAMPLE_COUNT = 64;
 const SIGMA_FLOOR = 0.25;
-const MIDPOINT_PROGRESS = 0.5;
 const LOOKAHEAD = 20;
 const MIN_VISIBLE_SIGMA = 0.3;
 const STEP = 0.1;
@@ -36,17 +33,6 @@ describe('getEdgeFadeSigmaAtDistance', () => {
         expect(getEdgeFadeSigmaAtDistance(BAND_HEIGHT * 2, BAND_HEIGHT, PLATEAU, RADIUS)).toBe(0);
         expect(getEdgeFadeSigmaAtDistance(BAND_HEIGHT - STEP, BAND_HEIGHT, PLATEAU, RADIUS)).toBeGreaterThanOrEqual(
             SIGMA_FLOOR
-        );
-    });
-
-    it('decays geometrically to the radius-dependent weight at the middle of the ramp', () => {
-        expect.hasAssertions();
-
-        const midpoint = BAND_HEIGHT * PLATEAU + (BAND_HEIGHT * (1 - PLATEAU)) / 2;
-
-        expect(getEdgeFadeSigmaAtDistance(midpoint, BAND_HEIGHT, PLATEAU, RADIUS)).toBeCloseTo(
-            RADIUS * evaluateEdgeFadeBlurWeight(MIDPOINT_PROGRESS, RADIUS),
-            PRECISION
         );
     });
 

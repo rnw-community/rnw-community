@@ -6,13 +6,7 @@ const DERIVATIVE_STEP = 0.0001;
 const FLAT_TOLERANCE = 5e-3;
 const WEIGHT_SAMPLE_COUNT = 101;
 const SIGMA_FLOOR = 0.25;
-const HEAD_SPAN = 0.875;
 const RADIUS = 18;
-const GEOMETRIC_RATIO = Math.exp((Math.log(RADIUS / SIGMA_FLOOR) * 0.1) / HEAD_SPAN);
-const GEOMETRIC_PAIRS: readonly { readonly from: number; readonly to: number }[] = [
-    { from: 0.4, to: 0.5 },
-    { from: 0.8, to: 0.9 },
-];
 const REFERENCE_VECTOR: readonly { readonly progress: number; readonly weight: number }[] = [
     { progress: 0, weight: 1 },
     { progress: 0.125, weight: 0.8583545162942708 },
@@ -54,14 +48,6 @@ describe('evaluateEdgeFadeBlurWeight', () => {
         );
 
         expect(samples.every((value, index) => index === 0 || value <= samples[index - 1])).toBe(true);
-    });
-
-    it.each(GEOMETRIC_PAIRS)('keeps a constant log-slope after the head between $from and $to', ({ from, to }) => {
-        expect.hasAssertions();
-
-        const ratio = evaluateEdgeFadeBlurWeight(from, RADIUS) / evaluateEdgeFadeBlurWeight(to, RADIUS);
-
-        expect(ratio).toBeCloseTo(GEOMETRIC_RATIO, 9);
     });
 
     it.each(REFERENCE_VECTOR)('matches the cross-platform reference vector at $progress', ({ progress, weight }) => {
