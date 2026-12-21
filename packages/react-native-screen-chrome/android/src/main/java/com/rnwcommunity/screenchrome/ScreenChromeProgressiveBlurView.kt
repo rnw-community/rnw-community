@@ -27,6 +27,7 @@ import java.lang.ref.WeakReference
 import java.lang.reflect.Method
 import kotlin.math.ceil
 import kotlin.math.exp
+import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -233,7 +234,7 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
       captureHeightPx = max(1, ((height + marginPx) * captureScale).toInt())
       captureScaleX = captureWidthPx.toFloat() / width.toFloat()
       captureScaleY = captureHeightPx.toFloat() / (height + marginPx).toFloat()
-      configureAgslEffect(sigmaPx, clampedPlateau)
+      configureAgslEffect(sigmaPx, clampedPlateau, falloffLogRatio(safeRadius))
     }
 
     if (!useAgsl()) {
@@ -242,12 +243,12 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
       captureHeightPx = max(1, ((height + marginPx) * captureScale).toInt())
       captureScaleX = captureWidthPx.toFloat() / width.toFloat()
       captureScaleY = captureHeightPx.toFloat() / (height + marginPx).toFloat()
-      configureCascadeEffects(sigmaPx, clampedPlateau)
+      configureCascadeEffects(sigmaPx, clampedPlateau, falloffLogRatio(safeRadius))
     }
   }
 
   @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-  private fun configureAgslEffect(sigmaPx: Float, clampedPlateau: Float) {
+  private fun configureAgslEffect(sigmaPx: Float, clampedPlateau: Float, logRatio: Float) {
     val result = runCatching {
       val hShader = horizontalShader ?: RuntimeShader(VARIABLE_GAUSSIAN_AGSL).also { horizontalShader = it }
       val vShader = verticalShader ?: RuntimeShader(VARIABLE_GAUSSIAN_AGSL).also { verticalShader = it }
@@ -265,6 +266,8 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
       hShader.setFloatUniform("rampEnd", rampEnd)
       hShader.setFloatUniform("fadeSigma", 0f)
       hShader.setFloatUniform("axis", 1f, 0f)
+      hShader.setFloatUniform("logRatio", logRatio)
+      hShader.setFloatUniform("rampHead", RAMP_HEAD)
 
       vShader.setFloatUniform("size", captureWidthPx.toFloat(), captureHeightPx.toFloat())
       vShader.setFloatUniform("sigmaMax", lowSigmaY)
@@ -272,6 +275,8 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
       vShader.setFloatUniform("rampEnd", rampEnd)
       vShader.setFloatUniform("fadeSigma", fadeSigma)
       vShader.setFloatUniform("axis", 0f, 1f)
+      vShader.setFloatUniform("logRatio", logRatio)
+      vShader.setFloatUniform("rampHead", RAMP_HEAD)
 
       val hEffect = RenderEffect.createRuntimeShaderEffect(hShader, "content")
       val vEffect = RenderEffect.createRuntimeShaderEffect(vShader, "content")
@@ -289,7 +294,7 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
   }
 
   @RequiresApi(Build.VERSION_CODES.S)
-  private fun configureCascadeEffects(sigmaPx: Float, clampedPlateau: Float) {
+  private fun configureCascadeEffects(sigmaPx: Float, clampedPlateau: Float, logRatio: Float) {
     val baseNode = captureNode ?: RenderNode("ScreenChromeProgressiveBlur").also { captureNode = it }
     baseNode.setPosition(0, 0, captureWidthPx, captureHeightPx)
     baseNode.setRenderEffect(null)
@@ -324,7 +329,7 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
       for (step in 0..CASCADE_MASK_STOPS) {
         val frac = step.toFloat() / CASCADE_MASK_STOPS
         val d = frac * fullHeight
-        val localSigma = evaluateSigma(d, fullHeight, clampedPlateau, lowSigma)
+        val localSigma = evaluateSigma(d, fullHeight, clampedPlateau, lowSigma, logRatio)
         val weight = ((localSigma * localSigma - prevSigma * prevSigma) / varianceSpan).coerceIn(0f, 1f)
         val alpha = (weight * 255f).roundToInt().coerceIn(0, 255)
         stopPositions[step] = frac
@@ -581,16 +586,20 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
     }
   }
 
-  private fun evaluateSigma(distanceFromEdge: Float, bandHeight: Float, clampedPlateau: Float, maxSigma: Float): Float {
+  private fun falloffLogRatio(radiusPt: Float): Float = ln(max(radiusPt / SIGMA_FLOOR, 1f))
+
+  private fun evaluateSigma(distanceFromEdge: Float, bandHeight: Float, clampedPlateau: Float, maxSigma: Float, logRatio: Float): Float {
     val plateauPx = clampedPlateau * bandHeight
     val ramp = bandHeight - plateauPx
     if (ramp <= 0f) {
       return if (distanceFromEdge < bandHeight) maxSigma else 0f
     }
+    if (distanceFromEdge >= bandHeight) {
+      return 0f
+    }
     val t = ((distanceFromEdge - plateauPx) / ramp).coerceIn(0f, 1f)
-    val smooth = t * t * (3f - 2f * t)
-    val weight = ((exp(-PERCEPTUAL_DECAY_K * smooth) - PERCEPTUAL_DECAY_FLOOR) / PERCEPTUAL_DECAY_SPAN).toFloat()
-    return maxSigma * weight
+    val eased = (if (t < RAMP_HEAD) t * t / (2f * RAMP_HEAD) else t - RAMP_HEAD / 2f) / (1f - RAMP_HEAD / 2f)
+    return maxSigma * exp(-logRatio * eased)
   }
 
   private companion object {
@@ -598,12 +607,11 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
     val overflowMethodCache = HashMap<Class<*>, Method?>(8)
 
     const val CASCADE_LEVELS = 5
-    const val CASCADE_MASK_STOPS = 16
+    const val CASCADE_MASK_STOPS = 32
     const val MAX_BLUR_RADIUS = 200f
     const val HWUI_SIGMA_PER_RADIUS = 0.57735f
-    const val PERCEPTUAL_DECAY_K = 3.2
-    val PERCEPTUAL_DECAY_FLOOR = exp(-PERCEPTUAL_DECAY_K)
-    val PERCEPTUAL_DECAY_SPAN = 1.0 - PERCEPTUAL_DECAY_FLOOR
+    const val SIGMA_FLOOR = 0.25f
+    const val RAMP_HEAD = 0.25f
 
     const val VARIABLE_GAUSSIAN_AGSL = """
       uniform shader content;
@@ -613,13 +621,17 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
       uniform float rampEnd;
       uniform float fadeSigma;
       uniform float2 axis;
+      uniform float logRatio;
+      uniform float rampHead;
 
       float sigmaAt(float y) {
         float ramp = max(0.001, rampEnd - plateauEnd);
+        if (y >= rampEnd) {
+          return 0.0;
+        }
         float t = clamp((y - plateauEnd) / ramp, 0.0, 1.0);
-        float smooth = t * t * (3.0 - 2.0 * t);
-        float floorVal = exp(-3.2);
-        return sigmaMax * ((exp(-3.2 * smooth) - floorVal) / (1.0 - floorVal));
+        float eased = (t < rampHead ? t * t / (2.0 * rampHead) : t - 0.5 * rampHead) / (1.0 - 0.5 * rampHead);
+        return sigmaMax * exp(-logRatio * eased);
       }
 
       half4 tap(float2 p) {
@@ -646,7 +658,8 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
           c = acc / wsum;
         }
         if (fadeSigma > 0.0) {
-          c *= smoothstep(0.0, fadeSigma, s);
+          float floorSigma = min(sigmaMax * exp(-logRatio), 0.5 * fadeSigma);
+          c *= smoothstep(floorSigma, fadeSigma, s);
         }
         return c;
       }

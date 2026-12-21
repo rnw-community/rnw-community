@@ -12,7 +12,7 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
   private let handoffMaskView = UIImageView()
   private var variableBlurFilter: NSObject?
   private weak var backdropLayer: CALayer?
-  private var appliedKey: AppliedBlurKey?
+  private var appliedKey: MaskCacheKey?
   private var needsApply = true
   private var foregroundObserver: NSObjectProtocol?
   private var reduceTransparencyObserver: NSObjectProtocol?
@@ -22,13 +22,10 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
   private static let maxBlurRadius = 200.0
   private static let iosInputRadiusScale = 0.5
   private static let handoffSigma = 1.0
-  private static let perceptualDecayK = 3.2
-  private static let perceptualDecayFloor = exp(-perceptualDecayK)
-  private static let perceptualDecaySpan = 1.0 - perceptualDecayFloor
-  private static var maskCache: [MaskCacheKey: CGImage] = [:]
+  private static let sigmaFloor = 0.25
+  private static let rampHead = 0.25
+  private static var maskCache: [MaskCacheKey: (mask: CGImage, handoff: CGImage)] = [:]
   private static var maskCacheOrder: [MaskCacheKey] = []
-  private static var handoffMaskCache: [AppliedBlurKey: CGImage] = [:]
-  private static var handoffMaskCacheOrder: [AppliedBlurKey] = []
 
   required init(appContext: AppContext? = nil) {
     super.init(appContext: appContext)
@@ -127,12 +124,9 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
 
     let effectiveRadius = min(radius, Self.maxBlurRadius)
     let clampedPlateau = plateau.isFinite ? max(0.0, min(1.0, plateau)) : 0.0
-    let maskKey = MaskCacheKey(
+    let targetKey = MaskCacheKey(
       isBottom: position == "bottom",
-      plateauPermille: Int((clampedPlateau * 1000.0).rounded())
-    )
-    let targetKey = AppliedBlurKey(
-      maskKey: maskKey,
+      plateauPermille: Int((clampedPlateau * 1000.0).rounded()),
       radiusTenths: Int((effectiveRadius * 10.0).rounded())
     )
     let filtersIntact = (backdropLayer.filters?.first as AnyObject?) === filter
@@ -142,14 +136,7 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
       return
     }
 
-    guard
-      let maskImage = Self.cachedMaskImage(for: maskKey, plateau: clampedPlateau),
-      let handoffImage = Self.cachedHandoffMaskImage(
-        for: targetKey,
-        plateau: clampedPlateau,
-        radius: effectiveRadius
-      )
-    else {
+    guard let masks = Self.cachedMasks(for: targetKey) else {
       effectView.isHidden = true
       appliedKey = nil
       needsApply = false
@@ -157,13 +144,13 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
     }
 
     effectView.isHidden = false
-    handoffMaskView.image = UIImage(cgImage: handoffImage)
+    handoffMaskView.image = UIImage(cgImage: masks.handoff)
     handoffMaskView.frame = effectView.bounds
     effectView.mask = handoffMaskView
     hideOverlaySubviews(keeping: backdropLayer)
 
     filter.setValue(effectiveRadius * Self.iosInputRadiusScale, forKey: "inputRadius")
-    filter.setValue(maskImage, forKey: "inputMaskImage")
+    filter.setValue(masks.mask, forKey: "inputMaskImage")
     filter.setValue(true, forKey: "inputNormalizeEdges")
     backdropLayer.filters = [filter]
 
@@ -220,12 +207,15 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
     return filter
   }
 
-  private static func cachedMaskImage(for key: MaskCacheKey, plateau: Double) -> CGImage? {
+  private static func cachedMasks(for key: MaskCacheKey) -> (mask: CGImage, handoff: CGImage)? {
     if let cached = maskCache[key] {
       return cached
     }
 
-    guard let created = makeMaskImage(isBottom: key.isBottom, plateau: plateau) else {
+    guard
+      let mask = makeMaskImage(isBottom: key.isBottom, plateau: key.plateau, radius: key.radius),
+      let handoff = makeHandoffMaskImage(isBottom: key.isBottom, plateau: key.plateau, radius: key.radius)
+    else {
       return nil
     }
 
@@ -234,48 +224,29 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
       maskCache.removeValue(forKey: oldest)
     }
 
+    let created = (mask: mask, handoff: handoff)
     maskCache[key] = created
     maskCacheOrder.append(key)
     return created
   }
 
-  private static func cachedHandoffMaskImage(
-    for key: AppliedBlurKey,
-    plateau: Double,
-    radius: Double
-  ) -> CGImage? {
-    if let cached = handoffMaskCache[key] {
-      return cached
-    }
-
-    guard let created = makeHandoffMaskImage(isBottom: key.maskKey.isBottom, plateau: plateau, radius: radius) else {
-      return nil
-    }
-
-    if handoffMaskCacheOrder.count >= maxCachedMasks, let oldest = handoffMaskCacheOrder.first {
-      handoffMaskCacheOrder.removeFirst()
-      handoffMaskCache.removeValue(forKey: oldest)
-    }
-
-    handoffMaskCache[key] = created
-    handoffMaskCacheOrder.append(key)
-    return created
-  }
-
-  private static func evaluateWeight(distanceFromEdge: Double, plateau: Double) -> Double {
+  private static func evaluateWeight(distanceFromEdge: Double, plateau: Double, radius: Double) -> Double {
     let ramp = 1.0 - plateau
     if ramp <= 0.0 {
       return distanceFromEdge < 1.0 ? 1.0 : 0.0
     }
+    if distanceFromEdge >= 1.0 {
+      return 0.0
+    }
     let t = max(0.0, min(1.0, (distanceFromEdge - plateau) / ramp))
-    let smooth = t * t * (3.0 - 2.0 * t)
-    return (exp(-perceptualDecayK * smooth) - perceptualDecayFloor) / perceptualDecaySpan
+    let progress = (t < rampHead ? t * t / (2.0 * rampHead) : t - rampHead / 2.0) / (1.0 - rampHead / 2.0)
+    return exp(-log(max(radius / sigmaFloor, 1.0)) * progress)
   }
 
-  private static func makeMaskImage(isBottom: Bool, plateau: Double) -> CGImage? {
+  private static func makeMaskImage(isBottom: Bool, plateau: Double, radius: Double) -> CGImage? {
     makeAlphaColumnImage { row, height in
       let distanceFromEdge = isBottom ? Double(height - 1 - row) / Double(height - 1) : Double(row) / Double(height - 1)
-      return evaluateWeight(distanceFromEdge: distanceFromEdge, plateau: plateau)
+      return evaluateWeight(distanceFromEdge: distanceFromEdge, plateau: plateau, radius: radius)
     }
   }
 
@@ -283,11 +254,12 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
     let threshold = min(handoffSigma, radius * 0.5)
     return makeAlphaColumnImage { row, height in
       let distanceFromEdge = isBottom ? Double(height - 1 - row) / Double(height - 1) : Double(row) / Double(height - 1)
-      let sigma = radius * evaluateWeight(distanceFromEdge: distanceFromEdge, plateau: plateau)
+      let sigma = radius * evaluateWeight(distanceFromEdge: distanceFromEdge, plateau: plateau, radius: radius)
       if threshold <= 0.0 || sigma >= threshold {
         return 1.0
       }
-      let u = max(0.0, min(1.0, sigma / threshold))
+      let floorSigma = min(sigmaFloor, 0.5 * threshold)
+      let u = max(0.0, min(1.0, (sigma - floorSigma) / (threshold - floorSigma)))
       return u * u * (3.0 - 2.0 * u)
     }
   }
@@ -327,9 +299,13 @@ final class ScreenChromeProgressiveBlurView: ExpoView {
 private struct MaskCacheKey: Hashable {
   let isBottom: Bool
   let plateauPermille: Int
-}
-
-private struct AppliedBlurKey: Hashable {
-  let maskKey: MaskCacheKey
   let radiusTenths: Int
+
+  var plateau: Double {
+    Double(plateauPermille) / 1000.0
+  }
+
+  var radius: Double {
+    Double(radiusTenths) / 10.0
+  }
 }

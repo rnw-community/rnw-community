@@ -365,10 +365,14 @@ const backdropProps: CollapsibleHeaderBackdropPropsInterface = { testID: 'header
 
 Every band starts at the screen edge and covers the safe-area inset plus its configured height. The blur holds its full
 radius over a plateau equal to the safe-area inset (`getEdgeFadePlateau`, never shorter than a 24-point or two-radii ramp),
-then decays along one perceptual log-octave curve: `weight(t) = (exp(-3.2·s) − exp(-3.2)) / (1 − exp(-3.2))` with
-`s = t²(3 − 2t)`, where `t` runs from 0 at the plateau to 1 at the inner edge. The curve is exactly flat at both ends
-(zero slope at `t = 0` and `t = 1`), halves the radius at equal perceived steps instead of equal distances, and is
-evaluated identically on iOS, Android and web, so no platform shows a line where the blur starts or stops. The blur sits
+then decays along one geometric (perceptually uniform) curve, because blur is perceived roughly logarithmically: with `t`
+running from 0 at the plateau to 1 at the inner edge and radius `R`, `g(t) = (t < 0.25 ? t² / 0.5 : t − 0.125) / 0.875`
+and `σ(t) = R · exp(−ln(max(R / 0.25, 1)) · g(t))`, so the blur falls from `R` to a 0.25-point floor and is then cut to zero at
+the inner edge. The curve is flat where it leaves the plateau (zero slope at
+`t = 0`), then shrinks the blur by a constant factor per equal distance, the most even falloff a ramp of a given length allows: at an
+18-point radius over an 84-point ramp, two rows 20 points apart differ by about 3.2× in blur (measured where the
+farther row's blur is at least 0.3 pt), versus 6.8× with the previous curve. It
+is evaluated identically on iOS, Android and web, so no platform shows a line where the blur starts or stops. The blur sits
 under a color wash that eases from the configured edge color to transparent inward along the `maskStops` smootherstep
 alpha ramp. When Reduce Transparency is on (iOS accessibility setting, or the `prefers-reduced-transparency` media query
 on web) or Android is below API 31, no blur is drawn and the wash uses `fallbackColors` instead. Bands ignore pointer events and accessibility traversal, and scroll
@@ -384,15 +388,15 @@ Renders a decorative top or bottom blur band, scroll-animatable through `scrollA
 ```
 
 Bands hold the full blur radius over the safe-area plateau and decay it along the perceptual curve described in
-[Edge fades](#edge-fades). iOS drives Core Animation's `variableBlur` filter with a per-pixel radius map; no
-`effectView.mask` is involved, because a mask on the effect view stops the blur rendering. Android API 33+ draws an AGSL
+[Edge fades](#edge-fades). iOS drives Core Animation's `variableBlur` filter: `inputMaskImage` carries the per-pixel radius map, and
+`effectView.mask` is only the sub-1-point inner-edge handoff that takes the blurred layer's alpha to zero at the band end. Android API 33+ draws an AGSL
 `RuntimeShader` separable Gaussian blur through `RenderEffect`; API 31–32 composite a five-level geometric `RenderEffect`
 approximation (API 33+ is exact per pixel); neither depends on a third-party blur library. The edge radius is `max(8, intensity × 0.45)` points, using
 `scrollAnimation.maxIntensity` while an `intensityInputRange` is set, which fades the native view in through opacity, so
 scrolling never rebuilds the blur.
 
-On web the blur is a cascade of `backdrop-filter` layers whose radii double toward the edge (at least three layers, six
-at most). Each layer applies the incremental radius `sqrt(σₖ² − σₖ₋₁²)` through its own eased mask, so the layers
+On web the blur is a cascade of `backdrop-filter` layers whose radii double toward the edge (up to four
+layers, one on WebKit). Each layer applies the incremental radius `sqrt(σₖ² − σₖ₋₁²)` through its own eased mask, so the layers
 approximate the Gaussian radius the curve asks for at every row instead of alpha-blending a sharp copy over a blurred
 one (the double-exposure ghost). Only the innermost layer adds `saturate(1.08)`, the wash sits above every blur layer,
 layer heights are whole pixels, and the radii stay static. Under Reduce Transparency the blur layers are omitted and only
