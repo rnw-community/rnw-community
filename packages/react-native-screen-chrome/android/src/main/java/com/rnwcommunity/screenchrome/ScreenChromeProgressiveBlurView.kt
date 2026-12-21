@@ -29,6 +29,7 @@ import kotlin.math.ceil
 import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
@@ -316,7 +317,7 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
 
     for (index in 0 until levelCount) {
       val levelSigma = lowSigma * 2.0.pow((index + 1 - levelCount).toDouble()).toFloat()
-      val prevSigma = if (index == 0) 0f else lowSigma * 2.0.pow((index - levelCount).toDouble()).toFloat()
+      val prevSigma = if (index == 0) min(lowSigma * exp(-logRatio), 0.5f * levelSigma) else lowSigma * 2.0.pow((index - levelCount).toDouble()).toFloat()
       val hwuiRadius = max(0.5f, (levelSigma - 0.5f) / HWUI_SIGMA_PER_RADIUS)
       val node = nodes[index]
       node.setPosition(0, 0, captureWidthPx, captureHeightPx)
