@@ -41,7 +41,7 @@
             "outputs": ["report/jscpd/**"]
         }
     },
-    "globalEnv": ["NODE_LINE", "TSRS_BINARY"],
+    "globalEnv": ["NODE_LINE", "TSRS_BINARY", "EFFECT_TSGO_TSRS_DIR"],
     "futureFlags": {
         "affectedUsingTaskInputs": true
     }

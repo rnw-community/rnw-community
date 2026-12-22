@@ -44,14 +44,38 @@ export const toEslintName = oxlintName => {
 
 export const probePath = (root, kind) => path.join(root, 'packages/probe/src', `probe.${kind}`);
 
-export const resolveOxlintConfig = (config, relativeFile) => {
+export const readOxlintCatalog = root => {
+    const packagePath = fileURLToPath(import.meta.resolve('oxlint/package.json'));
+    const binary = path.join(path.dirname(packagePath), 'bin/oxlint');
+    const output = execFileSync(process.execPath, [binary, '--rules', '--format', 'json'], {
+        cwd: root,
+        encoding: 'utf8',
+    });
+
+    return JSON.parse(output);
+};
+
+export const resolveOxlintConfig = (config, relativeFile, catalog) => {
     const plugins = new Set(config.plugins ?? []);
-    const rules = { ...config.rules };
+    const overrides = [];
     for (const override of config.overrides ?? []) {
         if (override.files.some(glob => path.matchesGlob(relativeFile, glob))) {
             override.plugins?.forEach(plugin => plugins.add(plugin));
-            Object.assign(rules, override.rules);
+            overrides.push(override.rules);
         }
+    }
+    const rules = Object.fromEntries(
+        catalog
+            .filter(rule => rule.scope === 'eslint' || plugins.has(rule.scope))
+            .filter(rule => config.categories?.[rule.category])
+            .map(rule => [
+                rule.scope === 'eslint' ? rule.value : `${rule.scope}/${rule.value}`,
+                config.categories[rule.category],
+            ])
+    );
+    const explicit = Object.assign({}, config.rules, ...overrides);
+    for (const [name, entry] of Object.entries(explicit)) {
+        rules[name.replace(/^eslint\//u, '')] = entry;
     }
     const jsPlugins = new Set((config.jsPlugins ?? []).map(plugin => plugin.name));
     const runs = name => {
@@ -87,13 +111,13 @@ const sharedOptions = (name, enforcedByKind) => {
 
 export const readOxlintConfig = async root => JSON.parse(await readFile(path.join(root, '.oxlintrc.json'), 'utf8'));
 
-export const collectEnforcedRules = async (root, oxlintConfig) => {
+export const collectEnforcedRules = async (root, oxlintConfig, catalog) => {
     const eslint = new ESLint({ cwd: root });
     const enforcedByKind = [];
     for (const kind of lintFileKinds) {
         const file = probePath(root, kind);
         const enforced = new Map();
-        for (const [name, entry] of Object.entries(resolveOxlintConfig(oxlintConfig, path.relative(root, file)))) {
+        for (const [name, entry] of Object.entries(resolveOxlintConfig(oxlintConfig, path.relative(root, file), catalog))) {
             addOwnedRule(enforced, toEslintName(name), {
                 owner: 'oxlint',
                 severity: severityOf(entry),
@@ -120,7 +144,7 @@ export const collectEnforcedRules = async (root, oxlintConfig) => {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const root = fileURLToPath(new URL('../', import.meta.url));
-    const inventory = await collectEnforcedRules(root, await readOxlintConfig(root));
+    const inventory = await collectEnforcedRules(root, await readOxlintConfig(root), readOxlintCatalog(root));
     if (process.argv.includes('--write')) {
         await writeFile(inventoryPath, `${JSON.stringify({ kinds: lintFileKinds, ...inventory }, null, 4)}\n`);
         execFileSync(path.join(root, 'node_modules/.bin/oxfmt'), [inventoryPath], { stdio: 'inherit' });

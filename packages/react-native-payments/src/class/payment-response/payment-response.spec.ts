@@ -312,7 +312,6 @@ describe('PaymentResponse', () => {
                 'express'
             );
 
-            // oxlint-disable-next-line unicorn/prefer-structured-clone -- the JSON round trip is the behaviour under test
             expect(JSON.parse(JSON.stringify(paymentResponse))).toStrictEqual(paymentResponse.toJSON());
         });
     });

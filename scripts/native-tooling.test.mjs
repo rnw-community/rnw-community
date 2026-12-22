@@ -13,6 +13,7 @@ import {
     isOn,
     lintFileKinds,
     probePath,
+    readOxlintCatalog,
     readOxlintConfig,
     resolveOxlintConfig,
     toEslintName,
@@ -22,7 +23,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const binaries = {
     tsc: '@typescript/native/bin/tsc',
     tsrs: 'tsrs/bin/tsrs',
-    oxlint: 'oxlint/bin/oxlint',
+    effectTsgo: '@effect/tsgo/dist/effect-tsgo.cjs',
     turbo: 'turbo/bin/turbo',
 };
 const run = (binary, args, options = {}) => {
@@ -46,6 +47,7 @@ try {
 }
 
 const oxlintConfig = await readOxlintConfig(root);
+const oxlintCatalog = readOxlintCatalog(root);
 const inventory = JSON.parse(await readFile(inventoryPath, 'utf8'));
 const rxjsRules = [
     'no-async-subscribe',
@@ -89,7 +91,7 @@ const withProject = async (files, check, base = '.') => {
     }
 };
 const oxlint = (...files) => {
-    const result = run('oxlint', ['--type-aware', '--no-ignore', '--format', 'json', ...files]);
+    const result = run('effectTsgo', ['--tsrs-lint', 'oxlint', '--type-aware', '--no-ignore', '--format', 'json', ...files]);
     return JSON.parse(result.stdout).diagnostics;
 };
 const oxlintCodes = file => oxlint(file).map(item => item.code ?? item.message);
@@ -116,7 +118,7 @@ test('type-aware oxlint on tsrs catches floating promises', async () => {
 test('the enforced rules, severities and options of every file kind match lint-rules/enforced-rules.json', async () => {
     assert.deepEqual(inventory.kinds, lintFileKinds);
     assert.deepEqual(
-        await collectEnforcedRules(root, oxlintConfig),
+        await collectEnforcedRules(root, oxlintConfig, oxlintCatalog),
         { rules: inventory.rules, options: inventory.options },
         'regenerate with node scripts/lint-rule-inventory.mjs --write and justify every changed rule'
     );
@@ -125,10 +127,11 @@ test('the enforced rules, severities and options of every file kind match lint-r
 test('the inventory check fails when an enforced rule disappears from the configuration', async () => {
     const removed = ['import-x-js/export', 'typescript/consistent-type-exports', 'typescript/prefer-find'];
     const stripped = structuredClone(oxlintConfig);
+    removed.forEach(name => delete stripped.rules[name]);
     for (const override of stripped.overrides) {
         removed.forEach(name => delete override.rules[name]);
     }
-    const { rules } = await collectEnforcedRules(root, stripped);
+    const { rules } = await collectEnforcedRules(root, stripped, oxlintCatalog);
     for (const name of removed.map(toEslintName)) {
         assert.ok(inventory.rules[name].includes('error'), name);
         assert.equal(rules[name], undefined, name);
@@ -140,7 +143,7 @@ test('the inventory check fails when a rule option drifts', async () => {
     const [base] = drifted.overrides;
     delete base.rules['no-unused-vars'][1].reportVarsOnlyUsedAsTypes;
     base.rules['max-params'] = ['error', { max: 5 }];
-    const { options } = await collectEnforcedRules(root, drifted);
+    const { options } = await collectEnforcedRules(root, drifted, oxlintCatalog);
     for (const name of ['no-unused-vars', 'max-params']) {
         assert.notDeepEqual(options[name], inventory.options[name], name);
     }
@@ -150,7 +153,9 @@ test('every enabled rule has exactly one owner and ESLint keeps only the typed r
     const eslint = new ESLint({ cwd: root });
     for (const kind of lintFileKinds) {
         const oxlintRules = new Set(
-            Object.keys(resolveOxlintConfig(oxlintConfig, path.relative(root, probePath(root, kind)))).map(toEslintName)
+            Object.keys(resolveOxlintConfig(oxlintConfig, path.relative(root, probePath(root, kind)), oxlintCatalog)).map(
+                toEslintName
+            )
         );
         const { rules } = await eslint.calculateConfigForFile(probePath(root, kind));
         const active = Object.keys(rules).filter(name => isOn(rules[name]));
@@ -174,18 +179,18 @@ test('every enabled rule has exactly one owner and ESLint keeps only the typed r
 });
 
 test('every type-aware rule oxlint supports has an explicit policy', () => {
-    const catalog = JSON.parse(run('oxlint', ['--rules', '--format', 'json']).stdout);
-    const configured = Object.keys(oxlintConfig.overrides[0].rules);
-    const missing = catalog
+    const configured = new Set(Object.keys({ ...oxlintConfig.rules, ...oxlintConfig.overrides[0].rules }));
+    const missing = oxlintCatalog
         .filter(rule => rule.type_aware)
         .map(rule => `${rule.scope}/${rule.value}`)
-        .filter(name => !configured.includes(name));
+        .filter(name => !configured.has(name));
     assert.deepEqual(missing, []);
 });
 
-test('every override lists the native plugin of each rule it configures, or oxlint ignores the setting', () => {
+test('the root and overrides list the native plugin of each rule they configure', () => {
     const jsPluginNames = new Set(oxlintConfig.jsPlugins.map(plugin => (typeof plugin === 'string' ? plugin : plugin.name)));
-    const unlisted = oxlintConfig.overrides.flatMap(override =>
+    const scopes = [{ ...oxlintConfig, files: ['root'] }, ...oxlintConfig.overrides];
+    const unlisted = scopes.flatMap(override =>
         Object.keys(override.rules)
             .filter(name => name.includes('/'))
             .map(name => name.split('/')[0])
@@ -193,6 +198,16 @@ test('every override lists the native plugin of each rule it configures, or oxli
             .map(plugin => `${override.files.join(',')}: ${plugin}`)
     );
     assert.deepEqual([...new Set(unlisted)], []);
+});
+
+test('the Response.json preference is scoped away from React Native', () => {
+    const rule = 'unicorn/prefer-response-static-json';
+    for (const name of ['react-native-payments', 'shared']) {
+        const nativeRules = resolveOxlintConfig(oxlintConfig, `packages/${name}/src/index.ts`, oxlintCatalog);
+        assert.equal(nativeRules[rule], undefined);
+    }
+    const nodeRules = resolveOxlintConfig(oxlintConfig, 'packages/nestjs-enterprise/src/index.ts', oxlintCatalog);
+    assert.equal(nodeRules[rule], 'error');
 });
 
 test('each linter honours only its own disable directives, so suppressing either side passes both', async () => {
@@ -439,8 +454,8 @@ test('import-x resolves TypeScript modules for its cross-file checks', async () 
             assert.deepEqual(reports, [
                 ['barrel.ts', 'import-x-js(export)', 'error'],
                 ['barrel.ts', 'import-x-js(export)', 'error'],
-                ['duplicates.ts', 'import-x-js(no-duplicates)', 'warning'],
-                ['duplicates.ts', 'import-x-js(no-duplicates)', 'warning'],
+                ['duplicates.ts', 'import-x-js(no-duplicates)', 'error'],
+                ['duplicates.ts', 'import-x-js(no-duplicates)', 'error'],
                 ['empty-barrel.ts', 'import-x-js(export)', 'error'],
             ]);
         }
@@ -505,10 +520,11 @@ test('every typed rule ESLint keeps reports on its fixture', async () => {
     assert.equal(config.languageOptions.parserOptions.projectService, true);
 });
 
-test('both compilers reject invalid assignments', { skip: tsrsUnavailable }, async () => {
+test('the check and emit compilers reject invalid assignments', { skip: tsrsUnavailable }, async () => {
     await withProject('export const value: string = 123;\n', async directory => {
-        for (const compiler of ['tsc', 'tsrs']) {
-            const result = run(compiler, ['-p', directory, '--noEmit', '--pretty', 'false']);
+        const args = ['-p', directory, '--noEmit', '--pretty', 'false'];
+        const checks = [run('tsc', args), run('tsrs', args), run('effectTsgo', ['tsrs', ...args])];
+        for (const result of checks) {
             assert.ok(result.status > 0, result.stdout + result.stderr);
             assert.match(result.stdout, /TS2322/u);
         }
@@ -545,11 +561,13 @@ test('native emit preserves legacy decorator metadata and declarations', { skip:
     );
 });
 test('Turbo includes explicit compiler overrides in task hashes', () => {
-    const hash = binary => {
-        const env = { ...process.env, TSRS_BINARY: binary };
+    const hash = (variable, binary) => {
+        const env = { ...process.env, [variable]: binary };
         const result = run('turbo', ['run', 'ts', '--filter=@rnw-community/shared', '--dry=json'], { env });
         assert.equal(result.status, 0, result.stdout + result.stderr);
         return JSON.parse(result.stdout).tasks[0].hash;
     };
-    assert.notEqual(hash('/first/tsrs'), hash('/second/tsrs'));
+    for (const variable of ['TSRS_BINARY', 'EFFECT_TSGO_TSRS_DIR']) {
+        assert.notEqual(hash(variable, '/first/tsrs'), hash(variable, '/second/tsrs'));
+    }
 });

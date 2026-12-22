@@ -315,17 +315,17 @@ A package MUST NOT re-export (`export type { X } from '@rnw-community/other'`) a
 
 **Production compiler and separate compatibility/API compilers, by design:**
 
-- `tsrs` (pinned to `0.25.0-ts7.1.0-beta`, the same version as the consumer apps) runs all `ts` and `ts:nodenext`
-  checks and all Node/NestJS ESM/CJS JavaScript and declaration builds; package scripts call the `tsrs` binary
-  directly. The package ships a binary for every supported platform and honours `TSRS_BINARY`, which Turbo forwards
+- `tsrs` (pinned to `0.25.0-ts7.1.0-beta`) runs the Node/NestJS ESM/CJS JavaScript and declaration builds.
+  Package build scripts call this binary directly. The package ships a binary for every supported platform and honours `TSRS_BINARY`, which Turbo forwards
   and hashes, so a custom binary never reuses cached results. React Native packages keep bob's Babel
   module/commonjs targets and pass `../../node_modules/.bin/tsrs` as the `typescript` target's `tsc` option for
   declarations. It ports the TypeScript 7.1 beta compiler to Rust and supports legacy decorator metadata. Keep it
-  pinned; compare fresh JavaScript/declaration output and consumer types when upgrading. Its `tsrs-lint` binary is
-  also oxlint's type-aware lint backend: oxlint looks for `tsrs-lint` before `tsgolint`, so no wrapper is needed.
+  pinned and compare fresh JavaScript/declaration output and consumer types when upgrading.
+- `@effect/tsgo` (pinned to `0.79.0`) uses bundled tsrs 7.1.0 for the `ts` and `ts:nodenext` no-emit checks and
+  Oxlint type-aware rules. Turbo hashes `EFFECT_TSGO_TSRS_DIR` for local binary overrides.
   `scripts/profile-tooling.py` measures type checks, builds and lint with process elapsed time and peak RSS.
-- `@typescript/native` (`npm:typescript@^7`) provides the reference `tsc` binary for diagnostics, emit comparison and
-  performance tests. Production build/check scripts use `tsrs`. The consumer package-manager smoke matrix runs both
+- `@typescript/native` (`npm:typescript@7.1.2`) provides the reference `tsc` binary for diagnostics, emit comparison and
+  performance tests. Production build scripts use `tsrs`, and check scripts use `effect-tsgo tsrs`. The consumer package-manager smoke matrix runs both
   `tsrs`, native TypeScript 7 and TypeScript 5.9 against shipped declarations to preserve consumer coverage.
 - `typescript` (`npm:@typescript/typescript6@^6`) provides the TypeScript 6.0 **JavaScript API** (and a `tsc6`
   binary) for tools that `import 'typescript'`: typescript-eslint's type-aware lint, knip, bob's declaration rewriter.
@@ -367,8 +367,8 @@ groups. oxfmt applies the order on format, so no lint rule checks it
 `pnpm lint` builds the workspace (so typed rules resolve current declarations), then runs two passes over
 `packages/*/src`, the same shape as the consumer apps:
 
-- **`pnpm lint:oxlint`** — `oxlint --type-aware` with the root `.oxlintrc.json`, the single source of truth for every
-  rule it runs. oxlint finds the `tsrs-lint` binary that `tsrs` installs and uses it as the type-aware backend. Rules
+- **`pnpm lint:oxlint`** — `effect-tsgo --tsrs-lint oxlint --type-aware --deny-warnings` with the root `.oxlintrc.json`.
+  The four enforced categories and rule exceptions are documented in [Oxlint rule exceptions](docs/lint-rejected-rules.md). Rules
   run natively wherever oxlint has a native rule that reports the same findings; the rest run as oxlint JS plugins with
   the original ESLint implementation and options, under an alias where oxlint reserves the plugin name:
     - `eslint-js` — ESLint core rules without a matching native rule, exported by `lint-rules/eslint-js.mjs`
@@ -415,7 +415,7 @@ groups. oxfmt applies the order on format, so no lint rule checks it
   `eslint-js/max-statements`, `ts-eslint/member-ordering`), and an ESLint-owned rule with
   `// eslint-disable-next-line <rule>` (`@typescript-eslint/strict-boolean-expressions`). Both linters report unused
   directives as errors
-- Keep `oxlint` (currently `1.94.0`), `tsrs` and the JS plugins aligned with the consumer apps. After a
+- Keep `oxlint` (currently `1.98.0`), the `@effect/tsgo` runner and the JS plugins aligned with the consumer apps. After a
   bump, run `pnpm lint` and `pnpm test:tooling`
 - `eslint.config.mjs` loads `@rnw-community/eslint-plugin` from its built `dist`; `pnpm lint` builds it, and the
   pre-commit hook runs `pnpm lint:plugin:build` first. Run `pnpm lint:plugin:build` before invoking `eslint` directly

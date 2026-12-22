@@ -499,7 +499,7 @@ export class PaymentRequest {
     ): void {
         const listenerIndex = registration.listeners.indexOf(listener);
 
-        if (listenerIndex >= 0) {
+        if (listenerIndex !== -1) {
             registration.listeners.splice(listenerIndex, 1);
         }
     }
