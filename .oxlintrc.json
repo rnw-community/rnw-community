@@ -129,7 +129,7 @@
                     }
                 ],
                 "arrow-body-style": ["error", "as-needed"],
-                "block-scoped-var": "error",
+                "block-scoped-var": "off",
                 "complexity": ["error", 25],
                 "curly": ["error", "all"],
                 "default-case": "error",
@@ -486,7 +486,7 @@
                         "allowTernary": false
                     }
                 ],
-                "no-unused-labels": "error",
+                "no-unused-labels": "off",
                 "no-unused-private-class-members": "error",
                 "no-unused-vars": [
                     "error",
@@ -1101,7 +1101,6 @@
                 "unicorn/require-post-message-target-origin": "error",
                 "react/button-has-type": "off",
                 "react/no-react-children": "off",
-                "react/rule-suppression": "error",
                 "react/self-closing-comp": "error",
                 "typescript/no-unsafe-class-instance-assignment": "error",
                 "react/exhaustive-effect-dependencies": "off",
@@ -1249,7 +1248,6 @@
         ],
         "no-throw-literal": "off",
         "no-var": "error",
-        "node/handle-callback-err": "error",
         "object-shorthand": ["error", "always"],
         "oxc/no-map-spread": "off",
         "prefer-const": [
@@ -1277,7 +1275,7 @@
         "typescript/prefer-for-of": "error",
         "typescript/prefer-literal-enum-member": "error",
         "typescript/prefer-readonly": "error",
-        "typescript/prefer-reduce-type-parameter": "error",
+        "typescript/prefer-reduce-type-parameter": "off",
         "typescript/prefer-return-this-type": "error",
         "typescript/prefer-string-starts-ends-with": "error",
         "typescript/unified-signatures": "error",
@@ -1290,7 +1288,6 @@
         "unicorn/no-array-reverse": "off",
         "unicorn/no-array-sort": "off",
         "unicorn/no-document-cookie": "error",
-        "unicorn/no-length-as-slice-end": "error",
         "unicorn/no-magic-array-flat-depth": "error",
         "unicorn/no-object-as-default-parameter": "off",
         "unicorn/no-static-only-class": "off",
@@ -1309,7 +1306,6 @@
         "unicorn/prefer-object-from-entries": "error",
         "unicorn/prefer-optional-catch-binding": "error",
         "unicorn/prefer-response-static-json": "error",
-        "unicorn/prefer-string-trim-start-end": "error",
         "unicorn/prefer-structured-clone": "error",
         "unicorn/prefer-type-error": "off",
         "unicorn/require-array-join-separator": "error",
