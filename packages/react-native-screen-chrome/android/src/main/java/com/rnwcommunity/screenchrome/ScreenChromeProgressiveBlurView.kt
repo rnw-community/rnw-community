@@ -82,11 +82,7 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
 
   fun applyProps() {
     effectDirty = true
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && isAttachedToWindow) {
-      updateEffectIfNeeded()
-      recordBackdrop()
-      invalidate()
-    }
+    invalidate()
   }
 
   override fun onAttachedToWindow() {
@@ -119,11 +115,7 @@ class ScreenChromeProgressiveBlurView(context: Context, appContext: AppContext) 
   override fun onSizeChanged(width: Int, height: Int, oldWidth: Int, oldHeight: Int) {
     super.onSizeChanged(width, height, oldWidth, oldHeight)
     effectDirty = true
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && isAttachedToWindow) {
-      updateEffectIfNeeded()
-      recordBackdrop()
-      invalidate()
-    }
+    invalidate()
   }
 
   override fun onDraw(canvas: Canvas) {
