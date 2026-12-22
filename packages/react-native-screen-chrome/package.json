@@ -63,8 +63,8 @@
         "test": "vitest run",
         "test:coverage": "vitest run --coverage",
         "test:web": "node web-e2e/build-harness.mjs && playwright test",
-        "ts": "tsrs --pretty -p tsconfig.json",
-        "ts:nodenext": "tsrs --pretty -p tsconfig.nodenext-check.json"
+        "ts": "effect-tsgo tsrs --noEmit --pretty -p tsconfig.json",
+        "ts:nodenext": "effect-tsgo tsrs --noEmit --pretty -p tsconfig.nodenext-check.json"
     },
     "dependencies": {
         "@rnw-community/shared": "^3.5.1",

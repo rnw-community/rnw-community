@@ -7,7 +7,10 @@ module.exports = {
         );
         const lintCommands =
             lintFiles.length > 0
-                ? [`oxlint --type-aware --fix ${quoteFileNames(lintFiles)}`, `eslint --fix ${quoteFileNames(lintFiles)}`]
+                ? [
+                      `effect-tsgo --tsrs-lint oxlint --type-aware --deny-warnings --fix ${quoteFileNames(lintFiles)}`,
+                      `eslint --fix ${quoteFileNames(lintFiles)}`,
+                  ]
                 : [];
 
         return [...lintCommands, `oxfmt --no-error-on-unmatched-pattern ${quoteFileNames(fileNames)}`];

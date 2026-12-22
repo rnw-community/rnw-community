@@ -48,7 +48,6 @@
                 "@rnw-community/react-native-collapsible-header",
                 "@rnw-community/react-native-screen-chrome",
                 "expo",
-                "expo-updates",
                 "react-native-keyboard-controller",
                 "react-native-reanimated",
                 "react-native-safe-area-context",
@@ -58,7 +57,6 @@
         "packages/react-native-collapsible-header-example/apps/expo": {
             "ignoreDependencies": [
                 "@rnw-community/react-native-collapsible-header",
-                "expo-updates",
                 "react-native-reanimated",
                 "react-native-safe-area-context",
                 "react-native-screens",
@@ -69,7 +67,6 @@
             "ignoreDependencies": [
                 "@rnw-community/react-native-collapsible-header",
                 "@rnw-community/react-native-screen-chrome",
-                "expo-updates",
                 "react-native-keyboard-controller",
                 "react-native-reanimated",
                 "react-native-safe-area-context",
@@ -97,7 +94,6 @@
     },
     "ignore": [
         ".agents/**",
-        "packages/react-native-payments-example/apps/*/app.json",
         "packages/react-native-payments-example/apps/bare/payments.config.ts",
         "packages/react-native-payments/src/app.plugin.ts",
         "packages/wdio/src/component/mocks/**",

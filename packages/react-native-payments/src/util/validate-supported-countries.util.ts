@@ -21,7 +21,7 @@ export const validateSupportedCountries = (methodData: PaymentMethodData[], Erro
 
         const invalidIndex = supportedCountries.findIndex(country => !isCountryCode(country));
 
-        if (invalidIndex >= 0) {
+        if (invalidIndex !== -1) {
             throw new ErrorType(
                 `'${String(supportedCountries[invalidIndex])}' is not an uppercase ISO 3166-1 alpha-2 country code`
             );

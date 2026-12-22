@@ -49,8 +49,8 @@
         "clear:deps": "rm -rf ./node_modules && rm -rf ./dist",
         "test": "vitest run",
         "test:coverage": "vitest run --coverage",
-        "ts": "tsrs --pretty -p tsconfig.json",
-        "ts:nodenext": "tsrs --pretty -p tsconfig.nodenext-check.json"
+        "ts": "effect-tsgo tsrs --noEmit --pretty -p tsconfig.json",
+        "ts:nodenext": "effect-tsgo tsrs --noEmit --pretty -p tsconfig.nodenext-check.json"
     },
     "dependencies": {
         "@rnw-community/decorators-core": "workspace:^",

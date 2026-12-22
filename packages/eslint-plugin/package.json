@@ -41,8 +41,8 @@
         "access": "public"
     },
     "scripts": {
-        "ts": "tsrs --pretty -p tsconfig.json",
-        "ts:nodenext": "tsrs --pretty -p tsconfig.nodenext-check.json",
+        "ts": "effect-tsgo tsrs --noEmit --pretty -p tsconfig.json",
+        "ts:nodenext": "effect-tsgo tsrs --noEmit --pretty -p tsconfig.nodenext-check.json",
         "build:esm": "tsrs --pretty -p tsconfig.build-esm.json",
         "build:cjs": "tsrs --pretty -p tsconfig.build-cjs.json",
         "build": "pnpm run build:esm && pnpm run build:cjs && rm -rf ./dist/*/*.tsbuildinfo",
@@ -57,7 +57,7 @@
     },
     "devDependencies": {
         "@typescript-eslint/rule-tester": "^8.76.0",
-        "eslint": "10.14.0",
+        "eslint": "10.17.0",
         "typescript": "npm:@typescript/typescript6@^6.0.2"
     },
     "peerDependencies": {

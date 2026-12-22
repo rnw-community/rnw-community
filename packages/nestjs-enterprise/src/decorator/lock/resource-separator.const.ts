@@ -1,1 +1,1 @@
-export const RESOURCE_SEPARATOR = '\x00';
+export const RESOURCE_SEPARATOR = '\u0000';
