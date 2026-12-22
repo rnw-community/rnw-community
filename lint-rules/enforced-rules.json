@@ -539,7 +539,6 @@
         "unicorn/prefer-dom-node-append": ["error", "error", "error", "error"],
         "unicorn/prefer-dom-node-dataset": ["error", "error", "error", "error"],
         "unicorn/prefer-dom-node-remove": ["error", "error", "error", "error"],
-        "unicorn/prefer-event-target": ["error", "error", "error", "error"],
         "unicorn/prefer-includes": ["error", "error", "error", "error"],
         "unicorn/prefer-logical-operator-over-ternary": ["error", "error", "error", "error"],
         "unicorn/prefer-math-min-max": ["error", "error", "error", "error"],

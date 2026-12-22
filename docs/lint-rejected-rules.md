@@ -21,6 +21,7 @@ Oxlint enforces `correctness`, `suspicious`, `pedantic` and `perf`. The other ca
 | `unicorn/prefer-top-level-await`              |    0 | The CommonJS builds cannot use top-level `await`.                                                                           |
 | `unicorn/prefer-import-meta-properties`       |    0 | The CommonJS builds cannot use `import.meta`.                                                                               |
 | `unicorn/prefer-blob-reading-methods`         |    0 | React Native's `Blob` has no `text()` or `arrayBuffer()`.                                                                   |
+| `unicorn/prefer-event-target`                 |    0 | React Native has no `EventTarget`, and the ES2021 library does not type it.                                                 |
 | `no-implied-eval`                             |    0 | `typescript/no-implied-eval` covers it.                                                                                     |
 | `prefer-promise-reject-errors`                |    0 | `typescript/prefer-promise-reject-errors` covers it.                                                                        |
 | `react/checked-requires-onchange-or-readonly` |    0 | DOM only. The libraries render React Native JSX.                                                                            |

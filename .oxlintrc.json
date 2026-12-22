@@ -118,6 +118,7 @@
                 "react/jsx-no-script-url": "off",
                 "react/void-dom-elements-no-children": "off",
                 "unicorn/prefer-blob-reading-methods": "off",
+                "unicorn/prefer-event-target": "off",
                 "unicorn/prefer-import-meta-properties": "off",
                 "unicorn/prefer-top-level-await": "off",
                 "accessor-pairs": [
@@ -1215,7 +1216,7 @@
         {
             "files": [
                 "packages/react-native-*/**",
-                "packages/{fast-style,object-field-tree,platform,redux-loadable,shared,wdio}/**"
+                "packages/{decorators-core,fast-style,histogram-metric-decorator,lock-decorator,log-decorator,object-field-tree,platform,redux-loadable,rxjs-errors,shared,wdio}/**"
             ],
             "plugins": ["unicorn"],
             "rules": {
