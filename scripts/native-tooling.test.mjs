@@ -202,9 +202,11 @@ test('the root and overrides list the native plugin of each rule they configure'
 
 test('the Response.json preference is scoped away from React Native', () => {
     const rule = 'unicorn/prefer-response-static-json';
-    const nativeRules = resolveOxlintConfig(oxlintConfig, 'packages/react-native-payments/src/index.ts', oxlintCatalog);
+    for (const name of ['react-native-payments', 'shared']) {
+        const nativeRules = resolveOxlintConfig(oxlintConfig, `packages/${name}/src/index.ts`, oxlintCatalog);
+        assert.equal(nativeRules[rule], undefined);
+    }
     const nodeRules = resolveOxlintConfig(oxlintConfig, 'packages/nestjs-enterprise/src/index.ts', oxlintCatalog);
-    assert.equal(nativeRules[rule], undefined);
     assert.equal(nodeRules[rule], 'error');
 });
 

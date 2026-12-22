@@ -1,11 +1,11 @@
 # Type checking and lint performance
 
-Type checks, Node/NestJS JavaScript builds and all declaration emit call pinned
-[tsrs](https://github.com/oxc-project/tsrs) directly. React Native libraries retain bob's Babel JavaScript targets and
+Type checks run through `effect-tsgo tsrs`, the tsrs bundled in `@effect/tsgo`. Node/NestJS JavaScript builds and all
+declaration emit call pinned [tsrs](https://github.com/oxc-project/tsrs) directly. React Native libraries retain bob's Babel JavaScript targets and
 select tsrs through bob's declaration compiler option. Native TypeScript 7 remains the reference for compatibility and
 profiling. The TypeScript 6 JavaScript API shim remains available to ESLint, knip and bob.
 
-Lint follows the consumer apps: one root `oxlint --type-aware` pass runs native oxlint rules first and the ESLint
+Lint follows the consumer apps: one root `effect-tsgo --tsrs-lint oxlint --type-aware` pass runs native oxlint rules first and the ESLint
 rules oxlint has no matching native rule for as JS plugins, and a narrow ESLint run keeps only the typed rules oxlint
 cannot host.
 Sections after [Node 26, the consumer apps' lint plugins and Vitest](#node-26-the-consumer-apps-lint-plugins-and-vitest) record earlier
@@ -344,7 +344,7 @@ rules that replaced plugin rules, a fixture for each of the 13 typed ESLint rule
 unused disable directives in both linters.
 
 The pinned tsrs release provides binaries for Linux x64/ARM64 (GNU and musl), macOS ARM64/x64 and Windows x64/ARM64.
-Package scripts call `tsrs` directly. Turbo's `globalEnv` forwards and hashes `TSRS_BINARY`, so a custom binary never
+Build scripts call `tsrs` directly. Type checks and lint need glibc on Linux, because `@effect/tsgo` ships no musl binary. Turbo's `globalEnv` forwards and hashes `TSRS_BINARY`, so a custom binary never
 reuses cached results. Published packages remain platform-neutral. The consumer smoke matrix checks TypeScript 5.9,
 native TypeScript 7 and tsrs independently; the smoke fixture takes its compiler versions from the root manifest.
 
