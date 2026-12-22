@@ -325,7 +325,7 @@ A package MUST NOT re-export (`export type { X } from '@rnw-community/other'`) a
   Oxlint type-aware rules. Turbo hashes `EFFECT_TSGO_TSRS_DIR` for local binary overrides.
   `scripts/profile-tooling.py` measures type checks, builds and lint with process elapsed time and peak RSS.
 - `@typescript/native` (`npm:typescript@7.1.2`) provides the reference `tsc` binary for diagnostics, emit comparison and
-  performance tests. Production build/check scripts use `tsrs`. The consumer package-manager smoke matrix runs both
+  performance tests. Production build scripts use `tsrs`, and check scripts use `effect-tsgo tsrs`. The consumer package-manager smoke matrix runs both
   `tsrs`, native TypeScript 7 and TypeScript 5.9 against shipped declarations to preserve consumer coverage.
 - `typescript` (`npm:@typescript/typescript6@^6`) provides the TypeScript 6.0 **JavaScript API** (and a `tsc6`
   binary) for tools that `import 'typescript'`: typescript-eslint's type-aware lint, knip, bob's declaration rewriter.

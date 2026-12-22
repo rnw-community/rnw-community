@@ -111,6 +111,15 @@
             "files": ["**/*.ts", "**/*.tsx"],
             "plugins": ["typescript", "promise", "react", "unicorn", "oxc"],
             "rules": {
+                "no-implied-eval": "off",
+                "prefer-promise-reject-errors": "off",
+                "react/checked-requires-onchange-or-readonly": "off",
+                "react/iframe-missing-sandbox": "off",
+                "react/jsx-no-script-url": "off",
+                "react/void-dom-elements-no-children": "off",
+                "unicorn/prefer-blob-reading-methods": "off",
+                "unicorn/prefer-import-meta-properties": "off",
+                "unicorn/prefer-top-level-await": "off",
                 "accessor-pairs": [
                     "error",
                     {
@@ -1258,7 +1267,7 @@
             }
         ],
         "prefer-exponentiation-operator": "error",
-        "prefer-object-has-own": "error",
+        "prefer-object-has-own": "off",
         "prefer-object-spread": "error",
         "prefer-rest-params": "error",
         "prefer-spread": "error",
@@ -1306,7 +1315,7 @@
         "unicorn/prefer-object-from-entries": "error",
         "unicorn/prefer-optional-catch-binding": "error",
         "unicorn/prefer-response-static-json": "error",
-        "unicorn/prefer-structured-clone": "error",
+        "unicorn/prefer-structured-clone": "off",
         "unicorn/prefer-type-error": "off",
         "unicorn/require-array-join-separator": "error",
         "unicorn/require-module-attributes": "error"

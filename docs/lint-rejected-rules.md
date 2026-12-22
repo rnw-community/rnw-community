@@ -4,30 +4,41 @@ Oxlint enforces `correctness`, `suspicious`, `pedantic` and `perf`. The other ca
 
 ## Off across the source tree
 
-| Rule                                      | Hits | Reason                                                                                                                      |
-| ----------------------------------------- | ---: | --------------------------------------------------------------------------------------------------------------------------- |
-| `import/max-dependencies`                 |   21 | Providers, package entry points and test fixtures legitimately assemble more than ten modules.                              |
-| `import/no-mutable-exports`               |    1 | The WDIO web platform shim exposes a mutable binding. Changing it to `const` changes the emitted declaration.               |
-| `import/no-named-as-default-member`       |    1 | The Reanimated default object supports `createAnimatedComponent` alongside its named export.                                |
-| `import/no-unassigned-import`             |    2 | The WDIO mocks import module setup for its side effects.                                                                    |
-| `no-throw-literal`                        |    2 | `typescript/only-throw-error` covers production. The log decorator fixtures deliberately throw primitive values.            |
-| `oxc/no-map-spread`                       |    1 | The example app copies each shipping option before adding fields, preserving its input objects.                             |
-| `require-await`                           |   96 | Promise-shaped interfaces and mocks deliberately return or throw without adding an `await`.                                 |
-| `typescript/ban-types`                    |    9 | NestJS and TypeORM helpers use `Function` for framework and reflection contracts. Narrowing it would change accepted types. |
-| `typescript/parameter-properties`         |   21 | The default preference rewrites constructors and changes emitted class code and declarations.                               |
-| `typescript/prefer-reduce-type-parameter` |    0 | Its autofix turns a `[] as const` initial value into invalid syntax.                                                        |
-| `unicorn/custom-error-definition`         |   11 | Several subclasses intentionally inherit a public `Error.name` from their base.                                             |
-| `unicorn/new-for-builtins`                |    1 | `Object` deliberately coerces a slot-like value to an object for inspection.                                                |
-| `unicorn/no-array-callback-reference`     |   23 | Direct callbacks preserve the identity and narrowing of shared guards and normalizers.                                      |
-| `unicorn/no-array-reverse`                |    2 | `toReversed` requires ES2023 and changes whether the array is mutated.                                                      |
-| `unicorn/no-array-sort`                   |    5 | `toSorted` requires ES2023. Existing callers sort fresh local arrays.                                                       |
-| `unicorn/no-object-as-default-parameter`  |    2 | The public swipe helper constructs fresh default offsets for each call.                                                     |
-| `unicorn/no-static-only-class`            |    1 | The decorator fixture exercises a class target with static members.                                                         |
-| `unicorn/no-useless-undefined`            |   46 | Explicit `undefined` values exercise missing values and document positions in decorator calls and mock expectations.        |
-| `unicorn/prefer-array-find`               |    1 | The TSDoc lookup takes the last non-pragma comment. `find` returns the first.                                               |
-| `unicorn/prefer-at`                       |    9 | `.at()` is outside the configured ES2021 library.                                                                           |
-| `unicorn/prefer-number-coercion`          |    3 | `Number`, `parseFloat` and `parseInt` accept different strings in the payment example and font parser.                      |
-| `unicorn/prefer-type-error`               |    1 | The motion assertion's error class is observable by callers.                                                                |
+| Rule                                          | Hits | Reason                                                                                                                      |
+| --------------------------------------------- | ---: | --------------------------------------------------------------------------------------------------------------------------- |
+| `import/max-dependencies`                     |   21 | Providers, package entry points and test fixtures legitimately assemble more than ten modules.                              |
+| `import/no-mutable-exports`                   |    1 | The WDIO web platform shim exposes a mutable binding. Changing it to `const` changes the emitted declaration.               |
+| `import/no-named-as-default-member`           |    1 | The Reanimated default object supports `createAnimatedComponent` alongside its named export.                                |
+| `import/no-unassigned-import`                 |    2 | The WDIO mocks import module setup for its side effects.                                                                    |
+| `no-throw-literal`                            |    2 | `typescript/only-throw-error` covers production. The log decorator fixtures deliberately throw primitive values.            |
+| `oxc/no-map-spread`                           |    1 | The example app copies each shipping option before adding fields, preserving its input objects.                             |
+| `require-await`                               |   96 | Promise-shaped interfaces and mocks deliberately return or throw without adding an `await`.                                 |
+| `typescript/ban-types`                        |    9 | NestJS and TypeORM helpers use `Function` for framework and reflection contracts. Narrowing it would change accepted types. |
+| `typescript/parameter-properties`             |   21 | The default preference rewrites constructors and changes emitted class code and declarations.                               |
+| `typescript/prefer-reduce-type-parameter`     |    0 | Its autofix turns a `[] as const` initial value into invalid syntax.                                                        |
+| `prefer-object-has-own`                       |    0 | `Object.hasOwn` is outside the configured ES2021 library.                                                                   |
+| `unicorn/prefer-structured-clone`             |    0 | `structuredClone` is outside the configured library and missing in React Native.                                            |
+| `unicorn/prefer-top-level-await`              |    0 | The CommonJS builds cannot use top-level `await`.                                                                           |
+| `unicorn/prefer-import-meta-properties`       |    0 | The CommonJS builds cannot use `import.meta`.                                                                               |
+| `unicorn/prefer-blob-reading-methods`         |    0 | React Native's `Blob` has no `text()` or `arrayBuffer()`.                                                                   |
+| `no-implied-eval`                             |    0 | `typescript/no-implied-eval` covers it.                                                                                     |
+| `prefer-promise-reject-errors`                |    0 | `typescript/prefer-promise-reject-errors` covers it.                                                                        |
+| `react/checked-requires-onchange-or-readonly` |    0 | DOM only. The libraries render React Native JSX.                                                                            |
+| `react/iframe-missing-sandbox`                |    0 | DOM only.                                                                                                                   |
+| `react/jsx-no-script-url`                     |    0 | DOM only.                                                                                                                   |
+| `react/void-dom-elements-no-children`         |    0 | DOM only.                                                                                                                   |
+| `unicorn/custom-error-definition`             |   11 | Several subclasses intentionally inherit a public `Error.name` from their base.                                             |
+| `unicorn/new-for-builtins`                    |    1 | `Object` deliberately coerces a slot-like value to an object for inspection.                                                |
+| `unicorn/no-array-callback-reference`         |   23 | Direct callbacks preserve the identity and narrowing of shared guards and normalizers.                                      |
+| `unicorn/no-array-reverse`                    |    2 | `toReversed` requires ES2023 and changes whether the array is mutated.                                                      |
+| `unicorn/no-array-sort`                       |    5 | `toSorted` requires ES2023. Existing callers sort fresh local arrays.                                                       |
+| `unicorn/no-object-as-default-parameter`      |    2 | The public swipe helper constructs fresh default offsets for each call.                                                     |
+| `unicorn/no-static-only-class`                |    1 | The decorator fixture exercises a class target with static members.                                                         |
+| `unicorn/no-useless-undefined`                |   46 | Explicit `undefined` values exercise missing values and document positions in decorator calls and mock expectations.        |
+| `unicorn/prefer-array-find`                   |    1 | The TSDoc lookup takes the last non-pragma comment. `find` returns the first.                                               |
+| `unicorn/prefer-at`                           |    9 | `.at()` is outside the configured ES2021 library.                                                                           |
+| `unicorn/prefer-number-coercion`              |    3 | `Number`, `parseFloat` and `parseInt` accept different strings in the payment example and font parser.                      |
+| `unicorn/prefer-type-error`                   |    1 | The motion assertion's error class is observable by callers.                                                                |
 
 ## Scoped exceptions
 
