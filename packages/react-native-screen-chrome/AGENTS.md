@@ -154,7 +154,7 @@ pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext
   through `RenderEffect` (with exact integer capture scaling and vertical reflection for bottom bands so both edges share the same top-origin coordinate space); API 31–32 composite a five-level geometric `RenderEffect` approximation (API 33+ is exact per-pixel AGSL) through `DST_IN` gradient masks whose weights are
   linear in σ² so cascaded variances add, and the finest level's mask starts at the floor σ, as the AGSL and iOS handoffs do, so it reaches
   zero alpha exactly at the band end; below API 31 the view draws nothing and JS renders the scrim. The Android view never records the backdrop
-  synchronously from `onSizeChanged` or a prop update, only from its pre-draw listener or a posted refresh: the former run inside React Native's mount batch, where siblings are still
+  synchronously from `onSizeChanged` or a prop update: both run inside React Native's mount batch, where siblings are still
   0×0, and drawing `adjustsFontSizeToFit` text at that size shrinks it for good. There is no `QmBlurView` and no
   third-party blur dependency on Android (`THIRD_PARTY_NOTICES.md` credits only the iOS `CAFilter` lookup concept). Never tie the
   plateau to the chrome height or replace the curve with a plain smoothstep or smootherstep (or a smoothstep-eased exponential, which collapses σ within ~25 pt): a linear-in-σ
