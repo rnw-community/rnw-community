@@ -76,8 +76,8 @@ def main():
             continue
         if arguments.mode == 'types' and 'ts' in package.get('scripts', {}):
             candidates = [
-                (tool, binaries / tool, ['-p', 'tsconfig.json', '--noEmit', '--pretty', 'false'])
-                for tool in ['tsc', 'tsrs']
+                (tool, binaries / tool, [*prefix, '-p', 'tsconfig.json', '--noEmit', '--pretty', 'false'])
+                for tool, prefix in [('tsc', []), ('tsrs', []), ('effect-tsgo', ['tsrs'])]
             ]
             for tool, binary, flags in candidates:
                 flags.extend(['--incremental', str(arguments.incremental).lower()])
@@ -99,7 +99,7 @@ def main():
                 print(json.dumps(record), flush=True)
     if arguments.mode in ('lint', 'native'):
         sources = [str(directory / 'src') for directory, _ in packages if (directory / 'src').is_dir()]
-        candidates = [('oxlint', binaries / 'oxlint', ['--type-aware', *sources])]
+        candidates = [('oxlint', binaries / 'effect-tsgo', ['--tsrs-lint', 'oxlint', '--type-aware', *sources])]
         if arguments.mode == 'lint':
             per_package = [
                 '-r', '--workspace-concurrency=4', '--no-sort', '--no-bail',
