@@ -21,7 +21,7 @@ payments libraries. Each package:
 - is published as both ESM and CommonJS, with type declarations
 - requires Node 22 or later
 - is checked with strict TypeScript, ESLint, publint and attw
-- must keep unit-test coverage at 99.9%
+- must pass its coverage gate: 100% of lines and functions on `bun test`, 99.9% of all four metrics on Vitest
 
 ## Packages
 
@@ -121,7 +121,7 @@ bun run build
 | `bun run publint`     | Runs publint and `@arethetypeswrong/cli` on the built packages                                                                          |
 | `bun run assert:pack` | Checks each npm tarball: required files present, `llms.txt` links resolve, no test or build artifacts                                   |
 | `bun run assert:docs` | Checks that every relative link and anchor in the root docs (`llms.txt`, `README.md`, `AGENTS.md`, …) resolves                          |
-| `bun run smoke:esm`   | Packs every publishable package and loads it through both `import` and `require()`                                                      |
+| `bun run smoke:esm`   | Packs every publishable package, loads it through `import` and `require()`, and checks behaviour on Node                                |
 | `bun run deadcode`    | Finds unused files, exports and dependencies with knip                                                                                  |
 | `bun run cpd`         | Detects copy-pasted code                                                                                                                |
 | `bun run deps:check`  | Checks that the lockfile is deduplicated and that dependency ranges match across the workspace                                          |

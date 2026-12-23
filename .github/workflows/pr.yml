@@ -135,6 +135,11 @@ jobs:
             - name: Lint and toolchain regression fixtures
               run: bun test --timeout=120000 ./scripts/native-tooling.test.mjs
 
+            # `bun test` runs on Bun whatever Node is installed, so this is what runs the published builds on the floor.
+            - name: Run the packed packages on the oldest supported Node (require, import, behaviour checks)
+              if: matrix.node-label == '22.x'
+              run: bun run smoke:esm
+
             - name: Publish hygiene checks (publint, attw)
               run: bun run publint
 
@@ -525,10 +530,6 @@ jobs:
               working-directory: ${{ runner.temp }}/smoke
               run: ./node_modules/.bin/tsrs --noEmit --strict --skipLibCheck --target es2021 --lib es2021,dom --module esnext --moduleResolution bundler --jsx react smoke.ts
 
-            - name: Comprehensive ESM/CJS require()/import() smoke (every publishable package, npm leg only)
-              if: matrix.package-manager == 'npm'
-              run: bun run smoke:esm
-
     workflow-lint:
         name: Workflow lint (actionlint, zizmor)
         timeout-minutes: 10
@@ -685,6 +686,9 @@ jobs:
 
             - name: Typecheck and test the NestJS packages
               run: bunx --no-install turbo run ts test:coverage --filter='@rnw-community/nestjs-*'
+
+            - name: Run the packed NestJS packages on Node against the pinned stack
+              run: bun run smoke:esm --nestjs
 
     reanimated-compatibility:
         name: Reanimated compatibility (react-native-reanimated ${{ matrix.reanimated }}, react-native-worklets ${{ matrix.worklets }}, ${{ matrix.tasks }})

@@ -181,7 +181,8 @@ src/
 
 ### Coverage
 
-**100%** for branches, lines, statements and functions.
+The gate is **100%** of lines and functions (root `bunfig.toml`; Bun reports no statement or branch coverage).
+`scripts/assert-coverage-files.mjs` also fails the run when a runtime source file is missing from the report.
 
 ### TypeScript Config
 

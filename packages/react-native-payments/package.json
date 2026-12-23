@@ -96,7 +96,7 @@
         "clear:deps": "rm -rf ./node_modules && rm -rf ./dist",
         "example": "bun run --cwd=example",
         "test": "bun test --config=../../bunfig.toml --isolate --preload=../../bun-test-preload.ts ./src",
-        "test:coverage": "bun test --config=../../bunfig.toml --isolate --preload=../../bun-test-preload.ts --coverage ./src",
+        "test:coverage": "bun test --config=../../bunfig.toml --isolate --preload=../../bun-test-preload.ts --coverage ./src && bun ../../scripts/assert-coverage-files.mjs",
         "test:ios-native": "sh native-tests/ios/run.sh",
         "ts": "bun check --no-script --pretty -p tsconfig.json",
         "ts:nodenext": "bun check --no-script --pretty -p tsconfig.nodenext-check.json"

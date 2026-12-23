@@ -14,8 +14,14 @@ Native packages), Metro and the shipped smoke tests run on Node.
 
 **Node versions.** Development runs on the consumer apps' Node line, pinned in `.nvmrc` (26.13.0) and the root
 `engines.node`. The published packages keep `engines.node >=22.0.0`, so `pr.yml`'s `code-quality` job runs twice: on
-`.nvmrc`, and on Node 22.x as the compatibility leg that proves the consumer floor. `package-manager-smoke` installs
-the packed tarballs on Node 22.x for the same reason. `vitest-native` needs Node 22.22.3 or later on the 22 line, and the
+`.nvmrc`, and on Node 22.x as the consumer-floor leg. Only the Vitest packages run their unit tests on that Node,
+because `bun test` runs on Bun's runtime. What proves the other published builds there is `bun run smoke:esm`, which
+the 22.x leg runs on the packed tarballs. It loads every package plain Node can load through `require` and `import`
+(`platform`, `react-native-collapsible-header`, `react-native-screen-chrome` and `react-native-payments` are resolved
+only), and `scripts/smoke-behaviour.mjs` calls into the decorator packages, `lock-decorator`, `shared`, the NestJS
+packages and the React Native free modules of `react-native-payments`. `eslint-plugin`, `fast-style`,
+`object-field-tree`, `redux-loadable`, `rxjs-errors` and `wdio` are loaded but not called. `package-manager-smoke`
+installs packed tarballs on Node 22.x. `vitest-native` needs Node 22.22.3 or later on the 22 line, and the
 self-hosted runners' tool cache holds an older 22 release, so the compatibility leg passes `check-latest: true` and
 setup-node downloads the newest 22 release. Each leg passes only one of `node-version` and `node-version-file`, and
 each exports its Node major as `NODE_LINE`, a Turbo `globalEnv`, so the legs never replay each other's cached
@@ -220,7 +226,7 @@ No JSDoc usage examples in source. Examples live in the docs tree and per-entity
 
 ### Decorator factories — `experimentalDecorators` only
 
-This codebase ships method decorators built on TypeScript's `experimentalDecorators` mode. TC39 stage-3 decorators are NOT supported. The decision is driven by test-runtime ergonomics: the project's Vitest pipeline transforms specs with Oxc's `decorator: { legacy: true, emitDecoratorMetadata: true }` (`get-vitest.config.mts`), which has no stage-3 decorator transform. Consumers must enable `experimentalDecorators: true` in their tsconfig. Decorator factories carry NO `createLegacy*` / `Legacy*` prefix — the `experimentalDecorators` runtime is a package-wide invariant, not a per-factory variant.
+This codebase ships method decorators built on TypeScript's `experimentalDecorators` mode. TC39 stage-3 decorators are NOT supported. The decision is driven by test-runtime ergonomics: the specs and the published builds compile decorators with `experimentalDecorators` and `emitDecoratorMetadata` (`tsconfig.json`), and the NestJS packages inject by that metadata. Consumers must enable `experimentalDecorators: true` in their tsconfig. Decorator factories carry NO `createLegacy*` / `Legacy*` prefix — the `experimentalDecorators` runtime is a package-wide invariant, not a per-factory variant.
 
 ### Decorator application — no paren wrapping
 
@@ -391,12 +397,12 @@ groups. `bun fmt` applies the order on format, so no lint rule checks it
       `import-x-js` and `eslint-js` with the options native rules lack; and `typescript/strict-boolean-expressions`,
       which the typed ESLint pass owns
     - One override for `**/*.ts` and `**/*.tsx` holds the common rules, a `**/*.ts` override adds the Node globals and
-      the `n`, `node` and `rxjs` rules, and a `**/*.spec.ts`/`**/*.spec.tsx` override adds the native `vitest` and `bun:test` rules (each fires only on specs that import from its own runner; suuudokuuu's selection plus
+      the `n`, `node` and `rxjs` rules, and a `**/*.spec.ts`/`**/*.spec.tsx` override adds the native `vitest` and `bun:test` rules (each mostly fires on specs that import from its own runner; suuudokuuu's selection plus
       `consistent-test-it` and `hoisted-apis-on-top`) and the test exceptions, among them `react/no-multi-comp`: a
       spec declares the fixture components that own hooks, props or refs next to the tests that render them. The Jest-only `no-deprecated-functions`,
-      `no-jasmine-globals` and `no-export` have no Vitest counterpart. Bun has no `bun:test` version of
-      `hoisted-apis-on-top`, `no-import-node-test` (a `no-restricted-imports` entry covers it), `no-mocks-import`,
-      `prefer-called-exactly-once-with` or `require-local-test-context-for-concurrent-snapshots`
+      `no-jasmine-globals` and `no-export` have no Vitest counterpart. Bun has no `bun:test` version of five rules.
+      `vitest/no-import-node-test`, `no-mocks-import` and `prefer-called-exactly-once-with` still fire on `bun:test`
+      specs; `hoisted-apis-on-top` and `require-local-test-context-for-concurrent-snapshots` do not
     - Every type-aware rule oxlint supports is listed, as `off` when it is not enforced
     - An override must list the native plugin of every rule it sets (`"plugins": ["promise", "react", "typescript",
       "vitest"]` in the spec override): oxlint silently ignores a setting whose plugin the override does not list, and
@@ -451,7 +457,9 @@ Describe **what changed and why** in code-intrinsic terms. A regression fix is d
 - `bun test` settings live in the root `bunfig.toml`, which each package script names with `--config`, and in
   `bun-test-preload.ts`. Each file runs isolated (`--isolate`); `nestjs-enterprise` also shuffles (`--randomize`)
 - **Coverage threshold, `bun test` packages: 100%** of lines and functions, over the files the specs load. Bun reports no
-  statement or branch coverage. `coveragePathIgnorePatterns` leaves out mocks, `*.web.ts`, other packages and the `wdio`
+  statement or branch coverage. `lock-decorator` and `react-native-payments`, where every source file must count, run
+  `scripts/assert-coverage-files.mjs` after the tests: it fails when a file with runtime code is missing from
+  `coverage/lcov.info`. `coveragePathIgnorePatterns` leaves out mocks, `*.web.ts`, other packages and the `wdio`
   wrappers around the WebdriverIO globals that no test loads
 - **Coverage threshold, Vitest packages: 99.9%** of statements, branches, functions and lines
   (`get-vitest.config.mts`, at most 4 workers and 2 in CI). `vitest-ignore-generated-coverage-node.mts` drops the
@@ -463,7 +471,8 @@ Describe **what changed and why** in code-intrinsic terms. A regression fix is d
   mocks cannot be constructed. Values a `vi.mock` factory uses eagerly come from `vi.hoisted`
 - NestJS integration packages support NestJS 11 and 12 (`^11.1.28 || ^12.0.0` peers) and test against 12. The
   `nestjs-compatibility` PR job re-runs their `ts` + `test:coverage` with root `package.json` `overrides` pinning the
-  minimum supported stacks (`@nestjs/*` 11.1.28 + `@nestjs/config` 4.0.4, and 12.0.0 + 12.0.1)
+  minimum supported stacks (`@nestjs/*` 11.1.28 + `@nestjs/config` 4.0.4, and 12.0.0 + 12.0.1), then runs
+  `bun run smoke:esm --nestjs`, which installs those versions and runs the built packages on the `.nvmrc` Node
 - The React Native packages run through the
   [`vitest-native`](https://www.npmjs.com/package/vitest-native) plugin, which resolves React Native's platform files
   and mocks its native modules. The Reanimated packages transform their sources with their own `babel.config.js`
@@ -531,8 +540,8 @@ The monorepo uses dual ESM + CJS output. Rules:
   `.d.ts` files, resolved against the files on disk, and leaves `require(...)` and bare specifiers alone. Then
   `scripts/assert-esm-extensions.mjs ./dist/esm` re-scans the tree and fails the build on any remaining extensionless
   specifier; this assertion is the enforcement point. Both scripts share `scripts/esm-relative-specifier.mjs`. The CJS
-  build needs no rewrite because `require()` tolerates extensionless specifiers. `bun run smoke:esm` (and the
-  `package-manager-smoke` CI job) re-checks the same invariant by importing every packed tarball under real Node ESM
+  build needs no rewrite because `require()` tolerates extensionless specifiers. `bun run smoke:esm` (run by the
+  `code-quality` job's Node 22.x leg) re-checks the same invariant by importing every packed tarball under real Node ESM
   and CJS
 - `bun run ts:nodenext` type-checks `src/` (specs included) with `tsconfig.nodenext-check.json`
   (`module`/`moduleResolution: "nodenext"`, `verbatimModuleSyntax: false`, because without a root `"type"` every

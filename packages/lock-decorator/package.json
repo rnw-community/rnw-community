@@ -48,7 +48,7 @@
         "clear": "rm -rf coverage && rm -rf dist && rm -f *.tsbuildinfo",
         "clear:deps": "rm -rf ./node_modules && rm -rf ./dist",
         "test": "bun test --config=../../bunfig.toml --isolate --preload=../../bun-test-preload.ts ./src",
-        "test:coverage": "bun test --config=../../bunfig.toml --isolate --preload=../../bun-test-preload.ts --coverage ./src",
+        "test:coverage": "bun test --config=../../bunfig.toml --isolate --preload=../../bun-test-preload.ts --coverage ./src && bun ../../scripts/assert-coverage-files.mjs",
         "ts": "bun check --no-script --pretty -p tsconfig.json",
         "ts:nodenext": "bun check --no-script --pretty -p tsconfig.nodenext-check.json"
     },

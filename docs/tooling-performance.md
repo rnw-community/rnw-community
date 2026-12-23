@@ -329,8 +329,7 @@ bun run deps:check
 `bun run lint:eslint` (the typed ESLint rules, one process per package) over `packages/*/src`. Lint has no per-package
 Turbo task. CI builds once and calls the two passes directly.
 
-`bun run deps:check` runs `pnpm dedupe --check --prefer-offline --registry=https://registry.npmjs.org/` (pinned to the
-registry the lockfile records, so a mirror in a runner's npm config cannot make it rewrite every entry), then `check-dependency-version-consistency` twice: once
+`bun run deps:check` runs `bun dedupe --check`, then `check-dependency-version-consistency` twice: once
 over `devDependencies`, and once over `dependencies`, `optionalDependencies` and `resolutions` with only the
 `@rnw-community/*` ranges skipped. No dependency is exempt, so the published multi-major ranges are only compared with
 other runtime ranges.

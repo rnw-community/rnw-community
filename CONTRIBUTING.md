@@ -32,7 +32,7 @@ bun run test:tooling   # native compiler/linter regression checks
 bun run test           # bun test or Vitest (bun run test:coverage for the coverage gate)
 bun run ts:nodenext    # type check under nodenext resolution
 bun run publint        # publint + @arethetypeswrong/cli on built packages
-bun run smoke:esm      # pack and import every publishable package under ESM and CommonJS
+bun run smoke:esm      # pack every publishable package, then load and call it on Node under ESM and CommonJS
 bun run assert:docs    # check relative links and anchors in the root docs and llms.txt
 bun run deadcode       # knip
 bun run deps:check     # lockfile dedupe check + dev and runtime dependency version consistency

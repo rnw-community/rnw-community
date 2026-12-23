@@ -59,4 +59,4 @@ src/
 
 ### Coverage
 
-Specs run on `bun test`. The gate is **100%** of lines and functions (root `bunfig.toml`; Bun reports no statement or branch coverage), over every source file a spec loads.
+Specs run on `bun test`. The gate is **100%** of lines and functions (root `bunfig.toml`; Bun reports no statement or branch coverage). `scripts/assert-coverage-files.mjs` also fails the run when a runtime source file is missing from the report.

@@ -42,4 +42,4 @@ There is no `transport/` directory and no `*.mock.ts` in-memory transport shippe
 
 ### Coverage
 
-Default monorepo threshold: **99.9%** on all metrics (statements, branches, functions, lines).
+The gate is **100%** of lines and functions (root `bunfig.toml`; Bun reports no statement or branch coverage).

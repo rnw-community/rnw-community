@@ -4,6 +4,7 @@
         "tsconfig*.json",
         "bunfig.toml",
         "bun-test-preload.ts",
+        "scripts/assert-coverage-files.mjs",
         "get-vitest.config.mts",
         "vitest-ignore-generated-coverage-node.mts",
         "vitest-ignore-react-compiler-coverage-node.mts",
