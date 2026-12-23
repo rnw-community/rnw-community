@@ -42,7 +42,7 @@
         "react-native-worklets": "0.13.0"
     },
     "devDependencies": {
-        "@types/react": "19.3.0"
+        "@types/react": "19.3.4"
     },
     "engines": {
         "node": ">=22.0.0"

@@ -44,7 +44,7 @@
         "react-native-worklets": "0.13.0"
     },
     "devDependencies": {
-        "@types/react": "19.3.0",
+        "@types/react": "19.3.4",
         "pixelmatch": "^8.0.0",
         "pngjs": "^7.0.0"
     },
