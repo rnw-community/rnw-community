@@ -14,7 +14,7 @@ TypeScript packages for NestJS, React, React Native and React Native Web.
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE.md)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](./CONTRIBUTING.md)
 
-This pnpm + Turbo monorepo publishes every `@rnw-community/*` package from one place. The packages include shared type
+This Bun + Turbo monorepo publishes every `@rnw-community/*` package from one place. The packages include shared type
 guards and helpers, method decorators that work with any framework, NestJS RxJS modules, and React Native UI and
 payments libraries. Each package:
 
@@ -101,35 +101,33 @@ const ids = [1, null, 2, undefined].filter(isDefined);
 
 ### Working on the monorepo
 
-You need Node.js 26.13+ (pinned in [`.nvmrc`](./.nvmrc)) and pnpm 12, which is pinned in `packageManager`. Node 25
-and later no longer ship corepack, so install pnpm directly (`npm install --global pnpm@12`); it switches to the pinned
-version on its own.
+You need Node.js 26.13+ (pinned in [`.nvmrc`](./.nvmrc)) and Bun 1.5.0, which is pinned in `packageManager`.
 
 ```bash
 git clone https://github.com/rnw-community/rnw-community.git
 cd rnw-community
-pnpm install
-pnpm build
+bun install
+bun run build
 ```
 
-| Command            | What it does                                                                                                   |
-| ------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `pnpm build`       | Builds every package (dual ESM + CJS into each package's `dist/`)                                              |
-| `pnpm ts`          | Type-checks every package                                                                                      |
-| `pnpm ts:nodenext` | Type-checks sources and specs with `nodenext` resolution                                                       |
-| `pnpm lint`        | Runs type-aware oxlint, then the typed ESLint rules (`pnpm lint:fix` fixes what it can)                        |
-| `pnpm format`      | Formats with oxfmt (`pnpm format:check` only checks)                                                           |
-| `pnpm test`        | Runs the Vitest unit tests (`pnpm test:coverage` also enforces the coverage threshold)                         |
-| `pnpm publint`     | Runs publint and `@arethetypeswrong/cli` on the built packages                                                 |
-| `pnpm assert:pack` | Checks each npm tarball: required files present, `llms.txt` links resolve, no test or build artifacts          |
-| `pnpm assert:docs` | Checks that every relative link and anchor in the root docs (`llms.txt`, `README.md`, `AGENTS.md`, …) resolves |
-| `pnpm smoke:esm`   | Packs every publishable package and loads it through both `import` and `require()`                             |
-| `pnpm deadcode`    | Finds unused files, exports and dependencies with knip                                                         |
-| `pnpm cpd`         | Detects copy-pasted code                                                                                       |
-| `pnpm deps:check`  | Checks that the lockfile is deduplicated and that dependency ranges match across the workspace                 |
+| Command               | What it does                                                                                                                            |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `bun run build`       | Builds every package (dual ESM + CJS into each package's `dist/`)                                                                       |
+| `bun run ts`          | Type-checks every package                                                                                                               |
+| `bun run ts:nodenext` | Type-checks sources and specs with `nodenext` resolution                                                                                |
+| `bun run lint`        | Runs type-aware `bun lint`, then the typed ESLint rules (`bun run lint:fix` fixes what it can)                                          |
+| `bun run format`      | Formats with `bun fmt` (`bun run format:check` only checks)                                                                             |
+| `bun run test`        | Runs the unit tests (`bun test`; Vitest for three React Native packages) (`bun run test:coverage` also enforces the coverage threshold) |
+| `bun run publint`     | Runs publint and `@arethetypeswrong/cli` on the built packages                                                                          |
+| `bun run assert:pack` | Checks each npm tarball: required files present, `llms.txt` links resolve, no test or build artifacts                                   |
+| `bun run assert:docs` | Checks that every relative link and anchor in the root docs (`llms.txt`, `README.md`, `AGENTS.md`, …) resolves                          |
+| `bun run smoke:esm`   | Packs every publishable package and loads it through both `import` and `require()`                                                      |
+| `bun run deadcode`    | Finds unused files, exports and dependencies with knip                                                                                  |
+| `bun run cpd`         | Detects copy-pasted code                                                                                                                |
+| `bun run deps:check`  | Checks that the lockfile is deduplicated and that dependency ranges match across the workspace                                          |
 
 Build, type-check and test scripts also run inside a single package, for example
-`cd packages/shared && pnpm test --watch`. Lint and formatting run from the repository root.
+`cd packages/shared && bun run test --watch`. Lint and formatting run from the repository root.
 
 ## Contributing
 

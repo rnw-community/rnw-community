@@ -1,5 +1,4 @@
 {
-    "$schema": "./node_modules/oxfmt/configuration_schema.json",
     "singleQuote": true,
     "printWidth": 125,
     "tabWidth": 4,
@@ -29,7 +28,6 @@
         ".claude/**",
         "**/CHANGELOG.md",
         "**/ios/**/*.xcassets/**",
-        "pnpm-lock.yaml",
         "e2e/package-lock.json",
         "skills-lock.json"
     ]

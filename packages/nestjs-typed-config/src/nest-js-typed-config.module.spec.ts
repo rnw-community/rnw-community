@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'bun:test';
 import { unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -6,7 +7,6 @@ import { Module } from '@nestjs/common';
 import { ConfigService as NestConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import Joi from 'joi';
-import { describe, expect, it } from 'vitest';
 
 import { NestJSTypedConfigModule } from './nest-js-typed-config.module';
 

@@ -40,7 +40,7 @@ package root — see [api/supported-network-enum.md](../api/supported-network-en
 
 Building the package before prebuild is required for local/monorepo consumers: `expo prebuild` resolves
 `@rnw-community/react-native-payments/app.plugin` through the package's `exports` map, which only points at
-`dist` — run `pnpm build` (or your workspace's build step) for this package before `expo prebuild` if you are
+`dist` — run `bun run build` (or your workspace's build step) for this package before `expo prebuild` if you are
 linking it locally rather than installing it from npm.
 
 ## Example

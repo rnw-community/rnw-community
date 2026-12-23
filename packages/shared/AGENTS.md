@@ -5,8 +5,8 @@ Core utility hub — type guards, helper functions, and TypeScript utility types
 ## Package Commands
 
 ```bash
-pnpm test && pnpm test:coverage && pnpm build && pnpm ts
-# lint and formatting run from the repository root: pnpm lint:fix && pnpm format
+bun run test && bun run test:coverage && bun run build && bun run ts
+# lint and formatting run from the repository root: bun run lint:fix && bun run format
 ```
 
 ## Architecture
@@ -64,5 +64,4 @@ other package in the monorepo builds on, so it must not itself depend on anythin
 
 ### Coverage
 
-Default monorepo threshold: **99.9%** for statements, branches, functions, and lines (`get-vitest.config.mts`, no
-per-package override in `packages/shared/vitest.config.mts`).
+Specs run on `bun test`. The gate is **100%** of lines and functions (root `bunfig.toml`; Bun reports no statement or branch coverage).

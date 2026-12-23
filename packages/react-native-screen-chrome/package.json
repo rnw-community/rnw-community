@@ -56,15 +56,15 @@
         "access": "public"
     },
     "scripts": {
-        "build": "rm -rf ./dist && bob build && pnpm run build:esm-extensions && node ../../scripts/write-browser-field-markers.mjs . && node ../../scripts/assert-react-compiler-output.mjs ./dist/module ./dist/commonjs",
-        "build:esm-extensions": "node ../../scripts/rewrite-esm-extensions.mjs ./dist/module && node ../../scripts/rewrite-esm-extensions.mjs ./dist/typescript/module && node ../../scripts/assert-esm-extensions.mjs ./dist/module && node ../../scripts/assert-esm-extensions.mjs ./dist/typescript/module",
+        "build": "rm -rf ./dist && bob build && bun run build:esm-extensions && bun ../../scripts/write-browser-field-markers.mjs . && bun ../../scripts/assert-react-compiler-output.mjs ./dist/module ./dist/commonjs",
+        "build:esm-extensions": "bun ../../scripts/rewrite-esm-extensions.mjs ./dist/module && bun ../../scripts/rewrite-esm-extensions.mjs ./dist/typescript/module && bun ../../scripts/assert-esm-extensions.mjs ./dist/module && bun ../../scripts/assert-esm-extensions.mjs ./dist/typescript/module",
         "clear": "rm -rf coverage && rm -rf dist && rm -f *.tsbuildinfo",
         "clear:deps": "rm -rf ./node_modules && rm -rf ./dist",
         "test": "vitest run",
         "test:coverage": "vitest run --coverage",
-        "test:web": "node web-e2e/build-harness.mjs && playwright test",
-        "ts": "effect-tsgo tsrs --noEmit --pretty -p tsconfig.json",
-        "ts:nodenext": "effect-tsgo tsrs --noEmit --pretty -p tsconfig.nodenext-check.json"
+        "test:web": "bun web-e2e/build-harness.mjs && playwright test",
+        "ts": "bun check --no-script --pretty -p tsconfig.json",
+        "ts:nodenext": "bun check --no-script --pretty -p tsconfig.nodenext-check.json"
     },
     "dependencies": {
         "@rnw-community/shared": "^3.5.7",

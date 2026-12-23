@@ -1,6 +1,6 @@
-# Oxlint rule exceptions
+# Lint rule exceptions
 
-Oxlint enforces `correctness`, `suspicious`, `pedantic` and `perf`. The other categories are opt-in. The audit on 2026-12-22 used Oxlint 1.98.0 with the tsrs 7.1.0 backend across 859 source and spec files. Counts are from that run, before fixes. The workspace uses the `@effect/tsgo` runner without the Effect rules because the libraries do not use Effect.
+Oxlint enforces `correctness`, `suspicious`, `pedantic` and `perf`. The other categories are opt-in. The audit on 2026-12-22 used Oxlint 1.98.0 with the tsrs 7.1.0 backend across 859 source and spec files. Counts are from that run, before fixes. The rules now run on `bun lint` (Bun 1.5.0), which reads the same `.oxlintrc.json`; a `vitest/*` entry below also covers its `bun:test/*` version.
 
 ## Off across the source tree
 

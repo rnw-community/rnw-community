@@ -6,8 +6,8 @@ Custom ESLint plugin. Ships two rules: `no-complex-jsx-logic` (JSX code quality,
 ## Package Commands
 
 ```bash
-pnpm test && pnpm test:coverage && pnpm build && pnpm ts
-# lint and formatting run from the repository root: pnpm lint:fix && pnpm format
+bun run test && bun run test:coverage && bun run build && bun run ts
+# lint and formatting run from the repository root: bun run lint:fix && bun run format
 ```
 
 ## Architecture
@@ -69,7 +69,7 @@ src/
 Unlike every other package in the repo, this one does not ship a genuine ESM build: `export = plugin` cannot be
 re-emitted as ESM syntax, so `tsrs` compiles both `dist/esm/` and `dist/cjs/` as CommonJS (see root AGENTS.md's ESM
 Modernization Status for the full reasoning). `package.json` reflects this with root-level `"type": "commonjs"`
-(covering both dist trees) and no `"module"` field. `pnpm publint`'s `attw` check for this package alone passes
+(covering both dist trees) and no `"module"` field. `bun run publint`'s `attw` check for this package alone passes
 `--ignore-rules named-exports`, since `attw`'s named-export warning only flags the unsupported (and undocumented)
 `import { x } from '@rnw-community/eslint-plugin'` form — the readme's documented usage is a default import. The plugin's
 `meta.name` and namespace are constants rather than a `../package.json` import, so nothing outside `src` lands in
@@ -83,6 +83,5 @@ Modernization Status for the full reasoning). `package.json` reflects this with 
 
 ### Coverage
 
-Uses the monorepo default from `get-vitest.config.mts`: 99.9% statements, branches, functions, and lines. The specs
-turn `expect.requireAssertions` off in `vitest.config.mts`, because `RuleTester` asserts through `node:assert`, which
-Vitest does not count.
+The gate is **100%** of lines and functions (root `bunfig.toml`; Bun reports no statement or branch coverage). The package scripts leave out the
+`bun-test-preload.ts` that requires assertions, because `RuleTester` asserts through `node:assert`, which Bun does not count.

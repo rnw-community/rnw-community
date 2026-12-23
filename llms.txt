@@ -3,7 +3,7 @@
 > TypeScript monorepo of `@rnw-community/*` npm packages for NestJS, React, React Native, and React Native Web: shared
 > utilities, framework-agnostic method decorators, NestJS RxJS modules, and React Native UI and payments libraries.
 
-pnpm 12 workspace orchestrated by Turbo and released by Lerna in fixed-version mode. Every public package ships dual
+Bun 1.5 workspace orchestrated by Turbo and released by Lerna in fixed-version mode. Every public package ships dual
 ESM + CJS with type declarations and requires Node 22+. Each package root has a `readme.md` (public API with one
 example per export), an `AGENTS.md` (layout, patterns, commands, coverage), and an `llms.txt` (agent entry point).
 

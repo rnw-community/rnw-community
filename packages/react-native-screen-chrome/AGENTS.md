@@ -5,8 +5,8 @@ Composable screen chrome for React Native and React Native Web.
 ## Package commands
 
 ```bash
-pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext
-# lint and formatting run from the repository root: pnpm lint:fix && pnpm format
+bun run test && bun run test:coverage && bun run build && bun run ts && bun run ts:nodenext
+# lint and formatting run from the repository root: bun run lint:fix && bun run format
 ```
 
 ## Architecture
@@ -252,12 +252,12 @@ The package builds with `react-native-builder-bob`, configured in `package.json`
   file, and inside `dist` that is bob's per-tree `{"type": ...}` marker, not the package root — Expo web bundled the
   native `edge-fade.js` while only the root carried the map. `scripts/write-browser-field-markers.mjs` therefore mirrors
   every root `browser` entry, rebased, into `dist/module/package.json` and `dist/commonjs/package.json` as the last build
-  step, and `pnpm assert:pack` fails when a marker lacks a root mapping.
+  step, and `bun run assert:pack` fails when a marker lacks a root mapping.
 - Expo's Metro resolves iOS and Android with `resolverMainFields` `['react-native', 'browser', 'main']`, so a `browser`
   map alone swaps the web `EdgeFade` and web default config into native bundles (no `BlurView`, 108 px backdrop). The
   marker writer therefore also writes a `react-native` map pinning every `browser` source to itself; Metro merges
   object main fields with the earliest field winning, so native keeps the native file, while Expo web
-  (`['browser', 'module', 'main']`), webpack, Vite and esbuild never read `react-native`. `pnpm assert:pack` fails when
+  (`['browser', 'module', 'main']`), webpack, Vite and esbuild never read `react-native`. `bun run assert:pack` fails when
   a marker lacks the pin.
 
 `exports` points `import` at `dist/module` (+ `dist/typescript/module` types) and `require` at `dist/commonjs`

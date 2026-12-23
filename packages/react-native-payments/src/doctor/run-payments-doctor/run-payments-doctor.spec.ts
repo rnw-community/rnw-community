@@ -1,8 +1,7 @@
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { runPaymentsDoctor } from './run-payments-doctor';
 

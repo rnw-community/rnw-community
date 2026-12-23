@@ -1,5 +1,6 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
+
 import { Platform } from 'react-native';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { emptyFn, wait } from '@rnw-community/shared';
 
@@ -580,7 +581,9 @@ describe('PaymentRequest', () => {
                     construct();
                     throw new Error('expected construction to throw');
                 } catch (error) {
+                    // oxlint-disable-next-line bun:test/no-conditional-expect -- the throw above guarantees the catch runs, and each test pins its assertion count
                     expect(error).toBeInstanceOf(TypeError);
+                    // oxlint-disable-next-line bun:test/no-conditional-expect -- the throw above guarantees the catch runs, and each test pins its assertion count
                     expect(error instanceof Error && error.name).toBe('TypeError');
                 }
             };
@@ -744,7 +747,7 @@ describe('PaymentRequest', () => {
 
             expect(NativePayments.show).toHaveBeenCalledWith(request.id, expect.any(String), expect.any(Object));
             expect(result.details.androidPayToken.rawToken).toBe('examplePaymentMethodToken');
-            expect(request.state).toBe('closed');
+            expect(request.state).toBe<unknown>('closed');
         });
 
         it('should throw when `NativePayments.show` returns invalid data', async () => {
@@ -829,7 +832,7 @@ describe('PaymentRequest', () => {
 
             expect(NativePayments.show).toHaveBeenCalledWith(request.id, expect.any(String), expect.any(Object));
             expect(result).toBeDefined();
-            expect(request.state).toBe('closed');
+            expect(request.state).toBe<unknown>('closed');
         });
 
         it('should throw when `abort` is called in invalid state', async () => {
@@ -862,7 +865,7 @@ describe('PaymentRequest', () => {
             await request.abort();
 
             expect(NativePayments.abort).toHaveBeenCalledWith();
-            expect(request.state).toBe('closed');
+            expect(request.state).toBe<unknown>('closed');
         });
 
         it('should throw NotSupportedError if platform payment method is not found', () => {
@@ -1246,7 +1249,7 @@ describe('PaymentRequest', () => {
                     },
                 });
 
-                expect(methodDataRequest.allowedPaymentMethods[0].parameters.allowedCardNetworks).toStrictEqual([
+                expect(methodDataRequest.allowedPaymentMethods[0].parameters.allowedCardNetworks).toStrictEqual<unknown>([
                     'MASTERCARD',
                 ]);
             });
@@ -1508,7 +1511,7 @@ describe('PaymentRequest', () => {
                 data: { ...iosMethodData.data, supportedNetworks },
             });
 
-            expect(data.supportedNetworks).toStrictEqual([
+            expect(data.supportedNetworks).toStrictEqual<unknown>([
                 'PKPaymentNetworkHimyan',
                 'PKPaymentNetworkVisa',
                 'PKPaymentNetworkJaywan',
@@ -1670,7 +1673,7 @@ describe('PaymentRequest', () => {
 
             expect(NativePayments.show).toHaveBeenCalledWith(request.id, expect.any(String), expect.any(Object));
             expect(result).toBeDefined();
-            expect(request.state).toBe('closed');
+            expect(request.state).toBe<unknown>('closed');
         });
 
         it('should throw when `abort` is called in invalid state', async () => {
@@ -1703,7 +1706,7 @@ describe('PaymentRequest', () => {
             await request.abort();
 
             expect(NativePayments.abort).toHaveBeenCalledWith();
-            expect(request.state).toBe('closed');
+            expect(request.state).toBe<unknown>('closed');
         });
 
         it('should throw NotSupportedError if platform payment method is not found', () => {
@@ -2096,7 +2099,7 @@ describe('PaymentRequest', () => {
             await nativeUpdate;
             await flushEventLoop();
 
-            expect(totalWhileUpdating).toStrictEqual(initialTotal);
+            expect(totalWhileUpdating).toStrictEqual<unknown>(initialTotal);
             expect(request.details.total).toStrictEqual(updatedTotal);
         });
 

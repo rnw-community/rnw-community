@@ -1,7 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { Observable, of, throwError } from 'rxjs';
 /* oxlint-disable @typescript-eslint/unbound-method */
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 
 import { Log } from './log.decorator';
 

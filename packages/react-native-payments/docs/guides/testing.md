@@ -81,7 +81,7 @@ onto the promise. `native-tests/ios` builds that same source into a plain execut
 provisioned Wallet is involved and no payment is authorized. It needs macOS with Xcode:
 
 ```sh
-pnpm --filter @rnw-community/react-native-payments test:ios-native
+bun run --filter '@rnw-community/react-native-payments' test:ios-native
 ```
 
 The script compiles the unit twice with `-Werror -Wunguarded-availability-new`:

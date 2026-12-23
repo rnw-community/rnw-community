@@ -1,5 +1,6 @@
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
+
 import { NativeEventEmitter } from 'react-native';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NativePayments } from '../../class/native-payments/native-payments';
 

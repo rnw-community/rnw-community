@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 
 import { PaymentRequest } from '../../class/payment-request/payment-request';
 import { ConstructorError } from '../../error/constructor.error';

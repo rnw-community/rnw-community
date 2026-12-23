@@ -1,5 +1,6 @@
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
+
 import { Observable, concatMap, firstValueFrom, of, throwError } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getErrorMessage, isNotEmptyString } from '@rnw-community/shared';
 
@@ -43,15 +44,16 @@ const create$Test =
 const print$Test =
     // oxlint-disable-next-line max-params
     (
-        rxjsMethod: RxJSMethod,
-        method: LoggerMethod,
-        logMessage: string | ((input: unknown) => string),
-        service = new NestJSRxJSLoggerService(loggerMock),
-        logContext = '',
-        expectAssertions = 1
-    ) =>
+            rxjsMethod: RxJSMethod,
+            method: LoggerMethod,
+            logMessage: string | ((input: unknown) => string),
+            service = new NestJSRxJSLoggerService(loggerMock),
+            logContext = '',
+            expectAssertions = 1
+        ) =>
         async (): Promise<void> => {
             if (expectAssertions > 0) {
+                // oxlint-disable-next-line bun:test/no-conditional-expect -- pins the count only for the cases that expect a log call
                 expect.assertions(1);
             }
 

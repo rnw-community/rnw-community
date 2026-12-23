@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 
 import { PaymentsErrorEnum } from '../../enum/payments-error.enum';
 import { DOMException } from '../../error/dom.exception';
@@ -6,7 +6,7 @@ import { DOMException } from '../../error/dom.exception';
 import { PaymentRequestUpdateEvent } from './payment-request-update-event';
 
 import type { PaymentDetailsUpdate } from '../../@standard/w3c/payment-details-update';
-import type { Mock } from 'vitest';
+import type { Mock } from 'bun:test';
 
 const detailsUpdate: PaymentDetailsUpdate = {
     total: { label: 'Total', amount: { currency: 'USD', value: '15.00' } },

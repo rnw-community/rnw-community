@@ -2,7 +2,8 @@
     "$schema": "https://unpkg.com/knip@6/schema.json",
     "workspaces": {
         ".": {
-            "entry": ["scripts/*.mjs"]
+            "entry": ["scripts/*.mjs"],
+            "oxlint": { "config": [".oxlintrc.json"] }
         },
         "e2e": {
             "entry": ["e2e.config.ts", "tests/**/*.e2e.ts", "support/**/*.test.ts"],

@@ -1,7 +1,7 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { setImmediate } from 'node:timers/promises';
 
 import { NEVER, Subject, firstValueFrom, lastValueFrom, of, retry, takeUntil, tap, throwError } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
 
 import { createSequentialLockDecorator$ } from './create-sequential-lock-decorator-observable';
 
@@ -149,7 +149,7 @@ describe('createSequentialLockDecorator$', () => {
     });
 
     it('preserves the source result when release rejects', async () => {
-        const release = vi.fn<LockHandleInterface['release']>().mockRejectedValue(new Error('release failed'));
+        const release = vi.fn<() => Promise<void>>().mockRejectedValue(new Error('release failed'));
         const { service } = createOrderService({ acquire: async (key, mode) => ({ key, mode, release }) });
 
         await expect(lastValueFrom(service.process$('a', 'pay', of('paid')))).resolves.toBe('paid');
@@ -255,6 +255,7 @@ describe('createSequentialLockDecorator$', () => {
 
         controller.abort();
         await expect(result).resolves.toBe('cancelled');
+        await setImmediate();
         expect(release).toHaveBeenCalledTimes(1);
         expect(started).toStrictEqual([]);
     });

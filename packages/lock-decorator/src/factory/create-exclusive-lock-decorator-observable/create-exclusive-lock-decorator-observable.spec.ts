@@ -1,7 +1,7 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { setImmediate } from 'node:timers/promises';
 
 import { NEVER, concat, firstValueFrom, lastValueFrom, of, repeat, retry, throwError, toArray } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
 
 import { LockBusyError } from '../../error/lock-busy-error/lock-busy.error';
 

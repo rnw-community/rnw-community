@@ -44,8 +44,8 @@ them relative to the file they originally came from.
 ## Package Commands
 
 ```bash
-pnpm test && pnpm test:coverage && pnpm build && pnpm ts
-# lint and formatting run from the repository root: pnpm lint:fix && pnpm format
+bun run test && bun run test:coverage && bun run build && bun run ts
+# lint and formatting run from the repository root: bun run lint:fix && bun run format
 ```
 
 ## Architecture
@@ -120,7 +120,7 @@ src/
   and skip them. `Payments.mm` only maps the outcome of `presentationOutcomeForNames:` / `enrollmentOutcomeForNames:`
   onto the promise and logs the old-SDK warning; the unit imports no React, so it stays testable alone.
 - `native-tests/ios` (not shipped) builds `ios/RNPaymentsNetworkOutcome.m` into an executable for macOS and Mac
-  Catalyst and checks both callers' outcomes: run `pnpm test:ios-native` on a Mac, and `sh native-tests/ios/run.sh
+  Catalyst and checks both callers' outcomes: run `bun run test:ios-native` on a Mac, and `sh native-tests/ios/run.sh
   --mutations` to prove the checks fail on a skip turned into a reject or a removed exhausted-request check. CI runs
   both in `.github/workflows/ios-native.yml`. The header stays private (`private_header_files` in the podspec).
 - The change-event methods (`setActiveEvents`, `updatePaymentDetails`, `addListener`, `removeListeners`) are members of

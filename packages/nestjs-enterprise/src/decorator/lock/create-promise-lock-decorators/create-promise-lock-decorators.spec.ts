@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 
 import { LockBusyError } from '@rnw-community/lock-decorator';
 import { getErrorMessage } from '@rnw-community/shared';

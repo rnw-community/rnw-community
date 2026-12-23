@@ -351,10 +351,14 @@ function scanInstalledPackagesForExtensionlessSpecifiers() {
 }
 
 log('Building publishable packages...');
-execFileSync('pnpm', ['turbo', 'run', 'build', ...ALL_PACKAGE_NAMES.map(pkg => `--filter=@rnw-community/${pkg}`)], {
-    cwd: repoRoot,
-    stdio: 'inherit',
-});
+execFileSync(
+    'bunx',
+    ['--no-install', 'turbo', 'run', 'build', ...ALL_PACKAGE_NAMES.map(pkg => `--filter=@rnw-community/${pkg}`)],
+    {
+        cwd: repoRoot,
+        stdio: 'inherit',
+    }
+);
 
 log('\nPacking tarballs and extracting into scratch node_modules...');
 packAllInto(scopeDir);

@@ -14,7 +14,7 @@ reviews:
         - '!**/*.pbxproj'
         - '!**/Podfile.lock'
         - '!**/gradle/wrapper/**'
-        - '!**/pnpm-lock.yaml'
+        - '!**/bun.lock'
     path_instructions:
         - path: 'packages/**/src/**/*.{ts,tsx}'
           instructions: >-

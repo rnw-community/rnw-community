@@ -8,17 +8,17 @@ links and last-updated dates point to the tracked files. Keep package content in
 Run from this package with dependencies installed at the repository root.
 
 ```bash
-pnpm docs:dev
-pnpm docs:build
-pnpm docs:preview
+bun run docs:dev
+bun run docs:build
+bun run docs:preview
 ```
 
 For the desktop Lighthouse check, build with the same canonical URLs as the preview and run the pinned Lighthouse CI
 from this package. Set `CHROME_PATH` to the local Chrome or Chromium executable if automatic discovery fails.
 
 ```bash
-DOCS_SITE_URL=http://localhost:4173/rnw-community/ pnpm docs:build
-pnpm dlx @lhci/cli@0.17.0 autorun
+DOCS_SITE_URL=http://localhost:4173/rnw-community/ bun run docs:build
+bunx --no-install lhci autorun
 ```
 
 ## Site structure

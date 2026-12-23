@@ -17,6 +17,7 @@
         "docs:preview": "vitepress preview"
     },
     "devDependencies": {
+        "@lhci/cli": "0.17.0",
         "vitepress": "^1.6.4"
     },
     "engines": {

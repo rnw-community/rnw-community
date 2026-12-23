@@ -1,5 +1,6 @@
+import { describe, expect, it } from 'bun:test';
+
 import TerserPlugin from 'terser-webpack-plugin';
-import { describe, expect, it } from 'vitest';
 
 import { getNestJSWebpackProdConfig } from './get-nestjs-webpack-prod.config';
 

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 
 import { MockElementPromise, castMock, mockDefaultConfig, mockElement } from '../element.mock';
 import { SelectorElement } from '../selector-element/selector-element';
@@ -18,7 +18,7 @@ describe('RootedComponent', () => {
             RootedComponentSelectorsMock.Root
         );
 
-        await expect(rootedComponent.getChildEl(RootedComponentSelectorsMock.Button)).resolves.toBe(mockElement);
+        await expect(rootedComponent.getChildEl(RootedComponentSelectorsMock.Button)).resolves.toBe<unknown>(mockElement);
         expect(mockDefaultConfig.elSelectorFn).toHaveBeenNthCalledWith(1, RootedComponentSelectorsMock.Root);
         expect(mockDefaultConfig.elSelectorFn).toHaveBeenNthCalledWith(
             2,
@@ -54,7 +54,9 @@ describe('RootedComponent', () => {
             RootedComponentSelectorsMock.Root
         );
 
-        await expect(rootedComponent.getChildElByIdx(RootedComponentSelectorsMock.Button, 1)).resolves.toBe(mockElement);
+        await expect(rootedComponent.getChildElByIdx(RootedComponentSelectorsMock.Button, 1)).resolves.toBe<unknown>(
+            mockElement
+        );
         expect(mockDefaultConfig.elSelectorFn).toHaveBeenNthCalledWith(1, RootedComponentSelectorsMock.Root);
         expect(mockDefaultConfig.elsIndexSelectorFn).toHaveBeenNthCalledWith(
             1,
@@ -73,7 +75,7 @@ describe('RootedComponent', () => {
             RootedComponentSelectorsMock.Root
         );
 
-        await expect(rootedComponent.RootEl).resolves.toBe(mockElement);
+        await expect(rootedComponent.RootEl).resolves.toBe<unknown>(mockElement);
         expect(mockDefaultConfig.elSelectorFn).toHaveBeenNthCalledWith(1, RootedComponentSelectorsMock.Root);
     });
 

@@ -45,13 +45,13 @@
         "access": "public"
     },
     "scripts": {
-        "build": "rm -rf ./dist && bob build && node ../../scripts/write-browser-field-markers.mjs . && node ../../scripts/rewrite-esm-extensions.mjs ./dist/module && node ../../scripts/assert-esm-extensions.mjs ./dist/module && node ../../scripts/assert-react-compiler-output.mjs ./dist/module ./dist/commonjs",
+        "build": "rm -rf ./dist && bob build && bun ../../scripts/write-browser-field-markers.mjs . && bun ../../scripts/rewrite-esm-extensions.mjs ./dist/module && bun ../../scripts/assert-esm-extensions.mjs ./dist/module && bun ../../scripts/assert-react-compiler-output.mjs ./dist/module ./dist/commonjs",
         "clear": "rm -rf coverage && rm -rf dist && rm -f *.tsbuildinfo",
         "clear:deps": "rm -rf ./node_modules && rm -rf ./dist",
         "test": "vitest run",
         "test:coverage": "vitest run --coverage",
-        "ts": "effect-tsgo tsrs --noEmit --pretty -p tsconfig.json",
-        "ts:nodenext": "effect-tsgo tsrs --noEmit --pretty -p tsconfig.nodenext-check.json"
+        "ts": "bun check --no-script --pretty -p tsconfig.json",
+        "ts:nodenext": "bun check --no-script --pretty -p tsconfig.nodenext-check.json"
     },
     "dependencies": {
         "@rnw-community/shared": "^3.5.7",

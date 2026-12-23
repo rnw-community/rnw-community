@@ -5,8 +5,8 @@ Framework-agnostic sequential and exclusive method lock decorators — Promise-r
 ## Package Commands
 
 ```bash
-pnpm test && pnpm test:coverage && pnpm build && pnpm ts
-# lint and formatting run from the repository root: pnpm lint:fix && pnpm format
+bun run test && bun run test:coverage && bun run build && bun run ts
+# lint and formatting run from the repository root: bun run lint:fix && bun run format
 ```
 
 ## Architecture
@@ -59,4 +59,4 @@ src/
 
 ### Coverage
 
-The **99.9%** threshold applies to statements, branches, functions and lines across all runtime sources. The package Vitest config includes `src/**/*.{ts,tsx}` and inherits the shared exclusions for specs, mocks and declaration files.
+Specs run on `bun test`. The gate is **100%** of lines and functions (root `bunfig.toml`; Bun reports no statement or branch coverage), over every source file a spec loads.

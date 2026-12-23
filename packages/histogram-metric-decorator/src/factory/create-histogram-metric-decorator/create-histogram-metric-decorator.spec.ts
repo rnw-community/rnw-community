@@ -1,5 +1,6 @@
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
+
 import { EMPTY, Observable, lastValueFrom, of, throwError } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createHistogramMetricDecorator } from '../../index';
 

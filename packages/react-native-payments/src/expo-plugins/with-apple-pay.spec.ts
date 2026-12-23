@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 
 import { resolvePaymentsConfig } from '../util/resolve-payments-config/resolve-payments-config.util';
 
