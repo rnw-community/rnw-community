@@ -1,12 +1,14 @@
+import { afterAll, describe, expect, it } from 'bun:test';
+
 import { RuleTester } from '@typescript-eslint/rule-tester';
-import { afterAll, describe, expect, it } from 'vitest';
 
 import { noComplexJsxLogicRule } from './no-complex-jsx-logic.rule';
 
 RuleTester.afterAll = afterAll;
 Object.assign(RuleTester, { describe });
 RuleTester.it = it;
-RuleTester.itOnly = it.only;
+// oxlint-disable-next-line bun:test/no-focused-tests, bun:test/valid-title -- RuleTester calls this only for a case marked `only: true`; reading `it.only` eagerly throws in CI
+RuleTester.itOnly = (name, callback) => void it.only(name, callback);
 
 const ruleTester = new RuleTester({
     languageOptions: {

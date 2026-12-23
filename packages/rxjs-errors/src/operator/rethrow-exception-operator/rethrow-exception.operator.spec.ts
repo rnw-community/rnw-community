@@ -1,5 +1,6 @@
+import { describe, expect, it, vi } from 'bun:test';
+
 import { EMPTY, catchError, concatMap, of, throwError } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
 
 import { getErrorMessage } from '@rnw-community/shared';
 

@@ -2,7 +2,7 @@
     "extends": "../../tsconfig.json",
     "compilerOptions": {
         "tsBuildInfoFile": "./node_modules/.cache/tsbuildinfo.json",
-        "types": ["@types/webpack-env", "node"]
+        "types": ["@types/webpack-env", "node", "bun-types/test"]
     },
     "include": ["./src"],
     "exclude": ["node_modules", "dist"]

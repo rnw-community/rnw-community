@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 
 import { Flex } from './flex';
 
@@ -195,7 +195,7 @@ describe('flex', () => {
     it('should has all of the options for Flex direction, alignItems and justifyContent', () => {
         expect.hasAssertions();
 
-        expect(Flex).toStrictEqual({
+        expect(Flex).toStrictEqual<unknown>({
             column: expectedMainAxis('column'),
             columnReverse: expectedMainAxis('column-reverse'),
             row: expectedMainAxis('row'),

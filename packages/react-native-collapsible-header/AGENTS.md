@@ -6,8 +6,8 @@ snap-to-endpoint, overlay mode, overscroll stretch, and React Compiler precompil
 ## Package Commands
 
 ```bash
-pnpm test && pnpm test:coverage && pnpm build && pnpm ts && pnpm ts:nodenext
-# lint and formatting run from the repository root: pnpm lint:fix && pnpm format
+bun run test && bun run test:coverage && bun run build && bun run ts && bun run ts:nodenext
+# lint and formatting run from the repository root: bun run lint:fix && bun run format
 ```
 
 ## Architecture
@@ -162,13 +162,13 @@ src/
   Resolvers read `browser` replacements from the nearest `package.json`, which inside `dist` is bob's per-tree
   `{"type": ...}` marker, so `build` also runs `write-browser-field-markers.mjs` to mirror the root map, rebased, into
   `dist/module/package.json` and `dist/commonjs/package.json`, plus a `react-native` map pinning each source to itself
-  because Expo's Metro reads `browser` on iOS and Android too; `pnpm assert:pack` checks the markers.
+  because Expo's Metro reads `browser` on iOS and Android too; `bun run assert:pack` checks the markers.
 - Worklet bodies use plain `=== null` checks — `@rnw-community/shared` guards are not workletized and must not be
   called on the UI runtime.
 - `react`, `react-native`, and `react-native-reanimated` remain peer dependencies. Never bundle a second Reanimated copy.
 - Every React and React Native devDependency is pinned to an exact version, identical across the whole monorepo (the
-  `overrides:` block in the root `pnpm-workspace.yaml` repeats the core ones). pnpm resolves each version descriptor on
-  its own and hard-links every resolved version into its own virtual-store directory, so one stray range gives this
+  `overrides:` block in the root `package.json` repeats the core ones). Bun's isolated linker resolves each version descriptor on
+  its own and keeps every resolved version in its own store directory, so one stray range gives this
   package its own `node_modules/react`; `react-compiler-runtime` then imports that second copy,
   whose dispatcher is null during the host render, and every compiled component throws
   `TypeError: Cannot read property 'useMemoCache' of null` at runtime while unit tests stay green.

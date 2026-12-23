@@ -1,6 +1,6 @@
 {
     "name": "@rnw-community/nestjs-rxjs-redis",
-    "version": "3.5.7",
+    "version": "3.5.9",
     "gitHead": "4fd24bd92936d1793f8f7ff08d6420fce4f211d9",
     "description": "NestJS RxJS redis",
     "keywords": [
@@ -39,18 +39,18 @@
         "access": "public"
     },
     "scripts": {
-        "build": "pnpm run build:esm && pnpm run build:cjs && node ../../scripts/rewrite-esm-extensions.mjs ./dist/esm && node ../../scripts/assert-esm-extensions.mjs ./dist/esm && rm -rf ./dist/*/*.tsbuildinfo && echo '{\"type\":\"module\"}' > dist/esm/package.json && echo '{\"type\":\"commonjs\"}' > dist/cjs/package.json",
+        "build": "bun run build:esm && bun run build:cjs && bun ../../scripts/rewrite-esm-extensions.mjs ./dist/esm && bun ../../scripts/assert-esm-extensions.mjs ./dist/esm && rm -rf ./dist/*/*.tsbuildinfo && echo '{\"type\":\"module\"}' > dist/esm/package.json && echo '{\"type\":\"commonjs\"}' > dist/cjs/package.json",
         "build:cjs": "tsrs --pretty -p tsconfig.build-cjs.json",
         "build:esm": "tsrs --pretty -p tsconfig.build-esm.json",
         "clear": "rm -rf coverage && rm -rf dist && rm -f *.tsbuildinfo",
         "clear:deps": "rm -rf ./node_modules && rm -rf ./dist",
-        "test": "vitest run",
-        "test:coverage": "vitest run --coverage",
-        "ts": "effect-tsgo tsrs --noEmit --pretty -p tsconfig.json",
-        "ts:nodenext": "effect-tsgo tsrs --noEmit --pretty -p tsconfig.nodenext-check.json"
+        "test": "bun test --config=../../bunfig.toml --isolate --preload=../../bun-test-preload.ts ./src",
+        "test:coverage": "bun test --config=../../bunfig.toml --isolate --preload=../../bun-test-preload.ts --coverage ./src",
+        "ts": "bun check --no-script --pretty -p tsconfig.json",
+        "ts:nodenext": "bun check --no-script --pretty -p tsconfig.nodenext-check.json"
     },
     "dependencies": {
-        "@rnw-community/shared": "^3.5.7"
+        "@rnw-community/shared": "^3.5.9"
     },
     "devDependencies": {
         "@nestjs-modules/ioredis": "^2.3.1",

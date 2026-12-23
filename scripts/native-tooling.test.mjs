@@ -1,8 +1,8 @@
+import { test } from 'bun:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { ESLint } from 'eslint';
@@ -23,7 +23,6 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const binaries = {
     tsc: '@typescript/native/bin/tsc',
     tsrs: 'tsrs/bin/tsrs',
-    effectTsgo: '@effect/tsgo/dist/effect-tsgo.cjs',
     turbo: 'turbo/bin/turbo',
 };
 const run = (binary, args, options = {}) => {
@@ -36,6 +35,17 @@ const run = (binary, args, options = {}) => {
     });
     assert.ifError(result.error);
     assert.equal(result.signal, null, `${binary} terminated by ${result.signal}: ${result.stderr}`);
+    return result;
+};
+const runBun = args => {
+    const result = spawnSync(process.execPath, args, {
+        cwd: root,
+        encoding: 'utf8',
+        timeout: 120000,
+        maxBuffer: 64 * 1024 * 1024,
+    });
+    assert.ifError(result.error);
+    assert.equal(result.signal, null, `bun ${args[0]} terminated by ${result.signal}: ${result.stderr}`);
     return result;
 };
 const { default: getTsrsBinary } = await import(pathToFileURL(path.join(root, 'node_modules/tsrs/lib/getExePath.js')));
@@ -63,7 +73,7 @@ const rxjsRules = [
 ];
 const eslintOwnedRules = [
     '@rnw-community/public-api-tsdoc',
-    '@typescript-eslint/naming-convention',
+    '@typescript-eslint/no-unsafe-class-instance-assignment',
     '@typescript-eslint/strict-boolean-expressions',
     ...rxjsRules.map(rule => `@smarttools/rxjs/${rule}`),
 ].sort();
@@ -91,7 +101,7 @@ const withProject = async (files, check, base = '.') => {
     }
 };
 const oxlint = (...files) => {
-    const result = run('effectTsgo', ['--tsrs-lint', 'oxlint', '--type-aware', '--no-ignore', '--format', 'json', ...files]);
+    const result = runBun(['lint', '--no-script', '--type-aware', '--no-ignore', '--format', 'json', ...files]);
     return JSON.parse(result.stdout).diagnostics;
 };
 const oxlintCodes = file => oxlint(file).map(item => item.code ?? item.message);
@@ -109,7 +119,7 @@ const reportsPerFile = (diagnostics, cases, codeOf, fileOf) => {
     }
 };
 
-test('type-aware oxlint on tsrs catches floating promises', async () => {
+test('type-aware bun lint catches floating promises', async () => {
     await withProject('Promise.resolve(1);\n', async (_directory, file) => {
         assert.ok(oxlintCodes(file).includes('typescript(no-floating-promises)'));
     });
@@ -120,7 +130,7 @@ test('the enforced rules, severities and options of every file kind match lint-r
     assert.deepEqual(
         await collectEnforcedRules(root, oxlintConfig, oxlintCatalog),
         { rules: inventory.rules, options: inventory.options },
-        'regenerate with node scripts/lint-rule-inventory.mjs --write and justify every changed rule'
+        'regenerate with bun scripts/lint-rule-inventory.mjs --write and justify every changed rule'
     );
 });
 
@@ -194,7 +204,9 @@ test('the root and overrides list the native plugin of each rule they configure'
         Object.keys(override.rules)
             .filter(name => name.includes('/'))
             .map(name => name.split('/')[0])
-            .filter(plugin => !jsPluginNames.has(plugin) && !(override.plugins ?? []).includes(plugin))
+            .filter(
+                plugin => plugin !== 'bun:test' && !jsPluginNames.has(plugin) && !(override.plugins ?? []).includes(plugin)
+            )
             .map(plugin => `${override.files.join(',')}: ${plugin}`)
     );
     assert.deepEqual([...new Set(unlisted)], []);
@@ -321,7 +333,7 @@ test('native rules that replaced ESLint plugin rules keep reporting', async () =
             'no-lonely-if.ts',
             'declare const first: () => boolean, second: () => boolean;\nif (first()) { first(); } else { if (second()) { second(); } }\n',
         ],
-        ['eslint(no-div-regex)', 'no-div-regex.ts', 'export const pattern = /=+$/u;\n'],
+        ['eslint(no-div-regex)', 'no-div-regex.ts', 'export const pattern = /=foo/u;\n'],
         [
             'eslint(max-params)',
             'max-params.ts',
@@ -348,6 +360,18 @@ test('native rules that replaced ESLint plugin rules keep reporting', async () =
             'no-identical-title.spec.ts',
             "import { describe, expect, it } from 'vitest';\n\ndescribe('probe', () => {\n    it('works', () => {\n        expect.hasAssertions();\n        expect(1).toBe(1);\n    });\n    it('works', () => {\n        expect.hasAssertions();\n        expect(1).toBe(1);\n    });\n});\n",
         ],
+        [
+            'bun:test(no-identical-title)',
+            'bun-no-identical-title.spec.ts',
+            "import { describe, expect, it } from 'bun:test';\n\ndescribe('probe', () => {\n    it('works', () => {\n        expect.hasAssertions();\n        expect(1).toBe(1);\n    });\n    it('works', () => {\n        expect.hasAssertions();\n        expect(1).toBe(1);\n    });\n});\n",
+        ],
+        ['typescript(naming-convention)', 'naming-convention.ts', "export enum Mode { lowercase = 'lowercase' }\n"],
+        [
+            'unicorn(no-useless-error-capture-stack-trace)',
+            'capture-stack-trace.ts',
+            'export class Failure extends Error {\n    constructor() {\n        super();\n        Error.captureStackTrace(this, Failure);\n    }\n}\n',
+        ],
+        ['eslint(no-restricted-globals)', 'bun-global.ts', 'export const version = (): unknown => Bun.version;\n'],
         [
             'react-hooks(rules-of-hooks)',
             'rules-of-hooks.tsx',
@@ -495,14 +519,14 @@ test('every typed rule ESLint keeps reports on its fixture', async () => {
         {
             'strict-boolean-expressions.ts':
                 "enum Mixed { ZERO = 0, YES = 'yes' }\nexport const active = (value: Mixed): number => (value ? 1 : 0);\n",
-            'naming-convention.ts': "export enum Mode { lowercase = 'lowercase' }\n",
+            'unsafe-class-instance.ts': 'export class Probe { value = 1; }\nexport const probe: Probe = { value: 1 };\n',
         },
         async (_directory, paths) => {
             reportsPerFile(
                 await eslintMessages(...Object.values(paths)),
                 [
                     ['@typescript-eslint/strict-boolean-expressions', 'strict-boolean-expressions.ts'],
-                    ['@typescript-eslint/naming-convention', 'naming-convention.ts'],
+                    ['@typescript-eslint/no-unsafe-class-instance-assignment', 'unsafe-class-instance.ts'],
                 ],
                 message => message.ruleId,
                 message => message.filePath
@@ -520,17 +544,17 @@ test('every typed rule ESLint keeps reports on its fixture', async () => {
     assert.equal(config.languageOptions.parserOptions.projectService, true);
 });
 
-test('the check and emit compilers reject invalid assignments', { skip: tsrsUnavailable }, async () => {
+test.skipIf(Boolean(tsrsUnavailable))('the check and emit compilers reject invalid assignments', async () => {
     await withProject('export const value: string = 123;\n', async directory => {
         const args = ['-p', directory, '--noEmit', '--pretty', 'false'];
-        const checks = [run('tsc', args), run('tsrs', args), run('effectTsgo', ['tsrs', ...args])];
+        const checks = [run('tsc', args), run('tsrs', args), runBun(['check', '--no-script', ...args])];
         for (const result of checks) {
             assert.ok(result.status > 0, result.stdout + result.stderr);
             assert.match(result.stdout, /TS2322/u);
         }
     });
 });
-test('native emit preserves legacy decorator metadata and declarations', { skip: tsrsUnavailable }, async () => {
+test.skipIf(Boolean(tsrsUnavailable))('native emit preserves legacy decorator metadata and declarations', async () => {
     await withProject(
         'function marker(_target: object, _name: string, _descriptor: PropertyDescriptor): void {}\nexport class Item { @marker read(value: string): string { return value; } }\n',
         async directory => {
@@ -567,7 +591,14 @@ test('Turbo includes explicit compiler overrides in task hashes', () => {
         assert.equal(result.status, 0, result.stdout + result.stderr);
         return JSON.parse(result.stdout).tasks[0].hash;
     };
-    for (const variable of ['TSRS_BINARY', 'EFFECT_TSGO_TSRS_DIR']) {
-        assert.notEqual(hash(variable, '/first/tsrs'), hash(variable, '/second/tsrs'));
-    }
+    assert.notEqual(hash('TSRS_BINARY', '/first/tsrs'), hash('TSRS_BINARY', '/second/tsrs'));
+});
+
+// npm reads the root manifest under `npx`, and rejects pnpm's `parent>child` override keys.
+test('no override key uses the pnpm parent>child form', async () => {
+    const { overrides } = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
+    assert.deepEqual(
+        Object.keys(overrides).filter(key => /[\w.-]>[@a-z]/iu.test(key)),
+        []
+    );
 });

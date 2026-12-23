@@ -86,7 +86,7 @@ const isString = (val: unknown): val is string => typeof val === 'string';
 
 of(value) // `unknown` here
     .pipe(filterWithException(isString, value => `Wanted string, but got ${typeof value}`))
-    .subscribe(value /* `string` here */ => {
+    .subscribe((value) /* `string` here */ => {
         console.log(value);
     });
 ```

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 
 import { getFont } from './font';
 
@@ -178,6 +178,6 @@ describe('getFont', () => {
 
         const Font = getFont(TestFontFamilyEnum, TestFontSizeEnum, TestFontColorEnum, additionalStyleMock);
 
-        expect(Font).toStrictEqual(expectedExtendedTree);
+        expect(Font).toStrictEqual<unknown>(expectedExtendedTree);
     });
 });

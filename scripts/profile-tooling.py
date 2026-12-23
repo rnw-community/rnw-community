@@ -76,10 +76,13 @@ def main():
             continue
         if arguments.mode == 'types' and 'ts' in package.get('scripts', {}):
             candidates = [
-                (tool, binaries / tool, [*prefix, '-p', 'tsconfig.json', '--noEmit', '--pretty', 'false'])
-                for tool, prefix in [('tsc', []), ('tsrs', []), ('effect-tsgo', ['tsrs'])]
+                (tool, binaries / tool, ['-p', 'tsconfig.json', '--noEmit', '--pretty', 'false'])
+                for tool in ['tsc', 'tsrs']
             ]
+            candidates.append(('bun-check', 'bun', ['check', '--no-script', '-p', 'tsconfig.json', '--pretty', 'false']))
             for tool, binary, flags in candidates:
+                if tool == 'bun-check':
+                    continue
                 flags.extend(['--incremental', str(arguments.incremental).lower()])
                 if arguments.incremental:
                     flags.extend(['--tsBuildInfoFile', str(output / f'{tool}-{directory.name}.tsbuildinfo')])
@@ -99,16 +102,13 @@ def main():
                 print(json.dumps(record), flush=True)
     if arguments.mode in ('lint', 'native'):
         sources = [str(directory / 'src') for directory, _ in packages if (directory / 'src').is_dir()]
-        candidates = [('oxlint', binaries / 'effect-tsgo', ['--tsrs-lint', 'oxlint', '--type-aware', *sources])]
+        candidates = [('bun-lint', 'bun', ['lint', '--no-script', '--type-aware', *sources])]
         if arguments.mode == 'lint':
-            per_package = [
-                '-r', '--workspace-concurrency=4', '--no-sort', '--no-bail',
-                '--filter', './packages/*', '--filter', '!@rnw-community/docs-site', 'exec', 'eslint', 'src',
-            ]
-            candidates.append(('eslint', 'pnpm', per_package))
+            per_package = ['run', 'lint:eslint']
+            candidates.append(('eslint', 'bun', per_package))
             if arguments.reference_eslint_config:
                 reference = str((root / arguments.reference_eslint_config).resolve())
-                candidates.append(('eslint-reference', 'pnpm', [*per_package, '--config', reference]))
+                candidates.append(('eslint-reference', 'bun', [*per_package, '--config', reference]))
         for round_index in range(arguments.runs):
             for tool, binary, flags in candidates[::1 if round_index % 2 == 0 else -1]:
                 result = measure(binary, [*flags, '--format', 'json'], root, output / f'{tool}-{round_index}.log')
@@ -129,10 +129,10 @@ def main():
     if arguments.mode == 'lint' and 'eslint' in summary:
         summary['full-lint'] = {
             'sum_package_medians_seconds': round(
-                summary['eslint']['sum_package_medians_seconds'] + summary['oxlint']['sum_package_medians_seconds'], 4
+                summary['eslint']['sum_package_medians_seconds'] + summary['bun-lint']['sum_package_medians_seconds'], 4
             ),
-            'largest_peak_rss_mib': max(summary[tool]['largest_peak_rss_mib'] for tool in ['eslint', 'oxlint']),
-            'failed_runs': sum(summary[tool]['failed_runs'] for tool in ['eslint', 'oxlint']),
+            'largest_peak_rss_mib': max(summary[tool]['largest_peak_rss_mib'] for tool in ['eslint', 'bun-lint']),
+            'failed_runs': sum(summary[tool]['failed_runs'] for tool in ['eslint', 'bun-lint']),
         }
     (output / 'results.json').write_text(json.dumps({'summary': summary, 'runs': records}, indent=2) + '\n')
     print(json.dumps(summary, indent=2))

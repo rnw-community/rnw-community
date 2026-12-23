@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-mapfile -t package_dirs < <(pnpm ls -r --depth -1 --json | node -e '
-    for (const pkg of JSON.parse(require("node:fs").readFileSync(0, "utf8"))) {
-        if (!pkg.private) console.log(require("node:path").relative(process.cwd(), pkg.path));
+mapfile -t package_dirs < <(bun -e '
+    const { readFileSync } = require("node:fs");
+    const { dirname } = require("node:path");
+    for (const file of new Bun.Glob("packages/*/package.json").scanSync(".")) {
+        if (!JSON.parse(readFileSync(file, "utf8")).private) console.log(dirname(file));
     }
-')
+' | sort)
 if [ "${#package_dirs[@]}" -eq 0 ]; then
     echo "no publishable packages found" >&2
     exit 1
@@ -22,6 +24,7 @@ for dir in "${package_dirs[@]}"; do
         attw_args+=(--ignore-rules named-exports)
     fi
 
-    publint run "${dir}"
+    # npm pack is what `lerna publish` sends; publint also misreads long paths in a `bun pack` tarball
+    publint run "${dir}" --pack npm
     attw "${attw_args[@]}"
 done

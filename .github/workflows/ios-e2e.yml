@@ -35,14 +35,15 @@ jobs:
             targets: >-
                 [
                   {"name":"payments-bare","appDir":"packages/react-native-payments-example/apps/bare","workspace":"ReactNativePaymentsExample.xcworkspace","scheme":"ReactNativePaymentsExample","appId":"org.reactjs.native.example.ReactNativePaymentsExample","prebuildCommand":"","buildStrategy":"native"},
-                  {"name":"payments-expo","appDir":"packages/react-native-payments-example/apps/expo","workspace":"reactnativepaymentsexpoexample.xcworkspace","scheme":"reactnativepaymentsexpoexample","appId":"com.reactnativepaymentsexpoexample","prebuildCommand":"pnpm prebuild"},
+                  {"name":"payments-expo","appDir":"packages/react-native-payments-example/apps/expo","workspace":"reactnativepaymentsexpoexample.xcworkspace","scheme":"reactnativepaymentsexpoexample","appId":"com.reactnativepaymentsexpoexample","prebuildCommand":"bun run prebuild"},
                   {"name":"collapsible-header-bare","appDir":"packages/react-native-collapsible-header-example/apps/bare","workspace":"ReactNativeCollapsibleHeaderExample.xcworkspace","scheme":"ReactNativeCollapsibleHeaderExample","appId":"org.reactjs.native.example.ReactNativeCollapsibleHeaderExample","prebuildCommand":"","buildStrategy":"native"},
-                  {"name":"collapsible-header-expo","appDir":"packages/react-native-collapsible-header-example/apps/expo","workspace":"reactnativecollapsibleheaderexpoexample.xcworkspace","scheme":"reactnativecollapsibleheaderexpoexample","appId":"com.reactnativecollapsibleheaderexpoexample","prebuildCommand":"pnpm prebuild"},
+                  {"name":"collapsible-header-expo","appDir":"packages/react-native-collapsible-header-example/apps/expo","workspace":"reactnativecollapsibleheaderexpoexample.xcworkspace","scheme":"reactnativecollapsibleheaderexpoexample","appId":"com.reactnativecollapsibleheaderexpoexample","prebuildCommand":"bun run prebuild"},
                   {"name":"screen-chrome-bare","appDir":"packages/react-native-screen-chrome-example/apps/bare","workspace":"ReactNativeScreenChromeExample.xcworkspace","scheme":"ReactNativeScreenChromeExample","appId":"org.reactjs.native.example.ReactNativeScreenChromeExample","prebuildCommand":"","buildStrategy":"native"},
-                  {"name":"screen-chrome-expo","appDir":"packages/react-native-screen-chrome-example/apps/expo","workspace":"reactnativescreenchromeexpoexample.xcworkspace","scheme":"reactnativescreenchromeexpoexample","appId":"com.reactnativescreenchromeexpoexample","prebuildCommand":"pnpm prebuild"}
+                  {"name":"screen-chrome-expo","appDir":"packages/react-native-screen-chrome-example/apps/expo","workspace":"reactnativescreenchromeexpoexample.xcworkspace","scheme":"reactnativescreenchromeexpoexample","appId":"com.reactnativescreenchromeexpoexample","prebuildCommand":"bun run prebuild"}
                 ]
-            install-command: pnpm install --frozen-lockfile
-            build-command: pnpm build --filter=...@rnw-community/react-native-payments-example-bare --filter=...@rnw-community/react-native-payments-example-expo --filter=...@rnw-community/react-native-collapsible-header-example-bare --filter=...@rnw-community/react-native-collapsible-header-example-expo --filter=...@rnw-community/react-native-screen-chrome-example-bare --filter=...@rnw-community/react-native-screen-chrome-example-expo
+            package-manager: bun
+            install-command: bun install --frozen-lockfile
+            build-command: bun run build --filter=...@rnw-community/react-native-payments-example-bare --filter=...@rnw-community/react-native-payments-example-expo --filter=...@rnw-community/react-native-collapsible-header-example-bare --filter=...@rnw-community/react-native-collapsible-header-example-expo --filter=...@rnw-community/react-native-screen-chrome-example-bare --filter=...@rnw-community/react-native-screen-chrome-example-expo
             exempt-paths: |
                 **/*.md
                 **/llms*.txt

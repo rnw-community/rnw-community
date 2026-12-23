@@ -70,8 +70,11 @@ jobs:
                   filter: blob:none
                   persist-credentials: false
 
-            - name: Setup pnpm
-              uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+            - name: Setup Bun
+              uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+              with:
+                  bun-version-file: package.json
+                  no-cache: true
 
             - name: Setup Node
               uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -79,70 +82,81 @@ jobs:
                   node-version: ${{ matrix.node-version }}
                   node-version-file: ${{ matrix.node-version-file }}
                   check-latest: ${{ matrix.check-latest }}
-                  cache: pnpm
+
+            - name: Restore Bun's install cache
+              uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: ~/.bun/install/cache
+                  key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+                  restore-keys: bun-${{ runner.os }}-
 
             - name: Key the Turbo cache by Node major version
               run: echo "NODE_LINE=$(node -p 'process.versions.node.split(".")[0]')" >> "$GITHUB_ENV"
 
             - name: Install dependencies
-              run: pnpm install --frozen-lockfile
+              run: bun install --frozen-lockfile
 
             - name: Dependency hygiene (lockfile dedupe, version consistency)
               id: deps-check
               if: matrix.node-label == '.nvmrc'
-              run: pnpm deps:check
+              run: bun run deps:check
 
-            - name: Show the lockfile changes pnpm dedupe wants
+            - name: Show the lockfile changes bun dedupe wants
               if: failure() && steps.deps-check.outcome == 'failure'
               run: |
-                  pnpm deps:dedupe --prefer-offline
-                  git diff --stat -- pnpm-lock.yaml
-                  git diff -- pnpm-lock.yaml | head -n 400
+                  bun run deps:dedupe --lockfile-only
+                  git diff --stat -- bun.lock
+                  git diff -- bun.lock | head -n 400
 
             - name: Lint the PR Title
-              run: echo "${PR_TITLE}" | node_modules/.bin/commitlint
+              run: echo "${PR_TITLE}" | bunx --bun --no-install commitlint
 
-            - name: Formatting (oxfmt)
-              run: pnpm format:check
+            - name: Formatting (bun fmt)
+              run: bun run format:check
 
             - name: Root docs link check (llms.txt, README, AGENTS, CONTRIBUTING, RELEASE, SECURITY)
-              run: pnpm assert:docs
+              run: bun run assert:docs
 
             - name: Build packages
-              run: pnpm exec turbo run build
+              run: bunx --no-install turbo run build
 
             - name: Native payments setup matches payments.config (rnw-payments doctor)
-              run: pnpm exec turbo run doctor --affected
+              run: bunx --no-install turbo run doctor --affected
 
             - name: Typescript checks
-              run: pnpm exec turbo run ts --affected
+              run: bunx --no-install turbo run ts --affected
 
             - name: Typescript checks (spec files, nodenext resolution)
-              run: pnpm exec turbo run ts:nodenext --affected
+              run: bunx --no-install turbo run ts:nodenext --affected
 
-            - name: Lint (type-aware oxlint on tsrs, then the typed ESLint rules)
-              run: pnpm lint:oxlint && pnpm lint:eslint
+            - name: Lint (bun lint, then the typed ESLint rules)
+              run: bun run lint:oxlint && bun run lint:eslint
 
             - name: Lint and toolchain regression fixtures
-              run: node --test scripts/native-tooling.test.mjs
+              run: bun test --timeout=120000 ./scripts/native-tooling.test.mjs
+
+            # `bun test` runs on Bun whatever Node is installed, so this is what runs the published builds on the floor.
+            - name: Run the packed packages on the oldest supported Node (require, import, behaviour checks)
+              if: matrix.node-label == '22.x'
+              run: bun run smoke:esm
 
             - name: Publish hygiene checks (publint, attw)
-              run: pnpm publint
+              run: bun run publint
 
             - name: Pack-content gate (llms.txt, no test/build artifacts, entry targets)
-              run: pnpm assert:pack
+              run: bun run assert:pack
 
             - name: TSDoc @see links resolve to real files and readme headings
-              run: pnpm assert:see-anchors
+              run: bun run assert:see-anchors
 
             - name: Find dead code
-              run: pnpm deadcode
+              run: bun run deadcode
 
             - name: Find copy-paste
-              run: pnpm cpd
+              run: bun run cpd
 
             - name: Unit tests
-              run: pnpm exec turbo run test:coverage --affected --concurrency=2 -- --maxWorkers=2
+              run: bunx --no-install turbo run test:coverage --affected --concurrency=2
 
             - name: Upload coverage - decorators-core
               if: matrix.node-label == '.nvmrc' && hashFiles('packages/decorators-core/coverage/lcov.info') != ''
@@ -264,6 +278,16 @@ jobs:
                   files: packages/nestjs-typed-config/coverage/lcov.info
                   flags: nestjs-typed-config
 
+            - name: Upload coverage - nestjs-webpack-swc
+              if: matrix.node-label == '.nvmrc' && hashFiles('packages/nestjs-webpack-swc/coverage/lcov.info') != ''
+              uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+              with:
+                  use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  fail_ci_if_error: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+                  disable_search: true
+                  files: packages/nestjs-webpack-swc/coverage/lcov.info
+                  flags: nestjs-webpack-swc
+
             - name: Upload coverage - object-field-tree
               if: matrix.node-label == '.nvmrc' && hashFiles('packages/object-field-tree/coverage/lcov.info') != ''
               uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
@@ -371,23 +395,32 @@ jobs:
               with:
                   persist-credentials: false
 
-            - name: Setup pnpm
-              uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+            - name: Setup Bun
+              uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+              with:
+                  bun-version-file: package.json
+                  no-cache: true
 
             - name: Setup Node
               uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
                   node-version: 22.x
-                  cache: pnpm
+
+            - name: Restore Bun's install cache
+              uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: ~/.bun/install/cache
+                  key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+                  restore-keys: bun-${{ runner.os }}-
 
             - name: Key the Turbo cache by Node major version
               run: echo "NODE_LINE=$(node -p 'process.versions.node.split(".")[0]')" >> "$GITHUB_ENV"
 
             - name: Install dependencies
-              run: pnpm install --frozen-lockfile
+              run: bun install --frozen-lockfile
 
             - name: Build smoke packages
-              run: pnpm exec turbo run build --filter=@rnw-community/shared --filter=@rnw-community/react-native-collapsible-header --filter=@rnw-community/react-native-screen-chrome --filter=@rnw-community/react-native-payments
+              run: bunx --no-install turbo run build --filter=@rnw-community/shared --filter=@rnw-community/react-native-collapsible-header --filter=@rnw-community/react-native-screen-chrome --filter=@rnw-community/react-native-payments
 
             - name: Pack tarballs
               run: |
@@ -448,9 +481,11 @@ jobs:
                   void screenChromeConfig;
                   TS
 
-            - name: Set up bun
-              if: matrix.package-manager == 'bun'
-              uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+            - name: Set up pnpm
+              if: matrix.package-manager == 'pnpm'
+              uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+              with:
+                  version: 12.18.0
 
             - name: Install tarball with npm
               if: matrix.package-manager == 'npm'
@@ -494,10 +529,6 @@ jobs:
             - name: Typecheck shipped types with tsrs
               working-directory: ${{ runner.temp }}/smoke
               run: ./node_modules/.bin/tsrs --noEmit --strict --skipLibCheck --target es2021 --lib es2021,dom --module esnext --moduleResolution bundler --jsx react smoke.ts
-
-            - name: Comprehensive ESM/CJS require()/import() smoke (every publishable package, npm leg only)
-              if: matrix.package-manager == 'npm'
-              run: pnpm smoke:esm
 
     workflow-lint:
         name: Workflow lint (actionlint, zizmor)
@@ -606,37 +637,58 @@ jobs:
               with:
                   persist-credentials: false
 
-            - name: Setup pnpm
-              uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+            - name: Setup Bun
+              uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+              with:
+                  bun-version-file: package.json
+                  no-cache: true
 
             - name: Setup Node
               id: setup-node
               uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
                   node-version-file: .nvmrc
-                  cache: pnpm
+
+            - name: Restore Bun's install cache
+              uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: ~/.bun/install/cache
+                  key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+                  restore-keys: bun-${{ runner.os }}-
 
             - name: Key the Turbo cache by Node major version
               run: echo "NODE_LINE=$(node -p 'process.versions.node.split(".")[0]')" >> "$GITHUB_ENV"
-
-            - name: Fill the shared pnpm store
-              if: steps.setup-node.outputs.cache-hit != 'true'
-              run: pnpm fetch
 
             - name: Pin the NestJS stack under test
               env:
                   NESTJS_VERSION: ${{ matrix.nestjs }}
                   NESTJS_CONFIG_VERSION: ${{ matrix.nestjs-config }}
               run: |
-                  sed -i -E "/^overrides:\$/{n;s|^( +)|\1\"@nestjs/common\": ${NESTJS_VERSION}\n\1\"@nestjs/core\": ${NESTJS_VERSION}\n\1\"@nestjs/config\": ${NESTJS_CONFIG_VERSION}\n\1|}" pnpm-workspace.yaml
-                  pnpm install --no-frozen-lockfile
-                  pnpm why -r @nestjs/common @nestjs/core @nestjs/config | grep '^@nestjs/'
+                  set -euo pipefail
+                  jq --arg common "${NESTJS_VERSION}" --arg config "${NESTJS_CONFIG_VERSION}" \
+                    '.overrides += {"@nestjs/common": $common, "@nestjs/core": $common, "@nestjs/config": $config}' \
+                    package.json > package.json.pinned
+                  mv package.json.pinned package.json
+                  bun install --no-frozen-lockfile
+                  for package in common core config; do
+                    expected="${NESTJS_VERSION}"
+                    if [ "${package}" = config ]; then expected="${NESTJS_CONFIG_VERSION}"; fi
+                    resolved="$(bun why "@nestjs/${package}" | grep "^@nestjs/${package}@" | sort -u)"
+                    echo "${resolved}"
+                    if [ "${resolved}" != "@nestjs/${package}@${expected}" ]; then
+                      echo "::error::Resolved @nestjs/${package} does not match the pinned version"
+                      exit 1
+                    fi
+                  done
 
             - name: Build the NestJS packages and their workspace dependencies
-              run: pnpm exec turbo run build --filter='@rnw-community/nestjs-*'
+              run: bunx --no-install turbo run build --filter='@rnw-community/nestjs-*'
 
             - name: Typecheck and test the NestJS packages
-              run: pnpm exec turbo run ts test:coverage --filter='@rnw-community/nestjs-*'
+              run: bunx --no-install turbo run ts test:coverage --filter='@rnw-community/nestjs-*'
+
+            - name: Run the packed NestJS packages on Node against the pinned stack
+              run: bun run smoke:esm --nestjs
 
     reanimated-compatibility:
         name: Reanimated compatibility (react-native-reanimated ${{ matrix.reanimated }}, react-native-worklets ${{ matrix.worklets }}, ${{ matrix.tasks }})
@@ -661,22 +713,27 @@ jobs:
               with:
                   persist-credentials: false
 
-            - name: Setup pnpm
-              uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+            - name: Setup Bun
+              uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+              with:
+                  bun-version-file: package.json
+                  no-cache: true
 
             - name: Setup Node
               id: setup-node
               uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
                   node-version-file: .nvmrc
-                  cache: pnpm
+
+            - name: Restore Bun's install cache
+              uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: ~/.bun/install/cache
+                  key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+                  restore-keys: bun-${{ runner.os }}-
 
             - name: Key the Turbo cache by Node major version
               run: echo "NODE_LINE=$(node -p 'process.versions.node.split(".")[0]')" >> "$GITHUB_ENV"
-
-            - name: Fill the shared pnpm store
-              if: steps.setup-node.outputs.cache-hit != 'true'
-              run: pnpm fetch
 
             - name: Pin the Reanimated stack under test
               env:
@@ -684,9 +741,12 @@ jobs:
                   WORKLETS_VERSION: ${{ matrix.worklets }}
               run: |
                   set -euo pipefail
-                  sed -i -E "/^overrides:\$/{n;s|^( +)|\1react-native-reanimated: ${REANIMATED_VERSION}\n\1react-native-worklets: ${WORKLETS_VERSION}\n\1|}" pnpm-workspace.yaml
-                  pnpm install --no-frozen-lockfile
-                  resolved="$(pnpm why -r react-native-reanimated react-native-worklets | grep '^react-native-' | sort -u)"
+                  jq --arg reanimated "${REANIMATED_VERSION}" --arg worklets "${WORKLETS_VERSION}" \
+                    '.overrides += {"react-native-reanimated": $reanimated, "react-native-worklets": $worklets}' \
+                    package.json > package.json.pinned
+                  mv package.json.pinned package.json
+                  bun install --no-frozen-lockfile
+                  resolved="$({ bun why react-native-reanimated; bun why react-native-worklets; } | grep '^react-native-' | sort -u)"
                   expected="$(printf 'react-native-reanimated@%s\nreact-native-worklets@%s' "${REANIMATED_VERSION}" "${WORKLETS_VERSION}")"
                   echo "${resolved}"
                   if [ "${resolved}" != "${expected}" ]; then
@@ -695,14 +755,14 @@ jobs:
                   fi
 
             - name: Build the Reanimated packages and their workspace dependencies
-              run: pnpm exec turbo run build --filter=@rnw-community/react-native-collapsible-header --filter=@rnw-community/react-native-screen-chrome
+              run: bunx --no-install turbo run build --filter=@rnw-community/react-native-collapsible-header --filter=@rnw-community/react-native-screen-chrome
 
             - name: Typecheck and test the Reanimated packages
               env:
                   TURBO_TASKS: ${{ matrix.tasks }}
               run: |
                   read -ra tasks <<< "${TURBO_TASKS}"
-                  pnpm exec turbo run "${tasks[@]}" --force --filter=@rnw-community/react-native-collapsible-header --filter=@rnw-community/react-native-screen-chrome
+                  bunx --no-install turbo run "${tasks[@]}" --force --filter=@rnw-community/react-native-collapsible-header --filter=@rnw-community/react-native-screen-chrome
 
     screen-chrome-web-e2e:
         name: Screen chrome web edge fade (Playwright, Chromium)
@@ -717,32 +777,42 @@ jobs:
               with:
                   persist-credentials: false
 
-            - name: Setup pnpm
-              uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+            - name: Setup Bun
+              uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+              with:
+                  bun-version-file: package.json
+                  no-cache: true
 
             - name: Setup Node
               uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
                   node-version-file: .nvmrc
-                  cache: pnpm
+
+            - name: Restore Bun's install cache
+              uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: ~/.bun/install/cache
+                  key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+                  restore-keys: bun-${{ runner.os }}-
 
             - name: Key the Turbo cache by Node major version
               run: echo "NODE_LINE=$(node -p 'process.versions.node.split(".")[0]')" >> "$GITHUB_ENV"
 
             - name: Install dependencies
-              run: pnpm install --frozen-lockfile
+              run: bun install --frozen-lockfile
 
             - name: Build the screen chrome workspace dependencies
-              run: pnpm exec turbo run build --filter=@rnw-community/react-native-screen-chrome^...
+              run: bunx --no-install turbo run build --filter=@rnw-community/react-native-screen-chrome^...
 
             - name: Install Chromium and WebKit
-              run: pnpm --filter @rnw-community/react-native-screen-chrome exec playwright install --with-deps chromium webkit
+              working-directory: packages/react-native-screen-chrome
+              run: bunx --no-install playwright install --with-deps chromium webkit
 
             - name: Edge-fade harness metrics catch every known blur regression
-              run: pnpm --filter @rnw-community/react-native-screen-chrome-example e2e:harness:check
+              run: bun run --filter '@rnw-community/react-native-screen-chrome-example' e2e:harness:check
 
             - name: Edge fade computed CSS, rendered blur and measured harness matrix
-              run: pnpm --filter @rnw-community/react-native-screen-chrome test:web
+              run: bun run --filter '@rnw-community/react-native-screen-chrome' test:web
 
             - name: Upload web harness captures
               if: always()
@@ -763,10 +833,11 @@ jobs:
             call-scope: edge-fade
             targets: >-
                 [
-                  {"name":"screen-chrome-harness","appDir":"packages/react-native-screen-chrome-example/apps/expo","workspace":"reactnativescreenchromeexpoexample.xcworkspace","scheme":"reactnativescreenchromeexpoexample","appId":"com.reactnativescreenchromeexpoexample","prebuildCommand":"pnpm prebuild"}
+                  {"name":"screen-chrome-harness","appDir":"packages/react-native-screen-chrome-example/apps/expo","workspace":"reactnativescreenchromeexpoexample.xcworkspace","scheme":"reactnativescreenchromeexpoexample","appId":"com.reactnativescreenchromeexpoexample","prebuildCommand":"bun run prebuild"}
                 ]
-            install-command: pnpm install --frozen-lockfile
-            build-command: pnpm build --filter=...@rnw-community/react-native-screen-chrome-example-expo
+            package-manager: bun
+            install-command: bun install --frozen-lockfile
+            build-command: bun run build --filter=...@rnw-community/react-native-screen-chrome-example-expo
             trigger-paths: |
                 packages/react-native-screen-chrome/**
                 packages/react-native-screen-chrome-example/**
@@ -795,10 +866,11 @@ jobs:
             call-scope: edge-fade
             targets: >-
                 [
-                  {"name":"screen-chrome-harness","appDir":"packages/react-native-screen-chrome-example/apps/expo","appId":"com.reactnativescreenchromeexpoexample","prebuildCommand":"pnpm prebuild"}
+                  {"name":"screen-chrome-harness","appDir":"packages/react-native-screen-chrome-example/apps/expo","appId":"com.reactnativescreenchromeexpoexample","prebuildCommand":"bun run prebuild"}
                 ]
-            install-command: pnpm install --frozen-lockfile
-            build-command: pnpm build --filter=...@rnw-community/react-native-screen-chrome-example-expo
+            package-manager: bun
+            install-command: bun install --frozen-lockfile
+            build-command: bun run build --filter=...@rnw-community/react-native-screen-chrome-example-expo
             trigger-paths: |
                 packages/react-native-screen-chrome/**
                 packages/react-native-screen-chrome-example/**
@@ -847,25 +919,24 @@ jobs:
               with:
                   persist-credentials: false
 
-            - name: Setup pnpm
+            - name: Setup Bun
               if: env.HARNESS_RESULT == 'passed'
-              uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
-
-            - name: Setup Node
-              id: setup-node
-              if: env.HARNESS_RESULT == 'passed'
-              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
               with:
-                  node-version-file: .nvmrc
-                  cache: pnpm
+                  bun-version-file: package.json
+                  no-cache: true
 
-            - name: Fill the shared pnpm store
-              if: env.HARNESS_RESULT == 'passed' && steps.setup-node.outputs.cache-hit != 'true'
-              run: pnpm fetch
+            - name: Restore Bun's install cache
+              if: env.HARNESS_RESULT == 'passed'
+              uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: ~/.bun/install/cache
+                  key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+                  restore-keys: bun-${{ runner.os }}-
 
             - name: Install the metric script dependencies
               if: env.HARNESS_RESULT == 'passed'
-              run: pnpm install --frozen-lockfile --filter @rnw-community/react-native-screen-chrome-example
+              run: bun install --frozen-lockfile --filter '@rnw-community/react-native-screen-chrome-example'
 
             - name: Download the harness captures
               if: env.HARNESS_RESULT == 'passed'
@@ -898,7 +969,7 @@ jobs:
 
             - name: Measure the edge-fade blur
               if: env.HARNESS_RESULT == 'passed'
-              run: node packages/react-native-screen-chrome-example/e2e/harness/edge-fade-metrics.mjs harness/edge-fade packages/react-native-screen-chrome-example/e2e/harness/baselines/${{ matrix.platform }}
+              run: bun packages/react-native-screen-chrome-example/e2e/harness/edge-fade-metrics.mjs harness/edge-fade packages/react-native-screen-chrome-example/e2e/harness/baselines/${{ matrix.platform }}
 
     required-checks:
         name: Required checks

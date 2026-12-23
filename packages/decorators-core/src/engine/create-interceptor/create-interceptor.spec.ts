@@ -1,5 +1,6 @@
+import { describe, expect, it, vi } from 'bun:test';
+
 import { Observable, Subject, lastValueFrom, of, throwError } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
 
 import { createInterceptor } from './create-interceptor';
 

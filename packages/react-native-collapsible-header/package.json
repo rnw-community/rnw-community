@@ -1,6 +1,6 @@
 {
     "name": "@rnw-community/react-native-collapsible-header",
-    "version": "3.5.7",
+    "version": "3.5.9",
     "description": "Generic Reanimated collapsible header for React Native",
     "keywords": [
         "collapsible header",
@@ -45,16 +45,16 @@
         "access": "public"
     },
     "scripts": {
-        "build": "rm -rf ./dist && bob build && node ../../scripts/write-browser-field-markers.mjs . && node ../../scripts/rewrite-esm-extensions.mjs ./dist/module && node ../../scripts/assert-esm-extensions.mjs ./dist/module && node ../../scripts/assert-react-compiler-output.mjs ./dist/module ./dist/commonjs",
+        "build": "rm -rf ./dist && bob build && bun ../../scripts/write-browser-field-markers.mjs . && bun ../../scripts/rewrite-esm-extensions.mjs ./dist/module && bun ../../scripts/assert-esm-extensions.mjs ./dist/module && bun ../../scripts/assert-react-compiler-output.mjs ./dist/module ./dist/commonjs",
         "clear": "rm -rf coverage && rm -rf dist && rm -f *.tsbuildinfo",
         "clear:deps": "rm -rf ./node_modules && rm -rf ./dist",
         "test": "vitest run",
         "test:coverage": "vitest run --coverage",
-        "ts": "effect-tsgo tsrs --noEmit --pretty -p tsconfig.json",
-        "ts:nodenext": "effect-tsgo tsrs --noEmit --pretty -p tsconfig.nodenext-check.json"
+        "ts": "bun check --no-script --pretty -p tsconfig.json",
+        "ts:nodenext": "bun check --no-script --pretty -p tsconfig.nodenext-check.json"
     },
     "dependencies": {
-        "@rnw-community/shared": "^3.5.7",
+        "@rnw-community/shared": "^3.5.9",
         "react-compiler-runtime": "^1.0.0"
     },
     "devDependencies": {
@@ -63,8 +63,8 @@
         "@react-native/babel-preset": "0.88.0",
         "@react-native/metro-config": "0.88.0",
         "@testing-library/react-native": "^13.3.3",
-        "@types/react": "19.3.0",
-        "@types/react-test-renderer": "19.1.0",
+        "@types/react": "19.3.4",
+        "@types/react-test-renderer": "19.3.1",
         "babel-plugin-react-compiler": "^1.0.0",
         "react": "19.3.0",
         "react-freeze": "^1.0.3",

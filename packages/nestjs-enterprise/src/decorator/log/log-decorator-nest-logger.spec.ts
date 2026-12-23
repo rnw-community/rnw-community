@@ -1,10 +1,11 @@
+import { afterEach, describe, expect, it, vi } from 'bun:test';
+
 import { ConsoleLogger, Logger } from '@nestjs/common';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Log } from './log.decorator';
 
 import type { LoggerService } from '@nestjs/common';
-import type { Mock } from 'vitest';
+import type { Mock } from 'bun:test';
 
 const thrownErrorMessage = 'original failure';
 const errorLogText = 'failed to process';

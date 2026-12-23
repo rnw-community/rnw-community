@@ -35,14 +35,16 @@ export class NestJSRxJSMetricsService<
         protected readonly histogramMetrics: Record<keyof H, Histogram>,
         protected readonly summaryMetrics: Record<keyof S, Summary>
     ) {
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion, slop/no-chained-type-assertions -- Object.fromEntries yields a string-keyed record whose keys mirror keyof H
+        // oxlint-disable-next-line slop/no-chained-type-assertions -- Object.fromEntries yields a string-keyed record whose keys mirror keyof H
         this.startedHistogramMetrics = Object.fromEntries(
             Object.entries(this.histogramMetrics).map(([key]) => [key, []])
+            // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Object.fromEntries yields a string-keyed record whose keys mirror keyof H
         ) as unknown as HistogramRecord<H>;
 
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion, slop/no-chained-type-assertions -- Object.fromEntries yields a string-keyed record whose keys mirror keyof S
+        // oxlint-disable-next-line slop/no-chained-type-assertions -- Object.fromEntries yields a string-keyed record whose keys mirror keyof S
         this.startedSummaryMetrics = Object.fromEntries(
             Object.entries(this.summaryMetrics).map(([key]) => [key, []])
+            // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Object.fromEntries yields a string-keyed record whose keys mirror keyof S
         ) as unknown as SummaryRecord<S>;
     }
 

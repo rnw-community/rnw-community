@@ -1,6 +1,6 @@
 {
     "name": "@rnw-community/react-native-screen-chrome-example",
-    "version": "3.5.8",
+    "version": "3.5.9",
     "private": true,
     "license": "MIT",
     "repository": {
@@ -17,17 +17,17 @@
     "types": "src/index.ts",
     "react-native": "src/index.ts",
     "scripts": {
-        "android:bare": "pnpm --filter @rnw-community/react-native-screen-chrome-example-bare android",
-        "android:expo": "pnpm --filter @rnw-community/react-native-screen-chrome-example-expo android",
+        "android:bare": "bun run --cwd=apps/bare android",
+        "android:expo": "bun run --cwd=apps/expo android",
         "clear": "rm -rf coverage && rm -rf dist && rm -f *.tsbuildinfo",
         "clear:deps": "rm -rf ./node_modules && rm -rf ./dist",
-        "e2e:harness:check": "node --test e2e/harness/edge-fade-metrics.test.mjs",
-        "ios:bare": "pnpm --filter @rnw-community/react-native-screen-chrome-example-bare ios",
-        "ios:expo": "pnpm --filter @rnw-community/react-native-screen-chrome-example-expo ios",
-        "prebuild:expo": "pnpm --filter @rnw-community/react-native-screen-chrome-example-expo prebuild",
-        "start:bare": "pnpm --filter @rnw-community/react-native-screen-chrome-example-bare start",
-        "start:expo": "pnpm --filter @rnw-community/react-native-screen-chrome-example-expo start",
-        "ts": "effect-tsgo tsrs --noEmit --pretty -p tsconfig.json"
+        "e2e:harness:check": "bun test ./e2e/harness/edge-fade-metrics.test.mjs",
+        "ios:bare": "bun run --cwd=apps/bare ios",
+        "ios:expo": "bun run --cwd=apps/expo ios",
+        "prebuild:expo": "bun run --cwd=apps/expo prebuild",
+        "start:bare": "bun run --cwd=apps/bare start",
+        "start:expo": "bun run --cwd=apps/expo start",
+        "ts": "bun check --no-script --pretty -p tsconfig.json"
     },
     "dependencies": {
         "@babel/runtime": "^7.29.7",
@@ -44,7 +44,7 @@
         "react-native-worklets": "0.13.0"
     },
     "devDependencies": {
-        "@types/react": "19.3.0",
+        "@types/react": "19.3.4",
         "pixelmatch": "^8.0.0",
         "pngjs": "^7.0.0"
     },

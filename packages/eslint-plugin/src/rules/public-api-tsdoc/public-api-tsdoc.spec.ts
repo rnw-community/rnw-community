@@ -1,10 +1,10 @@
+import { afterAll, describe, expect, it } from 'bun:test';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 import { RuleTester } from '@typescript-eslint/rule-tester';
 import ts from 'typescript';
-import { afterAll, describe, expect, it } from 'vitest';
 
 import { collectPublicApi } from './collect-public-api';
 import { publicApiTsDocRule } from './public-api-tsdoc.rule';
@@ -303,7 +303,8 @@ const fixture = (relativePath: string): { code: string; filename: string; langua
 RuleTester.afterAll = afterAll;
 Object.assign(RuleTester, { describe });
 RuleTester.it = it;
-RuleTester.itOnly = it.only;
+// oxlint-disable-next-line bun:test/no-focused-tests, bun:test/valid-title -- RuleTester calls this only for a case marked `only: true`; reading `it.only` eagerly throws in CI
+RuleTester.itOnly = (name, callback) => void it.only(name, callback);
 
 const ruleTester = new RuleTester({ linterOptions: { reportUnusedDisableDirectives: 'off' } });
 

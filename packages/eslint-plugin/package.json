@@ -1,6 +1,6 @@
 {
     "name": "@rnw-community/eslint-plugin",
-    "version": "3.5.7",
+    "version": "3.5.9",
     "gitHead": "4fd24bd92936d1793f8f7ff08d6420fce4f211d9",
     "description": "RNW-Community ESLint plugin",
     "keywords": [
@@ -41,13 +41,13 @@
         "access": "public"
     },
     "scripts": {
-        "ts": "effect-tsgo tsrs --noEmit --pretty -p tsconfig.json",
-        "ts:nodenext": "effect-tsgo tsrs --noEmit --pretty -p tsconfig.nodenext-check.json",
+        "ts": "bun check --no-script --pretty -p tsconfig.json",
+        "ts:nodenext": "bun check --no-script --pretty -p tsconfig.nodenext-check.json",
         "build:esm": "tsrs --pretty -p tsconfig.build-esm.json",
         "build:cjs": "tsrs --pretty -p tsconfig.build-cjs.json",
-        "build": "pnpm run build:esm && pnpm run build:cjs && rm -rf ./dist/*/*.tsbuildinfo",
-        "test": "vitest run",
-        "test:coverage": "vitest run --coverage",
+        "build": "bun run build:esm && bun run build:cjs && rm -rf ./dist/*/*.tsbuildinfo",
+        "test": "bun test --config=../../bunfig.toml --isolate ./src",
+        "test:coverage": "bun test --config=../../bunfig.toml --isolate --coverage ./src",
         "clear": "rm -rf coverage && rm -rf dist && rm -f *.tsbuildinfo",
         "clear:deps": "rm -rf ./node_modules && rm -rf ./dist"
     },

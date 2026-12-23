@@ -15,7 +15,7 @@ const baseConfig = defineConfig({
     test: {
         include: ['src/**/*.spec.{ts,tsx}'],
         environment: 'node',
-        maxWorkers: 4,
+        maxWorkers: process.env.CI ? 2 : 4,
         clearMocks: false,
         expect: { requireAssertions: true },
         coverage: {

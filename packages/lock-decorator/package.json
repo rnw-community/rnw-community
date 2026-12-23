@@ -1,6 +1,6 @@
 {
     "name": "@rnw-community/lock-decorator",
-    "version": "3.5.7",
+    "version": "3.5.9",
     "description": "Framework-agnostic sequential and exclusive method lock decorators. Dual ESM+CJS. Built on TypeScript's experimentalDecorators.",
     "keywords": [
         "decorator",
@@ -42,15 +42,15 @@
         "access": "public"
     },
     "scripts": {
-        "build": "pnpm run build:esm && pnpm run build:cjs && node ../../scripts/rewrite-esm-extensions.mjs ./dist/esm && node ../../scripts/assert-esm-extensions.mjs ./dist/esm && rm -rf ./dist/*/*.tsbuildinfo && echo '{\"type\":\"module\"}' > dist/esm/package.json && echo '{\"type\":\"commonjs\"}' > dist/cjs/package.json",
+        "build": "bun run build:esm && bun run build:cjs && bun ../../scripts/rewrite-esm-extensions.mjs ./dist/esm && bun ../../scripts/assert-esm-extensions.mjs ./dist/esm && rm -rf ./dist/*/*.tsbuildinfo && echo '{\"type\":\"module\"}' > dist/esm/package.json && echo '{\"type\":\"commonjs\"}' > dist/cjs/package.json",
         "build:cjs": "tsrs --pretty -p tsconfig.build-cjs.json",
         "build:esm": "tsrs --pretty -p tsconfig.build-esm.json",
         "clear": "rm -rf coverage && rm -rf dist && rm -f *.tsbuildinfo",
         "clear:deps": "rm -rf ./node_modules && rm -rf ./dist",
-        "test": "vitest run",
-        "test:coverage": "vitest run --coverage",
-        "ts": "effect-tsgo tsrs --noEmit --pretty -p tsconfig.json",
-        "ts:nodenext": "effect-tsgo tsrs --noEmit --pretty -p tsconfig.nodenext-check.json"
+        "test": "bun test --config=../../bunfig.toml --isolate --preload=../../bun-test-preload.ts ./src",
+        "test:coverage": "bun test --config=../../bunfig.toml --isolate --preload=../../bun-test-preload.ts --coverage ./src && bun ../../scripts/assert-coverage-files.mjs",
+        "ts": "bun check --no-script --pretty -p tsconfig.json",
+        "ts:nodenext": "bun check --no-script --pretty -p tsconfig.nodenext-check.json"
     },
     "dependencies": {
         "@rnw-community/decorators-core": "workspace:^",

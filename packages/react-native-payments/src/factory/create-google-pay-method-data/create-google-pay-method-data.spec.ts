@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 
 import { AndroidAllowedAuthMethodsEnum } from '../../@standard/android/enum/android-allowed-auth-methods.enum';
 import { EnvironmentEnum } from '../../enum/environment.enum';

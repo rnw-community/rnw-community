@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 
 import { mockDefaultConfig, mockElement } from '../../element.mock';
 import { ComponentSelectorsMock } from '../mocks/component-selectors.mock';
@@ -10,7 +10,7 @@ describe('getComponent', () => {
 
         const component = new GetComponentMock();
 
-        await expect(component.Button.el()).resolves.toBe(mockElement);
+        await expect(component.Button.el()).resolves.toBe<unknown>(mockElement);
         expect(mockDefaultConfig.elSelectorFn).toHaveBeenCalledWith(ComponentSelectorsMock.Button);
     });
 });

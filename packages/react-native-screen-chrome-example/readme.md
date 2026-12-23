@@ -26,11 +26,11 @@ Each screen mounts its own `ScreenChromeProvider`; the navigator mounts none.
 ## Commands
 
 ```bash
-pnpm start:bare            # metro for the bare shell
-pnpm start:expo            # expo dev server
-pnpm ios:bare / android:bare
-pnpm ios:expo / android:expo
-pnpm e2e:harness:check    # edge-fade metrics unit tests
+bun run start:bare            # metro for the bare shell
+bun run start:expo            # expo dev server
+bun run ios:bare / android:bare
+bun run ios:expo / android:expo
+bun run e2e:harness:check    # edge-fade metrics unit tests
 ```
 
 The CI e2e tests live in the repo root `e2e/tests/screen-chrome` and `e2e/tests/screen-chrome-harness`. See

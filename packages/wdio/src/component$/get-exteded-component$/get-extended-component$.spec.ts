@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 
 import { mockDefault$Config, mockElement } from '../../element.mock';
 import { ExtendedComponent$Mock } from '../mocks/extended-component$.mock';
@@ -10,13 +10,13 @@ describe('getExtendedComponent$', () => {
 
         const component = new ExtendedComponent$Mock();
 
-        await expect(component.CSSSelector.el()).resolves.toStrictEqual(mockElement);
+        await expect(component.CSSSelector.el()).resolves.toStrictEqual<unknown>(mockElement);
         expect(mockDefault$Config.elSelectorFn).toHaveBeenNthCalledWith(1, ParentComponent$SelectorsMock.CSSSelector);
 
-        await expect(component.CSSSelector.els()).resolves.toStrictEqual([mockElement]);
+        await expect(component.CSSSelector.els()).resolves.toStrictEqual<unknown>([mockElement]);
         expect(mockDefault$Config.elsSelectorFn).toHaveBeenNthCalledWith(1, ParentComponent$SelectorsMock.CSSSelector);
 
-        await expect(component.CSSSelector.byIdx(1)).resolves.toStrictEqual(mockElement);
+        await expect(component.CSSSelector.byIdx(1)).resolves.toStrictEqual<unknown>(mockElement);
         expect(mockDefault$Config.elsSelectorFn).toHaveBeenNthCalledWith(1, ParentComponent$SelectorsMock.CSSSelector);
     });
 });

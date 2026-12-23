@@ -294,7 +294,7 @@ npx expo prebuild --clean
 
 Building the package before prebuild is required for local/monorepo consumers: `expo prebuild` resolves
 `@rnw-community/react-native-payments/app.plugin` through the package's `exports` map, which only points at
-`dist` — run `pnpm build` (or your workspace's build step) for this package before `expo prebuild` if you are
+`dist` — run `bun run build` (or your workspace's build step) for this package before `expo prebuild` if you are
 linking it locally rather than installing it from npm.
 
 See [Platforms — Expo](docs/platforms/expo.md#plugin-options-reference) for every plugin option
@@ -602,7 +602,7 @@ package root — see [api/supported-network-enum.md](docs/api/supported-network-
 
 Building the package before prebuild is required for local/monorepo consumers: `expo prebuild` resolves
 `@rnw-community/react-native-payments/app.plugin` through the package's `exports` map, which only points at
-`dist` — run `pnpm build` (or your workspace's build step) for this package before `expo prebuild` if you are
+`dist` — run `bun run build` (or your workspace's build step) for this package before `expo prebuild` if you are
 linking it locally rather than installing it from npm.
 
 ## Example
@@ -3152,7 +3152,7 @@ onto the promise. `native-tests/ios` builds that same source into a plain execut
 provisioned Wallet is involved and no payment is authorized. It needs macOS with Xcode:
 
 ```sh
-pnpm --filter @rnw-community/react-native-payments test:ios-native
+bun run --filter '@rnw-community/react-native-payments' test:ios-native
 ```
 
 The script compiles the unit twice with `-Werror -Wunguarded-availability-new`:

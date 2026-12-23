@@ -1,5 +1,6 @@
+import { describe, expect, it, vi } from 'bun:test';
+
 import { AppRegistry } from 'react-native';
-import { describe, expect, it, vi } from 'vitest';
 
 import { androidChangeEventsTaskKey } from '../../constant/android-change-events-task-key';
 

@@ -1,5 +1,6 @@
+import { describe, expect, it } from 'bun:test';
+
 import Joi from 'joi';
-import { describe, expect, it } from 'vitest';
 
 import { createJoiConfigValidator } from './create-joi-config-validator';
 

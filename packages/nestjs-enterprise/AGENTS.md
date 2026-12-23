@@ -5,8 +5,8 @@ Thin-adapter layer exposing NestJS-flavored decorators (`Log`, `HistogramMetric`
 ## Package Commands
 
 ```bash
-pnpm test && pnpm test:coverage && pnpm build && pnpm ts
-# lint and formatting run from the repository root: pnpm lint:fix && pnpm format
+bun run test && bun run test:coverage && bun run build && bun run ts
+# lint and formatting run from the repository root: bun run lint:fix && bun run format
 ```
 
 ## Architecture
@@ -71,14 +71,14 @@ PascalCase convention: `./HistogramMetric`, `./Log`, `./LockPromise`, `./LockObs
 
 ### Coverage
 
-Default monorepo threshold: **99.9%** on all metrics (statements, branches, functions, lines).
+Specs run on `bun test`. The gate is **100%** of lines and functions (root `bunfig.toml`; Bun reports no statement or branch coverage).
 
-Tests run in shuffled order (`sequence.shuffle.tests` in `vitest.config.mts`), so every test sets up its own state:
+Tests run in shuffled order (`--randomize` in the package scripts), so every test sets up its own state:
 declare decorated classes inside the test that asserts on their decoration-time side effects, reset mocks in
 `beforeEach`, and capture a mocked `@Inject` key right after the class that owns it. A failing run prints its seed;
-replay it with `pnpm exec vitest run --sequence.shuffle --sequence.seed=<seed>`.
+replay it with `bun run test --seed=<seed>`.
 
 ### Important Notes
 
-- `redlock` is patched via pnpm `patchedDependencies` (`patches/redlock@5.0.0-beta2.patch`, adds `"types"` to its exports for `moduleResolution: "bundler"` consumers).
+- `redlock` is patched via `patchedDependencies` (`patches/redlock@5.0.0-beta2.patch`, adds `"types"` to its exports for `moduleResolution: "bundler"` consumers).
 - Prefer `createPromiseLockDecorators` / `createObservableLockDecorators` over the deprecated inheritance-based `LockPromise` / `LockObservable`.

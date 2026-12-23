@@ -1,6 +1,6 @@
 {
     "name": "@rnw-community/docs-site",
-    "version": "3.5.1",
+    "version": "3.5.9",
     "private": true,
     "license": "MIT",
     "repository": {
@@ -17,6 +17,7 @@
         "docs:preview": "vitepress preview"
     },
     "devDependencies": {
+        "@lhci/cli": "0.17.0",
         "vitepress": "^1.6.4"
     },
     "engines": {

@@ -1,7 +1,7 @@
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import { setImmediate } from 'node:timers/promises';
 
 import { EMPTY, Observable, lastValueFrom, of, tap } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LockBusyError } from '@rnw-community/lock-decorator';
 import { getErrorMessage } from '@rnw-community/shared';

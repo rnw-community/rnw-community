@@ -5,8 +5,8 @@ RxJS-wrapped Redis operations for NestJS. Observable-returning methods (`$` suff
 ## Package Commands
 
 ```bash
-pnpm test && pnpm test:coverage && pnpm build && pnpm ts
-# lint and formatting run from the repository root: pnpm lint:fix && pnpm format
+bun run test && bun run test:coverage && bun run build && bun run ts
+# lint and formatting run from the repository root: bun run lint:fix && bun run format
 ```
 
 ## Architecture
@@ -54,5 +54,4 @@ null check).
 
 ### Coverage
 
-Default monorepo threshold: **99.9%** on all metrics (statements, branches, functions, lines) — no package-level
-`coverage.thresholds` override in `vitest.config.mts`.
+Specs run on `bun test`. The gate is **100%** of lines and functions (root `bunfig.toml`; Bun reports no statement or branch coverage).

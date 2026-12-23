@@ -1,6 +1,7 @@
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
+
 import { Histogram, register } from 'prom-client';
 import { EMPTY, Observable, lastValueFrom, of } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { histogramMetricTracking } from './histogram-metric-tracking';
 import { HistogramMetric } from './histogram-metric.decorator';
@@ -11,19 +12,23 @@ const BUCKET_SMALL = 0.01;
 const BUCKET_MEDIUM = 0.1;
 const BUCKET_LARGE = 1;
 
-const mockObserve = vi.fn();
-vi.mock('prom-client', () => {
-    const HistogramMock = vi.fn(function (this: { observe: unknown }) {
-        this.observe = mockObserve;
-    });
+// the constructor mock assigns to `this` and returns nothing, so it is typed here and not through the class it replaces
+const { mockObserve, histogramConstructor } = vi.hoisted(() => {
+    const observe = vi.fn();
 
     return {
-        Histogram: HistogramMock,
-        register: {
-            getSingleMetric: vi.fn(() => undefined),
-        },
+        mockObserve: observe,
+        histogramConstructor: vi.fn(function (this: { observe: unknown }) {
+            this.observe = observe;
+        }),
     };
 });
+vi.mock('prom-client', () => ({
+    Histogram: histogramConstructor,
+    register: {
+        getSingleMetric: vi.fn(() => undefined),
+    },
+}));
 
 describe(`HistogramMetric decorator`, () => {
     beforeEach(() => {
@@ -93,7 +98,7 @@ describe(`HistogramMetric decorator`, () => {
         expect.assertions(2);
 
         const existingObserve = vi.fn();
-        vi.mocked(Histogram).mockImplementationOnce(function (this: { observe: unknown }) {
+        histogramConstructor.mockImplementationOnce(function (this: { observe: unknown }) {
             this.observe = existingObserve;
         });
         const existingHistogram = new Histogram({ name: 'reuse-metric', help: 'reuse-metric' });
@@ -139,7 +144,7 @@ describe(`HistogramMetric decorator`, () => {
         expect.assertions(3);
 
         const customObserve = vi.fn();
-        vi.mocked(Histogram).mockImplementationOnce(function (this: { observe: unknown }) {
+        histogramConstructor.mockImplementationOnce(function (this: { observe: unknown }) {
             this.observe = customObserve;
         });
         const existingInCustom = new Histogram({ name: 'custom-reg-metric', help: 'custom-reg-metric' });
@@ -166,7 +171,7 @@ describe(`HistogramMetric decorator`, () => {
         expect.assertions(4);
 
         const laterObserve = vi.fn();
-        vi.mocked(Histogram).mockImplementationOnce(function (this: { observe: unknown }) {
+        histogramConstructor.mockImplementationOnce(function (this: { observe: unknown }) {
             this.observe = laterObserve;
         });
         const laterHistogram = new Histogram({ name: 'multi-reg-metric', help: 'multi-reg-metric' });
@@ -529,7 +534,7 @@ describe(`HistogramMetric decorator`, () => {
             new First().run();
 
             const preExisting = vi.fn();
-            vi.mocked(Histogram).mockImplementationOnce(function (this: { observe: unknown }) {
+            histogramConstructor.mockImplementationOnce(function (this: { observe: unknown }) {
                 this.observe = preExisting;
             });
             const recognizedInstance = new Histogram({ name: 'reuse-tracked-metric', help: 'h' });
@@ -552,7 +557,7 @@ describe(`HistogramMetric decorator`, () => {
             expect.hasAssertions();
 
             const preExisting = vi.fn();
-            vi.mocked(Histogram).mockImplementationOnce(function (this: { observe: unknown }) {
+            histogramConstructor.mockImplementationOnce(function (this: { observe: unknown }) {
                 this.observe = preExisting;
             });
             const preRegistered = new Histogram({ name: 'adopt-metric', help: 'pre' });

@@ -1,6 +1,6 @@
 {
     "name": "@rnw-community/react-native-screen-chrome",
-    "version": "3.5.8",
+    "version": "3.5.9",
     "description": "Composable scroll-driven screen chrome for React Native and React Native Web",
     "keywords": [
         "collapsible header",
@@ -56,30 +56,30 @@
         "access": "public"
     },
     "scripts": {
-        "build": "rm -rf ./dist && bob build && pnpm run build:esm-extensions && node ../../scripts/write-browser-field-markers.mjs . && node ../../scripts/assert-react-compiler-output.mjs ./dist/module ./dist/commonjs",
-        "build:esm-extensions": "node ../../scripts/rewrite-esm-extensions.mjs ./dist/module && node ../../scripts/rewrite-esm-extensions.mjs ./dist/typescript/module && node ../../scripts/assert-esm-extensions.mjs ./dist/module && node ../../scripts/assert-esm-extensions.mjs ./dist/typescript/module",
+        "build": "rm -rf ./dist && bob build && bun run build:esm-extensions && bun ../../scripts/write-browser-field-markers.mjs . && bun ../../scripts/assert-react-compiler-output.mjs ./dist/module ./dist/commonjs",
+        "build:esm-extensions": "bun ../../scripts/rewrite-esm-extensions.mjs ./dist/module && bun ../../scripts/rewrite-esm-extensions.mjs ./dist/typescript/module && bun ../../scripts/assert-esm-extensions.mjs ./dist/module && bun ../../scripts/assert-esm-extensions.mjs ./dist/typescript/module",
         "clear": "rm -rf coverage && rm -rf dist && rm -f *.tsbuildinfo",
         "clear:deps": "rm -rf ./node_modules && rm -rf ./dist",
         "test": "vitest run",
         "test:coverage": "vitest run --coverage",
-        "test:web": "node web-e2e/build-harness.mjs && playwright test",
-        "ts": "effect-tsgo tsrs --noEmit --pretty -p tsconfig.json",
-        "ts:nodenext": "effect-tsgo tsrs --noEmit --pretty -p tsconfig.nodenext-check.json"
+        "test:web": "bun web-e2e/build-harness.mjs && playwright test",
+        "ts": "bun check --no-script --pretty -p tsconfig.json",
+        "ts:nodenext": "bun check --no-script --pretty -p tsconfig.nodenext-check.json"
     },
     "dependencies": {
-        "@rnw-community/shared": "^3.5.7",
+        "@rnw-community/shared": "^3.5.9",
         "react-compiler-runtime": "^1.0.0"
     },
     "devDependencies": {
         "@babel/core": "^7.29.7",
         "@babel/runtime": "^7.29.7",
-        "@playwright/test": "1.64.1",
+        "@playwright/test": "1.66.1",
         "@react-native/babel-preset": "0.88.0",
         "@react-native/metro-config": "0.88.0",
         "@rnw-community/react-native-collapsible-header": "workspace:^",
         "@testing-library/react-native": "^13.3.3",
-        "@types/react": "19.3.0",
-        "@types/react-test-renderer": "19.1.0",
+        "@types/react": "19.3.4",
+        "@types/react-test-renderer": "19.3.1",
         "babel-plugin-react-compiler": "^1.0.0",
         "esbuild": "0.21.5",
         "expo": "~58.0.14",

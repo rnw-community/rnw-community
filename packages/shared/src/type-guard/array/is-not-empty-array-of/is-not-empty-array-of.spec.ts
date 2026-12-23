@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 
 import { isPositiveNumber } from '../../number/is-positive-number/is-positive-number';
 import { isNotEmptyString } from '../../string/is-not-empty-string/is-not-empty-string';
@@ -110,7 +110,7 @@ describe('isNotEmptyArrayOf', () => {
 
         // @ts-expect-error any narrows to never
         const neverCheck: IsNever<typeof value> = false;
-        expect(neverCheck).toBe(false);
+        expect(neverCheck).toBe<unknown>(false);
     });
 
     it('should accept generic indexed access types like T[keyof T]', () => {

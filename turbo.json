@@ -2,6 +2,9 @@
     "$schema": "https://turborepo.com/schema.json",
     "globalDependencies": [
         "tsconfig*.json",
+        "bunfig.toml",
+        "bun-test-preload.ts",
+        "scripts/assert-coverage-files.mjs",
         "get-vitest.config.mts",
         "vitest-ignore-generated-coverage-node.mts",
         "vitest-ignore-react-compiler-coverage-node.mts",
@@ -18,11 +21,11 @@
         },
         "ts": {
             "dependsOn": ["^build"],
-            "outputs": ["node_modules/.cache/tsbuildinfo.json"]
+            "outputs": []
         },
         "ts:nodenext": {
             "dependsOn": ["^build"],
-            "outputs": ["node_modules/.cache/tsbuildinfo-nodenext.json"]
+            "outputs": []
         },
         "clear": {
             "outputs": []
@@ -41,7 +44,7 @@
             "outputs": ["report/jscpd/**"]
         }
     },
-    "globalEnv": ["NODE_LINE", "TSRS_BINARY", "EFFECT_TSGO_TSRS_DIR"],
+    "globalEnv": ["NODE_LINE", "TSRS_BINARY"],
     "futureFlags": {
         "affectedUsingTaskInputs": true
     }

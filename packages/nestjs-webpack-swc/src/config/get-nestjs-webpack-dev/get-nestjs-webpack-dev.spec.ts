@@ -1,11 +1,12 @@
+import { describe, expect, it, vi } from 'bun:test';
+
 import { RunScriptWebpackPlugin } from 'run-script-webpack-plugin';
-import { describe, expect, it, vi } from 'vitest';
 
 import { getNestJSWebpackDevConfig } from './get-nestjs-webpack-dev.config';
 
 import type Webpack from 'webpack';
 
-// oxlint-disable-next-line slop/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- partial webpack namespace double exposing only the plugins under test
+// oxlint-disable-next-line slop/no-chained-type-assertions -- partial webpack namespace double exposing only the plugins under test
 const webpackMock = {
     // oxlint-disable-next-line eslint/prefer-arrow-callback -- constructor mock invoked with new needs a function expression
     HotModuleReplacementPlugin: vi.fn(function hotModuleReplacementPluginMock() {
@@ -15,6 +16,7 @@ const webpackMock = {
     WatchIgnorePlugin: vi.fn(function watchIgnorePluginMock(options: { paths: RegExp[] }) {
         return { watchIgnorePlugin: options };
     }),
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- partial webpack namespace double exposing only the plugins under test
 } as unknown as typeof Webpack;
 
 describe('getNestJSWebpackDevConfig', () => {

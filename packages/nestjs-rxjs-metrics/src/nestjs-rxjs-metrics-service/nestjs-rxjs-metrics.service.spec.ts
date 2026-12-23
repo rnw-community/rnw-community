@@ -1,6 +1,7 @@
+import { describe, expect, it, vi } from 'bun:test';
+
 import { Logger } from '@nestjs/common';
 import { firstValueFrom, of } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
 
 import { createMetricsRecord } from '../util/create-metrics-record.util';
 

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 
 import { mockDefaultConfig, mockElement } from '../../element.mock';
 import { DefaultRootRootedExtendedComponentMock } from '../mocks/default-root-rooted-extended-component.mock';
@@ -14,7 +14,7 @@ describe('getExtendedRootedComponent', () => {
 
         const component = new RootedComponentMock(RootedComponentSelectorsMock.Root);
 
-        await expect(component.RootEl).resolves.toBe(mockElement);
+        await expect(component.RootEl).resolves.toBe<unknown>(mockElement);
         expect(mockDefaultConfig.elSelectorFn).toHaveBeenNthCalledWith(1, RootedComponentSelectorsMock.Root);
 
         vi.clearAllMocks();
@@ -108,7 +108,7 @@ describe('getExtendedRootedComponent', () => {
 
         const component = new RootedExtendedComponentMock();
 
-        await expect(component.Button.el()).resolves.toBe(mockElement);
+        await expect(component.Button.el()).resolves.toBe<unknown>(mockElement);
         expect(mockDefaultConfig.elSelectorFn).toHaveBeenCalledWith(RootedComponentSelectorsMock.CustomRoot);
     });
 
@@ -118,14 +118,14 @@ describe('getExtendedRootedComponent', () => {
         const asyncFn = async (): Promise<RootedExtendedComponentMock> => {
             const component = new RootedExtendedComponentMock();
 
-            await expect(component.Button.el()).resolves.toBe(mockElement);
+            await expect(component.Button.el()).resolves.toBe<unknown>(mockElement);
 
             return component;
         };
 
         const awaitedComponent = await asyncFn();
 
-        await expect(awaitedComponent.Button.el()).resolves.toBe(mockElement);
+        await expect(awaitedComponent.Button.el()).resolves.toBe<unknown>(mockElement);
     });
 
     it('resolves an awaited rooted instance to the component itself, since the proxy guards then from RootEl', async () => {
@@ -136,7 +136,7 @@ describe('getExtendedRootedComponent', () => {
         const awaited = await Promise.resolve(component);
 
         expect(awaited).toBe(component);
-        await expect(awaited.RootEl).resolves.toBe(mockElement);
+        await expect(awaited.RootEl).resolves.toBe<unknown>(mockElement);
     });
 
     it('falls back to the enum CustomRoot selector when the extended class passes no root argument', async () => {

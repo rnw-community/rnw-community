@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 
 import { EnvironmentEnum } from '../enum/environment.enum';
 import { SupportedNetworkEnum } from '../enum/supported-networks.enum';

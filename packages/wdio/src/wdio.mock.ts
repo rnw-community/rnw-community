@@ -1,4 +1,4 @@
-import { vi } from 'vitest';
+import { vi } from 'bun:test';
 
 /* oxlint-disable */
 import type { ChainablePromiseArray, ChainablePromiseElement } from 'webdriverio';

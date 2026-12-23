@@ -1,15 +1,13 @@
 # Type checking and lint performance
 
-Type checks run through `effect-tsgo tsrs`, the tsrs bundled in `@effect/tsgo`. Node/NestJS JavaScript builds and all
-declaration emit call pinned [tsrs](https://github.com/oxc-project/tsrs) directly. React Native libraries retain bob's Babel JavaScript targets and
-select tsrs through bob's declaration compiler option. Native TypeScript 7 remains the reference for compatibility and
+Type checks run through `bun check`, and lint through one `bun lint --type-aware` pass followed by a narrow ESLint run
+that keeps only the typed rules `bun lint` cannot host. Node/NestJS JavaScript builds and all declaration emit call
+pinned [tsrs](https://github.com/oxc-project/tsrs) directly. React Native libraries retain bob's Babel JavaScript targets
+and select tsrs through bob's declaration compiler option. Native TypeScript 7 remains the reference for compatibility and
 profiling. The TypeScript 6 JavaScript API shim remains available to ESLint, knip and bob.
 
-Lint follows the consumer apps: one root `effect-tsgo --tsrs-lint oxlint --type-aware` pass runs native oxlint rules first and the ESLint
-rules oxlint has no matching native rule for as JS plugins, and a narrow ESLint run keeps only the typed rules oxlint
-cannot host.
-Sections after [Node 26, the consumer apps' lint plugins and Vitest](#node-26-the-consumer-apps-lint-plugins-and-vitest) record earlier
-migrations; their commands and configuration names are historical.
+The measurements below were taken with pnpm, `effect-tsgo` and Oxlint, before the move to Bun; their commands and tool
+names are historical. Remeasure with [Reproduce profiling](#reproduce-profiling).
 
 ## Node 26, the consumer apps' lint plugins and Vitest
 
@@ -17,11 +15,11 @@ Measured on 2026-12-18 on the same machine under the same load, Node 26.13.0. De
 stays as the CI compatibility leg), the lint configuration gained the consumer apps' plugins and rules, and every
 package moved from Jest 29 with Babel to Vitest 5.1 (`vitest-native` for the React Native packages).
 
-| Wall time                                    | Before (Jest, previous rules) | After (Vitest, apps' rules) |
-| -------------------------------------------- | ----------------------------- | --------------------------- |
-| `pnpm test --force --concurrency=4`          | 193.1 s                       | 19.8 s                      |
-| `pnpm test:coverage --force --concurrency=4` | not measured                  | 19.9 s                      |
-| `pnpm lint` (dependencies already built)     | 25.5 s                        | 16.8 s                      |
+| Wall time                                       | Before (Jest, previous rules) | After (Vitest, apps' rules) |
+| ----------------------------------------------- | ----------------------------- | --------------------------- |
+| `bun run test --force --concurrency=4`          | 193.1 s                       | 19.8 s                      |
+| `bun run test:coverage --force --concurrency=4` | not measured                  | 19.9 s                      |
+| `bun run lint` (dependencies already built)     | 25.5 s                        | 16.8 s                      |
 
 Vitest transforms TypeScript with Oxc, so the Babel transform of every spec and of the ESM-only `@nestjs/*` modules is
 gone; the React Native packages still run their own Babel config so specs exercise the React Compiler output.
@@ -41,7 +39,7 @@ so lint runs without a wrapper.
 | — of which typed ESLint                          | per package, inside the above | 8.4 s, 12.6 s, 8.6 s   |
 
 "Before" is `turbo run lint --force --only --concurrency=8` (per-package oxlint and ESLint). "After" is
-`pnpm lint:oxlint` followed by `pnpm lint:eslint`. A profiler run measured 789 MiB peak RSS for the oxlint pass and
+`bun run lint:oxlint` followed by `bun run lint:eslint`. A profiler run measured 789 MiB peak RSS for the oxlint pass and
 1,826 MiB for ESLint.
 
 ESLint runs one process per package, at most four at a time (`pnpm -r --workspace-concurrency=4 exec eslint src`). A single repo-wide ESLint
@@ -98,17 +96,17 @@ The React Hooks `config` and `gating` rules only validate React Compiler options
 so they were dropped. Native `import` rules only run when the `import` plugin is enabled at the root of the
 configuration, not in an override.
 
-| Wall time, three runs (load average 4–9)         | Result                 |
-| ------------------------------------------------ | ---------------------- |
-| `pnpm lint:oxlint` with the remaining JS plugins | 4.0 s, 4.1 s, 4.3 s    |
-| The same pass with every JS plugin removed       | 0.58 s, 0.59 s, 0.62 s |
-| `pnpm lint:eslint`                               | 13.9 s, 15.6 s, 15.6 s |
+| Wall time, three runs (load average 4–9)            | Result                 |
+| --------------------------------------------------- | ---------------------- |
+| `bun run lint:oxlint` with the remaining JS plugins | 4.0 s, 4.1 s, 4.3 s    |
+| The same pass with every JS plugin removed          | 0.58 s, 0.59 s, 0.62 s |
+| `bun run lint:eslint`                               | 13.9 s, 15.6 s, 15.6 s |
 
 Most of the oxlint time is the fixed cost of the JS plugin runtime: removing any single JS plugin saves at most
 0.7 s.
 
 `lint-rules/enforced-rules.json` lists every enforced rule and its severity for `.ts`, `.tsx`, `.spec.ts` and
-`.spec.tsx` files across both linters, and `pnpm test:tooling` fails when the resolved configuration differs from it.
+`.spec.tsx` files across both linters, and `bun run test:tooling` fails when the resolved configuration differs from it.
 Against master it differs only by the import-order rules oxfmt replaced, the two dropped React Hooks rules, and the
 renamed rules above.
 
@@ -147,7 +145,7 @@ logical CPUs, so treat the ratios as more reliable than the absolute times.
 | Package stage, sum of package medians (3 runs) |   11.612 s |    6.812 s |    1.7× |
 | Package stage, largest individual peak RSS     | 382.89 MiB | 141.70 MiB |         |
 
-The package stage is the native half of `pnpm lint`, measured with `profile-tooling.py native`. Its per-process
+The package stage is the native half of `bun run lint`, measured with `profile-tooling.py native`. Its per-process
 startup does not shrink, so it gains less than the single root pass. Both backends report the same five diagnostics
 with byte-identical JSON. Oxlint 1.94 now registers `no-unsafe-enum-assignment`, so the generator moves it from
 ESLint to oxlint, and a tooling fixture checks that both report it at the same position.
@@ -317,34 +315,33 @@ newly migrated syntax-rule positions and rules with divergent behavior or owners
 ## Run the checks
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm build
-pnpm ts
-pnpm ts:nodenext
-pnpm lint
-pnpm test:tooling
-pnpm format:check
-pnpm deps:check
+bun install --frozen-lockfile
+bun run build
+bun run ts
+bun run ts:nodenext
+bun run lint
+bun run test:tooling
+bun run format:check
+bun run deps:check
 ```
 
-`pnpm lint` builds the workspace, then runs `pnpm lint:oxlint` (type-aware oxlint on tsrs with the JS plugins) and
-`pnpm lint:eslint` (the typed ESLint rules, one process per package) over `packages/*/src`. Lint has no per-package
+`bun run lint` builds the workspace, then runs `bun run lint:oxlint` (type-aware oxlint on tsrs with the JS plugins) and
+`bun run lint:eslint` (the typed ESLint rules, one process per package) over `packages/*/src`. Lint has no per-package
 Turbo task. CI builds once and calls the two passes directly.
 
-`pnpm deps:check` runs `pnpm dedupe --check --prefer-offline --registry=https://registry.npmjs.org/` (pinned to the
-registry the lockfile records, so a mirror in a runner's npm config cannot make it rewrite every entry), then `check-dependency-version-consistency` twice: once
+`bun run deps:check` runs `bun dedupe --check`, then `check-dependency-version-consistency` twice: once
 over `devDependencies`, and once over `dependencies`, `optionalDependencies` and `resolutions` with only the
 `@rnw-community/*` ranges skipped. No dependency is exempt, so the published multi-major ranges are only compared with
 other runtime ranges.
 
-`pnpm test:tooling` builds the workspace, then checks invalid assignments, emit with decorator metadata, the
+`bun run test:tooling` builds the workspace, then checks invalid assignments, emit with decorator metadata, the
 `TSRS_BINARY` Turbo hash, the enforced rule inventory, an explicit policy for every type-aware oxlint rule, native
 typed diagnostics, a fixture for every JS plugin (one rule each, plus the import-x cross-file checks) and for the native
 rules that replaced plugin rules, a fixture for each of the 13 typed ESLint rules, single ownership of every rule and
 unused disable directives in both linters.
 
 The pinned tsrs release provides binaries for Linux x64/ARM64 (GNU and musl), macOS ARM64/x64 and Windows x64/ARM64.
-Build scripts call `tsrs` directly. Type checks and lint need glibc on Linux, because `@effect/tsgo` ships no musl binary. Turbo's `globalEnv` forwards and hashes `TSRS_BINARY`, so a custom binary never
+Build scripts call `tsrs` directly. Turbo's `globalEnv` forwards and hashes `TSRS_BINARY`, so a custom binary never
 reuses cached results. Published packages remain platform-neutral. The consumer smoke matrix checks TypeScript 5.9,
 native TypeScript 7 and tsrs independently; the smoke fixture takes its compiler versions from the root manifest.
 
@@ -361,9 +358,9 @@ python3 scripts/profile-tooling.py lint --output .plans/lint-profile
 ```
 
 Each output directory contains per-process logs and `results.json`, including exit codes, elapsed time and peak RSS.
-A failing measured command makes the profiler fail. The lint summary adds the oxlint and ESLint medians for the full
-lint stage. Use `python3 scripts/profile-tooling.py native --output .plans/native-profile` to remeasure only the oxlint
-pass. Turbo cache hits are excluded deliberately; use `pnpm ts:force` to exercise orchestration separately.
+A failing measured command makes the profiler fail. The lint summary adds the `bun lint` and ESLint medians for the full
+lint stage. Use `python3 scripts/profile-tooling.py native --output .plans/native-profile` to remeasure only the `bun lint`
+pass. Turbo cache hits are excluded deliberately; use `bun run ts:force` to exercise orchestration separately.
 
 To compare a rule-ownership change, copy the current `eslint.config.mjs` to `.plans/eslint-before.config.mjs` first,
 then after the change run:
@@ -379,13 +376,13 @@ Inspect diagnostic logs as well as timing, especially for rules moving between l
 For per-rule and compiler phase profiling:
 
 ```sh
-TIMING=1 pnpm exec eslint packages/react-native-payments/src
-pnpm exec tsrs -p packages/react-native-payments/tsconfig.json --noEmit --incremental false --extendedDiagnostics
-pnpm exec tsc -p packages/react-native-payments/tsconfig.json --noEmit --incremental false --extendedDiagnostics
+TIMING=1 bunx --no-install eslint packages/react-native-payments/src
+bunx --no-install tsrs -p packages/react-native-payments/tsconfig.json --noEmit --incremental false --extendedDiagnostics
+bunx --no-install tsc -p packages/react-native-payments/tsconfig.json --noEmit --incremental false --extendedDiagnostics
 ```
 
 ## Upgrade checks
 
-Keep tsrs pinned. Before upgrading it, which also upgrades the lint backend, compare diagnostics against the existing compiler,
-run negative fixtures, NodeNext checks and `pnpm test:tooling`, and repeat the benchmarks. Compare JavaScript,
+Keep tsrs pinned. Before upgrading it, compare diagnostics against the existing compiler,
+run negative fixtures, NodeNext checks and `bun run test:tooling`, and repeat the benchmarks. Compare JavaScript,
 declarations and source maps, then exercise both older and native consumers before accepting compiler emit changes.

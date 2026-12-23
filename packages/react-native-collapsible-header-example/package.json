@@ -1,6 +1,6 @@
 {
     "name": "@rnw-community/react-native-collapsible-header-example",
-    "version": "3.5.7",
+    "version": "3.5.9",
     "private": true,
     "license": "MIT",
     "repository": {
@@ -17,16 +17,16 @@
     "types": "src/index.ts",
     "react-native": "src/index.ts",
     "scripts": {
-        "android:bare": "pnpm --filter @rnw-community/react-native-collapsible-header-example-bare android",
-        "android:expo": "pnpm --filter @rnw-community/react-native-collapsible-header-example-expo android",
+        "android:bare": "bun run --cwd=apps/bare android",
+        "android:expo": "bun run --cwd=apps/expo android",
         "clear": "rm -rf coverage && rm -rf dist && rm -f *.tsbuildinfo",
         "clear:deps": "rm -rf ./node_modules && rm -rf ./dist",
-        "ios:bare": "pnpm --filter @rnw-community/react-native-collapsible-header-example-bare ios",
-        "ios:expo": "pnpm --filter @rnw-community/react-native-collapsible-header-example-expo ios",
-        "prebuild:expo": "pnpm --filter @rnw-community/react-native-collapsible-header-example-expo prebuild",
-        "start:bare": "pnpm --filter @rnw-community/react-native-collapsible-header-example-bare start",
-        "start:expo": "pnpm --filter @rnw-community/react-native-collapsible-header-example-expo start",
-        "ts": "effect-tsgo tsrs --noEmit --pretty -p tsconfig.json"
+        "ios:bare": "bun run --cwd=apps/bare ios",
+        "ios:expo": "bun run --cwd=apps/expo ios",
+        "prebuild:expo": "bun run --cwd=apps/expo prebuild",
+        "start:bare": "bun run --cwd=apps/bare start",
+        "start:expo": "bun run --cwd=apps/expo start",
+        "ts": "bun check --no-script --pretty -p tsconfig.json"
     },
     "dependencies": {
         "@babel/runtime": "^7.29.7",
@@ -42,7 +42,7 @@
         "react-native-worklets": "0.13.0"
     },
     "devDependencies": {
-        "@types/react": "19.3.0"
+        "@types/react": "19.3.4"
     },
     "engines": {
         "node": ">=22.0.0"

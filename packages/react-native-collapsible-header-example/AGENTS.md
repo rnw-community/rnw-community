@@ -71,9 +71,9 @@ the expo target generates its own with `expo prebuild`), and the bare `MainActiv
 **One exact version of every React and React Native dependency, repo-wide.** Every manifest pins `react`,
 `react-native`, `react-native-reanimated`, `react-native-worklets`, `react-native-screens`,
 `react-native-safe-area-context`, and the React type packages to an exact version, and the `overrides:` block in the
-root `pnpm-workspace.yaml` repeats the core ones (`react`, `react-dom`, `react-native`, `@types/react`) so a transitive
-dependency cannot reintroduce a second version. pnpm resolves each version descriptor on its own and hard-links every
-resolved version into its own virtual-store directory, so a single stray range (`^19.2.3` resolving to 19.2.8, `~5.7.0`
+root `package.json` repeats the core ones (`react`, `react-dom`, `react-native`, `@types/react`) so a transitive
+dependency cannot reintroduce a second version. Bun's isolated linker resolves each version descriptor on its own and keeps every
+resolved version in its own store directory, so a single stray range (`^19.2.3` resolving to 19.2.8, `~5.7.0`
 beside `5.7.0`) splits a package into two module instances that only fail at runtime, in the bare app, with symptoms
 naming something
 else: two Reanimated copies abort with `[Worklets] Tried to synchronously call a Remote Function. Called "value" on the
@@ -85,13 +85,13 @@ exact and identical when bumping, and bump every manifest in the same commit.
 ## Commands
 
 Target scripts live on this package and delegate to the nested workspaces: `ios:bare`, `android:bare`, `start:bare`,
-`ios:expo`, `android:expo`, `start:expo`, `prebuild:expo`. `ts` covers `src` only; the root `pnpm lint` and `pnpm format` cover `src` too.
+`ios:expo`, `android:expo`, `start:expo`, `prebuild:expo`. `ts` covers `src` only; the root `bun run lint` and `bun run format` cover `src` too.
 The e2e tests run from the repo root `e2e/` project against a built `.app`/`.apk` on a device leased from the simlock
 farm; see `e2e/readme.md`.
 
 ## Expo version pins (root `overrides`)
 
-The `overrides:` block in the root `pnpm-workspace.yaml` pins the expo family (`expo` 58.0.14, `expo-modules-core` 58.0.22, `expo-modules-jsi` 58.0.15,
+The `overrides:` block in the root `package.json` pins the expo family (`expo` 58.0.14, `expo-modules-core` 58.0.22, `expo-modules-jsi` 58.0.15,
 `expo-asset`/`expo-constants`/`expo-file-system`/`expo-font`/`expo-keep-awake`, `@expo/cli`, `@expo/metro-runtime`) to
 one coherent, locally-proven set. Two failure modes forced this, both observed on Xcode 26.x:
 
@@ -100,7 +100,7 @@ one coherent, locally-proven set. Two failure modes forced this, both observed o
   compiled against a specific `ExpoModulesCore` ABI, and Expo's `~57.0.x` ranges let sibling modules drift apart.
 
 Keep the set moving together: bump every pin to the same contemporaneous patch line, then
-`rm -rf apps/expo/ios && pnpm prebuild:expo` and rebuild.
+`rm -rf apps/expo/ios && bun run prebuild:expo` and rebuild.
 
 ## Dependencies
 

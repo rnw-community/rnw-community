@@ -1,5 +1,6 @@
+import { describe, expect, it, vi } from 'bun:test';
+
 import { firstValueFrom, lastValueFrom, of } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
 
 import { type NestJSRxJSLockModuleOptions, defaultNestJSRxJSLockModuleOptions } from '../nestjs-rxjs-lock-module.options';
 

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 
 import { castMock, mockDefaultConfig, mockElement } from '../../element.mock';
 import { ComponentSelectorsMock } from '../mocks/component-selectors.mock';
@@ -15,7 +15,7 @@ describe('getExtendedComponent', () => {
         const awaited = await Promise.resolve(component);
 
         expect(awaited).toBe(component);
-        await expect(awaited.Button.el()).resolves.toBe(mockElement);
+        await expect(awaited.Button.el()).resolves.toBe<unknown>(mockElement);
     });
 
     it('resolves a css-like selector from the selectors enum to a child element', async () => {
@@ -23,7 +23,7 @@ describe('getExtendedComponent', () => {
 
         const component = new ComponentMock();
 
-        await expect(component.CSSSelector.el()).resolves.toBe(mockElement);
+        await expect(component.CSSSelector.el()).resolves.toBe<unknown>(mockElement);
         expect(mockDefaultConfig.elSelectorFn).toHaveBeenCalledWith(ParentComponentSelectorsMock.CSSSelector);
     });
 
@@ -32,10 +32,10 @@ describe('getExtendedComponent', () => {
 
         const component = new ComponentMock();
 
-        await expect(component.ParentButton.el()).resolves.toBe(mockElement);
+        await expect(component.ParentButton.el()).resolves.toBe<unknown>(mockElement);
         expect(mockDefaultConfig.elSelectorFn).toHaveBeenCalledWith(ParentComponentSelectorsMock.ParentButton);
 
-        await expect(component.Button.el()).resolves.toBe(mockElement);
+        await expect(component.Button.el()).resolves.toBe<unknown>(mockElement);
         expect(mockDefaultConfig.elSelectorFn).toHaveBeenCalledWith(ComponentSelectorsMock.Button);
     });
 
@@ -52,7 +52,7 @@ describe('getExtendedComponent', () => {
 
         const component = new ComponentMock();
 
-        await expect(component.Button.el()).resolves.toBe(mockElement);
+        await expect(component.Button.el()).resolves.toBe<unknown>(mockElement);
         expect(mockDefaultConfig.elSelectorFn).toHaveBeenCalledWith(ComponentSelectorsMock.Button);
     });
 
@@ -107,7 +107,7 @@ describe('getExtendedComponent', () => {
 
         const component = new ComponentMock();
 
-        await expect(component.Button.waitForExist({ reverse: true })).resolves.toBe(void 0);
+        await expect(component.Button.waitForExist({ reverse: true })).resolves.toBe<unknown>(void 0);
         expect(mockDefaultConfig.elSelectorFn).toHaveBeenCalledWith(ComponentSelectorsMock.Button);
     });
 
@@ -116,7 +116,7 @@ describe('getExtendedComponent', () => {
 
         const component = new ComponentMock();
 
-        await expect(component.Button.waitForDisplayed({ reverse: true })).resolves.toBe(void 0);
+        await expect(component.Button.waitForDisplayed({ reverse: true })).resolves.toBe<unknown>(void 0);
         expect(mockDefaultConfig.elSelectorFn).toHaveBeenCalledWith(ComponentSelectorsMock.Button);
     });
 
@@ -125,7 +125,7 @@ describe('getExtendedComponent', () => {
 
         const component = new ComponentMock();
 
-        await expect(component.Button.waitForEnabled({ reverse: true })).resolves.toBe(void 0);
+        await expect(component.Button.waitForEnabled({ reverse: true })).resolves.toBe<unknown>(void 0);
         expect(mockDefaultConfig.elSelectorFn).toHaveBeenCalledWith(ComponentSelectorsMock.Button);
     });
 
@@ -161,10 +161,10 @@ describe('getExtendedComponent', () => {
 
         const component = new ComponentMock();
 
-        await expect(component.Button.el()).resolves.toBe(mockElement);
+        await expect(component.Button.el()).resolves.toBe<unknown>(mockElement);
         expect(mockDefaultConfig.elSelectorFn).toHaveBeenCalledWith(ComponentSelectorsMock.Button);
 
-        await expect(component.ParentButton.el()).resolves.toBe(mockElement);
+        await expect(component.ParentButton.el()).resolves.toBe<unknown>(mockElement);
         expect(mockDefaultConfig.elSelectorFn).toHaveBeenCalledWith(ComponentSelectorsMock.Button);
     });
 

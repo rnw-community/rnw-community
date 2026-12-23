@@ -5,8 +5,8 @@ Generates a fully-typed nested lookup object from 1-5 enum-like collections, cal
 ## Package Commands
 
 ```bash
-pnpm test && pnpm test:coverage && pnpm build && pnpm ts
-# lint and formatting run from the repository root: pnpm lint:fix && pnpm format
+bun run test && bun run test:coverage && bun run build && bun run ts
+# lint and formatting run from the repository root: bun run lint:fix && bun run format
 ```
 
 ## Architecture
@@ -40,4 +40,4 @@ src/
 
 ### Coverage
 
-Default monorepo threshold: 99.9% on all metrics.
+The gate is **100%** of lines and functions (root `bunfig.toml`; Bun reports no statement or branch coverage).
