@@ -593,3 +593,12 @@ test('Turbo includes explicit compiler overrides in task hashes', () => {
     };
     assert.notEqual(hash('TSRS_BINARY', '/first/tsrs'), hash('TSRS_BINARY', '/second/tsrs'));
 });
+
+// npm reads the root manifest under `npx`, and rejects pnpm's `parent>child` override keys.
+test('no override key uses the pnpm parent>child form', async () => {
+    const { overrides } = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
+    assert.deepEqual(
+        Object.keys(overrides).filter(key => /[\w.-]>[@a-z]/iu.test(key)),
+        []
+    );
+});
