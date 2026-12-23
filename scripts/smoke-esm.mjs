@@ -77,10 +77,53 @@ function createRelativeSpecifierRegex() {
     return /(?:from\s*|import\s*\(\s*|require\s*\(\s*|import\s+)(['"])(\.[^'"]*)\1/g;
 }
 
-const ALL_PACKAGE_NAMES = [
+// `--nestjs` limits the run to the NestJS packages and the workspace packages they need, for the compatibility legs.
+const nestjsOnly = process.argv.includes('--nestjs');
+const readManifest = dir => JSON.parse(fs.readFileSync(path.join(repoRoot, dir, 'package.json'), 'utf8'));
+
+function withWorkspaceDependencies(names) {
+    const selected = new Set(names);
+    for (const name of selected) {
+        const { dependencies = {}, peerDependencies = {} } = readManifest(path.join('packages', name));
+        for (const dependency of Object.keys({ ...dependencies, ...peerDependencies })) {
+            if (dependency.startsWith('@rnw-community/')) {
+                selected.add(dependency.slice('@rnw-community/'.length));
+            }
+        }
+    }
+
+    return selected;
+}
+
+const PUBLISHED_PACKAGE_NAMES = [
     ...EXECUTABLE_PACKAGES.map(entry => entry.pkg),
     ...RESOLUTION_ONLY_PACKAGES.map(entry => entry.pkg),
 ];
+const ALL_PACKAGE_NAMES = nestjsOnly
+    ? [...withWorkspaceDependencies(PUBLISHED_PACKAGE_NAMES.filter(name => name.startsWith('nestjs-')))]
+    : PUBLISHED_PACKAGE_NAMES;
+
+// Packages with behaviour checks in smoke-behaviour.mjs; react-native-payments loads only its React Native free modules.
+const BEHAVIOUR_PACKAGES = [
+    'decorators-core',
+    'histogram-metric-decorator',
+    'lock-decorator',
+    'log-decorator',
+    'nestjs-enterprise',
+    'nestjs-rxjs-lock',
+    'nestjs-rxjs-logger',
+    'nestjs-rxjs-metrics',
+    'nestjs-rxjs-redis',
+    'nestjs-typed-config',
+    'nestjs-webpack-swc',
+    'shared',
+    'react-native-payments',
+].filter(name => ALL_PACKAGE_NAMES.includes(name));
+
+// The NestJS compatibility job pins `@nestjs/*` through the root `overrides`; the scratch project installs the same.
+const nestjsPins = Object.fromEntries(
+    Object.entries(readManifest('.').overrides ?? {}).filter(([name]) => name.startsWith('@nestjs/'))
+);
 const ESM_INVARIANT_EXEMPT_PACKAGES = new Set(
     [...EXECUTABLE_PACKAGES, ...RESOLUTION_ONLY_PACKAGES]
         .filter(entry => entry.hasRealEsmOutput === false)
@@ -109,7 +152,8 @@ function packAllInto(destinationScopeDir) {
                 name: 'smoke-esm-scratch',
                 private: true,
                 version: '1.0.0',
-                dependencies: collectExternalRuntimeDependencies(),
+                // `--legacy-peer-deps` installs no peers, and NestJS needs this one at run time.
+                dependencies: { 'reflect-metadata': '*', ...collectExternalRuntimeDependencies(), ...nestjsPins },
             },
             null,
             4
@@ -167,6 +211,34 @@ function collectExternalRuntimeDependencies() {
 
         return merged;
     }, {});
+}
+
+function checkInstalledNestjsPins() {
+    for (const [name, version] of Object.entries(nestjsPins)) {
+        const manifest = path.join(projectDir, 'node_modules', name, 'package.json');
+        const installed = fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest, 'utf8')).version : 'nothing';
+        if (installed === version) {
+            log(`  OK   ${name}@${installed} installed, as pinned`);
+        } else {
+            fail(name, `pinned to ${version} but the scratch project installed ${installed}`);
+        }
+    }
+}
+
+function checkBehaviour(pkg) {
+    for (const format of ['cjs', 'esm']) {
+        try {
+            execFileSync('node', ['smoke-behaviour.mjs', format, pkg], {
+                cwd: projectDir,
+                stdio: 'pipe',
+                timeout: 60_000,
+            });
+            log(`  OK   ${pkg} (${format} behaviour)`);
+        } catch (error) {
+            const output = `${error.stderr}`.trim() || error.message;
+            fail(pkg, `${format} behaviour check failed:\n${output.split('\n').slice(0, 20).join('\n')}`);
+        }
+    }
 }
 
 function runNode(args, cwd) {
@@ -350,24 +422,33 @@ function scanInstalledPackagesForExtensionlessSpecifiers() {
     log(`static scan of installed dist/esm: ${totalFound} extensionless relative specifiers found`);
 }
 
-log('Building publishable packages...');
-execFileSync('pnpm', ['turbo', 'run', 'build', ...ALL_PACKAGE_NAMES.map(pkg => `--filter=@rnw-community/${pkg}`)], {
-    cwd: repoRoot,
-    stdio: 'inherit',
-});
+log(`Building publishable packages (Node ${process.versions.node})...`);
+execFileSync(
+    'bunx',
+    ['--no-install', 'turbo', 'run', 'build', ...ALL_PACKAGE_NAMES.map(pkg => `--filter=@rnw-community/${pkg}`)],
+    {
+        cwd: repoRoot,
+        stdio: 'inherit',
+    }
+);
 
 log('\nPacking tarballs and extracting into scratch node_modules...');
 packAllInto(scopeDir);
 
 log('\nExecuting real require()/import() against every loadable package...');
-for (const entry of EXECUTABLE_PACKAGES) {
+for (const entry of EXECUTABLE_PACKAGES.filter(entry => ALL_PACKAGE_NAMES.includes(entry.pkg))) {
     checkExecutable(entry);
 }
 
 log('\nAsserting resolution (entry + deep specifier) for packages that cannot execute in plain Node...');
-for (const entry of RESOLUTION_ONLY_PACKAGES) {
+for (const entry of RESOLUTION_ONLY_PACKAGES.filter(entry => ALL_PACKAGE_NAMES.includes(entry.pkg))) {
     checkResolutionOnly(entry);
 }
+
+log('\nRunning behaviour checks against the built packages...');
+checkInstalledNestjsPins();
+fs.copyFileSync(path.join(repoRoot, 'scripts', 'smoke-behaviour.mjs'), path.join(projectDir, 'smoke-behaviour.mjs'));
+BEHAVIOUR_PACKAGES.forEach(checkBehaviour);
 
 log('\nStatic-scanning every installed package for extensionless relative specifiers...');
 scanInstalledPackagesForExtensionlessSpecifiers();

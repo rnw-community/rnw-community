@@ -5,7 +5,8 @@
         "tsBuildInfoFile": "./node_modules/.cache/tsbuildinfo-nodenext.json",
         "module": "nodenext",
         "moduleResolution": "nodenext",
-        "verbatimModuleSyntax": false
+        "verbatimModuleSyntax": false,
+        "types": ["@types/webpack-env", "node", "bun-types/test"]
     },
     "include": ["./src"],
     "exclude": ["node_modules", "dist"]

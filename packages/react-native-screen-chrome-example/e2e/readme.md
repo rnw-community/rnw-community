@@ -22,7 +22,7 @@ SIMLOCK_URL=https://simlock.vitaliiyehorov.dev SIMLOCK_TOKEN=<token> E2E_TARGET=
 (`E2E_TARGET=screen-chrome-harness` runs the harness; on Android run it with `--target android-gms`, because the
 `aosp_atd` image returns blank screenshots and recordings that never finalize). Build the app first
 (`ios:expo`/`ios:bare`/`android:expo`/`android:bare`). A local run needs a simlock token for the farm.
-`pnpm e2e:harness:check` runs the metric script's unit tests without a device.
+`bun run e2e:harness:check` runs the metric script's unit tests without a device.
 
 | Target      | Platform | appId                                                       |
 | ----------- | -------- | ----------------------------------------------------------- |

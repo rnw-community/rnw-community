@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 
 import { mockElement } from '../../element.mock';
 import { Component$SelectorsMock } from '../mocks/component$-selectors.mock';
@@ -11,8 +11,8 @@ describe('create-component$', () => {
 
         const component = createComponent$(Component$SelectorsMock);
 
-        await expect(component.Button$.el()).resolves.toStrictEqual(mockElement);
-        await expect(component.Button$.els()).resolves.toStrictEqual([mockElement]);
-        await expect(component.Button$.byIdx(1)).resolves.toStrictEqual(mockElement);
+        await expect(component.Button$.el()).resolves.toStrictEqual<unknown>(mockElement);
+        await expect(component.Button$.els()).resolves.toStrictEqual<unknown>([mockElement]);
+        await expect(component.Button$.byIdx(1)).resolves.toStrictEqual<unknown>(mockElement);
     });
 });

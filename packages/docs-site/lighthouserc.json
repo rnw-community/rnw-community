@@ -1,7 +1,7 @@
 {
     "ci": {
         "collect": {
-            "startServerCommand": "pnpm docs:preview --port 4173",
+            "startServerCommand": "bun run docs:preview --port 4173",
             "startServerReadyPattern": "localhost:4173",
             "url": ["http://localhost:4173/rnw-community/", "http://localhost:4173/rnw-community/react-native-payments/"],
             "numberOfRuns": 3,

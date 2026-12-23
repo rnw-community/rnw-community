@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 
 import { IosPKPaymentMethodType } from '../../@standard/ios/enum/ios-pk-payment-method-type.enum';
 import { PaymentComplete } from '../../enum/payment-complete.enum';
@@ -290,7 +290,7 @@ describe('PaymentResponse', () => {
 
             const paymentResponse = new PaymentResponse('testRequestId', 'testMethodName', mockDetailsWithPayerFields);
 
-            expect(paymentResponse.toJSON()).toStrictEqual({
+            expect(paymentResponse.toJSON()).toStrictEqual<unknown>({
                 requestId: 'testRequestId',
                 methodName: 'testMethodName',
                 details: mockDetailsWithPayerFields,

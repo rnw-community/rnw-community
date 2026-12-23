@@ -8,12 +8,20 @@ This file provides guidance to AI coding agents when working with code in this r
 
 ## Project Overview
 
-TypeScript monorepo with 22 packages providing NestJS, React, React Native, and React Native Web utilities. Uses pnpm workspaces (pnpm v12), Turbo for task orchestration, and Lerna for publishing.
+TypeScript monorepo with 22 packages providing NestJS, React, React Native, and React Native Web utilities. Uses Bun 1.5.0 (pinned in `packageManager` and `engines.bun`) for install, scripts, formatting, lint, type checks and
+unit tests, Turbo for task orchestration, and Lerna for publishing. Lerna, ESLint, Turbo, Playwright, Vitest (three React
+Native packages), Metro and the shipped smoke tests run on Node.
 
 **Node versions.** Development runs on the consumer apps' Node line, pinned in `.nvmrc` (26.13.0) and the root
 `engines.node`. The published packages keep `engines.node >=22.0.0`, so `pr.yml`'s `code-quality` job runs twice: on
-`.nvmrc`, and on Node 22.x as the compatibility leg that proves the consumer floor. `package-manager-smoke` installs
-the packed tarballs on Node 22.x for the same reason. `vitest-native` needs Node 22.22.3 or later on the 22 line, and the
+`.nvmrc`, and on Node 22.x as the consumer-floor leg. Only the Vitest packages run their unit tests on that Node,
+because `bun test` runs on Bun's runtime. What proves the other published builds there is `bun run smoke:esm`, which
+the 22.x leg runs on the packed tarballs. It loads every package plain Node can load through `require` and `import`
+(`platform`, `react-native-collapsible-header`, `react-native-screen-chrome` and `react-native-payments` are resolved
+only), and `scripts/smoke-behaviour.mjs` calls into the decorator packages, `lock-decorator`, `shared`, the NestJS
+packages and the React Native free modules of `react-native-payments`. `eslint-plugin`, `fast-style`,
+`object-field-tree`, `redux-loadable`, `rxjs-errors` and `wdio` are loaded but not called. `package-manager-smoke`
+installs packed tarballs on Node 22.x. `vitest-native` needs Node 22.22.3 or later on the 22 line, and the
 self-hosted runners' tool cache holds an older 22 release, so the compatibility leg passes `check-latest: true` and
 setup-node downloads the newest 22 release. Each leg passes only one of `node-version` and `node-version-file`, and
 each exports its Node major as `NODE_LINE`, a Turbo `globalEnv`, so the legs never replay each other's cached
@@ -24,40 +32,38 @@ their `engines`, because mobile-ci picks the Node line their native builds run o
 
 ```bash
 # Root-level (runs across all packages via Turbo)
-pnpm build              # Build all packages (dual ESM + CJS output to dist/)
-pnpm ts                 # Type check all packages
-pnpm lint               # build, then one type-aware oxlint pass and the typed ESLint rules over packages/*/src
-pnpm lint:oxlint        # oxlint --type-aware on the tsrs-lint backend (native and JS-plugin rules)
-pnpm lint:eslint        # the typed rules oxlint cannot run (see Lint toolchain)
-pnpm lint:fix           # lint with --fix on both linters
-pnpm test               # Run all tests
-pnpm test:coverage      # Run tests with coverage
-pnpm test:tooling       # Negative type/lint fixtures for the toolchain
-pnpm format             # oxfmt format all
-pnpm format:check       # oxfmt check (CI gate)
-pnpm cpd                # Copy-paste detection
-pnpm deadcode           # Find unused code (knip)
-pnpm deps:check         # Lockfile dedupe check, then devDependency and runtime dependency version consistency
-pnpm assert:pack        # Pack-content gate: llms.txt shipped, no specs/build junk, entry targets present (needs build)
-pnpm assert:docs        # Root llms.txt/README/AGENTS/CONTRIBUTING/RELEASE/SECURITY: relative links and #anchors resolve
+bun run build              # Build all packages (dual ESM + CJS output to dist/)
+bun run ts                 # Type check all packages
+bun run lint               # build, then one type-aware `bun lint` pass and the typed ESLint rules over packages/*/src
+bun run lint:oxlint        # bun lint --type-aware (native and JS-plugin rules)
+bun run lint:eslint        # the typed rules bun lint cannot run (see Lint toolchain)
+bun run lint:fix           # lint with --fix on both linters
+bun run test               # Run all tests
+bun run test:coverage      # Run tests with coverage
+bun run test:tooling       # Negative type/lint fixtures for the toolchain
+bun run format             # bun fmt all files
+bun run format:check       # bun fmt check (CI gate)
+bun run cpd                # Copy-paste detection
+bun run deadcode           # Find unused code (knip)
+bun run deps:check         # Lockfile dedupe check, then devDependency and runtime dependency version consistency
+bun run assert:pack        # Pack-content gate: llms.txt shipped, no specs/build junk, entry targets present (needs build)
+bun run assert:docs        # Root llms.txt/README/AGENTS/CONTRIBUTING/RELEASE/SECURITY: relative links and #anchors resolve
 
-pnpm --filter @rnw-community/docs-site docs:dev   # Serve package documentation locally
-pnpm --filter @rnw-community/docs-site docs:build # Build the site and check links
+bun run --filter '@rnw-community/docs-site' docs:dev   # Serve package documentation locally
+bun run --filter '@rnw-community/docs-site' docs:build # Build the site and check links
 
 # Single package (cd into package first)
 cd packages/shared
-pnpm test               # Run tests for this package only
-pnpm exec vitest        # Watch mode
-pnpm test:coverage      # Tests with coverage
-pnpm build              # Build this package only
-pnpm ts                 # Type check this package only
+bun run test               # Run tests for this package only
+bun run test --watch       # Watch mode
+bun run test:coverage      # Tests with coverage
+bun run build              # Build this package only
+bun run ts                 # Type check this package only
 ```
 
-Lint and formatting run from the repository root only (`pnpm lint`, `pnpm lint:fix`, `pnpm format`).
+Lint and formatting run from the repository root only (`bun run lint`, `bun run lint:fix`, `bun run format`).
 
-`pnpm deps:check` joins the consumer apps' two checks: suuudokuuu's `pnpm dedupe --check` (with `--prefer-offline`, so
-a warm store needs no network and a fresh one still resolves, and `--registry=https://registry.npmjs.org/`,
-because a registry mirror in the user's npm config makes pnpm add a `tarball` URL to every lockfile entry) and budgie's `check-dependency-version-consistency`, a
+`bun run deps:check` joins two checks: `bun dedupe --check` (the lockfile holds no duplicate that could collapse) and `check-dependency-version-consistency`, a
 pinned root devDependency. The consistency check runs in two passes with no per-dependency exemptions:
 `deps:check:dev` compares every `devDependencies` range across the workspace, and `deps:check:runtime` compares the
 `dependencies`, `optionalDependencies` and `resolutions` ranges, skipping only the `@rnw-community/*` ranges that lerna
@@ -106,11 +112,11 @@ This list links to the sections that define each rule instead of repeating them.
    types and helpers first. Follow the file organization, comment and test-only-code rules in
    [Code Style & Conventions](#code-style--conventions).
 5. **Run the checks that apply to your change:**
-    - for every change: `pnpm ts && pnpm lint && pnpm test` ([Pre-commit Checks](#pre-commit-checks))
+    - for every change: `bun run ts && bun run lint && bun run test` ([Pre-commit Checks](#pre-commit-checks))
     - if you changed `package.json`, `exports`, build config or dependencies, also run
-      `pnpm build && pnpm publint && pnpm ts:nodenext && pnpm smoke:esm`
-    - if you changed headings in a package's `readme.md` or its `llms.txt`: `pnpm build && pnpm assert:pack <package-dir>`
-    - if you changed a root doc (`README.md`, `llms.txt`, `AGENTS.md`, …): `pnpm assert:docs`
+      `bun run build && bun run publint && bun run ts:nodenext && bun run smoke:esm`
+    - if you changed headings in a package's `readme.md` or its `llms.txt`: `bun run build && bun run assert:pack <package-dir>`
+    - if you changed a root doc (`README.md`, `llms.txt`, `AGENTS.md`, …): `bun run assert:docs`
 6. **Commit and open the PR.** Use Conventional Commits. The scope is the package directory name, or `deps`/`deps-dev`
    for dependency bumps; changes that only touch the repository root can leave the scope out. The PR title becomes the
    squash commit, and that commit decides the release version bump ([RELEASE.md](RELEASE.md)). Fill in
@@ -190,7 +196,7 @@ Suffix patterns:
 Allowed pragma comments only (the scoped public-API TSDoc below is the single other exception):
 
 - `// oxlint-disable-next-line <rule>` / `// eslint-disable-next-line <rule>` — suppressing a specific lint rule with
-  good reason, using the directive of the linter that owns the rule (see [Lint toolchain](#lint-toolchain--oxlint-on-tsrs-plus-a-narrow-typed-eslint-run))
+  good reason, using the directive of the linter that owns the rule (see [Lint toolchain](#lint-toolchain--bun-lint-plus-a-narrow-typed-eslint-run))
 - `/* istanbul ignore <next|else|if> -- <why> */` — **last resort** for truly unreachable branches; PREFER restructuring code to eliminate the dead branch entirely
 
 **Scoped TSDoc on the public API — the one sanctioned documentation comment.** Every EXPORTED public API declaration
@@ -220,7 +226,7 @@ No JSDoc usage examples in source. Examples live in the docs tree and per-entity
 
 ### Decorator factories — `experimentalDecorators` only
 
-This codebase ships method decorators built on TypeScript's `experimentalDecorators` mode. TC39 stage-3 decorators are NOT supported. The decision is driven by test-runtime ergonomics: the project's Vitest pipeline transforms specs with Oxc's `decorator: { legacy: true, emitDecoratorMetadata: true }` (`get-vitest.config.mts`), which has no stage-3 decorator transform. Consumers must enable `experimentalDecorators: true` in their tsconfig. Decorator factories carry NO `createLegacy*` / `Legacy*` prefix — the `experimentalDecorators` runtime is a package-wide invariant, not a per-factory variant.
+This codebase ships method decorators built on TypeScript's `experimentalDecorators` mode. TC39 stage-3 decorators are NOT supported. The decision is driven by test-runtime ergonomics: the specs and the published builds compile decorators with `experimentalDecorators` and `emitDecoratorMetadata` (`tsconfig.json`), and the NestJS packages inject by that metadata. Consumers must enable `experimentalDecorators: true` in their tsconfig. Decorator factories carry NO `createLegacy*` / `Legacy*` prefix — the `experimentalDecorators` runtime is a package-wide invariant, not a per-factory variant.
 
 ### Decorator application — no paren wrapping
 
@@ -297,15 +303,15 @@ A package MUST NOT re-export (`export type { X } from '@rnw-community/other'`) a
   tarball — anything else (`AGENTS.md`, per-entity `.md` under `src/`, `CHANGELOG.md`, other packages) uses an absolute
   `https://github.com/rnw-community/rnw-community/blob/master/...` URL. Update it whenever an export is added, removed,
   or renamed, or a readme heading changes
-- **Pack-content gate** — `pnpm assert:pack` (`scripts/assert-pack-contents.mjs`, run in the `pr.yml` code-quality job
-  after `pnpm publint`, which builds every package first) runs `npm pack --dry-run --json` for each non-private
+- **Pack-content gate** — `bun run assert:pack` (`scripts/assert-pack-contents.mjs`, run in the `pr.yml` code-quality job
+  after `bun run publint`, which builds every package first) runs `npm pack --dry-run --json` for each non-private
   package and fails if the tarball is missing `package.json`/`readme.md`/`llms.txt`, ships a spec/test/mock file,
   `__tests__`/fixtures/e2e/coverage directory, `*.tsbuildinfo`, or native build output (`ios/build*`, `android/build*`,
   `.gradle`, `Pods`), lacks any `main`/`module`/`types`/`exports` target, has an object `browser` map naming a file
   the tarball lacks or leaving a shipped `*.web.js` unmapped, or if `llms.txt` has a wrong H1, no
   blockquote, a relative link to a file outside the tarball, or a `readme.md#anchor` with no matching heading. Pass
-  package directory names (`pnpm assert:pack shared wdio`) to check a subset
-- **TSDoc `@see` gate** — `pnpm assert:see-anchors` (`scripts/assert-tsdoc-see-anchors.mjs`, run in the `pr.yml`
+  package directory names (`bun run assert:pack shared wdio`) to check a subset
+- **TSDoc `@see` gate** — `bun run assert:see-anchors` (`scripts/assert-tsdoc-see-anchors.mjs`, run in the `pr.yml`
   code-quality job right after the pack-content gate) scans the non-spec `src` files of every non-private package and
   fails when an `@see` link into this repository (`https://github.com/rnw-community/rnw-community/{blob,tree}/master/...`)
   targets a missing file, or carries a `#anchor` with no matching heading in the target markdown (a directory link
@@ -321,31 +327,32 @@ A package MUST NOT re-export (`export type { X } from '@rnw-community/other'`) a
   module/commonjs targets and pass `../../node_modules/.bin/tsrs` as the `typescript` target's `tsc` option for
   declarations. It ports the TypeScript 7.1 beta compiler to Rust and supports legacy decorator metadata. Keep it
   pinned and compare fresh JavaScript/declaration output and consumer types when upgrading.
-- `@effect/tsgo` (pinned to `0.79.0`) uses bundled tsrs 7.1.0 for the `ts` and `ts:nodenext` no-emit checks and
-  Oxlint type-aware rules. Turbo hashes `EFFECT_TSGO_TSRS_DIR` for local binary overrides.
-  `scripts/profile-tooling.py` measures type checks, builds and lint with process elapsed time and peak RSS.
+- `bun check` (Bun 1.5.0) runs the `ts` and `ts:nodenext` no-emit checks, and `bun lint --type-aware` the typed lint.
+  Specs take their `bun:test` types from `bun-types/test`, which adds no `Bun` global, so shipped code that reaches for a
+  Bun API fails the type check and the build. `scripts/profile-tooling.py` measures type checks, builds and lint with
+  process elapsed time and peak RSS.
 - `@typescript/native` (`npm:typescript@7.1.2`) provides the reference `tsc` binary for diagnostics, emit comparison and
-  performance tests. Production build scripts use `tsrs`, and check scripts use `effect-tsgo tsrs`. The consumer package-manager smoke matrix runs both
+  performance tests. Production build scripts use `tsrs`, and check scripts use `bun check`. The consumer package-manager smoke matrix runs both
   `tsrs`, native TypeScript 7 and TypeScript 5.9 against shipped declarations to preserve consumer coverage.
 - `typescript` (`npm:@typescript/typescript6@^6`) provides the TypeScript 6.0 **JavaScript API** (and a `tsc6`
   binary) for tools that `import 'typescript'`: typescript-eslint's type-aware lint, knip, bob's declaration rewriter.
-  TypeScript 7.0 ships no JS API yet and typescript-eslint's peer range stops below 7. A root pnpm `overrides` entry
+  TypeScript 7.0 ships no JS API yet and typescript-eslint's peer range stops below 7. A root `overrides` entry
   pins every `typescript` peer in the graph to this shim; `@arethetypeswrong/core` keeps its own pinned compiler.
 - Replace the JavaScript API shim only after typescript-eslint and the custom typed rule support the native API
   (typescript-eslint/typescript-eslint#10940). Keep a reference compiler for compatibility and profiling.
 - TypeScript 6/7 removed `moduleResolution: "node"` and infer `rootDir` from the tsconfig's own directory: the root
   build tsconfigs set `"rootDir": "${configDir}/src"` so every package keeps emitting `dist/<format>/index.js`.
 
-### Formatting (oxfmt)
+### Formatting (bun fmt)
 
-- `.oxfmtrc.json`: single quotes, 125 char width, 4-space indent, semicolons required, trailing commas ES5, no parens on
+- `bun fmt` reads `.oxfmtrc.json`: single quotes, 125 char width, 4-space indent, semicolons required, trailing commas ES5, no parens on
   single arrow params; it also sorts every `package.json` (`sortPackageJson`)
-- `pnpm format` writes, `pnpm format:check` is the CI gate
+- `bun run format` writes, `bun run format:check` is the CI gate
 
-### Import Order (oxfmt `sortImports`)
+### Import Order (`sortImports`)
 
 Groups: builtin → external → `@rnw-community/*` → parent → sibling → index → type, alphabetized, newlines between
-groups. oxfmt applies the order on format, so no lint rule checks it
+groups. `bun fmt` applies the order on format, so no lint rule checks it
 
 ### Lint Key Rules
 
@@ -357,18 +364,18 @@ groups. oxfmt applies the order on format, so no lint rule checks it
 - Class member ordering: fields → constructor → getters → setters → methods (public → protected → private)
 - JSX only in `.tsx` files, max depth 4
 - Unused vars with `_` prefix are allowed (`argsIgnorePattern: ^_`)
-- Every test asserts: the shared Vitest config sets `expect.requireAssertions`, which fails a test that runs no
-  assertion (no lint rule checks it; `vitest/expect-expect` is off). `expect.assertions(n)` still pins an exact count
-  where a test asserts inside callbacks. `eslint-plugin` is the one exception: its `RuleTester` specs assert
-  through `node:assert`, which Vitest does not count, so its `vitest.config.mts` turns `requireAssertions` off
+- Every test asserts: `bun-test-preload.ts` calls `expect.hasAssertions()` before each `bun test` case and the shared
+  Vitest config sets `expect.requireAssertions`, so a test that runs no assertion fails (no lint rule checks it).
+  `expect.assertions(n)` still pins an exact count where a test asserts inside callbacks. `eslint-plugin` is the one
+  exception: its `RuleTester` specs assert through `node:assert`, which neither runner counts
 
-### Lint toolchain — oxlint on tsrs, plus a narrow typed ESLint run
+### Lint toolchain — `bun lint`, plus a narrow typed ESLint run
 
-`pnpm lint` builds the workspace (so typed rules resolve current declarations), then runs two passes over
+`bun run lint` builds the workspace (so typed rules resolve current declarations), then runs two passes over
 `packages/*/src`, the same shape as the consumer apps:
 
-- **`pnpm lint:oxlint`** — `effect-tsgo --tsrs-lint oxlint --type-aware --deny-warnings` with the root `.oxlintrc.json`.
-  The four enforced categories and rule exceptions are documented in [Oxlint rule exceptions](docs/lint-rejected-rules.md). Rules
+- **`bun run lint:oxlint`** — `bun lint --type-aware --deny-warnings` with the root `.oxlintrc.json`.
+  The four enforced categories and rule exceptions are documented in [Lint rule exceptions](docs/lint-rejected-rules.md). Rules
   run natively wherever oxlint has a native rule that reports the same findings; the rest run as oxlint JS plugins with
   the original ESLint implementation and options, under an alias where oxlint reserves the plugin name:
     - `eslint-js` — ESLint core rules without a matching native rule, exported by `lint-rules/eslint-js.mjs`
@@ -390,24 +397,26 @@ groups. oxfmt applies the order on format, so no lint rule checks it
       `import-x-js` and `eslint-js` with the options native rules lack; and `typescript/strict-boolean-expressions`,
       which the typed ESLint pass owns
     - One override for `**/*.ts` and `**/*.tsx` holds the common rules, a `**/*.ts` override adds the Node globals and
-      the `n`, `node` and `rxjs` rules, and a `**/*.spec.ts`/`**/*.spec.tsx` override adds the native `vitest` rules (suuudokuuu's selection plus
+      the `n`, `node` and `rxjs` rules, and a `**/*.spec.ts`/`**/*.spec.tsx` override adds the native `vitest` and `bun:test` rules (each mostly fires on specs that import from its own runner; suuudokuuu's selection plus
       `consistent-test-it` and `hoisted-apis-on-top`) and the test exceptions, among them `react/no-multi-comp`: a
       spec declares the fixture components that own hooks, props or refs next to the tests that render them. The Jest-only `no-deprecated-functions`,
-      `no-jasmine-globals` and `no-export` have no Vitest counterpart
+      `no-jasmine-globals` and `no-export` have no Vitest counterpart. Bun has no `bun:test` version of five rules.
+      `vitest/no-import-node-test`, `no-mocks-import` and `prefer-called-exactly-once-with` still fire on `bun:test`
+      specs; `hoisted-apis-on-top` and `require-local-test-context-for-concurrent-snapshots` do not
     - Every type-aware rule oxlint supports is listed, as `off` when it is not enforced
     - An override must list the native plugin of every rule it sets (`"plugins": ["promise", "react", "typescript",
       "vitest"]` in the spec override): oxlint silently ignores a setting whose plugin the override does not list, and
-      `pnpm test:tooling` fails on one
-- **`pnpm lint:eslint`** — `eslint.config.mjs` runs only the typed rules that cannot run as an oxlint JS plugin,
+      `bun run test:tooling` fails on one
+- **`bun run lint:eslint`** — `eslint.config.mjs` runs only the typed rules that cannot run as an oxlint JS plugin,
   because oxlint passes JS plugins no TypeScript program: `@rnw-community/public-api-tsdoc`,
   `@typescript-eslint/strict-boolean-expressions` (native checks miss heterogeneous-enum conditions),
-  `@typescript-eslint/naming-convention` (enum members) and ten type-aware `rxjs` rules
-    - `pnpm lint:eslint` runs one ESLint process per package through `pnpm -r exec`, at most four at a time, and
+  `@typescript-eslint/no-unsafe-class-instance-assignment` (`bun lint` has no such rule) and ten type-aware `rxjs` rules
+    - `bun run lint:eslint` runs one ESLint process per package through `xargs`, at most four at a time, and
       forwards its arguments (`--fix`). A single repo-wide process holds every package's TypeScript program and exceeds the 2 GB
       default V8 heap of an 8 GB CI runner; per package, each process stays under 600 MB
 - A rule runs in exactly one linter. `lint-rules/enforced-rules.json` lists every enforced rule and its severity per
   file kind across both linters, and the options it runs with, as configured; after an intended rule change, regenerate it with
-  `node scripts/lint-rule-inventory.mjs --write`. `pnpm test:tooling` fails if the resolved rules or options differ from it, if a
+  `bun scripts/lint-rule-inventory.mjs --write`. `bun run test:tooling` fails if the resolved rules or options differ from it, if a
   rule is active in both linters, if a type-aware oxlint rule has no explicit policy, if any JS plugin, moved native
   rule or typed ESLint rule stops reporting on its fixture, or if an unused disable directive is accepted
 - Each linter honours only its own directives (`respectEslintDisableDirectives: false`): suppress an oxlint rule with
@@ -415,10 +424,9 @@ groups. oxfmt applies the order on format, so no lint rule checks it
   `eslint-js/max-statements`, `ts-eslint/member-ordering`), and an ESLint-owned rule with
   `// eslint-disable-next-line <rule>` (`@typescript-eslint/strict-boolean-expressions`). Both linters report unused
   directives as errors
-- Keep `oxlint` (currently `1.98.0`), the `@effect/tsgo` runner and the JS plugins aligned with the consumer apps. After a
-  bump, run `pnpm lint` and `pnpm test:tooling`
-- `eslint.config.mjs` loads `@rnw-community/eslint-plugin` from its built `dist`; `pnpm lint` builds it, and the
-  pre-commit hook runs `pnpm lint:plugin:build` first. Run `pnpm lint:plugin:build` before invoking `eslint` directly
+- Keep the Bun version and the JS plugins aligned with the consumer apps. After a bump, run `bun run lint` and `bun run test:tooling`
+- `eslint.config.mjs` loads `@rnw-community/eslint-plugin` from its built `dist`; `bun run lint` builds it, and the
+  pre-commit hook runs `bun run lint:plugin:build` first. Run `bun run lint:plugin:build` before invoking `eslint` directly
   (editor integration included) in a fresh checkout
 - `scripts/profile-tooling.py` measures type checks, builds and both lint passes with elapsed time and peak RSS. See
   [Tooling performance](docs/tooling-performance.md)
@@ -441,30 +449,31 @@ Describe **what changed and why** in code-intrinsic terms. A regression fix is d
 
 ### Testing
 
-- Vitest 5.1, test files colocated next to the source they cover: `src/**/<entity>/<entity>.spec.ts`. The consumer
-  apps keep their tests under `test/`; this repo keeps the colocated layout every package's docs and `exports` assume
-- Imports from `vitest` (`describe`, `it`, `expect`, `vi`); globals are off
-- Every package's `vitest.config.mts` calls `createVitestConfig(overrides)` from the root `get-vitest.config.mts`, which
-  merges the overrides over the shared base: specs under `src`, the `node` environment, at most 4 workers, Oxc legacy
-  decorators with metadata and assignment-semantics class fields (decorated fields keep their `this`),
-  `expect.requireAssertions` (a test without an assertion fails; `eslint-plugin`'s `RuleTester` specs turn it off), v8
-  coverage with `text-summary` + `lcov` into `coverage/` for the codecov uploads
-- **Coverage threshold: 99.9%** for statements, branches, functions, and lines. Coverage counts
-  the files the specs load; packages that need every file counted set `coverage.include` (lock-decorator,
-  react-native-payments, platform, and the Reanimated packages). `vitest-ignore-generated-coverage-node.mts` drops a branch
-  the source does not contain from every package's v8 report: the `typeof X === "undefined" ? Object : X` guard of emitted decorator
-  metadata. The two React Compiler packages set `coverage.ignoreNode` to
-  `vitest-ignore-react-compiler-coverage-node.mts`, which also drops the compiler's `$[<number>]` cache-slot checks and
-  writes and its `const $ = _c(<n>)` declarator, which Vitest's import rewrite turns into
-  `const $ = (0, __vite_ssr_import_<n>__.c)(<n>)`; no other package ignores `$`-named code
+- Test files are colocated next to the source they cover: `src/**/<entity>/<entity>.spec.ts`. The consumer apps keep
+  their tests under `test/`; this repo keeps the colocated layout every package's docs and `exports` assume
+- Two runners. `platform`, `react-native-collapsible-header` and `react-native-screen-chrome` run on **Vitest**: they load
+  React Native through the `vitest-native` Vite plugin, and Bun cannot parse React Native's Flow source. Every other
+  package runs on **`bun test`** (`bun run test` in the package). Import from the runner the package uses; globals are off
+- `bun test` settings live in the root `bunfig.toml`, which each package script names with `--config`, and in
+  `bun-test-preload.ts`. Each file runs isolated (`--isolate`); `nestjs-enterprise` also shuffles (`--randomize`)
+- **Coverage threshold, `bun test` packages: 100%** of lines and functions, over the files the specs load. Bun reports no
+  statement or branch coverage. `lock-decorator` and `react-native-payments`, where every source file must count, run
+  `scripts/assert-coverage-files.mjs` after the tests: it fails when a file with runtime code is missing from
+  `coverage/lcov.info`. `coveragePathIgnorePatterns` leaves out mocks, `*.web.ts`, other packages and the `wdio`
+  wrappers around the WebdriverIO globals that no test loads
+- **Coverage threshold, Vitest packages: 99.9%** of statements, branches, functions and lines
+  (`get-vitest.config.mts`, at most 4 workers and 2 in CI). `vitest-ignore-generated-coverage-node.mts` drops the
+  `typeof X === "undefined" ? Object : X` guard of emitted decorator metadata, and the two React Compiler packages set
+  `coverage.ignoreNode` to `vitest-ignore-react-compiler-coverage-node.mts`, which also drops the compiler's
+  `$[<number>]` cache-slot checks and writes and its `const $ = _c(<n>)` declarator
 - `clearMocks` stays off: specs that need fresh mocks reset them themselves
 - A mock that code under test calls with `new` must be a `function` (`vi.fn(function redlockMock() { … })`); arrow
-  mocks cannot be constructed. `vi.mock` factories are hoisted, so values they use eagerly come from `vi.hoisted`
-- NestJS integration packages support NestJS 11 and 12 (`^11.1.28 || ^12.0.0` peers) and test against 12. Vitest loads
-  the ESM-only `@nestjs/*` 12 modules natively, so no transform allowlist is needed. The `nestjs-compatibility` PR job
-  re-runs their `ts` + `test:coverage` with `pnpm-workspace.yaml` overrides pinning the minimum supported stacks
-  (`@nestjs/*` 11.1.28 + `@nestjs/config` 4.0.4, and 12.0.0 + 12.0.1)
-- The React Native packages (`platform`, `react-native-collapsible-header`, `react-native-screen-chrome`) run through the
+  mocks cannot be constructed. Values a `vi.mock` factory uses eagerly come from `vi.hoisted`
+- NestJS integration packages support NestJS 11 and 12 (`^11.1.28 || ^12.0.0` peers) and test against 12. The
+  `nestjs-compatibility` PR job re-runs their `ts` + `test:coverage` with root `package.json` `overrides` pinning the
+  minimum supported stacks (`@nestjs/*` 11.1.28 + `@nestjs/config` 4.0.4, and 12.0.0 + 12.0.1), then runs
+  `bun run smoke:esm --nestjs`, which installs those versions and runs the built packages on the `.nvmrc` Node
+- The React Native packages run through the
   [`vitest-native`](https://www.npmjs.com/package/vitest-native) plugin, which resolves React Native's platform files
   and mocks its native modules. The Reanimated packages transform their sources with their own `babel.config.js`
   (`projectBabel: 'always'`), so specs exercise the same React Compiler and worklets output that bob publishes, and
@@ -521,7 +530,7 @@ The monorepo uses dual ESM + CJS output. Rules:
 - `moduleResolution: "bundler"` in the root type-check tsconfig (it matches Metro); the ESM build uses
   `"module": "esnext"`, the CJS build `"module": "commonjs"` (TypeScript 6+ removed `node`/`node10` resolution)
 - `verbatimModuleSyntax: true` (explicit `import type`), `lib: ["es2021"]` to match the build target
-- `node10` resolution is not supported: `pnpm publint` runs attw with `--profile node16` (node16/nodenext + bundler),
+- `node10` resolution is not supported: `bun run publint` runs attw with `--profile node16` (node16/nodenext + bundler),
   and packages declare their Node floor in `engines.node`
 - **Invariant: no extensionless relative specifier in published output.** Source stays extensionless
   (`import { x } from './x'`). Lint (`eslint-js/no-restricted-syntax`) rejects a `.js`/`.jsx`/`.mjs`/`.cjs` extension on relative source specifiers
@@ -531,10 +540,10 @@ The monorepo uses dual ESM + CJS output. Rules:
   `.d.ts` files, resolved against the files on disk, and leaves `require(...)` and bare specifiers alone. Then
   `scripts/assert-esm-extensions.mjs ./dist/esm` re-scans the tree and fails the build on any remaining extensionless
   specifier; this assertion is the enforcement point. Both scripts share `scripts/esm-relative-specifier.mjs`. The CJS
-  build needs no rewrite because `require()` tolerates extensionless specifiers. `pnpm smoke:esm` (and the
-  `package-manager-smoke` CI job) re-checks the same invariant by importing every packed tarball under real Node ESM
+  build needs no rewrite because `require()` tolerates extensionless specifiers. `bun run smoke:esm` (run by the
+  `code-quality` job's Node 22.x leg) re-checks the same invariant by importing every packed tarball under real Node ESM
   and CJS
-- `pnpm ts:nodenext` type-checks `src/` (specs included) with `tsconfig.nodenext-check.json`
+- `bun run ts:nodenext` type-checks `src/` (specs included) with `tsconfig.nodenext-check.json`
   (`module`/`moduleResolution: "nodenext"`, `verbatimModuleSyntax: false`, because without a root `"type"` every
   source file is CommonJS-format under nodenext). It catches nodenext resolution defects such as a wrong `exports`
   subpath. Known gap: it does not catch a spec default-importing a CJS dependency whose `.d.ts` mistypes its default
@@ -548,7 +557,7 @@ The monorepo uses dual ESM + CJS output. Rules:
   `tsconfig.build-esm.json` targets `NodeNext` against a `type`-less source tree so `tsrs` compiles it as CommonJS
   even under `dist/esm/` — both dist trees are byte-equivalent CJS. The package.json reflects this honestly instead of
   papering over it: root-level `"type": "commonjs"` (not per-directory markers, since neither directory is ESM), no
-  `"module"` field (there is no real ESM entry to advertise to bundlers), and `pnpm publint`'s `attw` invocation for
+  `"module"` field (there is no real ESM entry to advertise to bundlers), and `bun run publint`'s `attw` invocation for
   this package alone adds `--ignore-rules named-exports` — `attw`'s "TypeScript allows ESM named imports that will
   crash at runtime" finding is exactly the CJS-via-`import`-statement default-interop pattern this package's own
   readme documents as its supported usage (`import rnwcPlugin from '@rnw-community/eslint-plugin'`), never named
@@ -558,14 +567,14 @@ The monorepo uses dual ESM + CJS output. Rules:
 
 Two workflows, `.github/workflows/ios-e2e.yml` ("iOS E2E") and `.github/workflows/android-e2e.yml` ("Android
 E2E"), run the end-to-end suites. Each is a thin caller of the [`rnw-community/mobile-ci`](https://github.com/rnw-community/mobile-ci)
-reusable workflow for that platform, pinned to a commit SHA, with one call per platform and `test-framework: e2e`. Its
+reusable workflow for that platform, pinned to a commit SHA, with one call per platform and `package-manager: bun`. Its
 `targets` list covers every example package (payments, collapsible-header and screen-chrome) for both the `bare` and
 `expo` app targets. To add an example package, add its targets to both workflows and its tests under `e2e/tests/`.
 Planning, building, installing the app, running the suite and uploading the artifacts all happen inside the reusable
 workflows.
 
 - **The e2e project:** the tests live in `e2e/` at the repo root, a standalone npm project (its own `package.json` and
-  `package-lock.json`, not a pnpm workspace member). `e2e/tests/<suite>/<flow>.e2e.ts` holds one test per scenario;
+  `package-lock.json`, not a workspace member, because mobile-ci's e2e job installs only Node). `e2e/tests/<suite>/<flow>.e2e.ts` holds one test per scenario;
   `e2e/support/<suite>.ts` holds the shared steps and `e2e/support/core.ts` the common helpers. Devices come from
   `@mobile-ci/e2e-simlock` (its `simlockDevices` provider and its `/steps`), which mobile-ci ships and
   installs into `e2e/node_modules` from the workflow's own tag; nothing in this repo copies it. The suites are `payments`, `collapsible-header`, `screen-chrome`,
@@ -589,21 +598,21 @@ workflows.
 - **Builds:** the `bare` targets set `buildStrategy: native`, because only an Expo app can be repacked, so they always
   compile. The `expo` targets repack a published base binary with this commit's JavaScript when one exists for their
   native fingerprint, and compile otherwise. A cold native build gets `build-timeout-minutes: 120`.
-- **iOS:** builds run on the self-hosted macOS ARM64 runners (label `macos-maestro`) with the pinned Xcode.
+- **iOS:** builds run on the self-hosted macOS ARM64 runners (their fleet label is in the workflows' `build-runner-labels`) with the pinned Xcode.
 - **Android:** builds compile `android-abis: arm64-v8a`, because the farm emulator is arm64.
-- **Pinning and results:** every mobile-ci workflow and action is pinned to the commit SHA of a release tag (`# v4.16.0`),
+- **Pinning and results:** every mobile-ci workflow and action is pinned to the commit SHA of a release tag (`# v5.0.0`),
   and each workflow ends with a status job
   that reports a single pass or fail. Both screen-chrome targets gate the result on iOS and Android.
 - **iOS native unit check:** `.github/workflows/ios-native.yml` ("iOS Native") is a separate, path-filtered workflow
   (`packages/react-native-payments/ios/**`, `packages/react-native-payments/native-tests/**` and itself), so it is not a
-  required check. On a `macos-maestro` runner it runs `sh native-tests/ios/run.sh` and then `--mutations` in that package,
+  required check. On a self-hosted macOS runner it runs `sh native-tests/ios/run.sh` and then `--mutations` in that package,
   which build the PassKit network filtering unit for macOS and Mac Catalyst without a simulator or Wallet.
 - **Edge-fade harness and docs media:** `pr.yml`'s `edge-fade-ios` and `edge-fade-android` jobs run
   `e2e/tests/screen-chrome-harness` (Android on `android-gms`) and upload the captures in the run's
   `e2e-<platform>-edge-fade--screen-chrome-harness` artifact (the job downloads it through the workflow's
   `e2e-artifact-prefix` output plus the target) under `edge-fade/`. The dispatch-only `docs-media.yml`
   records `e2e/tests/payments-media` on `android-gms` and publishes the `docs-media-payments` artifact.
-- **Running locally:** `cd e2e && npm ci`, then mobile-ci's `scripts/fetch-e2e-simlock.sh v4.16.0 .` (again after every
+- **Running locally:** `cd e2e && npm ci`, then mobile-ci's `scripts/fetch-e2e-simlock.sh v5.0.0 .` (again after every
   `npm ci`, which wipes it), then set `SIMLOCK_URL`, `SIMLOCK_TOKEN`, `E2E_APP_ID`, `E2E_APP_PATH` (a
   built `.app` or `.apk`) and optionally `E2E_TARGET` (a CI target name, to pick one suite), and run `npx e2e run
   --target ios` (or `android`, `android-gms`). A local run needs a simlock token for the farm.
@@ -632,16 +641,16 @@ for agents, not optional:
 **IMPORTANT: Always run all checks before committing and pushing:**
 
 ```bash
-pnpm ts && pnpm lint && pnpm test
+bun run ts && bun run lint && bun run test
 ```
 
 All three must pass before creating a commit. Do not skip any of these checks.
 
 ## Pre-commit Hooks (Husky + lint-staged)
 
-- The root `prepare` script (`husky`) installs the hooks on every `pnpm install`; `HUSKY=0` skips them, and the
+- The root `prepare` script (`husky`) installs the hooks on every `bun install`; `HUSKY=0` skips them, and the
   release workflow sets it so lerna's version commit runs no hooks
-- `.husky/pre-commit` builds the ESLint plugin, runs lint-staged, then `pnpm ts` (the consumer apps' hook order)
-- `.lintstagedrc.js`: staged `packages/*/src` `.ts/.tsx` files get type-aware oxlint `--fix`, then ESLint `--fix`;
-  every staged file then goes through oxfmt, which also sorts `package.json` files
+- `.husky/pre-commit` builds the ESLint plugin, runs lint-staged, then `bun run ts` (the consumer apps' hook order)
+- `.lintstagedrc.js`: staged `packages/*/src` `.ts/.tsx` files get type-aware `bun lint --fix`, then ESLint `--fix`;
+  every staged file then goes through `bun fmt`, which also sorts `package.json` files
 - Validates commit message format

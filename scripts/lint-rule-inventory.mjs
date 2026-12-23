@@ -45,21 +45,22 @@ export const toEslintName = oxlintName => {
 export const probePath = (root, kind) => path.join(root, 'packages/probe/src', `probe.${kind}`);
 
 export const readOxlintCatalog = root => {
-    const packagePath = fileURLToPath(import.meta.resolve('oxlint/package.json'));
-    const binary = path.join(path.dirname(packagePath), 'bin/oxlint');
-    const output = execFileSync(process.execPath, [binary, '--rules', '--format', 'json'], {
+    const output = execFileSync(process.execPath, ['lint', '--no-script', '--rules', '--format', 'json'], {
         cwd: root,
         encoding: 'utf8',
+        maxBuffer: 64 * 1024 * 1024,
     });
 
-    return JSON.parse(output);
+    // the rules an .oxlintrc.json configuration can reach
+    return JSON.parse(output).filter(rule => rule.modes.includes('oxlint'));
 };
 
 export const resolveOxlintConfig = (config, relativeFile, catalog) => {
     const plugins = new Set(config.plugins ?? []);
     const overrides = [];
     for (const override of config.overrides ?? []) {
-        if (override.files.some(glob => path.matchesGlob(relativeFile, glob))) {
+        const matches = glob => path.matchesGlob(relativeFile, glob);
+        if (override.files.some(matches) && !override.excludeFiles?.some(matches)) {
             override.plugins?.forEach(plugin => plugins.add(plugin));
             overrides.push(override.rules);
         }
@@ -81,7 +82,10 @@ export const resolveOxlintConfig = (config, relativeFile, catalog) => {
     const runs = name => {
         const [prefix] = name.split('/');
 
-        return !name.includes('/') || prefix === 'eslint' || jsPlugins.has(prefix) || plugins.has(prefix);
+        // the bun:test rules run without being listed under "plugins"
+        return (
+            !name.includes('/') || ['eslint', 'bun:test'].includes(prefix) || jsPlugins.has(prefix) || plugins.has(prefix)
+        );
     };
 
     return Object.fromEntries(
@@ -147,7 +151,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const inventory = await collectEnforcedRules(root, await readOxlintConfig(root), readOxlintCatalog(root));
     if (process.argv.includes('--write')) {
         await writeFile(inventoryPath, `${JSON.stringify({ kinds: lintFileKinds, ...inventory }, null, 4)}\n`);
-        execFileSync(path.join(root, 'node_modules/.bin/oxfmt'), [inventoryPath], { stdio: 'inherit' });
+        execFileSync(process.execPath, ['fmt', '--no-script', inventoryPath], { cwd: root, stdio: 'inherit' });
     } else {
         process.stdout.write(`${JSON.stringify(inventory, null, 4)}\n`);
     }

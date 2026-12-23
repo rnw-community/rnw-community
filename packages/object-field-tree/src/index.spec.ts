@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 
 import { combine } from './index';
 
@@ -137,7 +137,7 @@ describe('combine', () => {
 
         Object.keys(TestEnum1).forEach(enumKey => void expect(result).toHaveProperty(enumKey));
 
-        expect(result.TestEnum1Key1).toStrictEqual({
+        expect(result.TestEnum1Key1).toStrictEqual<unknown>({
             0: 'TestEnum1Key1',
         });
     });
@@ -153,7 +153,7 @@ describe('combine', () => {
             enumKey => void expect(result.TestEnum1Key1.TestEnum2Key1.TestEnum3Key3).toHaveProperty(enumKey)
         );
 
-        expect(result.TestEnum1Key1.TestEnum2Key1.TestEnum3Key1.TestEnum4Key1).toStrictEqual({
+        expect(result.TestEnum1Key1.TestEnum2Key1.TestEnum3Key1.TestEnum4Key1).toStrictEqual<unknown>({
             0: 'TestEnum1Key1',
             1: 'TestEnum2Key1',
             2: 'TestEnum3Key1',
@@ -170,7 +170,7 @@ describe('combine', () => {
 
         Object.keys(testObj2).forEach(enumKey => void expect(result.obj1_key1).toHaveProperty(enumKey));
 
-        expect(result.obj1_key1.obj2_key1).toStrictEqual({
+        expect(result.obj1_key1.obj2_key1).toStrictEqual<unknown>({
             0: 'obj1_key1',
             1: 'obj2_key1',
         });
@@ -181,6 +181,6 @@ describe('combine', () => {
 
         const result = combine(dataFnMock, TestNumericEnum1, TestNumericEnum2);
 
-        expect(result).toStrictEqual(expectedNumericObj1);
+        expect(result).toStrictEqual<unknown>(expectedNumericObj1);
     });
 });

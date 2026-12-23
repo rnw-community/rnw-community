@@ -14,7 +14,7 @@ reviews:
         - '!**/*.pbxproj'
         - '!**/Podfile.lock'
         - '!**/gradle/wrapper/**'
-        - '!**/pnpm-lock.yaml'
+        - '!**/bun.lock'
     path_instructions:
         - path: 'packages/**/src/**/*.{ts,tsx}'
           instructions: >-
@@ -26,8 +26,9 @@ reviews:
               checks; never re-export types owned by another workspace package.
         - path: 'packages/**/src/**/*.spec.{ts,tsx}'
           instructions: >-
-              Tests run on Vitest: import describe, it, expect and vi from vitest (globals are off), and every test
-              must assert something (expect.requireAssertions fails one that does not). Test-only fixtures must
+              Tests run on bun test (import from bun:test), except platform, react-native-collapsible-header and
+              react-native-screen-chrome, which run on Vitest (import from vitest). Globals are off, and every test
+              must assert something. Test-only fixtures must
               be inlined in the spec file, never in separate src files. Flag tests that execute code without
               asserting behavior (values, error identities, call arguments).
         - path: '.github/workflows/**'

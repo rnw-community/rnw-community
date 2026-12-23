@@ -123,6 +123,21 @@
         "accessor-pairs": ["error", "error", "error", "error"],
         "array-callback-return": ["error", "error", "error", "error"],
         "arrow-body-style": ["error", "error", "error", "error"],
+        "bun:test/consistent-test-it": ["off", "off", "error", "error"],
+        "bun:test/no-alias-methods": ["off", "off", "error", "error"],
+        "bun:test/no-commented-out-tests": ["off", "off", "error", "error"],
+        "bun:test/no-conditional-expect": ["off", "off", "error", "error"],
+        "bun:test/no-disabled-tests": ["off", "off", "error", "error"],
+        "bun:test/no-focused-tests": ["off", "off", "error", "error"],
+        "bun:test/no-identical-title": ["off", "off", "error", "error"],
+        "bun:test/no-interpolation-in-snapshots": ["off", "off", "error", "error"],
+        "bun:test/no-standalone-expect": ["off", "off", "error", "error"],
+        "bun:test/no-test-prefixes": ["off", "off", "error", "error"],
+        "bun:test/no-unneeded-async-expect-function": ["off", "off", "error", "error"],
+        "bun:test/valid-describe-callback": ["off", "off", "error", "error"],
+        "bun:test/valid-expect": ["off", "off", "error", "error"],
+        "bun:test/valid-expect-in-promise": ["off", "off", "error", "error"],
+        "bun:test/valid-title": ["off", "off", "error", "error"],
         "camelcase": ["error", "error", "error", "error"],
         "complexity": ["error", "error", "error", "error"],
         "consistent-return": ["error", "error", "error", "error"],
@@ -728,6 +743,17 @@
                 "allowWithDecorator": true
             }
         ],
+        "@typescript-eslint/no-floating-promises": [
+            {
+                "allowForKnownSafeCalls": [
+                    {
+                        "from": "package",
+                        "name": ["mock"],
+                        "package": "bun:test"
+                    }
+                ]
+            }
+        ],
         "@typescript-eslint/no-misused-promises": [
             {
                 "checksVoidReturn": {
@@ -761,6 +787,13 @@
                 "considerDefaultExhaustiveForUnions": false
             }
         ],
+        "@typescript-eslint/triple-slash-reference": [
+            {
+                "path": "never",
+                "types": "never",
+                "lib": "always"
+            }
+        ],
         "accessor-pairs": [
             {
                 "enforceForTSTypes": false,
@@ -777,6 +810,12 @@
             }
         ],
         "arrow-body-style": ["as-needed"],
+        "bun:test/consistent-test-it": [
+            {
+                "fn": "it",
+                "withinDescribe": "it"
+            }
+        ],
         "camelcase": [
             {
                 "allow": [],
@@ -978,6 +1017,28 @@
         "no-promise-executor-return": [
             {
                 "allowVoid": false
+            }
+        ],
+        "no-restricted-globals": [
+            {
+                "name": "Bun",
+                "message": "Published code runs on Node and React Native, not on Bun."
+            }
+        ],
+        "no-restricted-imports": [
+            {
+                "paths": [
+                    {
+                        "name": "node:test",
+                        "message": "Import the test API from 'bun:test'."
+                    }
+                ],
+                "patterns": [
+                    {
+                        "regex": "^bun(:ffi|:jsc|:sqlite)?$",
+                        "message": "Published code runs on Node and React Native, not on Bun."
+                    }
+                ]
             }
         ],
         "no-restricted-syntax": [

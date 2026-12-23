@@ -1,0 +1,21 @@
+env = false
+
+[install]
+auto = "disable"
+minimumReleaseAge = "1d"
+
+[test]
+coverageSkipTestFiles = true
+coveragePathIgnorePatterns = [
+    "**/*.mock.ts",
+    "**/*.web.ts",
+    "../**",
+    # wdio: thin wrappers around the WebdriverIO globals that no unit test loads or calls
+    "src/capability/is-*.capability.ts",
+    "src/command/**/*.command.ts",
+    "src/config/default*-component.config.ts",
+    "src/selector/*testid.selector.ts",
+    "src/selector/test-id.selector.ts",
+]
+coverageReporter = ["text", "lcov"]
+coverageThreshold = { lines = 1.0, functions = 1.0 }

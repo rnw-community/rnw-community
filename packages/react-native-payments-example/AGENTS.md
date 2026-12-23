@@ -35,8 +35,8 @@ e2e/
                                    simulator/emulator)
 ```
 
-`apps/bare` and `apps/expo` are nested pnpm workspaces (root glob `packages/react-native-payments-example/apps/*` in
-`pnpm-workspace.yaml`). They are excluded from Lerna (`lerna.json` keeps `packages/*`), so they are never versioned or
+`apps/bare` and `apps/expo` are nested workspaces (root glob `packages/react-native-payments-example/apps/*` in the root
+`package.json`). They are excluded from Lerna (`lerna.json` keeps `packages/*`), so they are never versioned or
 published.
 
 ## Key patterns
@@ -50,7 +50,7 @@ published.
   directories checked in. Their Gradle config never counts `../` levels to a hoisted `node_modules`: `settings.gradle` and
   `android/app/build.gradle` locate `react-native`, `@react-native/gradle-plugin`, `@react-native/codegen` and
   `hermes-compiler` by running `node --print require.resolve(...)` from the Gradle root, which resolves correctly under
-  pnpm's isolated store (nothing is hoisted to the repository root) and under any other layout. `REACT_NATIVE_PATH` in the
+  Bun's isolated store (nothing is hoisted to the repository root) and under any other layout. `REACT_NATIVE_PATH` in the
   Xcode project is rewritten by `react_native_post_install` at `pod install` time, so the checked-in value is not
   load-bearing.
 - The Expo target is intentionally router-free: a single `registerRootComponent(App)` entry, so it carries only `expo`,
@@ -89,8 +89,8 @@ published.
 ## Commands
 
 Target scripts live on this package and delegate to the nested workspaces: `ios:bare`, `android:bare`, `start:bare`,
-`ios:expo`, `android:expo`, `start:expo`, `prebuild:expo`. `ts` covers `src` only; the root `pnpm lint` and `pnpm format` cover `src` too.
-The e2e tests run from the repo root `e2e/` project (`cd e2e && npm ci`, then mobile-ci's `fetch-e2e-simlock.sh v4.16.0 .` for the device provider, then `npx e2e run --target ios|android` with
+`ios:expo`, `android:expo`, `start:expo`, `prebuild:expo`. `ts` covers `src` only; the root `bun run lint` and `bun run format` cover `src` too.
+The e2e tests run from the repo root `e2e/` project (`cd e2e && npm ci`, then mobile-ci's `fetch-e2e-simlock.sh v5.0.0 .` for the device provider, then `npx e2e run --target ios|android` with
 `SIMLOCK_URL`, `SIMLOCK_TOKEN`, `E2E_APP_ID`, `E2E_APP_PATH` and `E2E_TARGET=payments-bare` set) against a built
 `.app`/`.apk`; see `e2e/readme.md`.
 

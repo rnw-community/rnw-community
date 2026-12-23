@@ -86,7 +86,7 @@ export const createObservableLockDecorators = (
             const originalMethod = descriptor.value as unknown as (this: unknown, ...args: TArgs) => unknown;
             const effectiveDuration = duration ?? defaultDuration;
 
-            // oxlint-disable-next-line typescript/no-unsafe-type-assertion, slop/no-chained-type-assertions -- the lock wrapper cannot be related to the decorated method type K
+            // oxlint-disable-next-line slop/no-chained-type-assertions -- the lock wrapper cannot be related to the decorated method type K
             descriptor.value = function observableLockDecorator(this: unknown, ...args: TArgs) {
                 return defer(() => {
                     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the injected service is stored on the instance under a private symbol
@@ -124,6 +124,7 @@ export const createObservableLockDecorators = (
                         )
                     );
                 });
+                // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the lock wrapper cannot be related to the decorated method type K
             } as unknown as K;
 
             return descriptor;

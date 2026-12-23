@@ -11,7 +11,6 @@ export const createMetricsRecord = <M, T extends MetricConfig>(
     enumObj: T,
     labelNames?: LabelsConfig<T>
 ): Record<keyof T, M> =>
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Object.fromEntries yields a string-keyed record whose keys are exactly keyof T
     Object.fromEntries(
         Object.keys(enumObj).map(metric => [
             metric,
@@ -21,4 +20,5 @@ export const createMetricsRecord = <M, T extends MetricConfig>(
                 ...(isDefined(labelNames) && { labelNames: Object.keys(labelNames[metric]) }),
             }),
         ])
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Object.fromEntries yields a string-keyed record whose keys are exactly keyof T
     ) as Record<keyof T, M>;

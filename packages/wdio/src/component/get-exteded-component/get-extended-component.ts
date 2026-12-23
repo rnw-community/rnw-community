@@ -13,7 +13,6 @@ export const getExtendedComponent = <T, P extends Component>(
     selectors: T,
     ParentComponent: ClassType<P>
 ): ComponentWithSelectorsCtor<T, P> =>
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the anonymous subclass is only structurally the declared selectors-bound component constructor type
     class extends Component<T> {
         constructor() {
             super(defaultComponentConfig(), selectors);
@@ -22,4 +21,5 @@ export const getExtendedComponent = <T, P extends Component>(
                 this.addParentComponent(new ParentComponent());
             }
         }
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the anonymous subclass is only structurally the declared selectors-bound component constructor type
     } as ComponentWithSelectorsCtor<T, P>;

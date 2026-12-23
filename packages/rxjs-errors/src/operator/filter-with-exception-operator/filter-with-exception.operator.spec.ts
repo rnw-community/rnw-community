@@ -1,6 +1,7 @@
+import { describe, expect, it } from 'bun:test';
+
 import { expectTypeOf } from 'expect-type';
 import { EMPTY, catchError, of } from 'rxjs';
-import { describe, expect, it } from 'vitest';
 
 import { getErrorMessage } from '@rnw-community/shared';
 
@@ -59,7 +60,7 @@ describe('filterWithException', () => {
                 .subscribe(value => {
                     expectTypeOf(value).toBeString();
 
-                    expect(value).toBe(wanted);
+                    expect(value).toBe<unknown>(wanted);
 
                     resolve(true);
                 });

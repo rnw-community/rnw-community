@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 
 import { mockElement } from '../../element.mock';
 import { ComponentSelectorsMock } from '../mocks/component-selectors.mock';
@@ -11,6 +11,6 @@ describe('createComponent', () => {
 
         const component = createComponent(ComponentSelectorsMock);
 
-        await expect(component.Button.el()).resolves.toBe(mockElement);
+        await expect(component.Button.el()).resolves.toBe<unknown>(mockElement);
     });
 });

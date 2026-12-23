@@ -1,5 +1,4 @@
 {
-    "$schema": "./node_modules/oxlint/configuration_schema.json",
     "plugins": ["typescript", "promise", "unicorn", "oxc", "import", "node"],
     "categories": {
         "correctness": "error",
@@ -167,19 +166,19 @@
                     "error",
                     {
                         "selector": "ImportDeclaration[source.value=/^\\.[^'\"]*\\.(js|jsx|mjs|cjs)$/]",
-                        "message": "Relative import/export specifiers must stay extensionless in source \u2014 scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Vite (Vitest) and Metro resolve the bare specifier to the sibling .ts or .tsx file, so source keeps a single extensionless convention."
+                        "message": "Relative import/export specifiers must stay extensionless in source — scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Vite (Vitest) and Metro resolve the bare specifier to the sibling .ts or .tsx file, so source keeps a single extensionless convention."
                     },
                     {
                         "selector": "ExportNamedDeclaration[source.value=/^\\.[^'\"]*\\.(js|jsx|mjs|cjs)$/]",
-                        "message": "Relative import/export specifiers must stay extensionless in source \u2014 scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Vite (Vitest) and Metro resolve the bare specifier to the sibling .ts or .tsx file, so source keeps a single extensionless convention."
+                        "message": "Relative import/export specifiers must stay extensionless in source — scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Vite (Vitest) and Metro resolve the bare specifier to the sibling .ts or .tsx file, so source keeps a single extensionless convention."
                     },
                     {
                         "selector": "ExportAllDeclaration[source.value=/^\\.[^'\"]*\\.(js|jsx|mjs|cjs)$/]",
-                        "message": "Relative import/export specifiers must stay extensionless in source \u2014 scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Vite (Vitest) and Metro resolve the bare specifier to the sibling .ts or .tsx file, so source keeps a single extensionless convention."
+                        "message": "Relative import/export specifiers must stay extensionless in source — scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Vite (Vitest) and Metro resolve the bare specifier to the sibling .ts or .tsx file, so source keeps a single extensionless convention."
                     },
                     {
                         "selector": "ImportExpression[source.value=/^\\.[^'\"]*\\.(js|jsx|mjs|cjs)$/]",
-                        "message": "Relative import/export specifiers must stay extensionless in source \u2014 scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Vite (Vitest) and Metro resolve the bare specifier to the sibling .ts or .tsx file, so source keeps a single extensionless convention."
+                        "message": "Relative import/export specifiers must stay extensionless in source — scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Vite (Vitest) and Metro resolve the bare specifier to the sibling .ts or .tsx file, so source keeps a single extensionless convention."
                     }
                 ],
                 "eslint-js/no-undef-init": "error",
@@ -420,8 +419,30 @@
                 "no-prototype-builtins": "error",
                 "no-regex-spaces": "error",
                 "no-restricted-exports": "error",
-                "no-restricted-globals": "error",
-                "no-restricted-imports": "error",
+                "no-restricted-globals": [
+                    "error",
+                    {
+                        "name": "Bun",
+                        "message": "Published code runs on Node and React Native, not on Bun."
+                    }
+                ],
+                "no-restricted-imports": [
+                    "error",
+                    {
+                        "paths": [
+                            {
+                                "name": "node:test",
+                                "message": "Import the test API from 'bun:test'."
+                            }
+                        ],
+                        "patterns": [
+                            {
+                                "regex": "^bun(:ffi|:jsc|:sqlite)?$",
+                                "message": "Published code runs on Node and React Native, not on Bun."
+                            }
+                        ]
+                    }
+                ],
                 "no-restricted-properties": "error",
                 "no-script-url": "error",
                 "no-self-assign": [
@@ -780,7 +801,18 @@
                         "allowWithDecorator": true
                     }
                 ],
-                "typescript/no-floating-promises": "error",
+                "typescript/no-floating-promises": [
+                    "error",
+                    {
+                        "allowForKnownSafeCalls": [
+                            {
+                                "from": "package",
+                                "name": ["mock"],
+                                "package": "bun:test"
+                            }
+                        ]
+                    }
+                ],
                 "typescript/no-for-in-array": "error",
                 "typescript/no-generated-empty-object-type": "error",
                 "typescript/no-implied-eval": "error",
@@ -870,7 +902,14 @@
                         "considerDefaultExhaustiveForUnions": false
                     }
                 ],
-                "typescript/triple-slash-reference": "error",
+                "typescript/triple-slash-reference": [
+                    "error",
+                    {
+                        "path": "never",
+                        "types": "never",
+                        "lib": "always"
+                    }
+                ],
                 "typescript/unbound-method": "error",
                 "typescript/use-unknown-in-catch-callback-variable": "error",
                 "unicode-bom": ["error", "never"],
@@ -1102,9 +1141,17 @@
                 "unicorn/require-module-specifiers": "error",
                 "unicorn/require-post-message-target-origin": "error",
                 "react/self-closing-comp": "error",
-                "typescript/no-unsafe-class-instance-assignment": "error",
                 "react/exhaustive-effect-dependencies": "off",
-                "react/jsx-no-constructed-context-values": "off"
+                "react/jsx-no-constructed-context-values": "off",
+                "typescript/naming-convention": [
+                    "error",
+                    {
+                        "selector": "enumMember",
+                        "format": ["UPPER_CASE", "PascalCase"]
+                    }
+                ],
+                "unicorn/no-useless-error-capture-stack-trace": "error",
+                "typescript/prefer-destructuring": "off"
             }
         },
         {
@@ -1189,11 +1236,35 @@
                 "vitest/valid-expect": "error",
                 "vitest/valid-expect-in-promise": "error",
                 "vitest/valid-title": "error",
-                "typescript/no-unsafe-class-instance-assignment": "off",
                 "vitest/no-conditional-in-test": "off",
                 "vitest/require-mock-type-parameters": "off",
                 "vitest/require-to-throw-message": "off",
-                "unicorn/consistent-function-scoping": "off"
+                "unicorn/consistent-function-scoping": "off",
+                "bun:test/consistent-test-it": [
+                    "error",
+                    {
+                        "fn": "it",
+                        "withinDescribe": "it"
+                    }
+                ],
+                "bun:test/expect-expect": "off",
+                "bun:test/no-alias-methods": "error",
+                "bun:test/no-commented-out-tests": "error",
+                "bun:test/no-conditional-expect": "error",
+                "bun:test/no-disabled-tests": "error",
+                "bun:test/no-focused-tests": "error",
+                "bun:test/no-identical-title": "error",
+                "bun:test/no-interpolation-in-snapshots": "error",
+                "bun:test/no-standalone-expect": "error",
+                "bun:test/no-test-prefixes": "error",
+                "bun:test/no-unneeded-async-expect-function": "error",
+                "bun:test/valid-describe-callback": "error",
+                "bun:test/valid-expect": "error",
+                "bun:test/valid-expect-in-promise": "error",
+                "bun:test/valid-title": "error",
+                "bun:test/no-conditional-in-test": "off",
+                "bun:test/require-mock-type-parameters": "off",
+                "bun:test/require-to-throw-message": "off"
             }
         },
         {
@@ -1211,6 +1282,18 @@
             "plugins": ["unicorn"],
             "rules": {
                 "unicorn/prefer-response-static-json": "off"
+            }
+        },
+        {
+            "files": [
+                "packages/fast-style/src/enum/flex-align-items.enum.ts",
+                "packages/fast-style/src/enum/flex-direction.enum.ts",
+                "packages/fast-style/src/enum/flex-justify-content.enum.ts",
+                "packages/nestjs-rxjs-logger/src/enum/app-log-level.enum.ts"
+            ],
+            "plugins": ["typescript"],
+            "rules": {
+                "typescript/naming-convention": "off"
             }
         }
     ],

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 
 import { mockDefaultConfig } from '../../element.mock';
 import { DefaultRootRootedComponentMock } from '../mocks/default-root-rooted-component.mock';

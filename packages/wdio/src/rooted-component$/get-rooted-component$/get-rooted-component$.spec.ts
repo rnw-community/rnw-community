@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 
 import { mockDefault$Config, mockDefaultConfig, mockElement } from '../../element.mock';
 import { RootedComponentSelectorsMock } from '../../rooted-component/mocks/rooted-component-selectors.mock';
@@ -15,7 +15,7 @@ describe('getRootedComponent$', () => {
 
         const component = new RootedComponent$Mock(RootedComponent$SelectorsMock.Root$);
 
-        await expect(component.Button$.el()).resolves.toStrictEqual(mockElement);
+        await expect(component.Button$.el()).resolves.toStrictEqual<unknown>(mockElement);
         expect(mockDefault$Config.elSelectorFn).toHaveBeenNthCalledWith(1, RootedComponent$SelectorsMock.Root$);
         expect(mockDefault$Config.elSelectorFn).toHaveBeenNthCalledWith(
             2,
@@ -23,8 +23,8 @@ describe('getRootedComponent$', () => {
             expect.objectContaining({})
         );
 
-        await expect(component.Button$.els()).resolves.toStrictEqual([mockElement]);
-        await expect(component.Button$.byIdx(1)).resolves.toStrictEqual(mockElement);
+        await expect(component.Button$.els()).resolves.toStrictEqual<unknown>([mockElement]);
+        await expect(component.Button$.byIdx(1)).resolves.toStrictEqual<unknown>(mockElement);
 
         vi.clearAllMocks();
     });
@@ -34,7 +34,7 @@ describe('getRootedComponent$', () => {
 
         const component = new RootedExtendedComponent$Mock();
 
-        await expect(component.Button$.el()).resolves.toStrictEqual(mockElement);
+        await expect(component.Button$.el()).resolves.toStrictEqual<unknown>(mockElement);
         expect(mockDefault$Config.elSelectorFn).toHaveBeenNthCalledWith(
             1,
             RootedExtendedComponent$SelectorsMock.ExtendedRoot$
@@ -45,7 +45,7 @@ describe('getRootedComponent$', () => {
             expect.objectContaining({})
         );
 
-        await expect(component.ExtendedButton$.el()).resolves.toBe(mockElement);
+        await expect(component.ExtendedButton$.el()).resolves.toBe<unknown>(mockElement);
         expect(mockDefault$Config.elSelectorFn).toHaveBeenNthCalledWith(
             3,
             RootedExtendedComponent$SelectorsMock.ExtendedRoot$
@@ -64,7 +64,7 @@ describe('getRootedComponent$', () => {
 
         const component = new RootedMixedComponent$Mock();
 
-        await expect(component.Button$.el()).resolves.toBe(mockElement);
+        await expect(component.Button$.el()).resolves.toBe<unknown>(mockElement);
         expect(mockDefault$Config.elSelectorFn).toHaveBeenNthCalledWith(1, RootedComponent$SelectorsMock.Root$);
         expect(mockDefault$Config.elSelectorFn).toHaveBeenNthCalledWith(
             2,
@@ -72,7 +72,7 @@ describe('getRootedComponent$', () => {
             expect.objectContaining({})
         );
 
-        await expect(component.Button.el()).resolves.toBe(mockElement);
+        await expect(component.Button.el()).resolves.toBe<unknown>(mockElement);
         expect(mockDefaultConfig.elSelectorFn).toHaveBeenNthCalledWith(1, RootedComponent$SelectorsMock.Root$);
         expect(mockDefaultConfig.elSelectorFn).toHaveBeenNthCalledWith(
             2,

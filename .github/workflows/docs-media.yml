@@ -38,19 +38,19 @@ jobs:
             contents: read
             packages: write
             actions: read
-        uses: rnw-community/mobile-ci/.github/workflows/android-maestro.yml@d5fdd5f7dc5e4cb6b352f310a2fa494638a9795f # v4.16.0
+        uses: rnw-community/mobile-ci/.github/workflows/android-e2e.yml@8f7ddfa8f1e53b59118844ebd264c08cc2c84c2f # v5.0.0
         with:
             control-runner-labels: '["self-hosted","linux-portable-2x4"]'
             targets: >-
                 [{"name":"payments-media","appDir":"packages/react-native-payments-example/apps/bare","appId":"com.reactnativepaymentsexample","prebuildCommand":"","buildStrategy":"native"}]
-            install-command: pnpm install --frozen-lockfile
-            build-command: pnpm build --filter=...@rnw-community/react-native-payments-example-bare
+            package-manager: bun
+            install-command: bun install --frozen-lockfile
+            build-command: bun run build --filter=...@rnw-community/react-native-payments-example-bare
             trigger-paths: |
                 .github/workflows/docs-media.yml
                 e2e/**
             build-timeout-minutes: 120
             android-abis: arm64-v8a
-            test-framework: e2e
             e2e-dir: e2e
             e2e-command: npx e2e run --target android-gms
             e2e-runner-labels: '["self-hosted","linux-portable-2x4"]'
@@ -95,20 +95,20 @@ jobs:
             contents: read
             packages: write
             actions: read
-        uses: rnw-community/mobile-ci/.github/workflows/android-maestro.yml@d5fdd5f7dc5e4cb6b352f310a2fa494638a9795f # v4.16.0
+        uses: rnw-community/mobile-ci/.github/workflows/android-e2e.yml@8f7ddfa8f1e53b59118844ebd264c08cc2c84c2f # v5.0.0
         with:
             control-runner-labels: '["self-hosted","linux-portable-2x4"]'
             call-scope: clips
             targets: >-
-                [{"name":"screen-chrome-media","appDir":"packages/react-native-screen-chrome-example/apps/expo","appId":"com.reactnativescreenchromeexpoexample","prebuildCommand":"pnpm prebuild"}]
-            install-command: pnpm install --frozen-lockfile
-            build-command: pnpm build --filter=...@rnw-community/react-native-screen-chrome-example-expo
+                [{"name":"screen-chrome-media","appDir":"packages/react-native-screen-chrome-example/apps/expo","appId":"com.reactnativescreenchromeexpoexample","prebuildCommand":"bun run prebuild"}]
+            package-manager: bun
+            install-command: bun install --frozen-lockfile
+            build-command: bun run build --filter=...@rnw-community/react-native-screen-chrome-example-expo
             trigger-paths: |
                 .github/workflows/docs-media.yml
                 e2e/**
             build-timeout-minutes: 120
             android-abis: arm64-v8a
-            test-framework: e2e
             e2e-dir: e2e
             e2e-command: npx e2e run --target android-pixel
             e2e-runner-labels: '["self-hosted","linux-portable-2x4"]'
@@ -124,26 +124,26 @@ jobs:
             contents: read
             packages: write
             actions: read
-        uses: rnw-community/mobile-ci/.github/workflows/ios-maestro.yml@d5fdd5f7dc5e4cb6b352f310a2fa494638a9795f # v4.16.0
+        uses: rnw-community/mobile-ci/.github/workflows/ios-e2e.yml@8f7ddfa8f1e53b59118844ebd264c08cc2c84c2f # v5.0.0
         with:
             control-runner-labels: '["self-hosted","linux-portable-2x4"]'
             call-scope: clips
             targets: >-
                 [
-                  {"name":"collapsible-header-media","appDir":"packages/react-native-collapsible-header-example/apps/expo","workspace":"reactnativecollapsibleheaderexpoexample.xcworkspace","scheme":"reactnativecollapsibleheaderexpoexample","appId":"com.reactnativecollapsibleheaderexpoexample","prebuildCommand":"pnpm prebuild"},
-                  {"name":"screen-chrome-example-media","appDir":"packages/react-native-screen-chrome-example/apps/expo","workspace":"reactnativescreenchromeexpoexample.xcworkspace","scheme":"reactnativescreenchromeexpoexample","appId":"com.reactnativescreenchromeexpoexample","prebuildCommand":"pnpm prebuild"},
-                  {"name":"screen-chrome-playground","appDir":"packages/react-native-screen-chrome-example/apps/expo","workspace":"reactnativescreenchromeexpoexample.xcworkspace","scheme":"reactnativescreenchromeexpoexample","appId":"com.reactnativescreenchromeexpoexample","prebuildCommand":"pnpm prebuild"}
+                  {"name":"collapsible-header-media","appDir":"packages/react-native-collapsible-header-example/apps/expo","workspace":"reactnativecollapsibleheaderexpoexample.xcworkspace","scheme":"reactnativecollapsibleheaderexpoexample","appId":"com.reactnativecollapsibleheaderexpoexample","prebuildCommand":"bun run prebuild"},
+                  {"name":"screen-chrome-example-media","appDir":"packages/react-native-screen-chrome-example/apps/expo","workspace":"reactnativescreenchromeexpoexample.xcworkspace","scheme":"reactnativescreenchromeexpoexample","appId":"com.reactnativescreenchromeexpoexample","prebuildCommand":"bun run prebuild"},
+                  {"name":"screen-chrome-playground","appDir":"packages/react-native-screen-chrome-example/apps/expo","workspace":"reactnativescreenchromeexpoexample.xcworkspace","scheme":"reactnativescreenchromeexpoexample","appId":"com.reactnativescreenchromeexpoexample","prebuildCommand":"bun run prebuild"}
                 ]
-            install-command: pnpm install --frozen-lockfile
-            build-command: pnpm build --filter=...@rnw-community/react-native-collapsible-header-example-expo --filter=...@rnw-community/react-native-screen-chrome-example-expo
+            package-manager: bun
+            install-command: bun install --frozen-lockfile
+            build-command: bun run build --filter=...@rnw-community/react-native-collapsible-header-example-expo --filter=...@rnw-community/react-native-screen-chrome-example-expo
             trigger-paths: |
                 .github/workflows/docs-media.yml
                 e2e/**
             build-timeout-minutes: 120
             xcode-version: '26.4.1'
             xcode-build: '17E202'
-            runner-labels: '["self-hosted","macOS","ARM64","macos-maestro"]'
-            test-framework: e2e
+            build-runner-labels: '["self-hosted","macOS","ARM64","macos-maestro"]'
             e2e-dir: e2e
             e2e-runner-labels: '["self-hosted","linux-portable-2x4"]'
             e2e-retries: '0'

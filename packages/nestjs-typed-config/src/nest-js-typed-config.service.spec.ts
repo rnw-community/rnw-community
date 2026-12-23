@@ -1,7 +1,7 @@
+import { describe, expect, it, vi } from 'bun:test';
 import { unlinkSync, writeFileSync } from 'node:fs';
 
 import { ConfigService as NestConfigService } from '@nestjs/config';
-import { describe, expect, it, vi } from 'vitest';
 
 import { NestJSTypedConfigService } from './nest-js-typed-config.service';
 
@@ -96,7 +96,7 @@ describe('NestJSTypedConfigService', () => {
         const nestConfigGetSpy = vi.spyOn(nestConfigService, 'get');
 
         const expectedResult = 'file value';
-        nestConfigGetSpy.mockImplementation(envVar =>
+        nestConfigGetSpy.mockImplementation((envVar: unknown) =>
             envVar === EnvironmentVariablesEnum.ENV_VARIABLE ? expectedResult : undefined
         );
 

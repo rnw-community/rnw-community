@@ -2,7 +2,7 @@
     "extends": "../../tsconfig.json",
     "compilerOptions": {
         "tsBuildInfoFile": "./node_modules/.cache/tsbuildinfo.json",
-        "types": ["node", "@wdio/globals/types"]
+        "types": ["node", "bun-types/test", "@wdio/globals/types"]
     },
     "include": ["./src"],
     "exclude": ["node_modules", "dist"]

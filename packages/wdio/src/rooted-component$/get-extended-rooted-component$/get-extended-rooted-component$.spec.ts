@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 
 import { mockDefault$Config, mockElement } from '../../element.mock';
 import { DefaultRootRootedExtendedComponent$Mock } from '../mocks/default-root-rooted-extended-component$.mock';
@@ -11,7 +11,7 @@ describe('getExtendedRootedComponent$', () => {
 
         const component = new RootedComponent$Mock(RootedComponent$SelectorsMock.Root$);
 
-        await expect(component.RootEl).resolves.toBe(mockElement);
+        await expect(component.RootEl).resolves.toBe<unknown>(mockElement);
         expect(mockDefault$Config.elSelectorFn).toHaveBeenNthCalledWith(1, RootedComponent$SelectorsMock.Root$);
 
         vi.clearAllMocks();

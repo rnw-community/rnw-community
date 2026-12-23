@@ -5,8 +5,8 @@ React Native/Web platform detection constants, conditional styling helpers, and 
 ## Package Commands
 
 ```bash
-pnpm test && pnpm test:coverage && pnpm build && pnpm ts
-# lint and formatting run from the repository root: pnpm lint:fix && pnpm format
+bun run test && bun run test:coverage && bun run build && bun run ts
+# lint and formatting run from the repository root: bun run lint:fix && bun run format
 ```
 
 ## Architecture
@@ -43,7 +43,7 @@ src/
 ### Publication
 
 `tsconfig.build-esm.json`/`tsconfig.build-cjs.json` exclude `**/*.mock.*` (matching `wdio`'s existing pattern) so
-`platform.mock.ts` is type-checked by `pnpm ts` but never compiled into `dist/` or shipped in the npm tarball — it is
+`platform.mock.ts` is type-checked by `bun run ts` but never compiled into `dist/` or shipped in the npm tarball — it is
 a test-only fixture for `platform-style.spec.ts`, not a public export.
 
 ### Dependencies

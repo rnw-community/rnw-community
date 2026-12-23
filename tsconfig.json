@@ -5,7 +5,7 @@
         "module": "ESNext",
         "moduleResolution": "bundler",
         "lib": ["es2021"],
-        "types": ["node"],
+        "types": ["node", "bun-types/test"],
         "jsx": "react",
         "skipLibCheck": true,
         "declaration": true,

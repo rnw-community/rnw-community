@@ -1,5 +1,6 @@
+import { describe, expect, it, vi } from 'bun:test';
+
 import { firstValueFrom, of } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
 
 import { NestJSRxJSRedisService } from './nestjs-rxjs-redis.service';
 

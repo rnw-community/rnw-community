@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 
 import { emptyFn } from '../../../util/empty-fn/empty-fn';
 

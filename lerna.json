@@ -6,6 +6,6 @@
             "allowBranch": ["master"]
         }
     },
-    "npmClient": "pnpm",
+    "npmClient": "npm",
     "version": "3.5.8"
 }

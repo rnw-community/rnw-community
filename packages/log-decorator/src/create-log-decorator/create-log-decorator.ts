@@ -102,12 +102,18 @@ const buildLogMiddleware = <TArgs extends readonly unknown[], TResult>(
  */
 export const createLogDecorator =
     (options: CreateLogOptionsInterface) =>
-    <K extends AnyFn, TResult extends GetResultType<ReturnType<K>>, TArgs extends Parameters<K>>(
+    <
+        K extends AnyFn,
+        // oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- consumers annotate their hook parameters and TResult is inferred from them
+        TResult extends GetResultType<ReturnType<K>>,
+        TArgs extends Parameters<K>,
+    >(
         preLog?: PreLogInputType<TArgs>,
         postLog?: PostLogInputType<TArgs, TResult>,
         errorLog?: ErrorLogInputType<TArgs>
     ): MethodDecoratorType<K> =>
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion, slop/no-chained-type-assertions -- the AnyFn interceptor decorator cannot be related to the method-typed decorator MethodDecoratorType<K>
+        // oxlint-disable-next-line slop/no-chained-type-assertions -- the AnyFn interceptor decorator cannot be related to the method-typed decorator MethodDecoratorType<K>
         createInterceptor<TArgs, TResult>({
             middleware: buildLogMiddleware<TArgs, TResult>(options, preLog, postLog, errorLog),
+            // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the AnyFn interceptor decorator cannot be related to the method-typed decorator MethodDecoratorType<K>
         }) as unknown as MethodDecoratorType<K>;

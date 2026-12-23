@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'bun:test';
 
 import { NestJSRxJSMetricsModule } from './nestjs-rxjs-metrics.module';
 import { createMetricsRecord } from './util/create-metrics-record.util';

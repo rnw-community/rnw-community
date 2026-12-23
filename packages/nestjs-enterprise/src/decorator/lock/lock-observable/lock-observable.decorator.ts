@@ -23,7 +23,7 @@ export const LockObservable =
         retryCount?: number
     ): MethodDecoratorType<K> =>
     (target, propertyKey, descriptor) => {
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion, slop/no-chained-type-assertions -- the lock wrapper cannot be related to the decorated method type K
+        // oxlint-disable-next-line slop/no-chained-type-assertions -- the lock wrapper cannot be related to the decorated method type K
         descriptor.value = executeLockObservable(
             getRedlockService,
             preLock,
@@ -33,6 +33,7 @@ export const LockObservable =
             descriptor.value!,
             getMethodName(target, propertyKey),
             catchErrorFn$
+            // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the lock wrapper cannot be related to the decorated method type K
         ) as unknown as K;
 
         return descriptor;
