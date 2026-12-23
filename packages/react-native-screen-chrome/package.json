@@ -1,6 +1,6 @@
 {
     "name": "@rnw-community/react-native-screen-chrome",
-    "version": "3.5.8",
+    "version": "3.5.9",
     "description": "Composable scroll-driven screen chrome for React Native and React Native Web",
     "keywords": [
         "collapsible header",
@@ -67,7 +67,7 @@
         "ts:nodenext": "bun check --no-script --pretty -p tsconfig.nodenext-check.json"
     },
     "dependencies": {
-        "@rnw-community/shared": "^3.5.7",
+        "@rnw-community/shared": "^3.5.9",
         "react-compiler-runtime": "^1.0.0"
     },
     "devDependencies": {

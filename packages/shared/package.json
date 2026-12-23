@@ -1,6 +1,6 @@
 {
     "name": "@rnw-community/shared",
-    "version": "3.5.7",
+    "version": "3.5.9",
     "gitHead": "4fd24bd92936d1793f8f7ff08d6420fce4f211d9",
     "description": "Shared useful utils and types",
     "keywords": [

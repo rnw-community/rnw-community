@@ -1,6 +1,6 @@
 {
     "name": "@rnw-community/fast-style",
-    "version": "3.5.7",
+    "version": "3.5.9",
     "gitHead": "4fd24bd92936d1793f8f7ff08d6420fce4f211d9",
     "description": "Fast react native flex and font styling",
     "keywords": [
@@ -54,8 +54,8 @@
         "ts:nodenext": "bun check --no-script --pretty -p tsconfig.nodenext-check.json"
     },
     "dependencies": {
-        "@rnw-community/object-field-tree": "^3.5.7",
-        "@rnw-community/shared": "^3.5.7"
+        "@rnw-community/object-field-tree": "^3.5.9",
+        "@rnw-community/shared": "^3.5.9"
     },
     "devDependencies": {
         "react-native": "0.88.0"

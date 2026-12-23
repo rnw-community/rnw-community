@@ -1,6 +1,6 @@
 {
     "name": "@rnw-community/react-native-collapsible-header",
-    "version": "3.5.7",
+    "version": "3.5.9",
     "description": "Generic Reanimated collapsible header for React Native",
     "keywords": [
         "collapsible header",
@@ -54,7 +54,7 @@
         "ts:nodenext": "bun check --no-script --pretty -p tsconfig.nodenext-check.json"
     },
     "dependencies": {
-        "@rnw-community/shared": "^3.5.7",
+        "@rnw-community/shared": "^3.5.9",
         "react-compiler-runtime": "^1.0.0"
     },
     "devDependencies": {

@@ -49,7 +49,7 @@
     },
     "packages/decorators-core": {
       "name": "@rnw-community/decorators-core",
-      "version": "3.5.7",
+      "version": "3.5.9",
       "dependencies": {
         "@rnw-community/shared": "workspace:^",
       },
@@ -68,7 +68,7 @@
     },
     "packages/docs-site": {
       "name": "@rnw-community/docs-site",
-      "version": "3.5.1",
+      "version": "3.5.9",
       "devDependencies": {
         "@lhci/cli": "0.17.0",
         "vitepress": "^1.6.4",
@@ -76,7 +76,7 @@
     },
     "packages/eslint-plugin": {
       "name": "@rnw-community/eslint-plugin",
-      "version": "3.5.7",
+      "version": "3.5.9",
       "dependencies": {
         "@rnw-community/shared": "workspace:^",
         "@typescript-eslint/utils": "^8.65.0",
@@ -93,10 +93,10 @@
     },
     "packages/fast-style": {
       "name": "@rnw-community/fast-style",
-      "version": "3.5.7",
+      "version": "3.5.9",
       "dependencies": {
-        "@rnw-community/object-field-tree": "^3.5.7",
-        "@rnw-community/shared": "^3.5.7",
+        "@rnw-community/object-field-tree": "^3.5.9",
+        "@rnw-community/shared": "^3.5.9",
       },
       "devDependencies": {
         "react-native": "0.88.0",
@@ -108,7 +108,7 @@
     },
     "packages/histogram-metric-decorator": {
       "name": "@rnw-community/histogram-metric-decorator",
-      "version": "3.5.7",
+      "version": "3.5.9",
       "dependencies": {
         "@rnw-community/decorators-core": "workspace:^",
         "@rnw-community/shared": "workspace:^",
@@ -128,7 +128,7 @@
     },
     "packages/lock-decorator": {
       "name": "@rnw-community/lock-decorator",
-      "version": "3.5.7",
+      "version": "3.5.9",
       "dependencies": {
         "@rnw-community/decorators-core": "workspace:^",
         "@rnw-community/shared": "workspace:^",
@@ -148,7 +148,7 @@
     },
     "packages/log-decorator": {
       "name": "@rnw-community/log-decorator",
-      "version": "3.5.7",
+      "version": "3.5.9",
       "dependencies": {
         "@rnw-community/decorators-core": "workspace:^",
         "@rnw-community/shared": "workspace:^",
@@ -168,7 +168,7 @@
     },
     "packages/nestjs-enterprise": {
       "name": "@rnw-community/nestjs-enterprise",
-      "version": "3.5.7",
+      "version": "3.5.9",
       "dependencies": {
         "@rnw-community/histogram-metric-decorator": "workspace:^",
         "@rnw-community/lock-decorator": "workspace:^",
@@ -197,12 +197,12 @@
     },
     "packages/nestjs-rxjs-lock": {
       "name": "@rnw-community/nestjs-rxjs-lock",
-      "version": "3.5.7",
+      "version": "3.5.9",
       "dependencies": {
         "@nestjs-modules/ioredis": "^2.2.2",
         "@nestjs/common": "^11.1.28 || ^12.0.0",
         "@nestjs/core": "^11.1.28 || ^12.0.0",
-        "@rnw-community/shared": "^3.5.7",
+        "@rnw-community/shared": "^3.5.9",
         "ioredis": "^5.11.1 || ^6.0.0",
         "redlock": "5.0.0-beta2",
         "rxjs": "^7.8.2",
@@ -210,9 +210,9 @@
     },
     "packages/nestjs-rxjs-logger": {
       "name": "@rnw-community/nestjs-rxjs-logger",
-      "version": "3.5.7",
+      "version": "3.5.9",
       "dependencies": {
-        "@rnw-community/shared": "^3.5.7",
+        "@rnw-community/shared": "^3.5.9",
       },
       "devDependencies": {
         "@nestjs/common": "^12.1.3",
@@ -225,9 +225,9 @@
     },
     "packages/nestjs-rxjs-metrics": {
       "name": "@rnw-community/nestjs-rxjs-metrics",
-      "version": "3.5.7",
+      "version": "3.5.9",
       "dependencies": {
-        "@rnw-community/shared": "^3.5.7",
+        "@rnw-community/shared": "^3.5.9",
       },
       "devDependencies": {
         "@nestjs/common": "^12.1.3",
@@ -244,9 +244,9 @@
     },
     "packages/nestjs-rxjs-redis": {
       "name": "@rnw-community/nestjs-rxjs-redis",
-      "version": "3.5.7",
+      "version": "3.5.9",
       "dependencies": {
-        "@rnw-community/shared": "^3.5.7",
+        "@rnw-community/shared": "^3.5.9",
       },
       "devDependencies": {
         "@nestjs-modules/ioredis": "^2.3.1",
@@ -263,9 +263,9 @@
     },
     "packages/nestjs-typed-config": {
       "name": "@rnw-community/nestjs-typed-config",
-      "version": "3.5.7",
+      "version": "3.5.9",
       "dependencies": {
-        "@rnw-community/shared": "^3.5.7",
+        "@rnw-community/shared": "^3.5.9",
       },
       "devDependencies": {
         "@nestjs/common": "^12.1.3",
@@ -282,9 +282,9 @@
     },
     "packages/nestjs-webpack-swc": {
       "name": "@rnw-community/nestjs-webpack-swc",
-      "version": "3.5.7",
+      "version": "3.5.9",
       "dependencies": {
-        "@rnw-community/shared": "^3.5.7",
+        "@rnw-community/shared": "^3.5.9",
       },
       "devDependencies": {
         "@nestjs/common": "^12.1.3",
@@ -309,14 +309,14 @@
     },
     "packages/object-field-tree": {
       "name": "@rnw-community/object-field-tree",
-      "version": "3.5.7",
+      "version": "3.5.9",
       "dependencies": {
-        "@rnw-community/shared": "^3.5.7",
+        "@rnw-community/shared": "^3.5.9",
       },
     },
     "packages/platform": {
       "name": "@rnw-community/platform",
-      "version": "3.5.7",
+      "version": "3.5.9",
       "devDependencies": {
         "@react-native/babel-preset": "0.88.0",
         "react": "19.3.0",
@@ -332,9 +332,9 @@
     },
     "packages/react-native-collapsible-header": {
       "name": "@rnw-community/react-native-collapsible-header",
-      "version": "3.5.7",
+      "version": "3.5.9",
       "dependencies": {
-        "@rnw-community/shared": "^3.5.7",
+        "@rnw-community/shared": "^3.5.9",
         "react-compiler-runtime": "^1.0.0",
       },
       "devDependencies": {
@@ -363,7 +363,7 @@
     },
     "packages/react-native-collapsible-header-example": {
       "name": "@rnw-community/react-native-collapsible-header-example",
-      "version": "3.5.7",
+      "version": "3.5.9",
       "dependencies": {
         "@babel/runtime": "^7.29.7",
         "@react-navigation/native": "^7.5.1",
@@ -426,13 +426,13 @@
     },
     "packages/react-native-payments": {
       "name": "@rnw-community/react-native-payments",
-      "version": "3.5.7",
+      "version": "3.5.9",
       "bin": {
         "rnw-payments": "bin/rnw-payments.js",
       },
       "dependencies": {
         "@expo/config-plugins": "^58.0.9",
-        "@rnw-community/shared": "^3.5.7",
+        "@rnw-community/shared": "^3.5.9",
         "react-native-uuid": "^2.0.4",
       },
       "devDependencies": {
@@ -450,7 +450,7 @@
     },
     "packages/react-native-payments-example": {
       "name": "@rnw-community/react-native-payments-example",
-      "version": "3.5.7",
+      "version": "3.5.9",
       "dependencies": {
         "@babel/runtime": "^7.29.7",
         "@rnw-community/react-native-payments": "workspace:*",
@@ -500,9 +500,9 @@
     },
     "packages/react-native-screen-chrome": {
       "name": "@rnw-community/react-native-screen-chrome",
-      "version": "3.5.8",
+      "version": "3.5.9",
       "dependencies": {
-        "@rnw-community/shared": "^3.5.7",
+        "@rnw-community/shared": "^3.5.9",
         "react-compiler-runtime": "^1.0.0",
       },
       "devDependencies": {
@@ -541,7 +541,7 @@
     },
     "packages/react-native-screen-chrome-example": {
       "name": "@rnw-community/react-native-screen-chrome-example",
-      "version": "3.5.8",
+      "version": "3.5.9",
       "dependencies": {
         "@babel/runtime": "^7.29.7",
         "@react-navigation/native": "^7.5.1",
@@ -612,13 +612,13 @@
     },
     "packages/redux-loadable": {
       "name": "@rnw-community/redux-loadable",
-      "version": "3.5.7",
+      "version": "3.5.9",
     },
     "packages/rxjs-errors": {
       "name": "@rnw-community/rxjs-errors",
-      "version": "3.5.7",
+      "version": "3.5.9",
       "dependencies": {
-        "@rnw-community/shared": "^3.5.7",
+        "@rnw-community/shared": "^3.5.9",
       },
       "devDependencies": {
         "expect-type": "^1.4.0",
@@ -630,13 +630,13 @@
     },
     "packages/shared": {
       "name": "@rnw-community/shared",
-      "version": "3.5.7",
+      "version": "3.5.9",
     },
     "packages/wdio": {
       "name": "@rnw-community/wdio",
-      "version": "3.5.7",
+      "version": "3.5.9",
       "dependencies": {
-        "@rnw-community/shared": "^3.5.7",
+        "@rnw-community/shared": "^3.5.9",
         "@wdio/globals": "^9.29.1",
         "@wdio/protocols": "^9.30.0",
         "webdriverio": "^9.30.0",
