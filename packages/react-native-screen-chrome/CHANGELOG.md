@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.5.8](https://github.com/rnw-community/rnw-community/compare/v3.5.7...v3.5.8) (2026-12-23)
+
+### Bug Fixes
+
+* **react-native-screen-chrome:** record the Android backdrop only after layout ([#786](https://github.com/rnw-community/rnw-community/issues/786)) ([b26a6bf](https://github.com/rnw-community/rnw-community/commit/b26a6bf1ef0e87ae13ce90d8cc04cb28ba1703ec)), closes [#785](https://github.com/rnw-community/rnw-community/issues/785)
+
+
 ## [3.5.7](https://github.com/rnw-community/rnw-community/compare/v3.5.6...v3.5.7) (2026-12-22)
 
 **Note:** Version bump only for package @rnw-community/react-native-screen-chrome
