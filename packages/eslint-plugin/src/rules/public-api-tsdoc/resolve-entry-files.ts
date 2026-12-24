@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { statSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { isDefined } from '@rnw-community/shared';
@@ -22,8 +22,8 @@ const collectDeclarationTargets = (field: unknown): string[] => {
 };
 
 const findSourceFile = (packageDir: string, modulePath: string): string | undefined =>
-    SOURCE_EXTENSIONS.map(extension => join(packageDir, 'src', `${modulePath}${extension}`)).find(candidate =>
-        existsSync(candidate)
+    SOURCE_EXTENSIONS.map(extension => join(packageDir, 'src', `${modulePath}${extension}`)).find(
+        candidate => statSync(candidate, { throwIfNoEntry: false })?.isFile() === true
     );
 
 const mapDeclarationTargetToSource = (packageDir: string, declarationTarget: string): string | undefined => {

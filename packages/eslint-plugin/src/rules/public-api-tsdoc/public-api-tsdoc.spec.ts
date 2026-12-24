@@ -10,6 +10,7 @@ import { collectPublicApi } from './collect-public-api';
 import { createPackageProgram } from './create-package-program';
 import { publicApiTsDocRule } from './public-api-tsdoc.rule';
 import { requireCompilerApi } from './require-compiler-api';
+import { resolveEntryFiles } from './resolve-entry-files';
 
 const fixtureRoot = mkdtempSync(join(tmpdir(), 'public-api-tsdoc-'));
 
@@ -311,6 +312,15 @@ const fixtureFiles: Record<string, string> = {
     'saved-pkg/src/index.ts': "export * from './first';\n",
     'saved-pkg/src/first.ts': 'export const first = 1;\n',
     'saved-pkg/src/second.ts': 'export const second = 2;\n',
+    'late-pkg/package.json': JSON.stringify({ name: 'fixture-late' }),
+    'late-pkg/src/index.ts': "export * from './late';\n",
+    'growing-pkg/package.json': JSON.stringify({ name: 'fixture-growing' }),
+    'growing-pkg/tsconfig.json': JSON.stringify({ files: [], references: [{ path: './tsconfig.app.json' }] }),
+    'growing-pkg/tsconfig.app.json': JSON.stringify({
+        compilerOptions: { module: 'ESNext', moduleResolution: 'Bundler', paths: { '@/*': ['./src/*'] } },
+        include: ['src'],
+    }),
+    'growing-pkg/src/lib.ts': 'export const lib = 1;\n',
     'no-pkg/tsconfig.json': tsconfig('ESNext'),
     'no-pkg/src/index.ts': [doc('A file outside of any package.', see), 'export const loose = 1;', ''].join('\n'),
 };
@@ -450,6 +460,62 @@ describe('public-api-tsdoc', () => {
         writeFileSync(entryFile, "export * from './first';\nexport * from './second';\n");
 
         expect(lintSecond().getSourceFile(secondFile.name)?.text).toBe(secondFile.text);
+    });
+
+    it('rebuilds the program when a missing module appears', () => {
+        expect.hasAssertions();
+
+        const packageDir = join(fixtureRoot, 'late-pkg');
+        const entry = { name: join(packageDir, 'src/index.ts'), text: fixtureFiles['late-pkg/src/index.ts'] };
+        const lateFile = { name: join(packageDir, 'src/late.ts'), text: 'export const late = 1;\n' };
+        const before = createPackageProgram(packageDir, [entry.name], entry);
+
+        expect(createPackageProgram(packageDir, [entry.name], entry)).toBe(before);
+
+        writeFileSync(lateFile.name, lateFile.text);
+
+        expect(createPackageProgram(packageDir, [entry.name], lateFile).getSourceFile(lateFile.name)?.text).toBe(
+            lateFile.text
+        );
+    });
+
+    it('rebuilds the program when the package gets another entry file', () => {
+        expect.hasAssertions();
+
+        const packageDir = join(fixtureRoot, 'saved-pkg');
+        const entry = { name: join(packageDir, 'src/first.ts'), text: fixtureFiles['saved-pkg/src/first.ts'] };
+        const newEntry = { name: join(packageDir, 'src/entry.ts'), text: 'export const added = 1;\n' };
+
+        createPackageProgram(packageDir, [entry.name], entry);
+        writeFileSync(newEntry.name, newEntry.text);
+
+        expect(createPackageProgram(packageDir, [entry.name, newEntry.name], entry).getSourceFile(newEntry.name)?.text).toBe(
+            newEntry.text
+        );
+    });
+
+    it('reads the project again when the first entry file appears', () => {
+        expect.hasAssertions();
+
+        const packageDir = join(fixtureRoot, 'growing-pkg');
+        const lib = { name: join(packageDir, 'src/lib.ts'), text: fixtureFiles['growing-pkg/src/lib.ts'] };
+        const entry = { name: join(packageDir, 'src/index.ts'), text: "export * from '@/lib';\n" };
+
+        createPackageProgram(packageDir, [], lib);
+        writeFileSync(entry.name, entry.text);
+
+        expect(createPackageProgram(packageDir, [entry.name], entry).getSourceFile(lib.name)?.text).toBe(lib.text);
+    });
+
+    it('ignores a folder named like an entry file', () => {
+        expect.hasAssertions();
+
+        const packageDir = join(fixtureRoot, 'saved-pkg');
+        mkdirSync(join(packageDir, 'src/folder.ts'));
+
+        expect(resolveEntryFiles(packageDir, { types: 'dist/folder.d.ts' })).toStrictEqual([
+            join(packageDir, 'src/index.ts'),
+        ]);
     });
 
     it('names the TypeScript version when the compiler API is missing', () => {

@@ -7,11 +7,11 @@ import { isDefined } from '@rnw-community/shared';
 
 import { requireCompilerApi } from './require-compiler-api';
 
+import type { CachedProgramInterface } from './cached-program.interface';
 import type { FileTextInterface } from './file-text.interface';
 import type { PackageProjectInterface } from './package-project.interface';
 
-const programCache = new Map<string, ts.Program>();
-const projectCache = new Map<string, PackageProjectInterface>();
+const programCache = new Map<string, CachedProgramInterface>();
 const sourceFileCache = new Map<string, ts.SourceFile>();
 const fileTexts = new Map<string, FileTextInterface>();
 
@@ -65,13 +65,9 @@ const readProject = (packageDir: string, entryFiles: readonly string[]): Package
 };
 
 const getProject = (packageDir: string, entryFiles: readonly string[]): PackageProjectInterface => {
-    const cached = projectCache.get(packageDir);
-
-    if (isDefined(cached)) {
-        return cached;
-    }
     const { options, declarationFiles } = readProject(packageDir, entryFiles);
-    const project = {
+
+    return {
         options: {
             ...options,
             composite: false,
@@ -82,9 +78,6 @@ const getProject = (packageDir: string, entryFiles: readonly string[]): PackageP
         },
         declarationFiles,
     };
-    projectCache.set(packageDir, project);
-
-    return project;
 };
 
 const getSourceFile = (
@@ -99,7 +92,7 @@ const getSourceFile = (
     return sourceFile;
 };
 
-const createHost = (options: ts.CompilerOptions): ts.CompilerHost => {
+const createHost = (options: ts.CompilerOptions, missingModules: (() => boolean)[]): ts.CompilerHost => {
     const host = ts.createCompilerHost(options, true);
 
     return {
@@ -112,26 +105,33 @@ const createHost = (options: ts.CompilerOptions): ts.CompilerHost => {
         resolveModuleNameLiterals: (literals, containingFile, ...[redirect, resolutionOptions, sourceFile]) =>
             literals.map(literal => {
                 const mode = ts.getModeForUsageLocation(sourceFile, literal, resolutionOptions);
-                const { resolvedModule } = ts.resolveModuleName(
-                    literal.text,
-                    containingFile,
-                    resolutionOptions,
-                    host,
-                    void 0,
-                    redirect,
-                    mode
-                );
+                const resolve = (): ts.ResolvedModuleFull | undefined =>
+                    ts.resolveModuleName(literal.text, containingFile, resolutionOptions, host, void 0, redirect, mode)
+                        .resolvedModule;
+                const resolvedModule = resolve();
+
+                if (!isDefined(resolvedModule)) {
+                    missingModules.push(() => !isDefined(resolve()));
+                }
 
                 return { resolvedModule: resolvedModule?.isExternalLibraryImport === true ? void 0 : resolvedModule };
             }),
     };
 };
 
-const buildProgram = (packageDir: string, entryFiles: readonly string[]): ts.Program => {
+const buildProgram = (packageDir: string, entryFiles: readonly string[]): CachedProgramInterface => {
     const { declarationFiles, options } = getProject(packageDir, entryFiles);
 
-    return ts.createProgram({ rootNames: [...entryFiles, ...declarationFiles], options, host: createHost(options) });
+    const missingModules: (() => boolean)[] = [];
+    const host = createHost(options, missingModules);
+
+    return { program: ts.createProgram({ rootNames: [...entryFiles, ...declarationFiles], options, host }), missingModules };
 };
+
+const isCurrent = ({ program, missingModules }: CachedProgramInterface, entryFiles: readonly string[]): boolean =>
+    entryFiles.every(entryFile => isDefined(program.getSourceFile(entryFile))) &&
+    program.getSourceFiles().every(({ fileName, text }) => readText(fileName) === text) &&
+    missingModules.every(isMissing => isMissing());
 
 export const createPackageProgram = (
     packageDir: string,
@@ -142,11 +142,11 @@ export const createPackageProgram = (
     fileTexts.set(lintedFile.name, { version: getFileVersion(lintedFile.name), text: lintedFile.text });
     const cached = programCache.get(packageDir);
 
-    if (cached?.getSourceFiles().every(({ fileName, text }) => readText(fileName) === text) === true) {
-        return cached;
+    if (isDefined(cached) && isCurrent(cached, entryFiles)) {
+        return cached.program;
     }
-    const program = buildProgram(packageDir, entryFiles);
-    programCache.set(packageDir, program);
+    const built = buildProgram(packageDir, entryFiles);
+    programCache.set(packageDir, built);
 
-    return program;
+    return built.program;
 };
