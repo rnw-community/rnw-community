@@ -7,15 +7,8 @@ import { isDefined } from '@rnw-community/shared';
 
 import { requireCompilerApi } from './require-compiler-api';
 
-interface PackageProjectInterface {
-    readonly options: ts.CompilerOptions;
-    readonly declarationFiles: readonly string[];
-}
-
-interface FileTextInterface {
-    readonly version: string;
-    readonly text: string | undefined;
-}
+import type { FileTextInterface } from './file-text.interface';
+import type { PackageProjectInterface } from './package-project.interface';
 
 const programCache = new Map<string, ts.Program>();
 const projectCache = new Map<string, PackageProjectInterface>();
@@ -28,7 +21,6 @@ const getFileVersion = (fileName: string): string => {
     return `${stats?.mtimeMs}:${stats?.size}`;
 };
 
-// Text that a linter passed in counts until the file on disk changes
 const readText = (fileName: string): string | undefined => {
     const version = getFileVersion(fileName);
     const cached = fileTexts.get(fileName);
@@ -49,7 +41,6 @@ const parseConfig = (configFile: string): ts.ParsedCommandLine =>
         dirname(configFile)
     );
 
-// A tsconfig that only lists `references` leaves the options to the project that includes the entry files
 const readProject = (packageDir: string, entryFiles: readonly string[]): PackageProjectInterface => {
     const configFile = ts.findConfigFile(packageDir, fileName => ts.sys.fileExists(fileName));
 
@@ -73,7 +64,6 @@ const readProject = (packageDir: string, entryFiles: readonly string[]): Package
     return { options, declarationFiles: fileNames.filter(fileName => fileName.endsWith('.d.ts')) };
 };
 
-// TypeScript loads `.tsx` files only when `jsx` has a value
 const getProject = (packageDir: string, entryFiles: readonly string[]): PackageProjectInterface => {
     const cached = projectCache.get(packageDir);
 
@@ -137,11 +127,6 @@ const createHost = (options: ts.CompilerOptions): ts.CompilerHost => {
     };
 };
 
-/*
- * Only ESLint with typed linting passes a TypeScript program to a plugin. Exports and type references resolve through
- * the package's own files, so this program leaves out the standard library and every installed package. The project's
- * `.d.ts` files are roots, because no import leads to an ambient declaration.
- */
 const buildProgram = (packageDir: string, entryFiles: readonly string[]): ts.Program => {
     const { declarationFiles, options } = getProject(packageDir, entryFiles);
 
@@ -154,7 +139,6 @@ export const createPackageProgram = (
     lintedFile: { readonly name: string; readonly text: string }
 ): ts.Program => {
     requireCompilerApi(ts);
-    // `--fix` and editors lint text that is not on disk yet
     fileTexts.set(lintedFile.name, { version: getFileVersion(lintedFile.name), text: lintedFile.text });
     const cached = programCache.get(packageDir);
 

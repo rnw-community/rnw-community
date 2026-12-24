@@ -2,9 +2,10 @@ import { AST_NODE_TYPES, ESLintUtils } from '@typescript-eslint/utils';
 
 import { isDefined } from '@rnw-community/shared';
 
-import { collectPublicApi, getDeclarationKey } from './collect-public-api';
+import { collectPublicApi } from './collect-public-api';
 import { createPackageProgram } from './create-package-program';
 import { findPackage } from './find-package';
+import { getDeclarationKey } from './get-declaration-key';
 import { getTsDocComment } from './get-tsdoc-comment';
 import { getTsDocTags } from './get-tsdoc-tags';
 import { isTsDocComment } from './is-tsdoc-comment';

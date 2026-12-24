@@ -4,6 +4,7 @@ import ts from 'typescript';
 
 import { isDefined } from '@rnw-community/shared';
 
+import { getDeclarationKey } from './get-declaration-key';
 import { resolveEntryFiles } from './resolve-entry-files';
 
 import type { PackageManifestInterface } from './package-manifest.interface';
@@ -15,9 +16,6 @@ const resolveSymbol = (checker: ts.TypeChecker, symbol: ts.Symbol): ts.Symbol =>
     // oxlint-disable-next-line no-bitwise -- TypeScript exposes symbol kinds only as a bit field
     (symbol.flags & ts.SymbolFlags.Alias) === 0 ? symbol : checker.getAliasedSymbol(symbol);
 
-export const getDeclarationKey = (fileName: string, end: number): string => `${fileName}:${end}`;
-
-// `export * as name` exports a whole file, which ends where its last declaration ends
 const toKeys = (declarations: Iterable<ts.Node>): Set<string> =>
     new Set(
         [...declarations]

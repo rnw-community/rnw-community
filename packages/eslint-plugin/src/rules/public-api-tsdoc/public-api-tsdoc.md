@@ -12,6 +12,11 @@ runs under `bun lint` and Oxlint. That mode needs the compiler API, so install `
 one. It reads the compiler options from the package's `tsconfig.json`, or from the referenced project that includes the
 entry files.
 
+Without a program from the linter, the rule builds its own from the entry files and the project's `.d.ts` files, which are
+roots because no import leads to an ambient declaration. It leaves out the standard library and installed packages, and
+rebuilds as soon as the text of any file in it changes. Text that an editor or `--fix` lints before saving counts until the
+file on disk changes.
+
 ## What counts as public
 
 The rule resolves the nearest `package.json` of the linted file. Its entry points are `src/index.ts(x)` plus every

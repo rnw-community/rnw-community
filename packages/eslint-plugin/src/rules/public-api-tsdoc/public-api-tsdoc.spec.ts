@@ -326,9 +326,10 @@ afterAll(() => {
     rmSync(fixtureRoot, { recursive: true, force: true });
 });
 
-type FixtureType = Readonly<{ code: string; filename: string; languageOptions: object }>;
-
-const fixture = (relativePath: string, parserOptions: object): FixtureType => {
+const fixture = (
+    relativePath: string,
+    parserOptions: object
+): Readonly<{ code: string; filename: string; languageOptions: object }> => {
     const [packageName, ...packagePath] = relativePath.split('/');
 
     return {
