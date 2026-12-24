@@ -13,7 +13,9 @@ const baseClasses = new Map([
     ['AsyncSubject', ['Subject']],
     ['AnonymousSubject', ['Subject']],
     ['WebSocketSubject', ['Subject']],
+    ['Connectable', ['Observable']],
     ['ConnectableObservable', ['Observable']],
+    ['GroupedObservable', ['Observable']],
     ['Subscriber', ['Subscription']],
     ['SafeSubscriber', ['Subscriber']],
 ]);

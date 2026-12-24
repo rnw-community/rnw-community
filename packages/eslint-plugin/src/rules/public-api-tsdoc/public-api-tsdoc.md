@@ -8,7 +8,9 @@ published `.d.ts`, so the summary plus a link to the canonical docs is the one d
 
 The rule needs no type information. It reads the TypeScript program of the linter when there is one
 (`parserOptions.projectService` or `parserOptions.project`) and otherwise parses the package's own source files, so it also
-runs under `bun lint` and Oxlint. The `typescript` package must be installed.
+runs under `bun lint` and Oxlint. That mode needs the compiler API, so install `typescript` 5 or 6: version 7 no longer has
+one. It reads the compiler options from the package's `tsconfig.json`, or from the referenced project that includes the
+entry files.
 
 ## What counts as public
 

@@ -350,8 +350,8 @@ other runtime ranges.
 `bun run test:tooling` builds the workspace, then checks invalid assignments, emit with decorator metadata, the
 `TSRS_BINARY` Turbo hash, the enforced rule inventory, an explicit policy for every type-aware oxlint rule, native
 typed diagnostics, a fixture for every JS plugin (one rule each, plus the import-x cross-file checks) and for the native
-rules that replaced plugin rules, a fixture for each of the 13 typed ESLint rules, single ownership of every rule and
-unused disable directives in both linters.
+rules that replaced plugin rules, a fixture for each of the 11 rules of the typed pass, single ownership of every rule and
+unused disable directives in both passes.
 
 The pinned tsrs release provides binaries for Linux x64/ARM64 (GNU and musl), macOS ARM64/x64 and Windows x64/ARM64.
 Build scripts call `tsrs` directly. Turbo's `globalEnv` forwards and hashes `TSRS_BINARY`, so a custom binary never

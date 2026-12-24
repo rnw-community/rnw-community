@@ -37,7 +37,7 @@ bun run ts                 # Type check all packages
 bun run lint               # build, then two `bun lint` passes over packages/*/src
 bun run lint:rules         # bun lint --type-aware (native and JS-plugin rules)
 bun run lint:typed         # the JavaScript rules that need types (see Lint toolchain)
-bun run lint:fix           # lint with --fix on both linters
+bun run lint:fix           # both lint passes with --fix
 bun run test               # Run all tests
 bun run test:coverage      # Run tests with coverage
 bun run test:tooling       # Negative type/lint fixtures for the toolchain
@@ -412,6 +412,8 @@ groups. `bun fmt` applies the order on format, so no lint rule checks it
     - A JavaScript rule sees the flags, the symbol name and the call signature count of a type and nothing else.
       `lint-rules/rxjs-typed.mjs` supplies the base classes of the rxjs types for the rules that ask for them. A class of
       your own that extends `Observable` or `Subject` needs an entry there
+    - The rules cannot see union or intersection members, so they miss `subject?.unsubscribe()` and
+      `Subject<T> & Extra`, and `no-async-subscribe` treats every nullable receiver of `.subscribe()` as an Observable
     - Not run: `rxjs/no-unsafe-subject-next`, because `bun check` already rejects `next()` without its value (a tooling
       test proves it), and `@typescript-eslint/no-unsafe-class-instance-assignment`, which needs a full type checker
       and has no native version

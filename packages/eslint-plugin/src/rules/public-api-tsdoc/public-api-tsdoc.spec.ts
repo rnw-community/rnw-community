@@ -8,6 +8,7 @@ import ts from 'typescript';
 
 import { collectPublicApi } from './collect-public-api';
 import { publicApiTsDocRule } from './public-api-tsdoc.rule';
+import { requireCompilerApi } from './require-compiler-api';
 
 const fixtureRoot = mkdtempSync(join(tmpdir(), 'public-api-tsdoc-'));
 
@@ -58,6 +59,7 @@ const fixtureFiles: Record<string, string> = {
         "export { default as defaultFn } from './default-export';",
         "export { outside } from '../outside';",
         "export { nothing } from './does-not-exist';",
+        "export * as utils from './namespace';",
         doc('A constant declared in the entry point.', see),
         'export const directExport = 1;',
         '',
@@ -259,6 +261,7 @@ const fixtureFiles: Record<string, string> = {
     'pkg/src/other.web.ts': [doc('A variant without a public base file.', see), 'export const otherWeb = 1;', ''].join('\n'),
     'pkg/src/default-export.ts': 'export default function (): void {}\n',
     'pkg/src/sub/sub.ts': [doc('A subpath entry point export.', see), 'export const subEntry = 1;', ''].join('\n'),
+    'pkg/src/namespace.ts': 'export const namespaced = 1;\nfunction helper(): void {}',
     'pkg/src/script.ts': 'const scriptValue = 1;\n',
     'pkg/src/excluded.ts': 'export const excluded = 1;\n',
     'cjs-pkg/package.json': JSON.stringify({ name: 'fixture-cjs', types: 'dist/main.d.ts' }),
@@ -274,9 +277,25 @@ const fixtureFiles: Record<string, string> = {
     'private-pkg/tsconfig.json': tsconfig('ESNext'),
     'private-pkg/src/index.ts': [doc('A private package export.', see), 'export const privateValue = 1;', ''].join('\n'),
     'bare-pkg/package.json': JSON.stringify({ name: 'fixture-without-tsconfig' }),
-    'bare-pkg/src/index.ts': [doc('An export of a package without a tsconfig.', see), 'export const bare = 1;', ''].join(
-        '\n'
-    ),
+    'bare-pkg/src/index.ts': [
+        "export * from './component';",
+        doc('An export of a package without a tsconfig.', see),
+        'export const bare = 1;',
+        '',
+    ].join('\n'),
+    'bare-pkg/src/component.tsx': [doc('A component.', see), 'export const Component = 1;', ''].join('\n'),
+    'solution-pkg/package.json': JSON.stringify({ name: 'fixture-solution' }),
+    'solution-pkg/tsconfig.json': JSON.stringify({
+        files: [],
+        references: [{ path: './missing' }, { path: './tsconfig.node.json' }, { path: './tsconfig.app.json' }],
+    }),
+    'solution-pkg/tsconfig.node.json': JSON.stringify({ files: ['vite.config.ts'] }),
+    'solution-pkg/tsconfig.app.json': JSON.stringify({
+        compilerOptions: { module: 'ESNext', moduleResolution: 'Bundler', paths: { '@/*': ['./src/*'] } },
+        include: ['src'],
+    }),
+    'solution-pkg/src/index.ts': "export * from '@/lib';\n",
+    'solution-pkg/src/lib.ts': [doc('An export behind a path alias.', see), 'export const lib = 1;', ''].join('\n'),
     'no-pkg/tsconfig.json': tsconfig('ESNext'),
     'no-pkg/src/index.ts': [doc('A file outside of any package.', see), 'export const loose = 1;', ''].join('\n'),
 };
@@ -325,6 +344,7 @@ describe.each([
             fixture('pkg/src/platform.web.ts', parserOptions),
             fixture('pkg/src/sub/sub.ts', parserOptions),
             fixture('pkg/src/script.ts', parserOptions),
+            fixture('pkg/src/namespace.ts', parserOptions),
             fixture('cjs-pkg/src/main.ts', parserOptions),
         ],
         invalid: [
@@ -363,6 +383,8 @@ describe('without a program or a file on disk to rely on', () => {
     ruleTester.run('public-api-tsdoc', publicApiTsDocRule, {
         valid: [
             fixture('bare-pkg/src/index.ts', {}),
+            fixture('bare-pkg/src/component.tsx', {}),
+            fixture('solution-pkg/src/lib.ts', {}),
             { ...saved, code: `${doc('The default export.', see)}\n${saved.code}` },
         ],
         invalid: [
@@ -392,5 +414,12 @@ describe('public-api-tsdoc', () => {
         const manifest = { types: 'dist/esm/index.d.ts' };
 
         expect(collectPublicApi(program, packageDir, manifest)).toBe(collectPublicApi(program, packageDir, manifest));
+    });
+
+    it('names the TypeScript version when the compiler API is missing', () => {
+        expect.hasAssertions();
+
+        expect(() => void requireCompilerApi(ts)).not.toThrow();
+        expect(() => void requireCompilerApi({ version: '7.1.2' })).toThrow('typescript@7.1.2 does not have');
     });
 });

@@ -26,7 +26,7 @@ Root commands run across every package through Turbo:
 ```bash
 bun run build          # dual ESM + CJS build into each package's dist/
 bun run ts             # tsrs type check
-bun run lint           # type-aware bun lint + the typed ESLint rules (bun run lint:fix to auto-fix)
+bun run lint           # type-aware bun lint + the rules that need types (bun run lint:fix to auto-fix)
 bun run format         # bun fmt (bun run format:check is the CI gate)
 bun run test:tooling   # native compiler/linter regression checks
 bun run test           # bun test or Vitest (bun run test:coverage for the coverage gate)

@@ -481,7 +481,7 @@ test('import-x resolves TypeScript modules for its cross-file checks', async () 
 
 test('every rule of the typed configuration reports on its fixture', async () => {
     const rxjsCases = {
-        'no-async-subscribe': 'of(1).subscribe(async () => {\n    await Promise.resolve();\n});\n',
+        'no-async-subscribe': 'connectable(of(1)).subscribe(async () => {\n    await Promise.resolve();\n});\n',
         'no-create': 'export const created = Observable.create(() => undefined) as unknown;\n',
         'no-ignored-notifier': 'export const retried = of(1).pipe(retryWhen(() => timer(1)));\n',
         'no-implicit-any-catch': 'export const caught = of(1).pipe(catchError(error => of(error)));\n',
@@ -494,7 +494,8 @@ test('every rule of the typed configuration reports on its fixture', async () =>
         'no-unsafe-takeuntil':
             'const notifier = new Subject<void>();\nexport const unsafe = of(1).pipe(takeUntil(notifier), map(value => value));\n',
     };
-    const rxjsImports = "import { Observable, Subject, catchError, map, of, retryWhen, takeUntil, timer } from 'rxjs';\n\n";
+    const rxjsImports =
+        "import { Observable, Subject, catchError, connectable, map, of, retryWhen, takeUntil, timer } from 'rxjs';\n\n";
     await withProject(
         Object.fromEntries(Object.entries(rxjsCases).map(([rule, source]) => [`${rule}.ts`, rxjsImports + source])),
         async (_directory, paths) => {

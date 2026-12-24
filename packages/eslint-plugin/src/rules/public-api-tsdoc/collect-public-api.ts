@@ -17,8 +17,13 @@ const resolveSymbol = (checker: ts.TypeChecker, symbol: ts.Symbol): ts.Symbol =>
 
 export const getDeclarationKey = (fileName: string, end: number): string => `${fileName}:${end}`;
 
+// `export * as name` exports a whole file, which ends where its last declaration ends
 const toKeys = (declarations: Iterable<ts.Node>): Set<string> =>
-    new Set([...declarations].map(node => getDeclarationKey(node.getSourceFile().fileName, node.end)));
+    new Set(
+        [...declarations]
+            .filter(node => !ts.isSourceFile(node))
+            .map(node => getDeclarationKey(node.getSourceFile().fileName, node.end))
+    );
 
 const isOverloadImplementation = (declaration: ts.Declaration, declarationCount: number): boolean =>
     ts.isFunctionDeclaration(declaration) && isDefined(declaration.body) && declarationCount > 1;
