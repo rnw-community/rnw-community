@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.6.1](https://github.com/rnw-community/rnw-community/compare/v3.6.0...v3.6.1) (2026-12-24)
+
+### Bug Fixes
+
+* **eslint-plugin:** refresh the TSDoc rule's program for new files ([#790](https://github.com/rnw-community/rnw-community/issues/790)) ([b5c4c6e](https://github.com/rnw-community/rnw-community/commit/b5c4c6e58c7e6227c3255de8dd33dfa47dd33564))
+
+
 # [3.6.0](https://github.com/rnw-community/rnw-community/compare/v3.5.10...v3.6.0) (2026-12-24)
 
 ### Features
