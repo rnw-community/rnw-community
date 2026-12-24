@@ -12,7 +12,6 @@ import type { FileTextInterface } from './file-text.interface';
 import type { PackageProjectInterface } from './package-project.interface';
 
 const programCache = new Map<string, CachedProgramInterface>();
-const projectCache = new Map<string, PackageProjectInterface>();
 const sourceFileCache = new Map<string, ts.SourceFile>();
 const fileTexts = new Map<string, FileTextInterface>();
 
@@ -66,13 +65,9 @@ const readProject = (packageDir: string, entryFiles: readonly string[]): Package
 };
 
 const getProject = (packageDir: string, entryFiles: readonly string[]): PackageProjectInterface => {
-    const cached = projectCache.get(packageDir);
-
-    if (isDefined(cached)) {
-        return cached;
-    }
     const { options, declarationFiles } = readProject(packageDir, entryFiles);
-    const project = {
+
+    return {
         options: {
             ...options,
             composite: false,
@@ -83,9 +78,6 @@ const getProject = (packageDir: string, entryFiles: readonly string[]): PackageP
         },
         declarationFiles,
     };
-    projectCache.set(packageDir, project);
-
-    return project;
 };
 
 const getSourceFile = (
