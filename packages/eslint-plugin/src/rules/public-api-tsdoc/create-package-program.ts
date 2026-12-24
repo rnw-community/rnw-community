@@ -1,3 +1,4 @@
+import { statSync } from 'node:fs';
 import { dirname, sep } from 'node:path';
 
 import ts from 'typescript';
@@ -6,10 +7,40 @@ import { isDefined } from '@rnw-community/shared';
 
 import { requireCompilerApi } from './require-compiler-api';
 
+interface PackageProjectInterface {
+    readonly options: ts.CompilerOptions;
+    readonly declarationFiles: readonly string[];
+}
+
+interface FileTextInterface {
+    readonly version: string;
+    readonly text: string | undefined;
+}
+
 const programCache = new Map<string, ts.Program>();
-const optionsCache = new Map<string, ts.CompilerOptions>();
+const projectCache = new Map<string, PackageProjectInterface>();
 const sourceFileCache = new Map<string, ts.SourceFile>();
-const lintedTexts = new Map<string, string>();
+const fileTexts = new Map<string, FileTextInterface>();
+
+const getFileVersion = (fileName: string): string => {
+    const stats = statSync(fileName, { throwIfNoEntry: false });
+
+    return `${stats?.mtimeMs}:${stats?.size}`;
+};
+
+// Text that a linter passed in counts until the file on disk changes
+const readText = (fileName: string): string | undefined => {
+    const version = getFileVersion(fileName);
+    const cached = fileTexts.get(fileName);
+
+    if (cached?.version === version) {
+        return cached.text;
+    }
+    const text = ts.sys.readFile(fileName);
+    fileTexts.set(fileName, { version, text });
+
+    return text;
+};
 
 const parseConfig = (configFile: string): ts.ParsedCommandLine =>
     ts.parseJsonSourceFileConfigFileContent(
@@ -19,11 +50,11 @@ const parseConfig = (configFile: string): ts.ParsedCommandLine =>
     );
 
 // A tsconfig that only lists `references` leaves the options to the project that includes the entry files
-const readCompilerOptions = (packageDir: string, entryFiles: readonly string[]): ts.CompilerOptions => {
+const readProject = (packageDir: string, entryFiles: readonly string[]): PackageProjectInterface => {
     const configFile = ts.findConfigFile(packageDir, fileName => ts.sys.fileExists(fileName));
 
     if (!isDefined(configFile)) {
-        return {};
+        return { options: {}, declarationFiles: [] };
     }
     const entryPaths = new Set(entryFiles.map(entryFile => entryFile.split(sep).join('/')));
     const includesEntry = ({ fileNames }: ts.ParsedCommandLine): boolean =>
@@ -37,22 +68,33 @@ const readCompilerOptions = (packageDir: string, entryFiles: readonly string[]):
               .map(parseConfig)
               .find(includesEntry);
 
-    return (project ?? config).options;
+    const { fileNames, options } = project ?? config;
+
+    return { options, declarationFiles: fileNames.filter(fileName => fileName.endsWith('.d.ts')) };
 };
 
 // TypeScript loads `.tsx` files only when `jsx` has a value
-const getCompilerOptions = (packageDir: string, entryFiles: readonly string[]): ts.CompilerOptions => {
-    const options = optionsCache.get(packageDir) ?? {
-        ...readCompilerOptions(packageDir, entryFiles),
-        composite: false,
-        incremental: false,
-        jsx: ts.JsxEmit.Preserve,
-        noLib: true,
-        types: [],
-    };
-    optionsCache.set(packageDir, options);
+const getProject = (packageDir: string, entryFiles: readonly string[]): PackageProjectInterface => {
+    const cached = projectCache.get(packageDir);
 
-    return options;
+    if (isDefined(cached)) {
+        return cached;
+    }
+    const { options, declarationFiles } = readProject(packageDir, entryFiles);
+    const project = {
+        options: {
+            ...options,
+            composite: false,
+            incremental: false,
+            jsx: ts.JsxEmit.Preserve,
+            noLib: true,
+            types: [],
+        },
+        declarationFiles,
+    };
+    projectCache.set(packageDir, project);
+
+    return project;
 };
 
 const getSourceFile = (
@@ -73,7 +115,7 @@ const createHost = (options: ts.CompilerOptions): ts.CompilerHost => {
     return {
         ...host,
         getSourceFile: (fileName, languageVersion) => {
-            const text = lintedTexts.get(fileName) ?? host.readFile(fileName);
+            const text = readText(fileName);
 
             return isDefined(text) ? getSourceFile(fileName, text, languageVersion) : void 0;
         },
@@ -97,12 +139,13 @@ const createHost = (options: ts.CompilerOptions): ts.CompilerHost => {
 
 /*
  * Only ESLint with typed linting passes a TypeScript program to a plugin. Exports and type references resolve through
- * the package's own files, so this program leaves out the standard library and every installed package.
+ * the package's own files, so this program leaves out the standard library and every installed package. The project's
+ * `.d.ts` files are roots, because no import leads to an ambient declaration.
  */
 const buildProgram = (packageDir: string, entryFiles: readonly string[]): ts.Program => {
-    const options = getCompilerOptions(packageDir, entryFiles);
+    const { declarationFiles, options } = getProject(packageDir, entryFiles);
 
-    return ts.createProgram({ rootNames: entryFiles, options, host: createHost(options) });
+    return ts.createProgram({ rootNames: [...entryFiles, ...declarationFiles], options, host: createHost(options) });
 };
 
 export const createPackageProgram = (
@@ -110,15 +153,14 @@ export const createPackageProgram = (
     entryFiles: readonly string[],
     lintedFile: { readonly name: string; readonly text: string }
 ): ts.Program => {
-    const cached = programCache.get(packageDir);
-    const cachedText = cached?.getSourceFile(lintedFile.name)?.text;
-
-    if (isDefined(cached) && (cachedText ?? lintedFile.text) === lintedFile.text) {
-        return cached;
-    }
     requireCompilerApi(ts);
     // `--fix` and editors lint text that is not on disk yet
-    lintedTexts.set(lintedFile.name, lintedFile.text);
+    fileTexts.set(lintedFile.name, { version: getFileVersion(lintedFile.name), text: lintedFile.text });
+    const cached = programCache.get(packageDir);
+
+    if (cached?.getSourceFiles().every(({ fileName, text }) => readText(fileName) === text) === true) {
+        return cached;
+    }
     const program = buildProgram(packageDir, entryFiles);
     programCache.set(packageDir, program);
 

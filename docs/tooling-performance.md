@@ -375,12 +375,12 @@ A failing measured command makes the profiler fail. The lint summary adds the me
 lint stage. Use `python3 scripts/profile-tooling.py native --output .plans/native-profile` to remeasure only the `bun lint`
 pass. Turbo cache hits are excluded deliberately; use `bun run ts:force` to exercise orchestration separately.
 
-To compare a rule-ownership change, copy the current `typed-lint.config.mjs` to `.plans/typed-lint-before.config.mjs` first,
-then after the change run:
+To compare a rule-ownership change, copy the current `typed-lint.config.mjs` to `typed-lint-before.config.mjs` first (it must stay
+in the repository root, because it imports `./lint-rules`). After the change run this, then delete the copy:
 
 ```sh
 python3 scripts/profile-tooling.py lint \
-  --reference-typed-config .plans/typed-lint-before.config.mjs \
+  --reference-typed-config typed-lint-before.config.mjs \
   --output .plans/lint-comparison
 ```
 

@@ -7,6 +7,7 @@ import { RuleTester } from '@typescript-eslint/rule-tester';
 import ts from 'typescript';
 
 import { collectPublicApi } from './collect-public-api';
+import { createPackageProgram } from './create-package-program';
 import { publicApiTsDocRule } from './public-api-tsdoc.rule';
 import { requireCompilerApi } from './require-compiler-api';
 
@@ -296,6 +297,20 @@ const fixtureFiles: Record<string, string> = {
     }),
     'solution-pkg/src/index.ts': "export * from '@/lib';\n",
     'solution-pkg/src/lib.ts': [doc('An export behind a path alias.', see), 'export const lib = 1;', ''].join('\n'),
+    'ambient-pkg/package.json': JSON.stringify({ name: 'fixture-ambient' }),
+    'ambient-pkg/tsconfig.json': tsconfig('ESNext'),
+    'ambient-pkg/src/index.ts': [
+        doc('An interface with an ambient member.', see),
+        'export interface WithAmbient { readonly shape: AmbientShape }',
+        '',
+    ].join('\n'),
+    'ambient-pkg/src/ambient.d.ts': [doc('An ambient shape.'), 'interface AmbientShape { readonly id: number }', ''].join(
+        '\n'
+    ),
+    'saved-pkg/package.json': JSON.stringify({ name: 'fixture-saved' }),
+    'saved-pkg/src/index.ts': "export * from './first';\n",
+    'saved-pkg/src/first.ts': 'export const first = 1;\n',
+    'saved-pkg/src/second.ts': 'export const second = 2;\n',
     'no-pkg/tsconfig.json': tsconfig('ESNext'),
     'no-pkg/src/index.ts': [doc('A file outside of any package.', see), 'export const loose = 1;', ''].join('\n'),
 };
@@ -385,6 +400,7 @@ describe('without a program or a file on disk to rely on', () => {
             fixture('bare-pkg/src/index.ts', {}),
             fixture('bare-pkg/src/component.tsx', {}),
             fixture('solution-pkg/src/lib.ts', {}),
+            fixture('ambient-pkg/src/ambient.d.ts', {}),
             { ...saved, code: `${doc('The default export.', see)}\n${saved.code}` },
         ],
         invalid: [
@@ -414,6 +430,25 @@ describe('public-api-tsdoc', () => {
         const manifest = { types: 'dist/esm/index.d.ts' };
 
         expect(collectPublicApi(program, packageDir, manifest)).toBe(collectPublicApi(program, packageDir, manifest));
+    });
+
+    it('rebuilds the program when another file of the package was saved', () => {
+        expect.hasAssertions();
+
+        const packageDir = join(fixtureRoot, 'saved-pkg');
+        const entryFile = join(packageDir, 'src/index.ts');
+        const secondFile = { name: join(packageDir, 'src/second.ts'), text: fixtureFiles['saved-pkg/src/second.ts'] };
+        const lintEntry = (text: string): ts.Program =>
+            createPackageProgram(packageDir, [entryFile], { name: entryFile, text });
+        const lintSecond = (): ts.Program => createPackageProgram(packageDir, [entryFile], secondFile);
+        const before = lintEntry(fixtureFiles['saved-pkg/src/index.ts']);
+
+        expect(lintSecond()).toBe(before);
+        expect(before.getSourceFile(secondFile.name)).toBeUndefined();
+
+        writeFileSync(entryFile, "export * from './first';\nexport * from './second';\n");
+
+        expect(lintSecond().getSourceFile(secondFile.name)?.text).toBe(secondFile.text);
     });
 
     it('names the TypeScript version when the compiler API is missing', () => {
