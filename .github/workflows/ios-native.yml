@@ -33,7 +33,7 @@ jobs:
                   persist-credentials: false
 
             - name: setup-xcode-pinned
-              uses: rnw-community/mobile-ci/actions/setup-xcode-pinned@8f7ddfa8f1e53b59118844ebd264c08cc2c84c2f # v5.0.0
+              uses: rnw-community/mobile-ci/actions/setup-xcode-pinned@2585be596fc9d83dd249453881e0c2a3340ec3b4 # v5.0.1
               with:
                   version: '26.4.1'
                   build: '17E202'
