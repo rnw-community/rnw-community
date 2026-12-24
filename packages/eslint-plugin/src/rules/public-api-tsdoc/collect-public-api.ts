@@ -4,6 +4,7 @@ import ts from 'typescript';
 
 import { isDefined } from '@rnw-community/shared';
 
+import { getDeclarationKey } from './get-declaration-key';
 import { resolveEntryFiles } from './resolve-entry-files';
 
 import type { PackageManifestInterface } from './package-manifest.interface';
@@ -14,6 +15,13 @@ const publicApiCache = new WeakMap<ts.Program, Map<string, PublicApiInterface>>(
 const resolveSymbol = (checker: ts.TypeChecker, symbol: ts.Symbol): ts.Symbol =>
     // oxlint-disable-next-line no-bitwise -- TypeScript exposes symbol kinds only as a bit field
     (symbol.flags & ts.SymbolFlags.Alias) === 0 ? symbol : checker.getAliasedSymbol(symbol);
+
+const toKeys = (declarations: Iterable<ts.Node>): Set<string> =>
+    new Set(
+        [...declarations]
+            .filter(node => !ts.isSourceFile(node))
+            .map(node => getDeclarationKey(node.getSourceFile().fileName, node.end))
+    );
 
 const isOverloadImplementation = (declaration: ts.Declaration, declarationCount: number): boolean =>
     ts.isFunctionDeclaration(declaration) && isDefined(declaration.body) && declarationCount > 1;
@@ -108,7 +116,11 @@ const buildPublicApi = (program: ts.Program, packageDir: string, manifest: Packa
         exportedNamesByFile.set(fileName, new Set([...(exportedNamesByFile.get(fileName) ?? []), name]));
     }
 
-    return { exported, referenced: collectReferenced(checker, exported, isInSource), exportedNamesByFile };
+    return {
+        exported: toKeys(exported),
+        referenced: toKeys(collectReferenced(checker, exported, isInSource)),
+        exportedNamesByFile,
+    };
 };
 
 export const collectPublicApi = (

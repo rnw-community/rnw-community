@@ -30,6 +30,7 @@ interface Props extends Omit<ViewProps, 'children'> {
  * Composes safe-area-aware title and control slots through the generic collapsible-header primitive.
  * @see https://github.com/rnw-community/rnw-community/tree/master/packages/react-native-screen-chrome#collapsibleheader
  */
+// oxlint-disable-next-line max-statements
 export const CollapsibleHeader = ({
     children,
     motion,

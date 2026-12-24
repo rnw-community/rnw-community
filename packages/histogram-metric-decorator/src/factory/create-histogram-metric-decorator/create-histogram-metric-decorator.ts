@@ -33,7 +33,7 @@ const buildHistogramMiddleware = <TArgs extends readonly unknown[]>(
     options: CreateHistogramMetricOptionsInterface,
     config?: HistogramOptionsInterface<TArgs>
 ): InterceptorMiddleware<TArgs> => {
-    // oxlint-disable-next-line eslint-js/max-statements -- single cohesive observe-on-terminal path across sync/Promise/Observable shapes
+    // oxlint-disable-next-line max-statements -- single cohesive observe-on-terminal path across sync/Promise/Observable shapes
     const middleware: InterceptorMiddleware<TArgs> = (context, next) => {
         const start = performance.now();
         const observeOnTerminal = (): void => {

@@ -9,7 +9,7 @@ module.exports = {
             lintFiles.length > 0
                 ? [
                       `bun lint --no-script --type-aware --deny-warnings --fix ${quoteFileNames(lintFiles)}`,
-                      `eslint --fix ${quoteFileNames(lintFiles)}`,
+                      `bun lint --no-script -c typed-lint.config.mjs --max-warnings 0 --fix ${quoteFileNames(lintFiles)}`,
                   ]
                 : [];
 

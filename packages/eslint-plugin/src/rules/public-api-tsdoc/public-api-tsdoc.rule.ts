@@ -3,13 +3,18 @@ import { AST_NODE_TYPES, ESLintUtils } from '@typescript-eslint/utils';
 import { isDefined } from '@rnw-community/shared';
 
 import { collectPublicApi } from './collect-public-api';
+import { createPackageProgram } from './create-package-program';
 import { findPackage } from './find-package';
+import { getDeclarationKey } from './get-declaration-key';
 import { getTsDocComment } from './get-tsdoc-comment';
 import { getTsDocTags } from './get-tsdoc-tags';
 import { isTsDocComment } from './is-tsdoc-comment';
+import { resolveEntryFiles } from './resolve-entry-files';
 
+import type { PackageInfoInterface } from './package-info.interface';
 import type { PublicApiInterface } from './public-api.interface';
 import type { TSESTree } from '@typescript-eslint/utils';
+import type { Program } from 'typescript';
 
 type ClassMethodNode = TSESTree.MethodDefinition | TSESTree.TSAbstractMethodDefinition;
 type ClassPropertyNode = TSESTree.PropertyDefinition | TSESTree.TSAbstractPropertyDefinition;
@@ -80,16 +85,18 @@ export const publicApiTsDocRule = createRule({
         schema: [],
         defaultOptions: [],
     },
-    // oxlint-disable-next-line max-lines-per-function, eslint-js/max-statements
+    // oxlint-disable-next-line max-lines-per-function, max-statements
     create(context) {
-        const services = ESLintUtils.getParserServices(context);
         const { sourceCode } = context;
         const fileName = context.filename.split('\\').join('/');
+        const getProgram = ({ dir, manifest }: PackageInfoInterface): Program =>
+            sourceCode.parserServices?.program ??
+            createPackageProgram(dir, resolveEntryFiles(dir, manifest), { name: fileName, text: sourceCode.text });
         const packageInfo = findPackage(context.filename);
         const publicApi =
             !isDefined(packageInfo) || packageInfo.manifest.private === true
                 ? EMPTY_PUBLIC_API
-                : collectPublicApi(services.program, packageInfo.dir, packageInfo.manifest);
+                : collectPublicApi(getProgram(packageInfo), packageInfo.dir, packageInfo.manifest);
         const claimedComments = new Set<TSESTree.Comment>();
 
         const getNodeName = (node: ClassMethodNode | EntityNode): string => {
@@ -112,13 +119,13 @@ export const publicApiTsDocRule = createRule({
         };
 
         const getEntityVisibility = (node: EntityNode): VisibilityType => {
-            const tsNode = services.esTreeNodeToTSNodeMap.get(node);
+            const key = getDeclarationKey(fileName, node.range[1]);
 
-            if (publicApi.exported.has(tsNode) || isExportedPlatformVariant(node)) {
+            if (publicApi.exported.has(key) || isExportedPlatformVariant(node)) {
                 return 'exported';
             }
 
-            return publicApi.referenced.has(tsNode) ? 'referenced' : 'internal';
+            return publicApi.referenced.has(key) ? 'referenced' : 'internal';
         };
 
         const getClassVisibility = (node: ClassMethodNode | ClassPropertyNode): VisibilityType =>

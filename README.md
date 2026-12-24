@@ -115,7 +115,7 @@ bun run build
 | `bun run build`       | Builds every package (dual ESM + CJS into each package's `dist/`)                                                                       |
 | `bun run ts`          | Type-checks every package                                                                                                               |
 | `bun run ts:nodenext` | Type-checks sources and specs with `nodenext` resolution                                                                                |
-| `bun run lint`        | Runs type-aware `bun lint`, then the typed ESLint rules (`bun run lint:fix` fixes what it can)                                          |
+| `bun run lint`        | Runs type-aware `bun lint`, then the rules that need types (`bun run lint:fix` fixes what it can)                                       |
 | `bun run format`      | Formats with `bun fmt` (`bun run format:check` only checks)                                                                             |
 | `bun run test`        | Runs the unit tests (`bun test`; Vitest for three React Native packages) (`bun run test:coverage` also enforces the coverage threshold) |
 | `bun run publint`     | Runs publint and `@arethetypeswrong/cli` on the built packages                                                                          |

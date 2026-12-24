@@ -24,6 +24,7 @@ src/
     public-api-tsdoc/
       public-api-tsdoc.rule.ts       — visitor classifying each declaration as exported / referenced / internal
       collect-public-api.ts          — walks the TS program from the entry points; cached per program + package dir
+      create-package-program.ts      — a TS program of the package's own files for linters that pass none
       resolve-entry-files.ts         — src/index.ts(x) plus package.json `types`/`exports` .d.ts targets mapped to src
       find-package.ts                — nearest package.json lookup, cached per directory
       get-tsdoc-comment.ts           — the `/** */` block attached to a node (skips eslint pragmas, handles decorators)
@@ -32,7 +33,9 @@ src/
       public-api-tsdoc.md            — rule documentation (what counts as public, allowed tags)
 ```
 
-- `public-api-tsdoc` needs `parserServices.program` (typed linting). It classifies declarations as **exported**
+- `public-api-tsdoc` uses `parserServices.program` when the linter passes one (ESLint with typed linting). Otherwise it
+  builds a program from the package's entry files, so it also runs under `bun lint`, Oxlint and untyped ESLint. Declarations
+  are matched by file and end offset, never by node identity. It classifies declarations as **exported**
   (reachable from an entry point: TSDoc required, `@see` required, no other tags), **referenced** (only reachable through
   the types of exported declarations: TSDoc optional) or **internal** (TSDoc forbidden). Members of exported/referenced
   interfaces, types, enums, and public class fields may carry TSDoc with `@defaultValue`/`@see`. Platform variants

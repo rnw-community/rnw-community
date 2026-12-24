@@ -23,17 +23,9 @@
         "**/public/**",
         "**/*.html",
         "**/*.json",
-        "eslint.config.mjs"
+        "typed-lint.config.mjs"
     ],
     "jsPlugins": [
-        {
-            "name": "eslint-js",
-            "specifier": "./lint-rules/eslint-js.mjs"
-        },
-        {
-            "name": "ts-eslint",
-            "specifier": "@typescript-eslint/eslint-plugin"
-        },
         {
             "name": "rxjs",
             "specifier": "@smarttools/eslint-plugin-rxjs"
@@ -136,7 +128,7 @@
                 "curly": ["error", "all"],
                 "default-case": "error",
                 "eqeqeq": ["error", "always"],
-                "eslint-js/camelcase": [
+                "camelcase": [
                     "error",
                     {
                         "allow": [],
@@ -146,23 +138,17 @@
                         "properties": "never"
                     }
                 ],
-                "eslint-js/consistent-return": "error",
-                "eslint-js/consistent-this": "error",
-                "eslint-js/dot-notation": "error",
-                "eslint-js/max-statements": [
+                "consistent-this": "error",
+                "max-statements": [
                     "error",
                     {
                         "max": 12
-                    },
-                    {
-                        "ignoreTopLevelFunctions": true
                     }
                 ],
-                "eslint-js/newline-before-return": "error",
-                "eslint-js/no-invalid-this": "error",
-                "eslint-js/no-octal": "error",
-                "eslint-js/no-octal-escape": "error",
-                "eslint-js/no-restricted-syntax": [
+                "no-invalid-this": "error",
+                "no-octal": "error",
+                "no-octal-escape": "error",
+                "no-restricted-syntax": [
                     "error",
                     {
                         "selector": "ImportDeclaration[source.value=/^\\.[^'\"]*\\.(js|jsx|mjs|cjs)$/]",
@@ -181,8 +167,8 @@
                         "message": "Relative import/export specifiers must stay extensionless in source — scripts/rewrite-esm-extensions.mjs adds '.js' to the compiled dist/esm output after the build, and Vite (Vitest) and Metro resolve the bare specifier to the sibling .ts or .tsx file, so source keeps a single extensionless convention."
                     }
                 ],
-                "eslint-js/no-undef-init": "error",
-                "eslint-js/require-atomic-updates": "error",
+                "no-undef-init": "error",
+                "require-atomic-updates": "error",
                 "for-direction": "error",
                 "func-name-matching": ["error", "always"],
                 "func-names": ["error", "always", {}],
@@ -677,7 +663,7 @@
                     }
                 ],
                 "symbol-description": "error",
-                "ts-eslint/member-ordering": [
+                "typescript/member-ordering": [
                     "error",
                     {
                         "classes": [
@@ -773,8 +759,8 @@
                         "minimumDescriptionLength": 5
                     }
                 ],
-                "typescript/consistent-return": "off",
-                "typescript/dot-notation": "off",
+                "typescript/consistent-return": "error",
+                "typescript/dot-notation": "error",
                 "typescript/explicit-member-accessibility": [
                     "error",
                     {
@@ -1194,8 +1180,8 @@
             "files": ["**/*.spec.ts", "**/*.spec.tsx"],
             "plugins": ["promise", "react", "typescript", "vitest", "unicorn"],
             "rules": {
-                "eslint-js/dot-notation": "off",
-                "eslint-js/max-statements": "off",
+                "typescript/dot-notation": "off",
+                "max-statements": "off",
                 "func-names": "off",
                 "max-classes-per-file": "off",
                 "max-lines": "off",

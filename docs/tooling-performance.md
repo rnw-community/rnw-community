@@ -1,10 +1,10 @@
 # Type checking and lint performance
 
-Type checks run through `bun check`, and lint through one `bun lint --type-aware` pass followed by a narrow ESLint run
-that keeps only the typed rules `bun lint` cannot host. Node/NestJS JavaScript builds and all declaration emit call
+Type checks run through `bun check`, and lint through two `bun lint` passes: the main one and one for the JavaScript
+rules that need types. Node/NestJS JavaScript builds and all declaration emit call
 pinned [tsrs](https://github.com/oxc-project/tsrs) directly. React Native libraries retain bob's Babel JavaScript targets
 and select tsrs through bob's declaration compiler option. Native TypeScript 7 remains the reference for compatibility and
-profiling. The TypeScript 6 JavaScript API shim remains available to ESLint, knip and bob.
+profiling. The TypeScript 6 JavaScript API shim remains available to the lint plugins, knip and bob.
 
 The measurements below were taken with pnpm, `effect-tsgo` and Oxlint, before the move to Bun; their commands and tool
 names are historical. Remeasure with [Reproduce profiling](#reproduce-profiling).
@@ -23,6 +23,19 @@ package moved from Jest 29 with Babel to Vitest 5.1 (`vitest-native` for the Rea
 
 Vitest transforms TypeScript with Oxc, so the Babel transform of every spec and of the ESM-only `@nestjs/*` modules is
 gone; the React Native packages still run their own Babel config so specs exercise the React Compiler output.
+
+## ESLint removed
+
+Since 2026-12-24 both lint passes run on `bun lint`, and the workspace root no longer depends on `eslint`. The sections
+below describe earlier states and keep their old script names.
+
+With 28 planted violations in two packages, the typed pass and ESLint reported the same findings at the same positions,
+except `no-unsafe-subject-next`, which `bun check` covers. Both ran on the same busy machine:
+
+| Typed rules over `packages/*/src`   | Wall time | CPU time |
+| ----------------------------------- | --------- | -------- |
+| ESLint, one process per package     | 74.0 s    | 151.5 s  |
+| `bun lint -c typed-lint.config.mjs` | 5.0 s     | 9.2 s    |
 
 ## Toolchain parity with the consumer apps
 
@@ -325,8 +338,8 @@ bun run format:check
 bun run deps:check
 ```
 
-`bun run lint` builds the workspace, then runs `bun run lint:oxlint` (type-aware oxlint on tsrs with the JS plugins) and
-`bun run lint:eslint` (the typed ESLint rules, one process per package) over `packages/*/src`. Lint has no per-package
+`bun run lint` builds the workspace, then runs `bun run lint:rules` (type-aware `bun lint` with the JS plugins) and
+`bun run lint:typed` (the JavaScript rules that need types) over `packages/*/src`. Lint has no per-package
 Turbo task. CI builds once and calls the two passes directly.
 
 `bun run deps:check` runs `bun dedupe --check`, then `check-dependency-version-consistency` twice: once
@@ -337,8 +350,8 @@ other runtime ranges.
 `bun run test:tooling` builds the workspace, then checks invalid assignments, emit with decorator metadata, the
 `TSRS_BINARY` Turbo hash, the enforced rule inventory, an explicit policy for every type-aware oxlint rule, native
 typed diagnostics, a fixture for every JS plugin (one rule each, plus the import-x cross-file checks) and for the native
-rules that replaced plugin rules, a fixture for each of the 13 typed ESLint rules, single ownership of every rule and
-unused disable directives in both linters.
+rules that replaced plugin rules, a fixture for each of the 11 rules of the typed pass, single ownership of every rule and
+unused disable directives in both passes.
 
 The pinned tsrs release provides binaries for Linux x64/ARM64 (GNU and musl), macOS ARM64/x64 and Windows x64/ARM64.
 Build scripts call `tsrs` directly. Turbo's `globalEnv` forwards and hashes `TSRS_BINARY`, so a custom binary never
@@ -358,25 +371,24 @@ python3 scripts/profile-tooling.py lint --output .plans/lint-profile
 ```
 
 Each output directory contains per-process logs and `results.json`, including exit codes, elapsed time and peak RSS.
-A failing measured command makes the profiler fail. The lint summary adds the `bun lint` and ESLint medians for the full
+A failing measured command makes the profiler fail. The lint summary adds the medians of both `bun lint` passes for the full
 lint stage. Use `python3 scripts/profile-tooling.py native --output .plans/native-profile` to remeasure only the `bun lint`
 pass. Turbo cache hits are excluded deliberately; use `bun run ts:force` to exercise orchestration separately.
 
-To compare a rule-ownership change, copy the current `eslint.config.mjs` to `.plans/eslint-before.config.mjs` first,
-then after the change run:
+To compare a rule-ownership change, copy the current `typed-lint.config.mjs` to `typed-lint-before.config.mjs` first (it must stay
+in the repository root, because it imports `./lint-rules`). After the change run this, then delete the copy:
 
 ```sh
 python3 scripts/profile-tooling.py lint \
-  --reference-eslint-config .plans/eslint-before.config.mjs \
+  --reference-typed-config typed-lint-before.config.mjs \
   --output .plans/lint-comparison
 ```
 
-Inspect diagnostic logs as well as timing, especially for rules moving between linters.
+Inspect diagnostic logs as well as timing, especially for rules moving between passes.
 
-For per-rule and compiler phase profiling:
+For compiler phase profiling:
 
 ```sh
-TIMING=1 bunx --no-install eslint packages/react-native-payments/src
 bunx --no-install tsrs -p packages/react-native-payments/tsconfig.json --noEmit --incremental false --extendedDiagnostics
 bunx --no-install tsc -p packages/react-native-payments/tsconfig.json --noEmit --incremental false --extendedDiagnostics
 ```

@@ -27,6 +27,7 @@ const AnimatedView = createAnimatedComponent(View);
  * Renders a decorative native progressive blur and color wash band at one screen edge.
  * @see https://github.com/rnw-community/rnw-community/tree/master/packages/react-native-screen-chrome#edgefade
  */
+// oxlint-disable-next-line max-statements
 export const EdgeFade = ({
     position,
     height,

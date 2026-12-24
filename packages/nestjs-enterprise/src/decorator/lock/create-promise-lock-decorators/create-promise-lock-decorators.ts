@@ -73,7 +73,7 @@ export const createPromiseLockDecorators = (
             const originalMethod = descriptor.value as unknown as (this: unknown, ...args: TArgs) => unknown;
             const effectiveDuration = duration ?? defaultDuration;
 
-            // oxlint-disable-next-line eslint-js/max-statements, slop/no-chained-type-assertions -- the lock wrapper cannot be related to the decorated method type K
+            // oxlint-disable-next-line max-statements, slop/no-chained-type-assertions -- the lock wrapper cannot be related to the decorated method type K
             descriptor.value = async function promiseLockDecorator(this: unknown, ...args: TArgs): Promise<unknown> {
                 // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the injected service is stored on the instance under a private symbol
                 const lockService = (this as Record<symbol, unknown>)[serviceSymbol] as LockServiceInterface | undefined;

@@ -4,14 +4,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 
-import { ESLint } from 'eslint';
+import typedLintConfig from '../typed-lint.config.mjs';
 
 export const lintFileKinds = ['ts', 'tsx', 'spec.ts', 'spec.tsx'];
 export const inventoryPath = fileURLToPath(new URL('../lint-rules/enforced-rules.json', import.meta.url));
 
 const jsPluginAliases = new Map([
-    ['eslint-js/', ''],
-    ['ts-eslint/', '@typescript-eslint/'],
     ['rxjs/', '@smarttools/rxjs/'],
     ['import-x-js/', 'import-x/'],
     ['react-js/', 'react/'],
@@ -113,24 +111,34 @@ const sharedOptions = (name, enforcedByKind) => {
     return first;
 };
 
+export const resolveTypedRules = relativeFile =>
+    Object.assign(
+        {},
+        ...typedLintConfig
+            .filter(({ files, rules }) => rules && files.some(glob => path.matchesGlob(relativeFile, glob)))
+            .map(({ rules }) => rules)
+    );
+
 export const readOxlintConfig = async root => JSON.parse(await readFile(path.join(root, '.oxlintrc.json'), 'utf8'));
 
-export const collectEnforcedRules = async (root, oxlintConfig, catalog) => {
-    const eslint = new ESLint({ cwd: root });
+export const collectEnforcedRules = (root, oxlintConfig, catalog) => {
     const enforcedByKind = [];
     for (const kind of lintFileKinds) {
         const file = probePath(root, kind);
         const enforced = new Map();
         for (const [name, entry] of Object.entries(resolveOxlintConfig(oxlintConfig, path.relative(root, file), catalog))) {
             addOwnedRule(enforced, toEslintName(name), {
-                owner: 'oxlint',
+                owner: '.oxlintrc.json',
                 severity: severityOf(entry),
                 options: optionsOf(entry),
             });
         }
-        const { rules: eslintRules } = await eslint.calculateConfigForFile(file);
-        for (const [name, entry] of Object.entries(eslintRules).filter(([, value]) => isOn(value))) {
-            addOwnedRule(enforced, name, { owner: 'eslint', severity: severityOf(entry), options: optionsOf(entry) });
+        for (const [name, entry] of Object.entries(resolveTypedRules(path.relative(root, file)))) {
+            addOwnedRule(enforced, name, {
+                owner: 'typed-lint.config.mjs',
+                severity: severityOf(entry),
+                options: optionsOf(entry),
+            });
         }
         enforcedByKind.push(enforced);
     }
@@ -148,7 +156,7 @@ export const collectEnforcedRules = async (root, oxlintConfig, catalog) => {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const root = fileURLToPath(new URL('../', import.meta.url));
-    const inventory = await collectEnforcedRules(root, await readOxlintConfig(root), readOxlintCatalog(root));
+    const inventory = collectEnforcedRules(root, await readOxlintConfig(root), readOxlintCatalog(root));
     if (process.argv.includes('--write')) {
         await writeFile(inventoryPath, `${JSON.stringify({ kinds: lintFileKinds, ...inventory }, null, 4)}\n`);
         execFileSync(process.execPath, ['fmt', '--no-script', inventoryPath], { cwd: root, stdio: 'inherit' });

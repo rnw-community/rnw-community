@@ -17,6 +17,7 @@ const TEMPORAL_SCROLL_END = 200;
 const TEMPORAL_SCROLL_FRAMES = 300;
 const TEMPORAL_SCROLL_STEP = (TEMPORAL_SCROLL_END - TEMPORAL_SCROLL_START) / TEMPORAL_SCROLL_FRAMES;
 
+// oxlint-disable-next-line max-statements
 export const useEdgeFadeScroll = (state: string, isScrolledState: boolean) => {
     const [temporalPrepared, setTemporalPrepared] = useState(false);
     const [temporalDone, setTemporalDone] = useState(false);
