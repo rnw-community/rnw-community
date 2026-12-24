@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.6.0](https://github.com/rnw-community/rnw-community/compare/v3.5.10...v3.6.0) (2026-12-24)
+
+### Features
+
+* **eslint-plugin:** run public-api-tsdoc without a TypeScript program and drop ESLint ([#789](https://github.com/rnw-community/rnw-community/issues/789)) ([1393948](https://github.com/rnw-community/rnw-community/commit/1393948e18e6b60c10644c9b2e6c1d5327735f1f))
+
+
 ## [3.5.9](https://github.com/rnw-community/rnw-community/compare/v3.5.8...v3.5.9) (2026-12-23)
 
 **Note:** Version bump only for package @rnw-community/log-decorator

@@ -74,7 +74,7 @@
     },
     "packages/eslint-plugin": {
       "name": "@rnw-community/eslint-plugin",
-      "version": "3.5.9",
+      "version": "3.6.0",
       "dependencies": {
         "@rnw-community/shared": "workspace:^",
         "@typescript-eslint/utils": "^8.65.0",
@@ -106,7 +106,7 @@
     },
     "packages/histogram-metric-decorator": {
       "name": "@rnw-community/histogram-metric-decorator",
-      "version": "3.5.9",
+      "version": "3.6.0",
       "dependencies": {
         "@rnw-community/decorators-core": "workspace:^",
         "@rnw-community/shared": "workspace:^",
@@ -146,7 +146,7 @@
     },
     "packages/log-decorator": {
       "name": "@rnw-community/log-decorator",
-      "version": "3.5.9",
+      "version": "3.6.0",
       "dependencies": {
         "@rnw-community/decorators-core": "workspace:^",
         "@rnw-community/shared": "workspace:^",
@@ -166,7 +166,7 @@
     },
     "packages/nestjs-enterprise": {
       "name": "@rnw-community/nestjs-enterprise",
-      "version": "3.5.9",
+      "version": "3.6.0",
       "dependencies": {
         "@rnw-community/histogram-metric-decorator": "workspace:^",
         "@rnw-community/lock-decorator": "workspace:^",
@@ -498,7 +498,7 @@
     },
     "packages/react-native-screen-chrome": {
       "name": "@rnw-community/react-native-screen-chrome",
-      "version": "3.5.9",
+      "version": "3.6.0",
       "dependencies": {
         "@rnw-community/shared": "^3.5.9",
         "react-compiler-runtime": "^1.0.0",
@@ -539,7 +539,7 @@
     },
     "packages/react-native-screen-chrome-example": {
       "name": "@rnw-community/react-native-screen-chrome-example",
-      "version": "3.5.10",
+      "version": "3.6.0",
       "dependencies": {
         "@babel/runtime": "^7.29.7",
         "@react-navigation/native": "^7.5.1",
