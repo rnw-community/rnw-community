@@ -471,6 +471,21 @@ describe('public-api-tsdoc', () => {
         );
     });
 
+    it('rebuilds the program when the package gets another entry file', () => {
+        expect.hasAssertions();
+
+        const packageDir = join(fixtureRoot, 'saved-pkg');
+        const entry = { name: join(packageDir, 'src/first.ts'), text: fixtureFiles['saved-pkg/src/first.ts'] };
+        const newEntry = { name: join(packageDir, 'src/entry.ts'), text: 'export const added = 1;\n' };
+
+        createPackageProgram(packageDir, [entry.name], entry);
+        writeFileSync(newEntry.name, newEntry.text);
+
+        expect(createPackageProgram(packageDir, [entry.name, newEntry.name], entry).getSourceFile(newEntry.name)?.text).toBe(
+            newEntry.text
+        );
+    });
+
     it('names the TypeScript version when the compiler API is missing', () => {
         expect.hasAssertions();
 

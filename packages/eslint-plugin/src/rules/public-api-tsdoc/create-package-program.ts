@@ -136,7 +136,8 @@ const buildProgram = (packageDir: string, entryFiles: readonly string[]): Cached
     return { program: ts.createProgram({ rootNames: [...entryFiles, ...declarationFiles], options, host }), missingModules };
 };
 
-const isCurrent = ({ program, missingModules }: CachedProgramInterface): boolean =>
+const isCurrent = ({ program, missingModules }: CachedProgramInterface, entryFiles: readonly string[]): boolean =>
+    entryFiles.every(entryFile => isDefined(program.getSourceFile(entryFile))) &&
     program.getSourceFiles().every(({ fileName, text }) => readText(fileName) === text) &&
     missingModules.every(isMissing => isMissing());
 
@@ -149,7 +150,7 @@ export const createPackageProgram = (
     fileTexts.set(lintedFile.name, { version: getFileVersion(lintedFile.name), text: lintedFile.text });
     const cached = programCache.get(packageDir);
 
-    if (isDefined(cached) && isCurrent(cached)) {
+    if (isDefined(cached) && isCurrent(cached, entryFiles)) {
         return cached.program;
     }
     const built = buildProgram(packageDir, entryFiles);
