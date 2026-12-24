@@ -363,7 +363,7 @@
     },
     "packages/react-native-collapsible-header-example": {
       "name": "@rnw-community/react-native-collapsible-header-example",
-      "version": "3.5.9",
+      "version": "3.5.10",
       "dependencies": {
         "@babel/runtime": "^7.29.7",
         "@react-navigation/native": "^7.5.1",
@@ -450,7 +450,7 @@
     },
     "packages/react-native-payments-example": {
       "name": "@rnw-community/react-native-payments-example",
-      "version": "3.5.9",
+      "version": "3.5.10",
       "dependencies": {
         "@babel/runtime": "^7.29.7",
         "@rnw-community/react-native-payments": "workspace:*",
@@ -541,7 +541,7 @@
     },
     "packages/react-native-screen-chrome-example": {
       "name": "@rnw-community/react-native-screen-chrome-example",
-      "version": "3.5.9",
+      "version": "3.5.10",
       "dependencies": {
         "@babel/runtime": "^7.29.7",
         "@react-navigation/native": "^7.5.1",

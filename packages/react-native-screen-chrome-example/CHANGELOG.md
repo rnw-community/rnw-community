@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.5.10](https://github.com/rnw-community/rnw-community/compare/v3.5.9...v3.5.10) (2026-12-24)
+
+**Note:** Version bump only for package @rnw-community/react-native-screen-chrome-example
+
+
+
+
+
 ## [3.5.9](https://github.com/rnw-community/rnw-community/compare/v3.5.8...v3.5.9) (2026-12-23)
 
 **Note:** Version bump only for package @rnw-community/react-native-screen-chrome-example
