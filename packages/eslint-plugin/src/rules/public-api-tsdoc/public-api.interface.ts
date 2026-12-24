@@ -1,7 +1,5 @@
-import type { Node } from 'typescript';
-
 export interface PublicApiInterface {
-    readonly exported: ReadonlySet<Node>;
-    readonly referenced: ReadonlySet<Node>;
+    readonly exported: ReadonlySet<string>;
+    readonly referenced: ReadonlySet<string>;
     readonly exportedNamesByFile: ReadonlyMap<string, ReadonlySet<string>>;
 }

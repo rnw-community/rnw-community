@@ -6,7 +6,9 @@
 one-sentence TSDoc block with `@see` links, and TSDoc appears nowhere else. Consumers' IDEs and AI agents read the
 published `.d.ts`, so the summary plus a link to the canonical docs is the one documentation surface that reaches them.
 
-The rule needs type information (`parserOptions.projectService` or `parserOptions.project`).
+The rule needs no type information. It reads the TypeScript program of the linter when there is one
+(`parserOptions.projectService` or `parserOptions.project`) and otherwise parses the package's own source files, so it also
+runs under `bun lint` and Oxlint. The `typescript` package must be installed.
 
 ## What counts as public
 

@@ -5,17 +5,15 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { ESLint } from 'eslint';
-
 import {
     collectEnforcedRules,
     inventoryPath,
-    isOn,
     lintFileKinds,
     probePath,
     readOxlintCatalog,
     readOxlintConfig,
     resolveOxlintConfig,
+    resolveTypedRules,
     toEslintName,
 } from './lint-rule-inventory.mjs';
 
@@ -68,12 +66,10 @@ const rxjsRules = [
     'no-redundant-notify',
     'no-subject-unsubscribe',
     'no-unbound-methods',
-    'no-unsafe-subject-next',
     'no-unsafe-takeuntil',
 ];
-const eslintOwnedRules = [
+const typedConfigRules = [
     '@rnw-community/public-api-tsdoc',
-    '@typescript-eslint/no-unsafe-class-instance-assignment',
     '@typescript-eslint/strict-boolean-expressions',
     ...rxjsRules.map(rule => `@smarttools/rxjs/${rule}`),
 ].sort();
@@ -105,11 +101,24 @@ const oxlint = (...files) => {
     return JSON.parse(result.stdout).diagnostics;
 };
 const oxlintCodes = file => oxlint(file).map(item => item.code ?? item.message);
-const eslintMessages = async (...files) =>
-    (await new ESLint({ cwd: root }).lintFiles(files)).flatMap(result =>
-        result.messages.map(message => ({ ...message, filePath: result.filePath }))
+const typedMessages = (...files) => {
+    const result = runBun([
+        'lint',
+        '--no-script',
+        '-c',
+        'typed-lint.config.mjs',
+        '--no-ignore',
+        '--format',
+        'json',
+        ...files,
+    ]);
+    assert.ok(result.status < 2, result.stderr);
+
+    return JSON.parse(result.stdout).flatMap(({ filePath, messages }) =>
+        messages.map(message => ({ ...message, filePath }))
     );
-const eslintRules = async file => (await eslintMessages(file)).map(message => message.ruleId);
+};
+const typedRules = file => typedMessages(file).map(message => message.ruleId);
 const reportsPerFile = (diagnostics, cases, codeOf, fileOf) => {
     for (const [code, name] of cases) {
         assert.ok(
@@ -128,7 +137,7 @@ test('type-aware bun lint catches floating promises', async () => {
 test('the enforced rules, severities and options of every file kind match lint-rules/enforced-rules.json', async () => {
     assert.deepEqual(inventory.kinds, lintFileKinds);
     assert.deepEqual(
-        await collectEnforcedRules(root, oxlintConfig, oxlintCatalog),
+        collectEnforcedRules(root, oxlintConfig, oxlintCatalog),
         { rules: inventory.rules, options: inventory.options },
         'regenerate with bun scripts/lint-rule-inventory.mjs --write and justify every changed rule'
     );
@@ -141,7 +150,7 @@ test('the inventory check fails when an enforced rule disappears from the config
     for (const override of stripped.overrides) {
         removed.forEach(name => delete override.rules[name]);
     }
-    const { rules } = await collectEnforcedRules(root, stripped, oxlintCatalog);
+    const { rules } = collectEnforcedRules(root, stripped, oxlintCatalog);
     for (const name of removed.map(toEslintName)) {
         assert.ok(inventory.rules[name].includes('error'), name);
         assert.equal(rules[name], undefined, name);
@@ -153,39 +162,23 @@ test('the inventory check fails when a rule option drifts', async () => {
     const [base] = drifted.overrides;
     delete base.rules['no-unused-vars'][1].reportVarsOnlyUsedAsTypes;
     base.rules['max-params'] = ['error', { max: 5 }];
-    const { options } = await collectEnforcedRules(root, drifted, oxlintCatalog);
+    const { options } = collectEnforcedRules(root, drifted, oxlintCatalog);
     for (const name of ['no-unused-vars', 'max-params']) {
         assert.notDeepEqual(options[name], inventory.options[name], name);
     }
 });
 
-test('every enabled rule has exactly one owner and ESLint keeps only the typed rules oxlint cannot run', async () => {
-    const eslint = new ESLint({ cwd: root });
+test('every enabled rule has exactly one owner and the typed configuration holds only the rules it needs to', () => {
     for (const kind of lintFileKinds) {
-        const oxlintRules = new Set(
-            Object.keys(resolveOxlintConfig(oxlintConfig, path.relative(root, probePath(root, kind)), oxlintCatalog)).map(
-                toEslintName
-            )
-        );
-        const { rules } = await eslint.calculateConfigForFile(probePath(root, kind));
-        const active = Object.keys(rules).filter(name => isOn(rules[name]));
+        const file = path.relative(root, probePath(root, kind));
+        const names = Object.keys(resolveOxlintConfig(oxlintConfig, file, oxlintCatalog)).map(toEslintName);
         assert.deepEqual(
-            active.filter(name => oxlintRules.has(name)),
+            Object.keys(resolveTypedRules(file)).filter(name => names.includes(name)),
             [],
             kind
         );
-        assert.ok(
-            active.every(name => eslintOwnedRules.includes(name)),
-            `${kind}: ${active.join(', ')}`
-        );
     }
-    const { rules } = await eslint.calculateConfigForFile(probePath(root, 'ts'));
-    assert.deepEqual(
-        Object.keys(rules)
-            .filter(name => isOn(rules[name]))
-            .sort(),
-        eslintOwnedRules
-    );
+    assert.deepEqual(Object.keys(resolveTypedRules(path.relative(root, probePath(root, 'ts')))).sort(), typedConfigRules);
 });
 
 test('every type-aware rule oxlint supports has an explicit policy', () => {
@@ -222,34 +215,34 @@ test('the Response.json preference is scoped away from React Native', () => {
     assert.equal(nodeRules[rule], 'error');
 });
 
-test('each linter honours only its own disable directives, so suppressing either side passes both', async () => {
+test('each lint pass honours only its own disable directives, so suppressing either side passes both', async () => {
     await withProject(
         {
-            'oxlint-owned.ts':
-                '// oxlint-disable-next-line ts-eslint/member-ordering\nexport class Probe { read(): number { return 1; } value = 1; }\n',
-            'eslint-owned.ts':
+            'rules-owned.ts':
+                '// oxlint-disable-next-line typescript/member-ordering\nexport class Probe { read(): number { return 1; } value = 1; }\n',
+            'typed-owned.ts':
                 "enum Mixed { ZERO = 0, YES = 'yes' }\n// eslint-disable-next-line @typescript-eslint/strict-boolean-expressions\nexport const active = (value: Mixed): number => (value ? 1 : 0);\n",
         },
         async (_directory, paths) => {
-            assert.deepEqual(oxlintCodes(paths['oxlint-owned.ts']), []);
-            assert.deepEqual(await eslintRules(paths['oxlint-owned.ts']), []);
+            assert.deepEqual(oxlintCodes(paths['rules-owned.ts']), []);
+            assert.deepEqual(typedRules(paths['rules-owned.ts']), []);
             assert.deepEqual(
-                oxlintCodes(paths['eslint-owned.ts']).filter(code => code !== 'typescript(no-mixed-enums)'),
+                oxlintCodes(paths['typed-owned.ts']).filter(code => code !== 'typescript(no-mixed-enums)'),
                 []
             );
-            assert.deepEqual(await eslintRules(paths['eslint-owned.ts']), []);
+            assert.deepEqual(typedRules(paths['typed-owned.ts']), []);
         }
     );
 });
 
-test('unused disable directives fail the linter that owns them', async () => {
+test('unused disable directives fail the lint pass that owns them', async () => {
     await withProject(
-        '// oxlint-disable-next-line eslint-js/no-restricted-syntax\n// eslint-disable-next-line @typescript-eslint/strict-boolean-expressions\nexport const value = 1;\n',
+        '// oxlint-disable-next-line no-restricted-syntax\n// eslint-disable-next-line @typescript-eslint/strict-boolean-expressions\nexport const value = 1;\n',
         async (_directory, file) => {
             const unusedOxlint = oxlint(file).filter(item => item.message.startsWith('Unused oxlint-disable directive'));
             assert.equal(unusedOxlint.length, 1);
             assert.equal(unusedOxlint[0].severity, 'error');
-            const unusedEslint = (await eslintMessages(file)).filter(message =>
+            const unusedEslint = typedMessages(file).filter(message =>
                 message.message.startsWith('Unused eslint-disable directive')
             );
             assert.equal(unusedEslint.length, 1);
@@ -388,20 +381,20 @@ test('native rules that replaced ESLint plugin rules keep reporting', async () =
     });
 });
 
-test('every oxlint JS plugin runs with its original ESLint implementation', async () => {
+test('every JS plugin and every rule that replaced a JS plugin reports on its fixture', async () => {
     const cases = [
         [
-            'eslint-js(consistent-return)',
+            'typescript(consistent-return)',
             'consistent-return.ts',
             'export async function probe(flag: boolean) { if (flag) { return await Promise.resolve(1); } }\n',
         ],
         [
-            'eslint-js(dot-notation)',
+            'typescript(dot-notation)',
             'dot-notation.ts',
             "const object = { value: 1 }; export const value = object['value'];\n",
         ],
         [
-            'ts-eslint(member-ordering)',
+            'typescript(member-ordering)',
             'member-ordering.ts',
             'export class Probe { read(): number { return this.value; } value = 1; }\n',
         ],
@@ -486,7 +479,7 @@ test('import-x resolves TypeScript modules for its cross-file checks', async () 
     );
 });
 
-test('every typed rule ESLint keeps reports on its fixture', async () => {
+test('every rule of the typed configuration reports on its fixture', async () => {
     const rxjsCases = {
         'no-async-subscribe': 'of(1).subscribe(async () => {\n    await Promise.resolve();\n});\n',
         'no-create': 'export const created = Observable.create(() => undefined) as unknown;\n',
@@ -498,7 +491,6 @@ test('every typed rule ESLint keeps reports on its fixture', async () => {
         'no-subject-unsubscribe': 'const subject = new Subject<number>();\nsubject.unsubscribe();\n',
         'no-unbound-methods':
             'export class Probe {\n    readonly value$ = of(1).pipe(map(this.project));\n\n    project(value: number): number {\n        return value;\n    }\n}\n',
-        'no-unsafe-subject-next': 'const subject = new Subject<number>();\nsubject.next();\n',
         'no-unsafe-takeuntil':
             'const notifier = new Subject<void>();\nexport const unsafe = of(1).pipe(takeUntil(notifier), map(value => value));\n',
     };
@@ -507,7 +499,7 @@ test('every typed rule ESLint keeps reports on its fixture', async () => {
         Object.fromEntries(Object.entries(rxjsCases).map(([rule, source]) => [`${rule}.ts`, rxjsImports + source])),
         async (_directory, paths) => {
             reportsPerFile(
-                await eslintMessages(...Object.values(paths)),
+                typedMessages(...Object.values(paths)),
                 rxjsRules.map(rule => [`@smarttools/rxjs/${rule}`, `${rule}.ts`]),
                 message => message.ruleId,
                 message => message.filePath
@@ -519,15 +511,11 @@ test('every typed rule ESLint keeps reports on its fixture', async () => {
         {
             'strict-boolean-expressions.ts':
                 "enum Mixed { ZERO = 0, YES = 'yes' }\nexport const active = (value: Mixed): number => (value ? 1 : 0);\n",
-            'unsafe-class-instance.ts': 'export class Probe { value = 1; }\nexport const probe: Probe = { value: 1 };\n',
         },
         async (_directory, paths) => {
             reportsPerFile(
-                await eslintMessages(...Object.values(paths)),
-                [
-                    ['@typescript-eslint/strict-boolean-expressions', 'strict-boolean-expressions.ts'],
-                    ['@typescript-eslint/no-unsafe-class-instance-assignment', 'unsafe-class-instance.ts'],
-                ],
+                typedMessages(...Object.values(paths)),
+                [['@typescript-eslint/strict-boolean-expressions', 'strict-boolean-expressions.ts']],
                 message => message.ruleId,
                 message => message.filePath
             );
@@ -536,12 +524,21 @@ test('every typed rule ESLint keeps reports on its fixture', async () => {
     await withProject(
         '/** An internal constant. */\nconst internal = 1;\n\nexport const exposed = internal;\n',
         async (_directory, file) => {
-            assert.ok((await eslintRules(file)).includes('@rnw-community/public-api-tsdoc'));
+            assert.ok(typedRules(file).includes('@rnw-community/public-api-tsdoc'));
         },
         'packages/rxjs-errors/src'
     );
-    const config = await new ESLint({ cwd: root }).calculateConfigForFile(path.join(root, 'packages/shared/src/index.ts'));
-    assert.equal(config.languageOptions.parserOptions.projectService, true);
+});
+
+test('the type check rejects a subject notification without its value', async () => {
+    await withProject(
+        "import { Subject } from 'rxjs';\n\nnew Subject<number>().next();\n",
+        async directory => {
+            const result = runBun(['check', '--no-script', '-p', directory, '--pretty', 'false']);
+            assert.match(result.stdout, /TS2554/u);
+        },
+        'packages/rxjs-errors'
+    );
 });
 
 test.skipIf(Boolean(tsrsUnavailable))('the check and emit compilers reject invalid assignments', async () => {

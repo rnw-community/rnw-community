@@ -31,7 +31,7 @@ def main():
     parser.add_argument('--runs', type=int, default=3)
     parser.add_argument('--output', default='.plans/tooling-profile')
     parser.add_argument('--incremental', action='store_true')
-    parser.add_argument('--reference-eslint-config')
+    parser.add_argument('--reference-typed-config')
     arguments = parser.parse_args()
     if arguments.runs < 1:
         parser.error('--runs must be positive')
@@ -104,11 +104,11 @@ def main():
         sources = [str(directory / 'src') for directory, _ in packages if (directory / 'src').is_dir()]
         candidates = [('bun-lint', 'bun', ['lint', '--no-script', '--type-aware', *sources])]
         if arguments.mode == 'lint':
-            per_package = ['run', 'lint:eslint']
-            candidates.append(('eslint', 'bun', per_package))
-            if arguments.reference_eslint_config:
-                reference = str((root / arguments.reference_eslint_config).resolve())
-                candidates.append(('eslint-reference', 'bun', [*per_package, '--config', reference]))
+            typed = ['lint', '--no-script', *sources, '--config']
+            candidates.append(('typed-lint', 'bun', [*typed, 'typed-lint.config.mjs']))
+            if arguments.reference_typed_config:
+                reference = str((root / arguments.reference_typed_config).resolve())
+                candidates.append(('typed-lint-reference', 'bun', [*typed, reference]))
         for round_index in range(arguments.runs):
             for tool, binary, flags in candidates[::1 if round_index % 2 == 0 else -1]:
                 result = measure(binary, [*flags, '--format', 'json'], root, output / f'{tool}-{round_index}.log')
@@ -126,13 +126,13 @@ def main():
             'largest_peak_rss_mib': max(record['peak_rss_mib'] for record in selected),
             'failed_runs': sum(record['exit'] != 0 for record in selected),
         }
-    if arguments.mode == 'lint' and 'eslint' in summary:
+    if arguments.mode == 'lint' and 'typed-lint' in summary:
         summary['full-lint'] = {
             'sum_package_medians_seconds': round(
-                summary['eslint']['sum_package_medians_seconds'] + summary['bun-lint']['sum_package_medians_seconds'], 4
+                summary['typed-lint']['sum_package_medians_seconds'] + summary['bun-lint']['sum_package_medians_seconds'], 4
             ),
-            'largest_peak_rss_mib': max(summary[tool]['largest_peak_rss_mib'] for tool in ['eslint', 'bun-lint']),
-            'failed_runs': sum(summary[tool]['failed_runs'] for tool in ['eslint', 'bun-lint']),
+            'largest_peak_rss_mib': max(summary[tool]['largest_peak_rss_mib'] for tool in ['typed-lint', 'bun-lint']),
+            'failed_runs': sum(summary[tool]['failed_runs'] for tool in ['typed-lint', 'bun-lint']),
         }
     (output / 'results.json').write_text(json.dumps({'summary': summary, 'runs': records}, indent=2) + '\n')
     print(json.dumps(summary, indent=2))

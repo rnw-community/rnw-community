@@ -15,6 +15,11 @@ const resolveSymbol = (checker: ts.TypeChecker, symbol: ts.Symbol): ts.Symbol =>
     // oxlint-disable-next-line no-bitwise -- TypeScript exposes symbol kinds only as a bit field
     (symbol.flags & ts.SymbolFlags.Alias) === 0 ? symbol : checker.getAliasedSymbol(symbol);
 
+export const getDeclarationKey = (fileName: string, end: number): string => `${fileName}:${end}`;
+
+const toKeys = (declarations: Iterable<ts.Node>): Set<string> =>
+    new Set([...declarations].map(node => getDeclarationKey(node.getSourceFile().fileName, node.end)));
+
 const isOverloadImplementation = (declaration: ts.Declaration, declarationCount: number): boolean =>
     ts.isFunctionDeclaration(declaration) && isDefined(declaration.body) && declarationCount > 1;
 
@@ -108,7 +113,11 @@ const buildPublicApi = (program: ts.Program, packageDir: string, manifest: Packa
         exportedNamesByFile.set(fileName, new Set([...(exportedNamesByFile.get(fileName) ?? []), name]));
     }
 
-    return { exported, referenced: collectReferenced(checker, exported, isInSource), exportedNamesByFile };
+    return {
+        exported: toKeys(exported),
+        referenced: toKeys(collectReferenced(checker, exported, isInSource)),
+        exportedNamesByFile,
+    };
 };
 
 export const collectPublicApi = (

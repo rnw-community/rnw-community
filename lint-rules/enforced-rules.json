@@ -27,7 +27,6 @@
         "@smarttools/rxjs/no-sharereplay": ["error", "off", "error", "off"],
         "@smarttools/rxjs/no-subject-unsubscribe": ["error", "off", "error", "off"],
         "@smarttools/rxjs/no-unbound-methods": ["error", "off", "error", "off"],
-        "@smarttools/rxjs/no-unsafe-subject-next": ["error", "off", "error", "off"],
         "@smarttools/rxjs/no-unsafe-takeuntil": ["error", "off", "error", "off"],
         "@stylistic/lines-between-class-members": ["error", "error", "error", "error"],
         "@stylistic/nonblock-statement-body-position": ["error", "error", "error", "error"],
@@ -36,7 +35,9 @@
         "@typescript-eslint/ban-ts-comment": ["error", "error", "error", "error"],
         "@typescript-eslint/consistent-generic-constructors": ["error", "error", "error", "error"],
         "@typescript-eslint/consistent-indexed-object-style": ["error", "error", "error", "error"],
+        "@typescript-eslint/consistent-return": ["error", "error", "error", "error"],
         "@typescript-eslint/consistent-type-exports": ["error", "error", "error", "error"],
+        "@typescript-eslint/dot-notation": ["error", "error", "off", "off"],
         "@typescript-eslint/explicit-member-accessibility": ["error", "error", "error", "error"],
         "@typescript-eslint/member-ordering": ["error", "error", "error", "error"],
         "@typescript-eslint/naming-convention": ["error", "error", "error", "error"],
@@ -81,7 +82,6 @@
         "@typescript-eslint/no-unsafe-argument": ["error", "error", "off", "off"],
         "@typescript-eslint/no-unsafe-assignment": ["error", "error", "error", "error"],
         "@typescript-eslint/no-unsafe-call": ["error", "error", "error", "error"],
-        "@typescript-eslint/no-unsafe-class-instance-assignment": ["error", "error", "off", "off"],
         "@typescript-eslint/no-unsafe-declaration-merging": ["error", "error", "error", "error"],
         "@typescript-eslint/no-unsafe-enum-assignment": ["error", "error", "error", "error"],
         "@typescript-eslint/no-unsafe-enum-comparison": ["error", "error", "error", "error"],
@@ -140,14 +140,12 @@
         "bun:test/valid-title": ["off", "off", "error", "error"],
         "camelcase": ["error", "error", "error", "error"],
         "complexity": ["error", "error", "error", "error"],
-        "consistent-return": ["error", "error", "error", "error"],
         "consistent-this": ["error", "error", "error", "error"],
         "constructor-super": ["error", "error", "error", "error"],
         "curly": ["error", "error", "error", "error"],
         "default-case": ["error", "error", "error", "error"],
         "default-case-last": ["error", "error", "error", "error"],
         "default-param-last": ["error", "error", "error", "error"],
-        "dot-notation": ["error", "error", "off", "off"],
         "eqeqeq": ["error", "error", "error", "error"],
         "for-direction": ["error", "error", "error", "error"],
         "func-name-matching": ["error", "error", "error", "error"],
@@ -187,7 +185,6 @@
         "n/no-unsupported-features/es-builtins": ["error", "off", "error", "off"],
         "n/no-unsupported-features/node-builtins": ["error", "off", "error", "off"],
         "n/process-exit-as-throw": ["error", "off", "error", "off"],
-        "newline-before-return": ["error", "error", "error", "error"],
         "no-alert": ["error", "error", "error", "error"],
         "no-array-constructor": ["error", "error", "error", "error"],
         "no-async-promise-executor": ["error", "error", "error", "error"],
@@ -876,9 +873,6 @@
         "max-statements": [
             {
                 "max": 12
-            },
-            {
-                "ignoreTopLevelFunctions": true
             }
         ],
         "n/no-extraneous-import": [

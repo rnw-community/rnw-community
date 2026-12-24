@@ -16,7 +16,7 @@ For a comprehensive guide on this rule, see our [detailed documentation](https:/
 
 The `public-api-tsdoc` rule requires a one-sentence TSDoc block with `@see` links on every declaration reachable from a
 package's entry points (`src/index.ts` plus the `types`/`exports` targets of its `package.json`), and forbids TSDoc
-everywhere else. It needs type information, and it is not part of the `recommended` configs:
+everywhere else. It needs the `typescript` package, and it is not part of the `recommended` configs:
 
 ```js
 import rnwcPlugin from '@rnw-community/eslint-plugin';

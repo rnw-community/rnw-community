@@ -273,6 +273,10 @@ const fixtureFiles: Record<string, string> = {
     'private-pkg/package.json': JSON.stringify({ name: 'fixture-private', private: true }),
     'private-pkg/tsconfig.json': tsconfig('ESNext'),
     'private-pkg/src/index.ts': [doc('A private package export.', see), 'export const privateValue = 1;', ''].join('\n'),
+    'bare-pkg/package.json': JSON.stringify({ name: 'fixture-without-tsconfig' }),
+    'bare-pkg/src/index.ts': [doc('An export of a package without a tsconfig.', see), 'export const bare = 1;', ''].join(
+        '\n'
+    ),
     'no-pkg/tsconfig.json': tsconfig('ESNext'),
     'no-pkg/src/index.ts': [doc('A file outside of any package.', see), 'export const loose = 1;', ''].join('\n'),
 };
@@ -288,15 +292,15 @@ afterAll(() => {
     rmSync(fixtureRoot, { recursive: true, force: true });
 });
 
-const fixture = (relativePath: string): { code: string; filename: string; languageOptions: object } => {
+type FixtureType = Readonly<{ code: string; filename: string; languageOptions: object }>;
+
+const fixture = (relativePath: string, parserOptions: object): FixtureType => {
     const [packageName, ...packagePath] = relativePath.split('/');
 
     return {
         code: fixtureFiles[relativePath],
-        filename: packagePath.join('/'),
-        languageOptions: {
-            parserOptions: { project: './tsconfig.json', tsconfigRootDir: join(fixtureRoot, packageName) },
-        },
+        filename: 'project' in parserOptions ? packagePath.join('/') : join(fixtureRoot, relativePath),
+        languageOptions: { parserOptions: { ...parserOptions, tsconfigRootDir: join(fixtureRoot, packageName) } },
     };
 };
 
@@ -308,44 +312,67 @@ RuleTester.itOnly = (name, callback) => void it.only(name, callback);
 
 const ruleTester = new RuleTester({ linterOptions: { reportUnusedDisableDirectives: 'off' } });
 
-ruleTester.run('public-api-tsdoc', publicApiTsDocRule, {
-    valid: [
-        fixture('pkg/src/index.ts'),
-        fixture('pkg/src/public.ts'),
-        fixture('pkg/src/referenced.ts'),
-        fixture('pkg/src/platform.ts'),
-        fixture('pkg/src/platform.web.ts'),
-        fixture('pkg/src/sub/sub.ts'),
-        fixture('pkg/src/script.ts'),
-        fixture('cjs-pkg/src/main.ts'),
-    ],
-    invalid: [
-        {
-            ...fixture('pkg/src/invalid.ts'),
-            errors: [
-                { messageId: 'missingTsDoc', data: { name: 'missingDoc' } },
-                { messageId: 'missingSeeTag' },
-                { messageId: 'forbiddenTag', data: { tag: 'example', allowed: 'see' } },
-                { messageId: 'tsDocOutsidePublicApi' },
-                { messageId: 'missingTsDoc', data: { name: 'lineCommented' } },
-                { messageId: 'missingTsDoc', data: { name: 'plainCommented' } },
-                { messageId: 'missingTsDoc', data: { name: 'run' } },
-                { messageId: 'missingTsDoc', data: { name: "'quoted-name'" } },
-                { messageId: 'tsDocOutsidePublicApi' },
-                { messageId: 'forbiddenTag', data: { tag: 'example', allowed: 'defaultValue, see' } },
-                { messageId: 'tsDocOutsidePublicApi' },
-                { messageId: 'tsDocOutsidePublicApi' },
-            ],
-        },
-        {
-            ...fixture('pkg/src/default-export.ts'),
-            errors: [{ messageId: 'missingTsDoc', data: { name: 'default' } }],
-        },
-        { ...fixture('pkg/src/platform.ios.ts'), errors: [{ messageId: 'tsDocOutsidePublicApi' }] },
-        { ...fixture('pkg/src/other.web.ts'), errors: [{ messageId: 'tsDocOutsidePublicApi' }] },
-        { ...fixture('private-pkg/src/index.ts'), errors: [{ messageId: 'tsDocOutsidePublicApi' }] },
-        { ...fixture('no-pkg/src/index.ts'), errors: [{ messageId: 'tsDocOutsidePublicApi' }] },
-    ],
+describe.each([
+    ['with the program of the linter', { project: './tsconfig.json' }],
+    ['without a program', {}],
+])('%s', (_name, parserOptions) => {
+    ruleTester.run('public-api-tsdoc', publicApiTsDocRule, {
+        valid: [
+            fixture('pkg/src/index.ts', parserOptions),
+            fixture('pkg/src/public.ts', parserOptions),
+            fixture('pkg/src/referenced.ts', parserOptions),
+            fixture('pkg/src/platform.ts', parserOptions),
+            fixture('pkg/src/platform.web.ts', parserOptions),
+            fixture('pkg/src/sub/sub.ts', parserOptions),
+            fixture('pkg/src/script.ts', parserOptions),
+            fixture('cjs-pkg/src/main.ts', parserOptions),
+        ],
+        invalid: [
+            {
+                ...fixture('pkg/src/invalid.ts', parserOptions),
+                errors: [
+                    { messageId: 'missingTsDoc', data: { name: 'missingDoc' } },
+                    { messageId: 'missingSeeTag' },
+                    { messageId: 'forbiddenTag', data: { tag: 'example', allowed: 'see' } },
+                    { messageId: 'tsDocOutsidePublicApi' },
+                    { messageId: 'missingTsDoc', data: { name: 'lineCommented' } },
+                    { messageId: 'missingTsDoc', data: { name: 'plainCommented' } },
+                    { messageId: 'missingTsDoc', data: { name: 'run' } },
+                    { messageId: 'missingTsDoc', data: { name: "'quoted-name'" } },
+                    { messageId: 'tsDocOutsidePublicApi' },
+                    { messageId: 'forbiddenTag', data: { tag: 'example', allowed: 'defaultValue, see' } },
+                    { messageId: 'tsDocOutsidePublicApi' },
+                    { messageId: 'tsDocOutsidePublicApi' },
+                ],
+            },
+            {
+                ...fixture('pkg/src/default-export.ts', parserOptions),
+                errors: [{ messageId: 'missingTsDoc', data: { name: 'default' } }],
+            },
+            { ...fixture('pkg/src/platform.ios.ts', parserOptions), errors: [{ messageId: 'tsDocOutsidePublicApi' }] },
+            { ...fixture('pkg/src/other.web.ts', parserOptions), errors: [{ messageId: 'tsDocOutsidePublicApi' }] },
+            { ...fixture('private-pkg/src/index.ts', parserOptions), errors: [{ messageId: 'tsDocOutsidePublicApi' }] },
+            { ...fixture('no-pkg/src/index.ts', parserOptions), errors: [{ messageId: 'tsDocOutsidePublicApi' }] },
+        ],
+    });
+});
+
+describe('without a program or a file on disk to rely on', () => {
+    const saved = fixture('pkg/src/default-export.ts', {});
+
+    ruleTester.run('public-api-tsdoc', publicApiTsDocRule, {
+        valid: [
+            fixture('bare-pkg/src/index.ts', {}),
+            { ...saved, code: `${doc('The default export.', see)}\n${saved.code}` },
+        ],
+        invalid: [
+            {
+                ...saved,
+                code: `// a comment that moves every position\n${saved.code}`,
+                errors: [{ messageId: 'missingTsDoc', data: { name: 'default' } }],
+            },
+        ],
+    });
 });
 
 describe('public-api-tsdoc', () => {

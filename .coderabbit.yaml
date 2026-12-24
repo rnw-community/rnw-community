@@ -20,7 +20,7 @@ reviews:
           instructions: >-
               Enforce this repo's hard rules from AGENTS.md: exactly one exported entity per file; interfaces in
               .interface.ts and type aliases in .type.ts files; no code comments except
-              oxlint-disable-next-line / eslint-disable-next-line pragmas (each naming the rule of the linter that owns
+              oxlint-disable-next-line / eslint-disable-next-line pragmas (each naming the rule of the lint pass that owns
               it), istanbul ignore pragmas as a last resort, and the scoped public-API TSDoc; always use @rnw-community/shared primitives
               (isDefined, isError, isString, getErrorMessage, emptyFn, wait, Maybe, OnEventFn) instead of inline
               checks; never re-export types owned by another workspace package.

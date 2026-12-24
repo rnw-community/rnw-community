@@ -9,7 +9,7 @@ This file provides guidance to AI coding agents when working with code in this r
 ## Project Overview
 
 TypeScript monorepo with 22 packages providing NestJS, React, React Native, and React Native Web utilities. Uses Bun 1.5.0 (pinned in `packageManager` and `engines.bun`) for install, scripts, formatting, lint, type checks and
-unit tests, Turbo for task orchestration, and Lerna for publishing. Lerna, ESLint, Turbo, Playwright, Vitest (three React
+unit tests, Turbo for task orchestration, and Lerna for publishing. Lerna, Turbo, Playwright, Vitest (three React
 Native packages), Metro and the shipped smoke tests run on Node.
 
 **Node versions.** Development runs on the consumer apps' Node line, pinned in `.nvmrc` (26.13.0) and the root
@@ -34,9 +34,9 @@ their `engines`, because mobile-ci picks the Node line their native builds run o
 # Root-level (runs across all packages via Turbo)
 bun run build              # Build all packages (dual ESM + CJS output to dist/)
 bun run ts                 # Type check all packages
-bun run lint               # build, then one type-aware `bun lint` pass and the typed ESLint rules over packages/*/src
-bun run lint:oxlint        # bun lint --type-aware (native and JS-plugin rules)
-bun run lint:eslint        # the typed rules bun lint cannot run (see Lint toolchain)
+bun run lint               # build, then two `bun lint` passes over packages/*/src
+bun run lint:rules         # bun lint --type-aware (native and JS-plugin rules)
+bun run lint:typed         # the JavaScript rules that need types (see Lint toolchain)
 bun run lint:fix           # lint with --fix on both linters
 bun run test               # Run all tests
 bun run test:coverage      # Run tests with coverage
@@ -196,7 +196,7 @@ Suffix patterns:
 Allowed pragma comments only (the scoped public-API TSDoc below is the single other exception):
 
 - `// oxlint-disable-next-line <rule>` / `// eslint-disable-next-line <rule>` — suppressing a specific lint rule with
-  good reason, using the directive of the linter that owns the rule (see [Lint toolchain](#lint-toolchain--bun-lint-plus-a-narrow-typed-eslint-run))
+  good reason, using the directive of the lint pass that owns the rule (see [Lint toolchain](#lint-toolchain--two-bun-lint-passes))
 - `/* istanbul ignore <next|else|if> -- <why> */` — **last resort** for truly unreachable branches; PREFER restructuring code to eliminate the dead branch entirely
 
 **Scoped TSDoc on the public API — the one sanctioned documentation comment.** Every EXPORTED public API declaration
@@ -217,9 +217,9 @@ sentence, no `@example`, no prose paragraphs.
 Still forbidden everywhere, including on public API: `@example` (examples live in the docs), narrative/multi-paragraph
 blocks, `@param`/`@returns` prose that restates the types, TSDoc on non-exported or private declarations, and all other
 inline comments per the rules above. Rationale: consumers' IDEs and AI agents read the published `.d.ts` — the
-one-liner + `@see` gives them the entry point without duplicating the docs. Enforced by the type-aware
-`@rnw-community/public-api-tsdoc` ESLint rule (`packages/eslint-plugin`), enabled for every `packages/*/src` file in
-`eslint.config.mjs`: TSDoc is required on exports reachable from a package entry point and reported everywhere else,
+one-liner + `@see` gives them the entry point without duplicating the docs. Enforced by the
+`@rnw-community/public-api-tsdoc` rule (`packages/eslint-plugin`), enabled for every `packages/*/src` file in
+`typed-lint.config.mjs`: TSDoc is required on exports reachable from a package entry point and reported everywhere else,
 including every file of a private package.
 
 No JSDoc usage examples in source. Examples live in the docs tree and per-entity `.md` files.
@@ -335,7 +335,7 @@ A package MUST NOT re-export (`export type { X } from '@rnw-community/other'`) a
   performance tests. Production build scripts use `tsrs`, and check scripts use `bun check`. The consumer package-manager smoke matrix runs both
   `tsrs`, native TypeScript 7 and TypeScript 5.9 against shipped declarations to preserve consumer coverage.
 - `typescript` (`npm:@typescript/typescript6@^6`) provides the TypeScript 6.0 **JavaScript API** (and a `tsc6`
-  binary) for tools that `import 'typescript'`: typescript-eslint's type-aware lint, knip, bob's declaration rewriter.
+  binary) for tools that `import 'typescript'`: the parser and typed JavaScript rules of the lint passes, knip, bob's declaration rewriter.
   TypeScript 7.0 ships no JS API yet and typescript-eslint's peer range stops below 7. A root `overrides` entry
   pins every `typescript` peer in the graph to this shim; `@arethetypeswrong/core` keeps its own pinned compiler.
 - Replace the JavaScript API shim only after typescript-eslint and the custom typed rule support the native API
@@ -369,18 +369,16 @@ groups. `bun fmt` applies the order on format, so no lint rule checks it
   `expect.assertions(n)` still pins an exact count where a test asserts inside callbacks. `eslint-plugin` is the one
   exception: its `RuleTester` specs assert through `node:assert`, which neither runner counts
 
-### Lint toolchain — `bun lint`, plus a narrow typed ESLint run
+### Lint toolchain — two `bun lint` passes
 
 `bun run lint` builds the workspace (so typed rules resolve current declarations), then runs two passes over
 `packages/*/src`, the same shape as the consumer apps:
 
-- **`bun run lint:oxlint`** — `bun lint --type-aware --deny-warnings` with the root `.oxlintrc.json`.
+- **`bun run lint:rules`** — `bun lint --type-aware --deny-warnings` with the root `.oxlintrc.json`.
   The four enforced categories and rule exceptions are documented in [Lint rule exceptions](docs/lint-rejected-rules.md). Rules
   run natively wherever oxlint has a native rule that reports the same findings; the rest run as oxlint JS plugins with
   the original ESLint implementation and options, under an alias where oxlint reserves the plugin name:
-    - `eslint-js` — ESLint core rules without a matching native rule, exported by `lint-rules/eslint-js.mjs`
-    - `ts-eslint` (`@typescript-eslint/eslint-plugin`, `member-ordering` only), `import-x-js` (`export` and
-      `no-duplicates`, with the TypeScript parser and resolver in `settings`), `react-js`, `n` and `rxjs`
+    - `import-x-js` (`export` and `no-duplicates`, with the TypeScript parser and resolver in `settings`), `react-js`, `n` and `rxjs`
       (`@smarttools/eslint-plugin-rxjs`)
     - The consumer apps' plugins run as JS plugins with the apps' rule selection: `regexp`, `eslint-react`
       (`@eslint-react/eslint-plugin`), `react-effect` (`eslint-plugin-react-you-might-not-need-an-effect`),
@@ -391,11 +389,12 @@ groups. `bun fmt` applies the order on format, so no lint rule checks it
       (`button-has-type`, `checked-requires-onchange-or-readonly`, `iframe-missing-sandbox`, `jsx-no-script-url`),
       because the libraries render React Native, not DOM, JSX; `react/todo`; `eslint-react`'s `no-context-provider`,
       `no-use-context` and `no-forward-ref`, which require React 19 APIs while the peers allow `react >=18`;
-      `grouped-accessor-pairs`, which contradicts `ts-eslint/member-ordering` (every getter before every setter);
-      the native `react/jsx-max-depth`, `import/export`, `import/no-duplicates`, `max-statements`,
-      `typescript/dot-notation` and `typescript/consistent-return`, which already run through `react-js`,
-      `import-x-js` and `eslint-js` with the options native rules lack; and `typescript/strict-boolean-expressions`,
-      which the typed ESLint pass owns
+      `grouped-accessor-pairs`, which contradicts `typescript/member-ordering` (every getter before every setter);
+      the native `react/jsx-max-depth`, `import/export` and `import/no-duplicates`, which already run through
+      `react-js` and `import-x-js` with the options native rules lack; and `typescript/strict-boolean-expressions`,
+      which the typed pass owns
+    - Bun runs `typescript/consistent-return`, `typescript/dot-notation` and `typescript/no-invalid-this` in place of the
+      core rules of the same name, so configure one name only: an `off` on one silences both
     - One override for `**/*.ts` and `**/*.tsx` holds the common rules, a `**/*.ts` override adds the Node globals and
       the `n`, `node` and `rxjs` rules, and a `**/*.spec.ts`/`**/*.spec.tsx` override adds the native `vitest` and `bun:test` rules (each mostly fires on specs that import from its own runner; suuudokuuu's selection plus
       `consistent-test-it` and `hoisted-apis-on-top`) and the test exceptions, among them `react/no-multi-comp`: a
@@ -407,26 +406,28 @@ groups. `bun fmt` applies the order on format, so no lint rule checks it
     - An override must list the native plugin of every rule it sets (`"plugins": ["promise", "react", "typescript",
       "vitest"]` in the spec override): oxlint silently ignores a setting whose plugin the override does not list, and
       `bun run test:tooling` fails on one
-- **`bun run lint:eslint`** — `eslint.config.mjs` runs only the typed rules that cannot run as an oxlint JS plugin,
-  because oxlint passes JS plugins no TypeScript program: `@rnw-community/public-api-tsdoc`,
-  `@typescript-eslint/strict-boolean-expressions` (native checks miss heterogeneous-enum conditions),
-  `@typescript-eslint/no-unsafe-class-instance-assignment` (`bun lint` has no such rule) and ten type-aware `rxjs` rules
-    - `bun run lint:eslint` runs one ESLint process per package through `xargs`, at most four at a time, and
-      forwards its arguments (`--fix`). A single repo-wide process holds every package's TypeScript program and exceeds the 2 GB
-      default V8 heap of an 8 GB CI runner; per package, each process stays under 600 MB
-- A rule runs in exactly one linter. `lint-rules/enforced-rules.json` lists every enforced rule and its severity per
-  file kind across both linters, and the options it runs with, as configured; after an intended rule change, regenerate it with
+- **`bun run lint:typed`** — `bun lint` with `typed-lint.config.mjs`, a flat config. `bun lint` passes types to a
+  JavaScript rule only under a flat config, so the rules that need them live here: nine `rxjs` rules,
+  `@rnw-community/public-api-tsdoc` and `@typescript-eslint/strict-boolean-expressions`. The `eslint` package is not involved
+    - A JavaScript rule sees the flags, the symbol name and the call signature count of a type and nothing else.
+      `lint-rules/rxjs-typed.mjs` supplies the base classes of the rxjs types for the rules that ask for them. A class of
+      your own that extends `Observable` or `Subject` needs an entry there
+    - Not run: `rxjs/no-unsafe-subject-next`, because `bun check` already rejects `next()` without its value (a tooling
+      test proves it), and `@typescript-eslint/no-unsafe-class-instance-assignment`, which needs a full type checker
+      and has no native version
+- A rule runs in exactly one pass. `lint-rules/enforced-rules.json` lists every enforced rule and its severity per
+  file kind across both passes, and the options it runs with, as configured; after an intended rule change, regenerate it with
   `bun scripts/lint-rule-inventory.mjs --write`. `bun run test:tooling` fails if the resolved rules or options differ from it, if a
-  rule is active in both linters, if a type-aware oxlint rule has no explicit policy, if any JS plugin, moved native
-  rule or typed ESLint rule stops reporting on its fixture, or if an unused disable directive is accepted
-- Each linter honours only its own directives (`respectEslintDisableDirectives: false`): suppress an oxlint rule with
+  rule is active in both passes, if a type-aware oxlint rule has no explicit policy, if any JS plugin, moved native
+  rule or typed rule stops reporting on its fixture, or if an unused disable directive is accepted
+- Each pass honours only its own directives (`respectEslintDisableDirectives: false`): suppress an oxlint rule with
   `// oxlint-disable-next-line <rule>` using its oxlint name (`typescript/no-explicit-any`, `max-params`,
-  `eslint-js/max-statements`, `ts-eslint/member-ordering`), and an ESLint-owned rule with
-  `// eslint-disable-next-line <rule>` (`@typescript-eslint/strict-boolean-expressions`). Both linters report unused
+  `max-statements`, `typescript/member-ordering`), and a rule of the typed pass with
+  `// eslint-disable-next-line <rule>` (`@typescript-eslint/strict-boolean-expressions`). Both passes report unused
   directives as errors
 - Keep the Bun version and the JS plugins aligned with the consumer apps. After a bump, run `bun run lint` and `bun run test:tooling`
-- `eslint.config.mjs` loads `@rnw-community/eslint-plugin` from its built `dist`; `bun run lint` builds it, and the
-  pre-commit hook runs `bun run lint:plugin:build` first. Run `bun run lint:plugin:build` before invoking `eslint` directly
+- `typed-lint.config.mjs` loads `@rnw-community/eslint-plugin` from its built `dist`; `bun run lint` builds it, and the
+  pre-commit hook runs `bun run lint:plugin:build` first. Run `bun run lint:plugin:build` before invoking the typed pass directly
   (editor integration included) in a fresh checkout
 - `scripts/profile-tooling.py` measures type checks, builds and both lint passes with elapsed time and peak RSS. See
   [Tooling performance](docs/tooling-performance.md)
@@ -533,7 +534,7 @@ The monorepo uses dual ESM + CJS output. Rules:
 - `node10` resolution is not supported: `bun run publint` runs attw with `--profile node16` (node16/nodenext + bundler),
   and packages declare their Node floor in `engines.node`
 - **Invariant: no extensionless relative specifier in published output.** Source stays extensionless
-  (`import { x } from './x'`). Lint (`eslint-js/no-restricted-syntax`) rejects a `.js`/`.jsx`/`.mjs`/`.cjs` extension on relative source specifiers
+  (`import { x } from './x'`). Lint (`no-restricted-syntax`) rejects a `.js`/`.jsx`/`.mjs`/`.cjs` extension on relative source specifiers
   (`.json` is allowed), because the build adds the extension, so source keeps a single spelling.
   After `build:esm`/`build:cjs`, each `build` script runs `scripts/rewrite-esm-extensions.mjs ./dist/esm`. It appends
   `.js` or `/index.js` to every relative static/dynamic import and export specifier in the emitted `.js` **and**
@@ -651,6 +652,6 @@ All three must pass before creating a commit. Do not skip any of these checks.
 - The root `prepare` script (`husky`) installs the hooks on every `bun install`; `HUSKY=0` skips them, and the
   release workflow sets it so lerna's version commit runs no hooks
 - `.husky/pre-commit` builds the ESLint plugin, runs lint-staged, then `bun run ts` (the consumer apps' hook order)
-- `.lintstagedrc.js`: staged `packages/*/src` `.ts/.tsx` files get type-aware `bun lint --fix`, then ESLint `--fix`;
+- `.lintstagedrc.js`: staged `packages/*/src` `.ts/.tsx` files get both `bun lint --fix` passes;
   every staged file then goes through `bun fmt`, which also sorts `package.json` files
 - Validates commit message format
