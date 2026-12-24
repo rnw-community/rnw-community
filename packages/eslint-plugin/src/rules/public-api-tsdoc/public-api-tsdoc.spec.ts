@@ -311,6 +311,8 @@ const fixtureFiles: Record<string, string> = {
     'saved-pkg/src/index.ts': "export * from './first';\n",
     'saved-pkg/src/first.ts': 'export const first = 1;\n',
     'saved-pkg/src/second.ts': 'export const second = 2;\n',
+    'late-pkg/package.json': JSON.stringify({ name: 'fixture-late' }),
+    'late-pkg/src/index.ts': "export * from './late';\n",
     'no-pkg/tsconfig.json': tsconfig('ESNext'),
     'no-pkg/src/index.ts': [doc('A file outside of any package.', see), 'export const loose = 1;', ''].join('\n'),
 };
@@ -450,6 +452,23 @@ describe('public-api-tsdoc', () => {
         writeFileSync(entryFile, "export * from './first';\nexport * from './second';\n");
 
         expect(lintSecond().getSourceFile(secondFile.name)?.text).toBe(secondFile.text);
+    });
+
+    it('rebuilds the program when a missing module appears', () => {
+        expect.hasAssertions();
+
+        const packageDir = join(fixtureRoot, 'late-pkg');
+        const entry = { name: join(packageDir, 'src/index.ts'), text: fixtureFiles['late-pkg/src/index.ts'] };
+        const lateFile = { name: join(packageDir, 'src/late.ts'), text: 'export const late = 1;\n' };
+        const before = createPackageProgram(packageDir, [entry.name], entry);
+
+        expect(createPackageProgram(packageDir, [entry.name], entry)).toBe(before);
+
+        writeFileSync(lateFile.name, lateFile.text);
+
+        expect(createPackageProgram(packageDir, [entry.name], lateFile).getSourceFile(lateFile.name)?.text).toBe(
+            lateFile.text
+        );
     });
 
     it('names the TypeScript version when the compiler API is missing', () => {
