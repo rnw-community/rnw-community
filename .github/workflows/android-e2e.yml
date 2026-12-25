@@ -29,7 +29,7 @@ jobs:
             contents: read
             packages: write
             actions: read
-        uses: rnw-community/mobile-ci/.github/workflows/android-e2e.yml@2585be596fc9d83dd249453881e0c2a3340ec3b4 # v5.0.1
+        uses: rnw-community/mobile-ci/.github/workflows/android-e2e.yml@58f449527d70c8e77ec79c56faa0edce1fd84cbb # v5.0.2
         with:
             control-runner-labels: '["self-hosted","linux-portable-2x4"]'
             targets: >-
