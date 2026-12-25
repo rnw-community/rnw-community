@@ -75,7 +75,7 @@ test('screen chrome keyboard footer clip', async ({ ctx: raw }) => {
     // agent-device selects its own input method when the app launches, and it draws nothing. The clip exists to show the
     // real keyboard, so select that afterwards and type through the shell, because agent-device's typing switches back.
     const api = simlockApiFromEnv();
-    const lease = await leaseIdForUdid(api, ctx.device.unstable_raw.deviceId);
+    const lease = await leaseIdForUdid(api, ctx.device.unstable_raw.deviceId, ctx.device.unstable_raw.session);
     await mustExec(api, lease, [
         'shell',
         'ime set com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME',

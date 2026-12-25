@@ -21,6 +21,6 @@ jobs:
             actions: write
             checks: read
         steps:
-            - uses: rnw-community/mobile-ci/actions/rerun-infra-failures@2585be596fc9d83dd249453881e0c2a3340ec3b4 # v5.0.1
+            - uses: rnw-community/mobile-ci/actions/rerun-infra-failures@58f449527d70c8e77ec79c56faa0edce1fd84cbb # v5.0.2
               with:
                   run-id: ${{ github.event.workflow_run.id }}
