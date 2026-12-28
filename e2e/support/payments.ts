@@ -2,6 +2,8 @@ import { expect } from 'e2e';
 
 import { byId, containingText, expectId, expectIdText, launch, phase, scrollTo, tapId, type Ctx } from './core.ts';
 
+import type { Locator } from 'e2e';
+
 /** Android's optional `OK` alert (`tapOn: text: OK, optional: true`). */
 async function acceptAndroidAlert(ctx: Ctx): Promise<void> {
     const ok = ctx.screen.getByText('OK').last();
@@ -30,14 +32,22 @@ export async function showRequest(ctx: Ctx): Promise<void> {
     });
 }
 
-/** The PassKit sheet's own `dismiss` button; its first presentation has taken over a minute. */
+/** The PassKit sheet's own close button: some iOS versions give it the id `dismiss`, others only the label `Close`. */
+const iosSheetClose = (ctx: Ctx): Locator =>
+    byId(ctx, 'dismiss')
+        .or(ctx.screen.getByRole('button', { name: 'Close' }))
+        .first();
+
+/** The sheet's first presentation has taken over a minute. */
+export const expectIosSheet = (ctx: Ctx): Promise<void> => expect(iosSheetClose(ctx)).toBeVisible({ timeout: 120_000 });
+
 export async function dismissIosSheet(ctx: Ctx): Promise<void> {
     if (ctx.platform !== 'ios') {
         return;
     }
     await phase('dismiss sheet', async () => {
-        await expectId(ctx, 'dismiss', 120_000);
-        await tapId(ctx, 'dismiss');
+        await expectIosSheet(ctx);
+        await iosSheetClose(ctx).tap();
         await expectIdText(ctx, 'payments-flow-state', 'rejected', 45_000);
     });
 }

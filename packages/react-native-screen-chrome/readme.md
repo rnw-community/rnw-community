@@ -24,7 +24,7 @@ context has two identities and the chrome components fail to find their provider
 `react-native-worklets` and configure `react-native-worklets/plugin`.
 
 The package is an Expo module: its native `ScreenChromeProgressiveBlurView` draws the edge-fade blur on iOS and
-Android, so the application needs `expo` (`>=55 <59`), the New Architecture, and a native rebuild (`npx expo prebuild`
+Android, so the application needs `expo` (`>=55 <60`), the New Architecture, and a native rebuild (`npx expo prebuild`
 or `pod install`) after installing it. Existing bare React Native apps without Expo modules must first run
 `npx install-expo-modules@latest` or follow the [manual Expo modules setup](https://docs.expo.dev/bare/installing-expo-modules/).
 Expo Go does not include the view. On iOS the view applies Core Animation's
@@ -69,7 +69,7 @@ with the radius set by `maxIntensity`, rather than animating the radius.
 
 Remove `expo-blur`, `@react-native-masked-view/masked-view`, `expo-linear-gradient`, and
 `@sbaiahmed1/react-native-blur` if nothing else in your app uses them. None is a peer or fallback in 3.0. Install the
-new required `expo` peer (`>=55 <59`); bare React Native apps without Expo modules first run
+new required `expo` peer (`>=55 <60`); bare React Native apps without Expo modules first run
 `npx install-expo-modules@latest` or follow the [manual setup](https://docs.expo.dev/bare/installing-expo-modules/). Build a new native
 binary after upgrading (`npx expo run:ios` / `npx expo run:android`, or your native build pipeline). An OTA update alone
 cannot install the view. Expo Go is unsupported; use a development or production build. A missing native module is

@@ -1,5 +1,12 @@
-import { byId, expectId, expectIdText, phase, scrollTo, tapId } from '../../support/core.ts';
-import { dismissIosSheet, expectLog, expectRejected, launchAndWaitForProbe, showRequest } from '../../support/payments.ts';
+import { byId, expectIdText, phase, scrollTo, tapId } from '../../support/core.ts';
+import {
+    dismissIosSheet,
+    expectIosSheet,
+    expectLog,
+    expectRejected,
+    launchAndWaitForProbe,
+    showRequest,
+} from '../../support/payments.ts';
 import { test } from '../../support/test.ts';
 
 test('payments reset and new request state transitions', async ({ ctx }) => {
@@ -23,6 +30,6 @@ test('payments reset and new request state transitions', async ({ ctx }) => {
     });
     await showRequest(ctx);
     if (ctx.platform === 'ios') {
-        await expectId(ctx, 'dismiss', 120_000);
+        await expectIosSheet(ctx);
     }
 });

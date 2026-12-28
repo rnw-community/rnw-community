@@ -53,11 +53,11 @@
         "ts:nodenext": "bun check --no-script --pretty -p tsconfig.nodenext-check.json"
     },
     "devDependencies": {
-        "@react-native/babel-preset": "0.88.0",
+        "@react-native/babel-preset": "0.89.1",
         "react": "19.3.0",
-        "react-native": "0.88.0",
+        "react-native": "0.89.1",
         "react-native-config": "^1.6.1",
-        "vitest-native": "0.16.1"
+        "vitest-native": "0.16.2"
     },
     "peerDependencies": {
         "react": ">=18",

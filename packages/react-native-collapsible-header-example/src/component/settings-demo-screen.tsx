@@ -1,5 +1,5 @@
 import React from 'react';
-import { StatusBar, View } from 'react-native';
+import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CollapsibleHeader, CollapsibleHeaderProvider } from '@rnw-community/react-native-collapsible-header';
@@ -22,7 +22,6 @@ const SETTINGS_MOTION = {
 export const SettingsDemoScreen = () => (
     <CollapsibleHeaderProvider>
         <SafeAreaView style={styles.safeArea}>
-            <StatusBar barStyle="dark-content" />
             <View style={styles.screen}>
                 <CollapsibleHeader
                     snap

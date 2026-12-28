@@ -3,7 +3,7 @@
 > Composable, safe-area-aware screen chrome for React Native and React Native Web: collapsible titles, persistent
 > navigation controls, progressive edge fades, and content insets around one scrollable. Motion, scroll wiring, and
 > snapping are delegated to the peer `@rnw-community/react-native-collapsible-header`; other peers are
-> `react-native-reanimated`, `react-native-safe-area-context`, and `expo` (>=55 <59): the package is an Expo module whose
+> `react-native-reanimated`, `react-native-safe-area-context`, and `expo` (>=55 <60): the package is an Expo module whose
 > native progressive blur view draws the edge-fade bands on iOS and Android.
 
 Mount one `ScreenChromeProvider` per scrollable inside each screen, never once around a navigator, and resolve exactly

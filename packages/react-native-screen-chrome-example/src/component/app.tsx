@@ -24,6 +24,7 @@ enableFreeze(true);
 const Stack = createNativeStackNavigator<ChromeDemoStackParamList>();
 
 const SCREEN_OPTIONS = { freezeOnBlur: true, headerShown: false };
+const HIDDEN_STATUS_BAR_OPTIONS = { statusBarHidden: true };
 
 export const App = () => (
     <SafeAreaProvider>
@@ -39,8 +40,8 @@ export const App = () => (
                     <Stack.Screen component={TabBarDemoScreen} name="TabBar" />
                     <Stack.Screen component={KeyboardDemoScreen} name="Keyboard" />
                     <Stack.Screen component={ThemeDemoScreen} name="Theme" />
-                    <Stack.Screen component={EdgeFadeDemoScreen} name="EdgeFade" />
-                    <Stack.Screen component={PlaygroundScreen} name="Playground" />
+                    <Stack.Screen component={EdgeFadeDemoScreen} name="EdgeFade" options={HIDDEN_STATUS_BAR_OPTIONS} />
+                    <Stack.Screen component={PlaygroundScreen} name="Playground" options={HIDDEN_STATUS_BAR_OPTIONS} />
                 </Stack.Navigator>
             </NavigationContainer>
         </KeyboardProvider>

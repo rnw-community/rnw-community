@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { StatusBar, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ScreenChromeProvider } from '@rnw-community/react-native-screen-chrome';
@@ -77,7 +77,6 @@ export const PlaygroundScreen = () => {
 
     return (
         <ScreenChromeProvider colorScheme={scheme} config={screenChromeConfig}>
-            <StatusBar hidden />
             <View style={backgroundStyle}>
                 <PlaygroundContent scrollRef={scrollRef} stripeColor={STRIPES[scheme]} />
             </View>
