@@ -26,9 +26,5 @@ class MainActivity : ReactActivity() {
    * Returns the instance of the [ReactActivityDelegate].
    */
   override fun createReactActivityDelegate(): ReactActivityDelegate =
-      ReactActivityDelegateWrapper(
-          this,
-          BuildConfig.IS_NEW_ARCHITECTURE_ENABLED,
-          DefaultReactActivityDelegate(this, mainComponentName),
-      )
+      ReactActivityDelegateWrapper(this, DefaultReactActivityDelegate(this, mainComponentName))
 }
