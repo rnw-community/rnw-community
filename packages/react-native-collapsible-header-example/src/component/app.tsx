@@ -13,14 +13,15 @@ enableFreeze(true);
 
 const Stack = createNativeStackNavigator<HeaderDemoStackParamList>();
 
-const SCREEN_OPTIONS = { freezeOnBlur: true, headerShown: false };
+const SCREEN_OPTIONS = { freezeOnBlur: true, headerShown: false, statusBarStyle: 'light' } as const;
+const SETTINGS_OPTIONS = { statusBarStyle: 'dark' } as const;
 
 export const App = () => (
     <NavigationContainer>
         <Stack.Navigator screenOptions={SCREEN_OPTIONS}>
             <Stack.Screen component={HeaderDemoHomeScreen} name="Home" />
             <Stack.Screen component={HeaderDemoDetailsScreen} name="Details" />
-            <Stack.Screen component={SettingsDemoScreen} name="Settings" />
+            <Stack.Screen component={SettingsDemoScreen} name="Settings" options={SETTINGS_OPTIONS} />
         </Stack.Navigator>
     </NavigationContainer>
 );

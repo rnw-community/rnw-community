@@ -1,5 +1,5 @@
 import React from 'react';
-import { StatusBar, useWindowDimensions } from 'react-native';
+import { useWindowDimensions } from 'react-native';
 
 import { ScreenChromeProvider } from '@rnw-community/react-native-screen-chrome';
 
@@ -23,7 +23,6 @@ export const EdgeFadeDemoScreen = () => {
 
     return (
         <ScreenChromeProvider colorScheme={scheme} config={screenChromeConfig} scrollY={demo.scrollY}>
-            <StatusBar hidden />
             <EdgeFadeDemoContent
                 base={background.base}
                 stripeColor={background.stripe}

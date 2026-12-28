@@ -33,6 +33,7 @@
         },
         "packages/react-native-collapsible-header-example/apps/bare": {
             "ignoreDependencies": [
+                "@react-native/community-cli-plugin",
                 "@rnw-community/react-native-collapsible-header",
                 "react-native-reanimated",
                 "react-native-safe-area-context",
@@ -46,6 +47,7 @@
         },
         "packages/react-native-screen-chrome-example/apps/bare": {
             "ignoreDependencies": [
+                "@react-native/community-cli-plugin",
                 "@rnw-community/react-native-collapsible-header",
                 "@rnw-community/react-native-screen-chrome",
                 "expo",
@@ -90,6 +92,7 @@
             "ignoreDependencies": ["@babel/runtime"]
         },
         "packages/react-native-payments-example/apps/bare": {
+            "ignoreDependencies": ["@react-native/community-cli-plugin"],
             "babel": true
         }
     },
