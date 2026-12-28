@@ -91,7 +91,7 @@
     },
     "packages/fast-style": {
       "name": "@rnw-community/fast-style",
-      "version": "3.5.9",
+      "version": "3.7.0",
       "dependencies": {
         "@rnw-community/object-field-tree": "^3.5.9",
         "@rnw-community/shared": "^3.5.9",
@@ -314,7 +314,7 @@
     },
     "packages/platform": {
       "name": "@rnw-community/platform",
-      "version": "3.5.9",
+      "version": "3.7.0",
       "devDependencies": {
         "@react-native/babel-preset": "0.89.1",
         "react": "19.3.0",
@@ -330,7 +330,7 @@
     },
     "packages/react-native-collapsible-header": {
       "name": "@rnw-community/react-native-collapsible-header",
-      "version": "3.5.9",
+      "version": "3.7.0",
       "dependencies": {
         "@rnw-community/shared": "^3.5.9",
         "react-compiler-runtime": "^1.0.0",
@@ -361,7 +361,7 @@
     },
     "packages/react-native-collapsible-header-example": {
       "name": "@rnw-community/react-native-collapsible-header-example",
-      "version": "3.6.2",
+      "version": "3.7.0",
       "dependencies": {
         "@babel/runtime": "^7.29.7",
         "@react-navigation/native": "^7.5.1",
@@ -423,7 +423,7 @@
     },
     "packages/react-native-payments": {
       "name": "@rnw-community/react-native-payments",
-      "version": "3.5.9",
+      "version": "3.7.0",
       "bin": {
         "rnw-payments": "bin/rnw-payments.js",
       },
@@ -447,7 +447,7 @@
     },
     "packages/react-native-payments-example": {
       "name": "@rnw-community/react-native-payments-example",
-      "version": "3.6.2",
+      "version": "3.7.0",
       "dependencies": {
         "@babel/runtime": "^7.29.7",
         "@rnw-community/react-native-payments": "workspace:*",
@@ -496,7 +496,7 @@
     },
     "packages/react-native-screen-chrome": {
       "name": "@rnw-community/react-native-screen-chrome",
-      "version": "3.6.0",
+      "version": "3.7.0",
       "dependencies": {
         "@rnw-community/shared": "^3.5.9",
         "react-compiler-runtime": "^1.0.0",
@@ -537,7 +537,7 @@
     },
     "packages/react-native-screen-chrome-example": {
       "name": "@rnw-community/react-native-screen-chrome-example",
-      "version": "3.6.2",
+      "version": "3.7.0",
       "dependencies": {
         "@babel/runtime": "^7.29.7",
         "@react-navigation/native": "^7.5.1",
@@ -629,7 +629,7 @@
     },
     "packages/wdio": {
       "name": "@rnw-community/wdio",
-      "version": "3.5.9",
+      "version": "3.7.0",
       "dependencies": {
         "@rnw-community/shared": "^3.5.9",
         "@wdio/globals": "^9.29.1",

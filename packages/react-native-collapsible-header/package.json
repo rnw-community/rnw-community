@@ -1,6 +1,6 @@
 {
     "name": "@rnw-community/react-native-collapsible-header",
-    "version": "3.5.9",
+    "version": "3.7.0",
     "description": "Generic Reanimated collapsible header for React Native",
     "keywords": [
         "collapsible header",

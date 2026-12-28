@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.7.0](https://github.com/rnw-community/rnw-community/compare/v3.6.2...v3.7.0) (2026-12-28)
+
+### Features
+
+* **react-native-screen-chrome:** support Expo SDK 59 ([#792](https://github.com/rnw-community/rnw-community/issues/792)) ([696ca40](https://github.com/rnw-community/rnw-community/commit/696ca409c9dd1d7400390034a7474dbb386dbc8a))
+
+
 ## [3.5.9](https://github.com/rnw-community/rnw-community/compare/v3.5.8...v3.5.9) (2026-12-23)
 
 **Note:** Version bump only for package @rnw-community/platform
