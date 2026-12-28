@@ -60,20 +60,20 @@
     "devDependencies": {
         "@babel/core": "^7.29.7",
         "@babel/runtime": "^7.29.7",
-        "@react-native/babel-preset": "0.88.0",
-        "@react-native/metro-config": "0.88.0",
+        "@react-native/babel-preset": "0.89.1",
+        "@react-native/metro-config": "0.89.1",
         "@testing-library/react-native": "^13.3.3",
         "@types/react": "19.3.4",
         "@types/react-test-renderer": "19.3.1",
         "babel-plugin-react-compiler": "^1.0.0",
         "react": "19.3.0",
         "react-freeze": "^1.0.3",
-        "react-native": "0.88.0",
+        "react-native": "0.89.1",
         "react-native-builder-bob": "^0.43.0",
-        "react-native-reanimated": "4.7.1",
-        "react-native-worklets": "0.13.0",
+        "react-native-reanimated": "4.8.1",
+        "react-native-worklets": "0.14.1",
         "react-test-renderer": "19.3.0",
-        "vitest-native": "0.16.1"
+        "vitest-native": "0.16.2"
     },
     "peerDependencies": {
         "react": ">=18",

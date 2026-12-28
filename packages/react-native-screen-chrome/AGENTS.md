@@ -215,7 +215,7 @@ bun run test && bun run test:coverage && bun run build && bun run ts && bun run 
 - This is a breaking release: `blurMethod`, `blurTarget` (including on `CollapsibleHeaderBackdrop`) and renderer `tint`
   are removed without shims. The optional external blur stack is gone: `expo-blur`,
   `@react-native-masked-view/masked-view`, `expo-linear-gradient`, and `@sbaiahmed1/react-native-blur` are unnecessary.
-- `expo >=55 <59` and a rebuilt native binary containing this package's module are required. No Expo Go and no
+- `expo >=55 <60` and a rebuilt native binary containing this package's module are required. No Expo Go and no
   missing-module fallback. Bare apps configure Expo modules with `npx install-expo-modules@latest` or the manual setup.
   If iOS removes its private variable-blur filter, hide the effect view instead of showing a uniform hard-edged blur.
   Web keeps CSS backdrop filtering.

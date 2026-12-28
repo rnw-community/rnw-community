@@ -33,7 +33,7 @@
         "@rnw-community/react-native-payments": "workspace:*",
         "@rnw-community/shared": "workspace:*",
         "react": "19.3.0",
-        "react-native": "0.88.0"
+        "react-native": "0.89.1"
     },
     "devDependencies": {
         "@types/react": "19.3.4"

@@ -58,7 +58,7 @@
         "@rnw-community/shared": "^3.5.9"
     },
     "devDependencies": {
-        "react-native": "0.88.0"
+        "react-native": "0.89.1"
     },
     "peerDependencies": {
         "react": ">=18",
