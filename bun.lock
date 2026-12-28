@@ -394,8 +394,6 @@
       },
       "devDependencies": {
         "@react-native-community/cli": "21.1.2",
-        "@react-native-community/cli-platform-android": "21.1.2",
-        "@react-native-community/cli-platform-ios": "21.1.2",
         "@react-native/babel-preset": "0.89.1",
         "@react-native/community-cli-plugin": "0.89.1",
         "@react-native/metro-config": "0.89.1",
@@ -472,8 +470,6 @@
       },
       "devDependencies": {
         "@react-native-community/cli": "21.1.2",
-        "@react-native-community/cli-platform-android": "21.1.2",
-        "@react-native-community/cli-platform-ios": "21.1.2",
         "@react-native/babel-preset": "0.89.1",
         "@react-native/community-cli-plugin": "0.89.1",
         "@react-native/metro-config": "0.89.1",
@@ -580,8 +576,6 @@
       },
       "devDependencies": {
         "@react-native-community/cli": "21.1.2",
-        "@react-native-community/cli-platform-android": "21.1.2",
-        "@react-native-community/cli-platform-ios": "21.1.2",
         "@react-native/babel-preset": "0.89.1",
         "@react-native/community-cli-plugin": "0.89.1",
         "@react-native/metro-config": "0.89.1",
