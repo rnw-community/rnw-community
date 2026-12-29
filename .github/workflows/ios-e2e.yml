@@ -59,7 +59,7 @@ jobs:
             # The e2e/ suite, run from Linux against simulators leased from the Mac Studio simlock farm: no
             # simulator runs on the CI host. The public gateway, because only one Linux host shares the farm's LAN.
             e2e-dir: e2e
-            e2e-runner-labels: '["self-hosted","linux-portable-4x8"]'
+            e2e-runner-labels: '["self-hosted","linux-portable-2x4"]'
             e2e-workers: '2'
             e2e-retries: '1'
             e2e-timeout-minutes: 60
