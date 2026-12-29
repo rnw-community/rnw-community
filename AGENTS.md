@@ -585,7 +585,7 @@ workflows.
   captures: `screen-chrome-media`, `screen-chrome-example-media`, `collapsible-header-media` and `screen-chrome-playground`.
 - **Devices:** every device is leased from the Mac Studio simlock farm (`simlock-url:
   https://simlock.vitaliiyehorov.dev`, secret `SIMLOCK_TOKEN`); no CI host boots a simulator or emulator. The e2e job
-  runs on `["self-hosted","linux-portable-4x8"]`. `e2e/e2e.config.ts` defines three targets, all leased under the `rnw-community-e2e` tenant: `ios` (iPhone 17 Pro,
+  runs on `["self-hosted","linux-portable-2x4"]`. `e2e/e2e.config.ts` defines three targets, all leased under the `rnw-community-e2e` tenant: `ios` (iPhone 17 Pro,
   stills taken by the XCTest runner so they carry no Dynamic Island, like the edge-fade baselines; the payments suite
   leases a full, unslimmed simulator because the Apple Pay sheet needs PassKit), `android` (Galaxy
   Nexus, API 34 `aosp_atd` image, window/transition/animator animations off; the functional suites) and `android-gms`
