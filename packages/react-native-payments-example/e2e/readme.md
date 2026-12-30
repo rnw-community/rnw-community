@@ -15,7 +15,7 @@ e2e/support/payments.ts      shared steps (launch and wait for the probe, show, 
 ```
 
 `e2e/tests/payments-media/google_pay_sheet.e2e.ts` records the Google Pay loop (tap `action-show`, wait for Google Play
-services to take the foreground, dismiss with back). The dispatch-only `docs-media.yml` workflow builds the bare APK,
+services to take the foreground, dismiss with back). The `docs-media.yml` workflow builds the bare APK,
 runs the test on the farm's `android-gms` target (API 35 `google_apis`, with Google Play services), and turns
 `recording/google-pay-sheet.mp4` into the `docs-media-payments` artifact (`google-pay-sheet.mp4` plus an
 ffmpeg-converted GIF) for `packages/react-native-payments/docs/assets/`. The farm's emulator has no Google account, so
@@ -27,7 +27,7 @@ dialog rather than a payment sheet.
 ```bash
 cd e2e && npm ci
 # @mobile-ci/e2e-simlock ships in mobile-ci, not on npm: install it from the tag the workflows pin, after every npm ci.
-curl -fsSL https://raw.githubusercontent.com/rnw-community/mobile-ci/v5.0.2/scripts/fetch-e2e-simlock.sh | bash /dev/stdin v5.0.2 .
+curl -fsSL https://raw.githubusercontent.com/rnw-community/mobile-ci/v6.0.0/scripts/fetch-e2e-simlock.sh | bash /dev/stdin v6.0.0 .
 SIMLOCK_URL=https://simlock.vitaliiyehorov.dev SIMLOCK_TOKEN=<token> E2E_TARGET=payments-bare \
   E2E_APP_ID=<target appId> E2E_APP_PATH=<built .app or .apk> npx e2e run --target ios   # or android
 ```
