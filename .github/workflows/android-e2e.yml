@@ -29,7 +29,7 @@ jobs:
             contents: read
             packages: write
             actions: read
-        uses: rnw-community/mobile-ci/.github/workflows/android-e2e.yml@58f449527d70c8e77ec79c56faa0edce1fd84cbb # v5.0.2
+        uses: rnw-community/mobile-ci/.github/workflows/android-e2e.yml@891f0b9a7f49a121f9eb2b7a28c556affab4b1e9 # v6.0.0
         with:
             control-runner-labels: '["self-hosted","linux-portable-2x4"]'
             targets: >-
@@ -59,9 +59,6 @@ jobs:
             # emulator runs on the CI host. The public gateway, because only one Linux host shares the farm's LAN.
             e2e-dir: e2e
             e2e-runner-labels: '["self-hosted","linux-portable-2x4"]'
-            e2e-workers: '1'
-            e2e-retries: '1'
-            e2e-timeout-minutes: 60
             simlock-url: https://simlock.vitaliiyehorov.dev
         secrets:
             simlock-token: ${{ secrets.SIMLOCK_TOKEN }}

@@ -582,12 +582,15 @@ workflows.
   captures: `screen-chrome-media`, `screen-chrome-example-media`, `collapsible-header-media` and `screen-chrome-playground`.
 - **Devices:** every device is leased from the Mac Studio simlock farm (`simlock-url:
   https://simlock.vitaliiyehorov.dev`, secret `SIMLOCK_TOKEN`); no CI host boots a simulator or emulator. The e2e job
-  runs on `["self-hosted","linux-portable-2x4"]`. `e2e/e2e.config.ts` defines three targets, all leased under the `rnw-community-e2e` tenant: `ios` (iPhone 17 Pro,
+  runs on `["self-hosted","linux-portable-2x4"]`. Each target tests on one device and waits
+  up to 20 minutes for it in the farm's queue. More `e2e-workers` need `leaseFirst` in `e2e/e2e.config.ts`, or a busy farm
+  leaves a target holding one device while it waits for the next. `e2e/e2e.config.ts` defines four targets, all leased under the `rnw-community-e2e` tenant: `ios` (iPhone 17 Pro,
   stills taken by the XCTest runner so they carry no Dynamic Island, like the edge-fade baselines; the payments suite
   leases a full, unslimmed simulator because the Apple Pay sheet needs PassKit), `android` (Galaxy
-  Nexus, API 34 `aosp_atd` image, window/transition/animator animations off; the functional suites) and `android-gms`
+  Nexus, API 34 `aosp_atd` image, window/transition/animator animations off; the functional suites), `android-gms`
   (Galaxy Nexus, API 35 `google_apis` image with Google Play services, animations off too; the pixel lanes, because ATD returns blank
-  screenshots and recordings that never finalize).
+  screenshots and recordings that never finalize) and `android-pixel` (Pixel 6, the same image with animations on; the
+  screen-chrome readme clips).
 - **When they run:** on every pull request; on pushes to `master` that touch the payments, collapsible-header or
   screen-chrome packages, `e2e/` or the workflow itself; nightly (iOS at 03:17 UTC, Android at 03:47 UTC); and on manual dispatch.
 - **Which suites run:** mobile-ci runs the e2e project once per CI target, and the target name minus a `-bare`/`-expo`
@@ -600,7 +603,7 @@ workflows.
   native fingerprint, and compile otherwise. A cold native build gets `build-timeout-minutes: 120`.
 - **iOS:** builds run on the self-hosted macOS ARM64 runners (their fleet label is in the workflows' `build-runner-labels`) with the pinned Xcode.
 - **Android:** builds compile `android-abis: arm64-v8a`, because the farm emulator is arm64.
-- **Pinning and results:** every mobile-ci workflow and action is pinned to the commit SHA of a release tag (`# v5.0.2`),
+- **Pinning and results:** every mobile-ci workflow and action is pinned to the commit SHA of a release tag (`# v6.0.0`),
   and each workflow ends with a status job
   that reports a single pass or fail. Both screen-chrome targets gate the result on iOS and Android.
 - **iOS native unit check:** `.github/workflows/ios-native.yml` ("iOS Native") is a separate, path-filtered workflow
@@ -610,13 +613,13 @@ workflows.
 - **Edge-fade harness and docs media:** `pr.yml`'s `edge-fade-ios` and `edge-fade-android` jobs run
   `e2e/tests/screen-chrome-harness` (Android on `android-gms`) and upload the captures in the run's
   `e2e-<platform>-edge-fade--screen-chrome-harness` artifact (the job downloads it through the workflow's
-  `e2e-artifact-prefix` output plus the target) under `edge-fade/`. The dispatch-only `docs-media.yml`
+  `e2e-artifact-prefix` output plus the target) under `edge-fade/`. `docs-media.yml`
   records `e2e/tests/payments-media` on `android-gms` and publishes the `docs-media-payments` artifact.
-- **Running locally:** `cd e2e && npm ci`, then mobile-ci's `scripts/fetch-e2e-simlock.sh v5.0.2 .` (again after every
+- **Running locally:** `cd e2e && npm ci`, then mobile-ci's `scripts/fetch-e2e-simlock.sh v6.0.0 .` (again after every
   `npm ci`, which wipes it), then set `SIMLOCK_URL`, `SIMLOCK_TOKEN`, `E2E_APP_ID`, `E2E_APP_PATH` (a
   built `.app` or `.apk`) and optionally `E2E_TARGET` (a CI target name, to pick one suite), and run `npx e2e run
   --target ios` (or `android`, `android-gms`). A local run needs a simlock token for the farm.
-- **Readme media:** the dispatch-only `docs-media.yml` also records every readme demo clip and the screen-chrome
+- **Readme media:** `docs-media.yml` also records every readme demo clip and the screen-chrome
   playground matrix from those capture suites. `docs-media-clips` holds each GIF at its path under `packages/`; the job
   fails on a clip too short to be real, because a recording can come back as a single frame while its test passes.
 

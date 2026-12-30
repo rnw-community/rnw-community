@@ -13,7 +13,7 @@ Devices are leased from the simlock farm; no CI host boots a simulator or emulat
 ```bash
 cd e2e && npm ci
 # @mobile-ci/e2e-simlock ships in mobile-ci, not on npm: install it from the tag the workflows pin, after every npm ci.
-curl -fsSL https://raw.githubusercontent.com/rnw-community/mobile-ci/v5.0.2/scripts/fetch-e2e-simlock.sh | bash /dev/stdin v5.0.2 .
+curl -fsSL https://raw.githubusercontent.com/rnw-community/mobile-ci/v6.0.0/scripts/fetch-e2e-simlock.sh | bash /dev/stdin v6.0.0 .
 SIMLOCK_URL=https://simlock.vitaliiyehorov.dev SIMLOCK_TOKEN=<token> E2E_TARGET=screen-chrome-expo \
   E2E_APP_ID=<appId> E2E_APP_PATH=<built .app or .apk> npx e2e run --target ios   # or android
 ```
@@ -82,7 +82,7 @@ wash-versus-blur comparison tracks the 24-point contrast against the wash from t
 
 ## Readme clips and the playground matrix
 
-Three capture suites run through the dispatch-only `docs-media.yml`, never the PR suite:
+Three capture suites run through `docs-media.yml`, never the PR suite:
 
 - `screen-chrome-media/demo_clips.e2e.ts` — one clip per demo on the `android-pixel` target (a Pixel 6, API 35
   `google_apis`, real animations), the shape of the GIFs in `packages/react-native-screen-chrome/docs/`.
