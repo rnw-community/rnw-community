@@ -60,9 +60,9 @@ measurements and compiler upgrade checks.
 
 ## Before opening a pull request
 
-1. `bun run ts && bun run lint && bun run test` pass, and coverage stays at the gate (100% of lines and functions for the `bun test` packages, 99.9%
+1. `bun run format:check && bun run ts && bun run lint` and the tests you changed pass (what to run beyond that: [Pre-commit Checks](AGENTS.md#pre-commit-checks)). CI runs the whole suites of the affected packages, and coverage stays at the gate (100% of lines and functions for the `bun test` packages, 99.9%
    of every metric for the three React Native UI packages that run on Vitest).
-2. Packaging changes also pass `bun run build`, `bun run publint`, `bun run ts:nodenext`, and `bun run smoke:esm`; dependency
+2. In CI, packaging changes also pass `bun run build`, `bun run publint`, `bun run ts:nodenext`, and `bun run smoke:esm`; dependency
    changes also pass `bun run deps:check`.
 3. New or changed public exports are documented in the package `readme.md`.
 4. Commits and the PR title follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
