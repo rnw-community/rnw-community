@@ -112,10 +112,7 @@ This list links to the sections that define each rule instead of repeating them.
    types and helpers first. Follow the file organization, comment and test-only-code rules in
    [Code Style & Conventions](#code-style--conventions).
 5. **Run the checks that apply to your change:**
-    - for every change: `bun run ts && bun run lint && bun run test` ([Pre-commit Checks](#pre-commit-checks))
-    - if you changed `package.json`, `exports`, build config or dependencies, also run
-      `bun run build && bun run publint && bun run ts:nodenext && bun run smoke:esm`
-    - if you changed headings in a package's `readme.md` or its `llms.txt`: `bun run build && bun run assert:pack <package-dir>`
+    - for every change: the short list in [Pre-commit Checks](#pre-commit-checks)
     - if you changed a root doc (`README.md`, `llms.txt`, `AGENTS.md`, …): `bun run assert:docs`
 6. **Commit and open the PR.** Use Conventional Commits. The scope is the package directory name, or `deps`/`deps-dev`
    for dependency bumps; changes that only touch the repository root can leave the scope out. The PR title becomes the
@@ -641,13 +638,13 @@ for agents, not optional:
 
 ## Pre-commit Checks
 
-**IMPORTANT: Always run all checks before committing and pushing:**
+**Run once on the final version, before the push:**
 
 ```bash
-bun run ts && bun run lint && bun run test
+bun run format:check && bun run ts && bun run lint
 ```
 
-All three must pass before creating a commit. Do not skip any of these checks.
+All must pass, and so must the tests you added or changed. `lint` first builds the packages through Turborepo's cache. CI runs the package checks (`publint`, `ts:nodenext`, `smoke:esm`, `assert:pack`) and every whole suite, so don't run those locally first. Run one only to reproduce a CI failure, or for what CI doesn't cover.
 
 ## Pre-commit Hooks (Husky + lint-staged)
 
