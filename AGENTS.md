@@ -644,7 +644,7 @@ for agents, not optional:
 bun run format:check && bun run ts && bun run lint
 ```
 
-All must pass, and so must the tests you added or changed. `lint` first builds the packages through Turborepo's cache. CI runs the package checks (`publint`, `ts:nodenext`, `smoke:esm`, `assert:pack`) and every whole suite, so don't run those locally first. Run one only to reproduce a CI failure, or for what CI doesn't cover.
+All must pass, and so must the tests you added or changed. `lint` first builds the packages through Turborepo's cache. CI runs the package checks (`publint`, `ts:nodenext`, `smoke:esm`, `assert:pack`) and the whole suites of the affected packages, so don't run those locally first. Run one only to reproduce a CI failure, or for what CI doesn't cover.
 
 ## Pre-commit Hooks (Husky + lint-staged)
 
